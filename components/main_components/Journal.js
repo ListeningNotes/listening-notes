@@ -1653,6 +1653,7 @@ function Journal({
                     going={album.all.length === 1 && going === album.face.slug}
                     open={openHere && openKey === album.key}
                     onOpen={openHere ? toggleOpen : null}
+                    keeper={printable}
                   />
                 )}
               </Fragment>

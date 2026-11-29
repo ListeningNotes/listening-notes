@@ -49,15 +49,18 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowsOutSimple, CaretUp, Heart } from '@phosphor-icons/react';
+import dynamic from 'next/dynamic';
+import { CaretUp } from '@phosphor-icons/react';
 import { handOff } from '../../library/handoff';
-import { entryTracks, splitNotes } from '../../library/entry_formatter';
 import StarRating from './StarRating';
-import HorizonBar from './Slug_Page/HorizonBar';
 import { Marks } from '../../app/directory/Directory';
 
+// The post itself, for one opened on the wall: loaded the first time a post
+// is opened, so the wall does not carry it.
+const Post = dynamic(() => import('../../app/entries/[slug]/FullPostPage'), { ssr: false });
 
-export default function AlbumTile({ album, going = false, density = null, open = false, onOpen = null }) {
+
+export default function AlbumTile({ album, going = false, density = null, open = false, onOpen = null, keeper = false }) {
   const face = album.face;
   const alone = album.all.length === 1;
   // A page is a record known only by its songs, however many; anything with
@@ -173,70 +176,36 @@ export default function AlbumTile({ album, going = false, density = null, open =
   return (
     <div className="ft-open" data-tile-key={album.key} data-tile-slug={opens.slug}>
       {cover}
-      <Unfolded face={face} opens={opens} onFold={() => onOpen?.(album.key)} />
+      <Unfolded opens={opens} keeper={keeper} onFold={() => onOpen?.(album.key)} />
     </div>
   );
 }
 
 // ── The post, unfolded under its cover, 2026-11-28 ──────────────────────────
-// What the post says, straight on the wall: the record, the stars and the
-// marks from the wall's own row at once, then the writing, the horizon and
-// the tracks once the entry has been read (GET /api/entries/[slug], the read
-// the post page makes). The whole post — its tools, its address to share —
-// is one press away.
-function Unfolded({ face, opens, onFold }) {
-  const slug = opens.slug;
+// The post's own card (FullPostPage, inline): its record and marks, the
+// writing, the songs with a dot where there is a note, each opening in place
+// with its preview, and the ··· to the whole post and its tools (Miyel:
+// "and the previews? … also toolbar. it was a tracklist with a dot if it had
+// notes"). The entry is read as the post page reads it; until it arrives,
+// nothing but the cover is open.
+function Unfolded({ opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
   useEffect(() => {
     let alive = true;
-    fetch(`/api/entries/${encodeURIComponent(slug)}`, { cache: 'no-store' })
+    fetch(`/api/entries/${encodeURIComponent(opens.slug)}`, { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : null))
       .then(d => { if (alive && d?.entry) setEntry(d.entry); })
       .catch(() => {});
     return () => { alive = false; };
-  }, [slug]);
-  const song = face.song;
-  const title = song || face.album;
-  const under = song ? `${face.album} · ${face.artist}` : [face.artist, face.year].filter(Boolean).join(' · ');
-  const tracks = entry ? entryTracks(entry) : [];
-  const said = entry ? splitNotes(entry.notes).albumNotes : '';
+  }, [opens.slug]);
   return (
     <div className="ft-unfold">
-      <h3 className="ft-unfold-title">{title}</h3>
-      <p className="ft-unfold-by">{under}</p>
-      <div className="ft-unfold-marks">
-        {Number(face.rating_value) > 0 && <StarRating rating={Number(face.rating_value)} size={16} />}
-        <Marks entry={face} size={16} />
-      </div>
-      {said && <p className="ft-unfold-said">{said}</p>}
-      {entry?.horizon && tracks.length > 0 && (
-        <HorizonBar horizon={entry.horizon} tracks={tracks} onBarClick={() => {}} />
-      )}
-      {tracks.length > 0 && (
-        <ol className="ft-unfold-tracks">
-          {tracks.map((t, i) => (
-            <li key={i}>
-              <span className="ft-unfold-row">
-                <span className="ft-unfold-n">{t.num || i + 1}</span>
-                <span className="ft-unfold-name">{t.name}</span>
-                {Number(t.stars) > 0 && <StarRating rating={Number(t.stars)} size={10} />}
-                <span className="ft-unfold-heart">{t.favorite && <Heart size={11} weight="fill" aria-label="Favorite" />}</span>
-              </span>
-              {/* The track's own note, under its row, as on the post. */}
-              {t.note && <span className="ft-unfold-tnote">{t.note}</span>}
-            </li>
-          ))}
-        </ol>
-      )}
+      {entry && <Post entry={entry} authed={keeper} inline />}
       <div className="ft-unfold-doors">
         <button type="button" className="ft-unfold-door" onClick={onFold}>
           <CaretUp size={20} weight="regular" aria-hidden="true" />
           <span>Fold</span>
         </button>
-        <Link href={`/entries/${slug}`} className="ft-unfold-door" onClick={() => handOff(opens)}>
-          <ArrowsOutSimple size={20} weight="regular" aria-hidden="true" />
-          <span>Open</span>
-        </Link>
       </div>
     </div>
   );

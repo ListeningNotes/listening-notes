@@ -10,7 +10,8 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowSquareOut, Envelope, Fingerprint, Heart, Pause, Play, SketchLogo, VinylRecord } from '@phosphor-icons/react';
+import { ArrowSquareOut, DotsThree, Envelope, Fingerprint, Heart, Pause, Play, SketchLogo, VinylRecord } from '@phosphor-icons/react';
+import Link from 'next/link';
 import { fonts } from '../../../library/sitewide_visuals';
 import { sizedAlbumArt, fetchAlbumArtUrl } from '../../../library/music_data_api';
 import { parseHorizon, entryTracks, splitNotes, parseRating, flawless } from '../../../library/entry_formatter';
@@ -139,7 +140,7 @@ const COVER_LABELS = { toCode: 'Show the code for this entry', toPicture: 'Show 
 // `folder` is the record's entries, oldest first, when it has more than one
 // (2026-09-25): the entry is then a page of a folder, with its tabs at the
 // foot of the screen and the rest a swipe away (useFolder, FolderFooter).
-export default function FullPostPage({ entry, references = [], authed = false, layered = false, preview = false, folder = null }) {
+export default function FullPostPage({ entry, references = [], authed = false, layered = false, preview = false, folder = null, inline = false }) {
   const router = useRouter();
   const turnTo = useFolder(preview ? null : folder, entry.slug);
   const inFolder = !preview && folder?.length > 1;
@@ -1582,57 +1583,11 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     </>
   );
 
-  return (
-    <div
-      className={'ln-entry' + (scrolled ? ' ln-entry--scrolled' : '') + (crowning ? ' ln-entry--crowning' : '') + (inFolder ? ' ln-entry--folder' : '')}
-      style={{ background: 'var(--bg)', minHeight: '100vh', color: 'var(--ink)', fontFamily: fonts.sans }}
-    >
-
-      {/* ── NAV ── shared site nav (logo + tools + lights), identical to
-          every other public page. On the layer it is rendered into the
-          layer's own header slot, outside the content that turns with a
-          swipe, so the mark and the tools hold still while the record
-          beneath them changes. The slot wears this page's classes so the
-          band behind the row keeps working — see the effect below.
-
-          A folder's tabs go with it, for the same reason: they are chrome,
-          and hold still at the foot of the screen while the pages flip.
-          They make way for anything else that wants the foot — a
-          correction's bar, the printer, the credit, the send sheet. */}
-      {headerSlot ? createPortal(chrome, headerSlot) : chrome}
-
-      {/* A correction is open, and the page is long. The controls that started
-          it are at the top of the entry, which is a screen and a half away by
-          the time you are fixing a note on track nine — so they come with you.
-          It is also the only thing on the page that says you are editing at
-          all once the hero has scrolled off. */}
-      {edit.editing && (
-        <EditingBar onSave={edit.save} onCancel={edit.cancel} saving={edit.saving} />
-      )}
-      {edit.trouble && <p className="ln-trouble">{edit.trouble}</p>}
-      <div ref={setBarSlot} />
-
-      {/* The dial itself unfolds inside the track row it belongs to
-          (TrackThread → TrackDial). Nothing is rendered here for it — but the
-          page still has to know one is open, because a drag across the stars
-          is a horizontal gesture and the layer would read it as a swipe to the
-          next record. That is the .ln-busy below. */}
-
-      {/* On phones this is the scroll container the two screens snap inside —
-          the same arrangement as .hp-mobile-screens on the homepage. On
-          desktop it has no height or overflow of its own, so everything below
-          just falls back into normal document flow. */}
-      <div
-        className={'ln-screens' + (edit.editing ? ' ln-editing' : '') + (printing ? ' ln-printing' : '') + (sendering || sending || dialTrack !== null ? ' ln-busy' : '') + (sendering ? ' ln-crediting' : '') + (trailOpen ? ' ln-sent-open' : '') + (carded ? ' ln-carded' : '')}
-        data-size={printing ? size : undefined}
-      >
-      {/* ── SCREEN ONE (phones) ── a full screen of album: art up top, then the
-          title, artist, year, rating and qualifiers centred beneath it. The
-          desktop hero below is the same information in a different shape.
-          Printing, it is the paper: the shape of the size picked, the ground
-          inside it, and the card scaled to fit (.ln-print-stack and
-          .ln-print-card are display: contents until then). */}
-      {carded && (
+  // ── The card, alone, on the wall, 2026-11-28 ──────────────────────────────
+  // A post open where it is on the wall (AlbumTile) is this card and nothing
+  // round it: no row, no screens, no foot — its cover is the wall's own,
+  // grown open above it.
+  const card = carded && (
         <article className="ln-card">
           <div className="ln-card-album">
             {entry.album_art && canTurnCover ? (
@@ -1650,6 +1605,15 @@ export default function FullPostPage({ entry, references = [], authed = false, l
                   (Miyel, 2026-11-18). Over the journal only: a page opened
                   cold keeps its own row, and the tools in it. */}
               {headerSlot && keeperTools && <div className="ln-card-tools">{keeperTools}</div>}
+              {/* Open on the wall, the ··· is the way to the whole post, where
+                  its tools are (AlbumTile, Unfolded). */}
+              {inline && authed && !headerSlot && (
+                <div className="ln-card-tools">
+                  <Link href={`/entries/${entry.slug}`} className="ln-card-more" aria-label="The whole post, with its tools">
+                    <DotsThree size={22} weight="bold" aria-hidden="true" />
+                  </Link>
+                </div>
+              )}
               <h1 className="ln-card-title">{entry.album}</h1>
               <div className="ln-card-byline">{entry.artist}{entry.year ? ' · ' + entry.year : ''}</div>
               {displayRating > 0 && (
@@ -1735,7 +1699,60 @@ export default function FullPostPage({ entry, references = [], authed = false, l
 
           {wayIn && <div className="ln-message-foot">{wayIn}</div>}
         </article>
+      );
+  if (inline) return <div className="ln-entry ln-entry--inline">{card}</div>;
+
+  return (
+    <div
+      className={'ln-entry' + (scrolled ? ' ln-entry--scrolled' : '') + (crowning ? ' ln-entry--crowning' : '') + (inFolder ? ' ln-entry--folder' : '')}
+      style={{ background: 'var(--bg)', minHeight: '100vh', color: 'var(--ink)', fontFamily: fonts.sans }}
+    >
+
+      {/* ── NAV ── shared site nav (logo + tools + lights), identical to
+          every other public page. On the layer it is rendered into the
+          layer's own header slot, outside the content that turns with a
+          swipe, so the mark and the tools hold still while the record
+          beneath them changes. The slot wears this page's classes so the
+          band behind the row keeps working — see the effect below.
+
+          A folder's tabs go with it, for the same reason: they are chrome,
+          and hold still at the foot of the screen while the pages flip.
+          They make way for anything else that wants the foot — a
+          correction's bar, the printer, the credit, the send sheet. */}
+      {headerSlot ? createPortal(chrome, headerSlot) : chrome}
+
+      {/* A correction is open, and the page is long. The controls that started
+          it are at the top of the entry, which is a screen and a half away by
+          the time you are fixing a note on track nine — so they come with you.
+          It is also the only thing on the page that says you are editing at
+          all once the hero has scrolled off. */}
+      {edit.editing && (
+        <EditingBar onSave={edit.save} onCancel={edit.cancel} saving={edit.saving} />
       )}
+      {edit.trouble && <p className="ln-trouble">{edit.trouble}</p>}
+      <div ref={setBarSlot} />
+
+      {/* The dial itself unfolds inside the track row it belongs to
+          (TrackThread → TrackDial). Nothing is rendered here for it — but the
+          page still has to know one is open, because a drag across the stars
+          is a horizontal gesture and the layer would read it as a swipe to the
+          next record. That is the .ln-busy below. */}
+
+      {/* On phones this is the scroll container the two screens snap inside —
+          the same arrangement as .hp-mobile-screens on the homepage. On
+          desktop it has no height or overflow of its own, so everything below
+          just falls back into normal document flow. */}
+      <div
+        className={'ln-screens' + (edit.editing ? ' ln-editing' : '') + (printing ? ' ln-printing' : '') + (sendering || sending || dialTrack !== null ? ' ln-busy' : '') + (sendering ? ' ln-crediting' : '') + (trailOpen ? ' ln-sent-open' : '') + (carded ? ' ln-carded' : '')}
+        data-size={printing ? size : undefined}
+      >
+      {/* ── SCREEN ONE (phones) ── a full screen of album: art up top, then the
+          title, artist, year, rating and qualifiers centred beneath it. The
+          desktop hero below is the same information in a different shape.
+          Printing, it is the paper: the shape of the size picked, the ground
+          inside it, and the card scaled to fit (.ln-print-stack and
+          .ln-print-card are display: contents until then). */}
+      {card}
       <section className="ln-screen-one" style={printing ? { '--print-ratio': FRAMES[size].w / FRAMES[size].h } : undefined}>
         {printing && (
           <canvas

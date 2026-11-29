@@ -815,34 +815,18 @@
 /* ── A post open where it is, 2026-11-28 ───────────────────────────────────
    On a phone's own wall (AlbumTile, Journal's toggleOpen): across the wall,
    the cover as wide as the wall, then the post under it — the record, its
-   stars and marks, the writing, the horizon, the tracks — and two doors at
-   its foot, Fold and Open (the whole post, with its tools). */
+   stars and marks, the writing, the songs with their dots and previews, the
+   ··· to the whole post — and Fold at its foot. */
 .ft-open { grid-column: 1 / -1; min-width: 0; }
 .ft-open .ft-face { border-radius: calc(var(--tile-r) + 2px); }
-.ft-unfold { padding: 16px 4px 8px; color: var(--ink); }
-.ft-unfold-title {
-  margin: 0; font-family: var(--font-display); font-weight: var(--font-display-weight);
-  font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance;
-}
-.ft-unfold-by {
-  margin: 4px 0 0; font-family: var(--font-label); font-size: 11px;
-  letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint);
-}
-.ft-unfold-marks { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-.ft-unfold-said {
-  margin: 14px 0 0; font-size: 15.5px; line-height: 1.55; color: var(--ink);
-  white-space: pre-line; overflow-wrap: anywhere;
-}
-.ft-unfold-tracks { list-style: none; margin: 8px 0 0; padding: 0; }
-.ft-unfold-tracks li { border-bottom: 1px solid var(--border); font-size: 14px; }
-.ft-unfold-row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
-.ft-unfold-tnote {
-  display: block; margin: -4px 0 12px 28px; font-size: 14px; line-height: 1.5;
-  color: var(--ink-soft); white-space: pre-line; overflow-wrap: anywhere;
-}
-.ft-unfold-n { width: 18px; flex: none; font-family: var(--font-label); font-size: 10px; color: var(--ink-faint); }
-.ft-unfold-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ft-unfold-heart { width: 12px; flex: none; color: var(--fav, #f0484f); display: inline-flex; }
+.ft-unfold { padding: 12px 0 8px; color: var(--ink); }
+/* The post's own card under the cover (FullPostPage, inline): the cover is
+   the wall's, grown open above it, so the card's own stands down. */
+.ft-unfold .ln-entry--inline { background: none; }
+.ft-unfold .ln-entry--inline .ln-card-cover { display: none; }
+.ft-unfold .ln-entry--inline { min-height: 0 !important; }
+.ft-unfold .ln-card { margin: 0; }
+.ft-unfold .ln-card-album { grid-template-columns: minmax(0, 1fr); }
 .ft-unfold-doors { display: flex; justify-content: center; gap: 40px; margin: 18px 0 6px; }
 .ft-unfold-door {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
