@@ -337,35 +337,17 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     : null;
 
   const words = song ? (song.note || '').trim() : (entry ? splitNotes(entry.notes).albumNotes : '');
-  const rated = Boolean(song && (song.favorite || Number(song.stars) > 0));
   const height = s => Math.max(14, ((Number(s) || 0) / 5) * 100);
 
-  // A snapshot of the listen, 2026-11-28 (Miyel: "titles are above the art
-  // and horizon gets incorporated into album art… its like a snapshot of a
-  // listen and a session"): what you are on is named above the art — the
-  // album, its marks and stars, artist and year; then a song's name — the
-  // horizon lies along the foot of the art, and under the art only what was
-  // said: the album note in a bubble, or the song's stars and its note.
+  // A snapshot of the listen, 2026-11-28 (Miyel: "its like a snapshot of a
+  // listen and a session"): the horizon lies along the foot of the art, and
+  // a card laid over the foot of the art names what you are on and holds
+  // what was said — the album, its marks and stars, artist and year, and
+  // the album note; then a song's name, its stars, where it falls, and its
+  // note (Miyel: "less a real chat bubble and more like natural… the titles
+  // need to go back down into that area as well").
   return (
-    <div className={'ft-story ft-story--snap' + (words || rated ? ' ft-story--said' : '')} ref={box} style={tint ? { '--story-tint': tint } : undefined}>
-      <div className="ft-story-top">
-        <div className="ft-story-head">
-          <h3 className="ft-story-title">{song ? song.name : (entry?.album || opens.album)}</h3>
-          {!song && (
-            <span className="ft-story-marks">
-              <Marks entry={opens} size={18} />{Number(opens.rating_value) > 0 && <StarRating rating={Number(opens.rating_value)} size={19} />}
-            </span>
-          )}
-        </div>
-        <div className="ft-story-byrow">
-          <p className="ft-story-by">
-            {song
-              ? [`${at + 1} of ${tracks.length}`, entry?.album || opens.album].filter(Boolean).join(' · ')
-              : [entry?.artist || opens.artist, entry?.year || opens.year].filter(Boolean).join(' · ')}
-          </p>
-          {!song && !slot && tools}
-        </div>
-      </div>
+    <div className="ft-story ft-story--snap ft-story--said" ref={box} style={tint ? { '--story-tint': tint } : undefined}>
       <div className="ft-story-art" onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
         {cover}
         {/* Close: a tap on the art goes through the songs now, so the way
@@ -407,20 +389,25 @@ function OpenPost({ cover, opens, keeper, onFold }) {
         )}
       </div>
       {slot && tools}
-      {/* What was said, as a speech bubble over the foot of the art (Miyel:
-          "can i see it overlapping the album art like a speech bubble"): the
-          album note, or a song's stars and its note. */}
-      {(words || rated) && (
-        <div className="ft-story-bubble">
-          {rated && (
-            <div className="ft-story-rate">
-              {song.favorite && <Heart size={17} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}
-              {Number(song.stars) > 0 && <StarRating rating={Number(song.stars)} size={17} />}
-            </div>
-          )}
-          {words && <p className="ft-story-say">{words}</p>}
+      <div className="ft-story-bubble">
+        <div className="ft-story-head">
+          <h3 className="ft-story-title">{song ? song.name : (entry?.album || opens.album)}</h3>
+          <span className="ft-story-marks">
+            {song
+              ? <>{song.favorite && <Heart size={17} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}{Number(song.stars) > 0 && <StarRating rating={Number(song.stars)} size={17} />}</>
+              : <><Marks entry={opens} size={17} />{Number(opens.rating_value) > 0 && <StarRating rating={Number(opens.rating_value)} size={17} />}</>}
+          </span>
         </div>
-      )}
+        <div className="ft-story-byrow">
+          <p className="ft-story-by">
+            {song
+              ? [`${at + 1} of ${tracks.length}`, entry?.album || opens.album].filter(Boolean).join(' · ')
+              : [entry?.artist || opens.artist, entry?.year || opens.year].filter(Boolean).join(' · ')}
+          </p>
+          {!song && !slot && tools}
+        </div>
+        {words && <p className="ft-story-say">{words}</p>}
+      </div>
       <div className="ft-story-under" ref={under}>
         {/* Where the song is, for every song alike, so one with no words
             still has its moment (Miyel: "it just looks the worst when it's
