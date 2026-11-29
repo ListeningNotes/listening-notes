@@ -970,7 +970,7 @@
 .ft-widget--song .ft-w-by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ft-widget .ft-story-title { flex: none; color: var(--w-deep); font-size: 22px; }
 .ft-widget--album .ft-story-title { font-size: 25px; }
-.ft-widget--song .ft-story-title { font-size: 19px; text-wrap: balance; }
+.ft-widget--song .ft-story-title { font-size: 19px; text-wrap: balance; text-align: center; }
 .ft-w-by { margin: 3px 0 0; font-weight: 700; font-size: 13px; opacity: 0.85; }
 .ft-w-run { display: flex; flex-direction: column; gap: 5px; }
 .ft-widget .ft-story-play-run { background: color-mix(in srgb, var(--w-deep) 22%, transparent); height: 4px; }
