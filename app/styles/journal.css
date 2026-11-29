@@ -985,17 +985,15 @@
 .ft-widget .ft-tl b { background: color-mix(in srgb, var(--w-deep) 20%, transparent); }
 .ft-widget .ft-tl em, .ft-widget .ft-tl-dot { background: var(--w-deep); }
 .ft-w-meta { display: flex; align-items: center; gap: 10px; }
-.ft-w-meta--album { justify-content: space-between; gap: 14px; padding: 10px 0 4px; }
-.ft-w-marks, .ft-w-marks .ln-mini-flags { display: inline-flex; align-items: center; gap: 12px; }
-.ft-w-marks { position: relative; }
-.ft-w-marks .ln-mini-flag { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-/* A mark's name, over it for a moment after a tap; it appears and goes,
-   no fade. */
-.ft-w-mark-name {
-  position: absolute; bottom: calc(100% + 8px);
-  padding: 5px 9px 4px; border-radius: 8px; white-space: nowrap; pointer-events: none;
+.ft-w-meta--album { flex-wrap: wrap; gap: 10px 8px; padding: 10px 0 4px; }
+.ft-w-meta--album > .ln-stars, .ft-w-meta--album > :first-child { flex-basis: 100%; }
+/* The marks as word tags (Miyel's "mood tags" look): the tag a tap named
+   them in, kept. */
+.ft-w-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.ft-w-tag {
+  padding: 6px 10px 5px; border-radius: 8px; white-space: nowrap;
   background: var(--w-deep); color: var(--w-ground);
-  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--font-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
 }
 .ft-w-where {
   flex: 1; font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.08em;

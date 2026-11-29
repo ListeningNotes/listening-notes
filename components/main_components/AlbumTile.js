@@ -371,21 +371,12 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
-  const [named, setNamed] = useState(null);
-  const namedClock = useRef(0);
-  useEffect(() => () => clearTimeout(namedClock.current), []);
-  const nameMark = e => {
-    const mark = e.target.closest('.ln-mini-flag');
-    if (!mark) return;
-    e.preventDefault();
-    e.stopPropagation();
-    const box = e.currentTarget.getBoundingClientRect();
-    const r = mark.getBoundingClientRect();
-    // Its right edge on the mark's, so the name stays inside the card.
-    setNamed({ word: mark.getAttribute('aria-label'), right: box.right - r.right });
-    clearTimeout(namedClock.current);
-    namedClock.current = setTimeout(() => setNamed(null), 1800);
-  };
+  const yes = v => v === true || v === 'true';
+  const markWords = [
+    yes(opens.favorite) && 'Favorite',
+    yes(opens.masterpiece) && 'Masterpiece',
+    yes(opens.formative) && 'Formative',
+  ].filter(Boolean);
   const goPlay = i => { asked.current = true; setAt(Math.max(-1, Math.min(i, last))); };
   const keyPress = (e, fn) => { e.preventDefault(); e.stopPropagation(); fn(); };
   const playKey = (
@@ -489,13 +480,14 @@ function OpenPost({ cover, opens, keeper, onFold }) {
              app"): a row of their own, as large as the name's line. */
           <div className="ft-w-meta ft-w-meta--album">
             {Number(opens.rating_value) > 0 ? <StarRating rating={Number(opens.rating_value)} size={26} /> : <span />}
-            {/* A tap on a mark says its name for a moment (Miyel, 2026-11-29:
-                "make the marks show their name when tapped"); a phone has no
-                hover to show the title. */}
-            <span className="ft-w-marks" onClick={nameMark}>
-              <Marks entry={opens} size={26} />
-              {named && <span className="ft-w-mark-name" style={{ right: named.right }} role="status">{named.word}</span>}
-            </span>
+            {/* The marks as words (Miyel, 2026-11-29, after a tap first
+                named them: "I like the text instead of icon… it feels like
+                mood tags"). Labels, not buttons: nothing to press. */}
+            {markWords.length > 0 && (
+              <span className="ft-w-tags">
+                {markWords.map(w => <span key={w} className="ft-w-tag">{w}</span>)}
+              </span>
+            )}
             {!slot && tools}
           </div>
         ) : (
