@@ -944,8 +944,11 @@
    art"; "try the player under the art instead"). */
 .ft-w-art {
   position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1;
-  -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+  /* Only the last sliver fades (Miyel, 2026-11-29: "lets just have less
+     fade off the album"; the cover's own foot colour was tried the same day
+     and she preferred the soft tint). */
+  -webkit-mask-image: linear-gradient(180deg, #000 95%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 95%, transparent 100%);
 }
 /* On a song the player follows the art in the flow, as tall as it needs. */
 .ft-widget--song .ft-w-art { position: relative; }
@@ -999,19 +1002,5 @@
   margin: 10px 0 0; padding: 0; background: none; box-shadow: none; border-radius: 0;
   color: var(--w-deep);
 }
-/* Apart, tried 2026-11-29: the widget as separate cards with a gap
-   between, each in the cover's colour — the art with its name or player,
-   the horizon with where you are, the words. */
-.ft-widget--apart { background: none; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 0; }
-/* The player and the horizon are one card, no gap between (Miyel: "I
-   like how Kate NV looks, I just don't want that gap between player and
-   horizon"); the words stand apart under them. */
-.ft-widget--apart .ft-w-hero { background: var(--w-ground); border-radius: 22px 22px 0 0; }
-.ft-widget--song.ft-widget--apart .ft-w-hero { padding-bottom: 2px; }
-.ft-widget--apart .ft-w-rest > .ft-w-card:first-child { border-radius: 0 0 22px 22px; padding-top: 7px; margin-top: -1px; }
-.ft-widget--apart .ft-w-rest { padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.ft-w-card { background: var(--w-ground); border-radius: 22px; padding: 12px 16px 14px; }
-.ft-widget--apart .ft-w-card .ft-story-line { margin-top: 4px; }
-.ft-widget--apart .ft-w-card .ft-story-say { margin: 0; }
 /* No sliding sideways to Friends while a post is open (Journal). */
 @media (max-width: 768px) { .ln-post-open .hn-rail { overflow-x: hidden; } }

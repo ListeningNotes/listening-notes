@@ -54,7 +54,7 @@ import dynamic from 'next/dynamic';
 import { Heart, Pause, Play, SkipBack, SkipForward, X } from '@phosphor-icons/react';
 import { handOff } from '../../library/handoff';
 import { entryTracks, splitNotes } from '../../library/entry_formatter';
-import { readArtColor, sizedAlbumArt } from '../../library/music_data_api';
+import { readArtColor } from '../../library/music_data_api';
 import { useSnippet, useSnippetState, toggleSnippet, useQuiet } from '../../hooks/useSnippet';
 import StarRating from './StarRating';
 import MarqueeTitle from './MarqueeTitle';
@@ -200,49 +200,6 @@ export default function AlbumTile({ album, going = false, density = null, open =
 // marks, then her words in a bubble, or nothing. The box takes the cover's
 // colour, as home's wash does. No face by her own words: hers is in the
 // header. It folds when it is scrolled away or another cover is opened.
-// ── The colour where the art meets the ground, 2026-11-29 ───────────────
-// The widget's ground is the colour of the cover's own foot, as light or as
-// dark as it really is, so the art melts into it on every cover (Miyel: some
-// "look perfect like Kate NV… others clunky like Goblin and The OOZ" — a pale
-// tint under a dark foot left a muddy band). The words on it run dark on a
-// light foot and light on a dark one, in the same hue.
-function footOfArt(address) {
-  return new Promise(resolve => {
-    if (typeof Image === 'undefined' || !address) { resolve(null); return; }
-    const art = new Image();
-    art.crossOrigin = 'anonymous';
-    art.onload = () => {
-      try {
-        const side = 40;
-        const canvas = document.createElement('canvas');
-        canvas.width = side; canvas.height = side;
-        const pen = canvas.getContext('2d', { willReadFrequently: true });
-        pen.drawImage(art, 0, 0, side, side);
-        const px = pen.getImageData(0, side - 5, side, 5).data;
-        let r = 0, g = 0, b = 0, n = 0;
-        for (let i = 0; i < px.length; i += 4) { r += px[i]; g += px[i + 1]; b += px[i + 2]; n++; }
-        r /= n * 255; g /= n * 255; b /= n * 255;
-        const hi = Math.max(r, g, b), lo = Math.min(r, g, b), l = (hi + lo) / 2;
-        const d = hi - lo;
-        const sat = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-        let h = 0;
-        if (d) h = hi === r ? ((g - b) / d) % 6 : hi === g ? (b - r) / d + 2 : (r - g) / d + 4;
-        h = Math.round(((h * 60) + 360) % 360);
-        const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55;
-        const s = Math.round(Math.min(sat, 0.6) * 100);
-        resolve({
-          ground: `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)})`,
-          deep: light ? `hsl(${h} ${s}% 18%)` : `hsl(${h} ${Math.min(s, 35)}% 92%)`,
-        });
-      } catch {
-        resolve(null);
-      }
-    };
-    art.onerror = () => resolve(null);
-    art.src = sizedAlbumArt(address, 60);
-  });
-}
-
 // Room under the album's art for its name and keys, on the widget's ground.
 const WIDGET_NAME_ROOM = 66;
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -250,12 +207,6 @@ function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
   const [at, setAt] = useState(-1);
   const [hue, setHue] = useState(null);
-  const [foot, setFoot] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    footOfArt(opens.album_art).then(f => { if (alive && f) setFoot(f); });
-    return () => { alive = false; };
-  }, [opens.album_art]);
   useEffect(() => {
     let alive = true;
     fetch(`/api/entries/${encodeURIComponent(opens.slug)}`, { cache: 'no-store' })
@@ -441,9 +392,9 @@ function OpenPost({ cover, opens, keeper, onFold }) {
 
   return (
     <div
-      className={'ft-story ft-widget ft-widget--apart' + (album ? ' ft-widget--album' : ' ft-widget--song') + (hue == null ? ' ft-widget--plain' : '')}
+      className={'ft-story ft-widget' + (album ? ' ft-widget--album' : ' ft-widget--song') + (hue == null ? ' ft-widget--plain' : '')}
       ref={box}
-      style={{ ...(hue == null ? {} : { '--w-hue': hue }), ...(foot ? { '--w-ground': foot.ground, '--w-deep': foot.deep } : {}) }}
+      style={hue == null ? undefined : { '--w-hue': hue }}
     >
       {/* The art is the whole width and square, on the album and on a song
           alike; under it, on the ground, the album's name and play, or the
@@ -495,11 +446,6 @@ function OpenPost({ cover, opens, keeper, onFold }) {
         )}
       </div>
       <div className="ft-w-rest" ref={under}>
-        {/* Tried apart, 2026-11-29 (Miyel: "let me see them separated
-            instead of one continuous screen… keep the color matching"):
-            the horizon and where you are in one card, the words in
-            another, both in the cover's colour. */}
-        <div className="ft-w-card">
         {/* The horizon comes with the player: the album is the art, its
             name and play, and what was said. */}
         {!album && tracks.length > 0 && (
@@ -540,8 +486,9 @@ function OpenPost({ cover, opens, keeper, onFold }) {
           </span>
           {album && !slot && tools}
         </div>
-        </div>
-        {words && <div className="ft-w-card"><p className="ft-story-say">{words}</p></div>}
+        {/* In the same card (Miyel, 2026-11-29: apart was tried, then "put
+            the note back in the same card too"). */}
+        {words && <p className="ft-story-say">{words}</p>}
       </div>
       {slot && tools}
     </div>
