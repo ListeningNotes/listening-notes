@@ -834,9 +834,11 @@
   white-space: pre-line; overflow-wrap: anywhere;
 }
 .ft-unfold-tracks { list-style: none; margin: 8px 0 0; padding: 0; }
-.ft-unfold-tracks li {
-  display: flex; align-items: center; gap: 10px; min-height: 40px;
-  border-bottom: 1px solid var(--border); font-size: 14px;
+.ft-unfold-tracks li { border-bottom: 1px solid var(--border); font-size: 14px; }
+.ft-unfold-row { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.ft-unfold-tnote {
+  display: block; margin: -4px 0 12px 28px; font-size: 14px; line-height: 1.5;
+  color: var(--ink-soft); white-space: pre-line; overflow-wrap: anywhere;
 }
 .ft-unfold-n { width: 18px; flex: none; font-family: var(--font-label); font-size: 10px; color: var(--ink-faint); }
 .ft-unfold-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

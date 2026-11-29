@@ -216,10 +216,14 @@ function Unfolded({ face, opens, onFold }) {
         <ol className="ft-unfold-tracks">
           {tracks.map((t, i) => (
             <li key={i}>
-              <span className="ft-unfold-n">{t.num || i + 1}</span>
-              <span className="ft-unfold-name">{t.name}</span>
-              {Number(t.stars) > 0 && <StarRating rating={Number(t.stars)} size={10} />}
-              <span className="ft-unfold-heart">{t.favorite && <Heart size={11} weight="fill" aria-label="Favorite" />}</span>
+              <span className="ft-unfold-row">
+                <span className="ft-unfold-n">{t.num || i + 1}</span>
+                <span className="ft-unfold-name">{t.name}</span>
+                {Number(t.stars) > 0 && <StarRating rating={Number(t.stars)} size={10} />}
+                <span className="ft-unfold-heart">{t.favorite && <Heart size={11} weight="fill" aria-label="Favorite" />}</span>
+              </span>
+              {/* The track's own note, under its row, as on the post. */}
+              {t.note && <span className="ft-unfold-tnote">{t.note}</span>}
             </li>
           ))}
         </ol>
