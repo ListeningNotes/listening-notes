@@ -469,7 +469,11 @@ function OpenPost({ cover, opens, keeper, onFold }) {
           <span className="ft-story-marks">
             {album
               ? <><Marks entry={opens} size={17} />{Number(opens.rating_value) > 0 && <StarRating rating={Number(opens.rating_value)} size={17} />}</>
-              : <>{song.favorite && <Heart size={17} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}{Number(song.stars) > 0 && <StarRating rating={Number(song.stars)} size={17} />}</>}
+              /* No stars on a song: its bar on the horizon already stands
+                 as tall as they would, and a number of stars under every
+                 song makes being honest about one feel harsher (Miyel,
+                 2026-11-29: "people would feel less bad being honest"). */
+              : <>{song.favorite && <Heart size={17} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}</>}
           </span>
           {album && !slot && tools}
         </div>
