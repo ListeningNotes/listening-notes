@@ -200,6 +200,40 @@ export default function AlbumTile({ album, going = false, density = null, open =
 // marks, then her words in a bubble, or nothing. The box takes the cover's
 // colour, as home's wash does. No face by her own words: hers is in the
 // header. It folds when it is scrolled away or another cover is opened.
+// ── The album's name as a headline, 2026-11-29 ───────────────────────────
+// Miyel: "if I just have one word, for example Binasu by Kate NV, it can
+// pick up on that and make the words I do have bigger, almost like a
+// newspaper cover… like mini ads for these albums." The name is set as
+// large as fits its line, up to HEADLINE_MOST; a name too long to fit at
+// HEADLINE_LEAST wraps at that size, as before. Measured, not guessed from
+// the letters, so a short wide name and a long narrow one both land right.
+const HEADLINE_LEAST = 25;
+const HEADLINE_MOST = 76;
+function HeadlineTitle({ text }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const box = el?.parentElement;
+    if (!el || !box) return undefined;
+    const fit = () => {
+      el.style.fontSize = '100px';
+      el.style.whiteSpace = 'nowrap';
+      const wide = el.scrollWidth;
+      const room = box.clientWidth;
+      const size = wide > 0 ? Math.floor((100 * room) / wide) : HEADLINE_LEAST;
+      const fits = size >= HEADLINE_LEAST;
+      el.style.fontSize = `${fits ? Math.min(HEADLINE_MOST, size) : HEADLINE_LEAST}px`;
+      el.style.whiteSpace = fits ? 'nowrap' : '';
+    };
+    fit();
+    if (typeof ResizeObserver !== 'function') return undefined;
+    const watch = new ResizeObserver(fit);
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, [text]);
+  return <h3 ref={ref} className="ft-story-title ft-w-headline">{text}</h3>;
+}
+
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
@@ -426,7 +460,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
         {album ? (
           <div className="ft-w-side ft-w-side--album">
             <div className="ft-w-name">
-              <h3 className="ft-story-title">{entry?.album || opens.album}</h3>
+              <HeadlineTitle text={entry?.album || opens.album} />
               <p className="ft-w-by">{[entry?.artist || opens.artist, entry?.year || opens.year, tracks.length ? `${tracks.length} songs` : ''].filter(Boolean).join(' · ')}</p>
             </div>
             {/* Play alone on the album (Miyel: "the play button just be
@@ -445,7 +479,15 @@ function OpenPost({ cover, opens, keeper, onFold }) {
                 <h3 className="ft-story-title"><MarqueeTitle text={song.name} /></h3>
                 <p className="ft-w-by">{[entry?.artist || opens.artist, entry?.album || opens.album].filter(Boolean).join(' – ')}</p>
               </div>
-              <div className="ft-w-keys">{playKey}{nextKey}</div>
+              {/* Back and next both, either side of play (Miyel: "I want
+                  those both still"). */}
+              <div className="ft-w-keys">
+                <button type="button" className="ft-w-key" onClick={e => keyPress(e, () => goPlay(at - 1))} aria-label={at === 0 ? 'The album' : 'Back a song'}>
+                  <SkipBack size={22} weight="fill" aria-hidden="true" />
+                </button>
+                {playKey}
+                {nextKey}
+              </div>
             </div>
             {/* Where the song is, for every song alike, so one with no words
                 still has its moment (Miyel). */}
