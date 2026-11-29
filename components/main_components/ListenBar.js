@@ -47,13 +47,14 @@
 // the way it does for a sheet; the back arrow is the way home to it.
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { TrackLength } from '../../library/session_timers';
 import { useAddYours } from './Issue';
 import { Eject } from '@phosphor-icons/react';
 import { PENDING_KEY, saidSoAboutTheDesk } from '../../hooks/useListeningSession';
 import { refreshBeacon } from '../../hooks/useListeningBeacon';
+import MiniSession from './MiniSession';
 
 // What owns the foot when it is on screen. A folder's tabs that have stepped
 // aside for a keyboard (ff--away) do not. A friend's page (.pn-screen) owns
@@ -199,13 +200,71 @@ export default function ListenBar({ held, live = false, on = 'home' }) {
 // hand it is that album, its cover, with the live dot while the beacon says
 // so, and pressed it brings the listen back up (Miyel's pick of three,
 // 2026-11-20: "the tile, and the live dot").
+// Since 2026-11-29 pressing it opens the Mini session where it stands, a
+// square across the wall (MiniSession.js), rather than a screen over it.
+//
+// It grows and folds the way a post does (Miyel, 2026-11-29: "grows and
+// condenses slowly and smooth… moves the albums and everything similar to
+// when an entry opens"): every cover on the wall, and the tile itself, is
+// measured before the change and glides from where it was, one scale from
+// the corner, over the post's own time and curve (Journal.js, toggleOpen).
+const GROW_MS = 700;
+const GROW_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 export function ListenTile({ held, live = false }) {
+  const [mini, setMini] = useState(false);
+  const self = useRef(null);
+  const glide = useRef(null);
+  const change = next => {
+    const me = self.current;
+    const wall = me?.parentElement;
+    if (me && wall) {
+      const rects = new Map();
+      for (const el of wall.querySelectorAll('[data-tile-key]')) rects.set(el.dataset.tileKey, el.getBoundingClientRect());
+      glide.current = { wall, rects, me: me.getBoundingClientRect() };
+    }
+    setMini(next);
+  };
+  useLayoutEffect(() => {
+    const from = glide.current;
+    glide.current = null;
+    if (!from || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const moving = [];
+    const place = (el, was) => {
+      const now = el.getBoundingClientRect();
+      if (!was || !now.width || !now.height) return;
+      const s = was.width / now.width;
+      if (Math.abs(was.left - now.left) < 0.5 && Math.abs(was.top - now.top) < 0.5 && Math.abs(s - 1) < 0.01) return;
+      el.style.transition = 'none';
+      el.style.transformOrigin = '0 0';
+      el.style.transform = `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${s})`;
+      if (s < 0.99) el.style.clipPath = `inset(0 0 ${Math.max(0, now.height - was.height / s)}px 0)`;
+      moving.push(el);
+    };
+    if (self.current) place(self.current, from.me);
+    for (const el of from.wall.querySelectorAll('[data-tile-key]')) place(el, from.rects.get(el.dataset.tileKey));
+    if (!moving.length) return undefined;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        for (const el of moving) {
+          el.style.transition = `transform ${GROW_MS}ms ${GROW_EASE}, clip-path ${GROW_MS}ms ${GROW_EASE}`;
+          el.style.transform = '';
+          if (el.style.clipPath) el.style.clipPath = 'inset(0 0 0 0)';
+        }
+      });
+    });
+    const settle = () => {
+      for (const el of moving) { el.style.transition = ''; el.style.transformOrigin = ''; el.style.clipPath = ''; el.style.transform = ''; }
+    };
+    const done = setTimeout(settle, GROW_MS + 40);
+    return () => { cancelAnimationFrame(frame); clearTimeout(done); settle(); };
+  }, [mini]);
+  if (!held && mini) return <MiniSession boxRef={self} onClose={() => change(false)} />;
   if (!held) {
     return (
-      <Link href="/session" className="lt" data-grows="/session" aria-label="Start a listen">
+      <button type="button" ref={self} className="lt" onClick={() => change(true)} aria-label="Start a listen">
         <span className="lt-plus" aria-hidden="true">+</span>
         <span className="lt-word">Listen</span>
-      </Link>
+      </button>
     );
   }
   return <HeldScreen held={held} live={live} />;

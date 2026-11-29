@@ -61,6 +61,7 @@ import Trouble from '../../components/session_components/Trouble';
 import Echo, { EchoSlot } from '../../components/session_components/Echo';
 import TrackNotePage from '../entries/[slug]/TrackNotePage';
 import { useBeforeLeaving } from '../../components/main_components/LayerEntry';
+import { takeMiniPick } from '../../components/main_components/MiniSession';
 import { announce } from '../../hooks/useListeningBeacon';
 
 // How long the picked cover takes to reach the header. The step body slides in
@@ -595,7 +596,14 @@ export default function SessionPage() {
         // reload — opens as soon as the door does. Not under a song: a track
         // note being written is the thing on the desk, and a listen started
         // behind it would light the beacon for a record nobody is playing.
-        if (ok && pending?.album && !song) show(pending);
+        // A choice made in the Mini session square on the wall
+        // (MiniSession.js), handed over to open here until the listen itself
+        // lives in the square (Miyel, 2026-11-29).
+        const handed = ok ? takeMiniPick() : null;
+        if (handed?.kind === 'pick' && handed.record?.album) pick(handed.record, null);
+        else if (handed?.kind === 'resume' && handed.draft) resume(handed.draft);
+        else if (handed?.kind === 'song' && handed.song) beginTrackNote(handed.song);
+        else if (ok && pending?.album && !song) show(pending);
       })
       .catch(() => {})
       .finally(() => setChecking(false));

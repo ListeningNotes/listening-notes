@@ -132,7 +132,10 @@ function sinceLabel(iso) {
 // recent, albums and tracks, and none of the unfinished listens — a draft is
 // a listen you walked away from, and it has nothing to do with handing a
 // record to somebody. The list is neither asked for nor drawn.
-export default function AlbumPicker({ onPick, onResume, onPickSong = null, inline = false, noDrafts = false, sheet = false, lead = null }) {
+// `squared`, 2026-11-29: the picker inside the Mini session square on the
+// wall (MiniSession.js) — Search a page of its own beside Drafts and
+// Submissions, three pages to swipe under three dots (Miyel's living wall).
+export default function AlbumPicker({ onPick, onResume, onPickSong = null, inline = false, noDrafts = false, sheet = false, lead = null, squared = false }) {
   const [typed, setTyped]       = useState('');
   const [results, setResults]   = useState([]);
   // The songs the same search found. Albums above songs, always, so the
@@ -588,79 +591,10 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
     if (el) el.scrollTo({ left: page * el.clientWidth, behavior: 'smooth' });
   }
 
-  return (
-    <div className={'ses-picker' + (inline ? ' ses-picker--inline' : '')}>
-      {/* The same row every other page carries — the mark in the middle, the
-          day-and-night switch top right. It goes home; there is no dashboard
-          door here, because the desk is where this opened from and the way
-          back to it is the layer's own swipe.
-
-          Not inline: the cross has its own bar and its own mark, and a second
-          logo under the first is the one thing a pane must not do. */}
-      {!inline && !sheet && <SiteNav />}
-
-      {byHand ? (
-        <div className="ses-hand">
-          <label className="ses-field">
-            <span className="ses-label">Album</span>
-            <input className="ses-input" value={hand.album} onChange={e => setHand(h => ({ ...h, album: e.target.value }))} autoFocus />
-          </label>
-          <label className="ses-field">
-            <span className="ses-label">Artist</span>
-            <input className="ses-input" value={hand.artist} onChange={e => setHand(h => ({ ...h, artist: e.target.value }))} />
-          </label>
-          <label className="ses-field ses-field--year">
-            <span className="ses-label">Year</span>
-            <input className="ses-input" value={hand.year} onChange={e => setHand(h => ({ ...h, year: e.target.value }))} />
-          </label>
-          {/* ── The cover, since nowhere is going to hand us one ─────────────
-              A record typed in by hand is a record Apple Music does not have —
-              a small press, a Bandcamp release, a tape (Miyel, 2026-09-18:
-              "this is for smaller indie projects, or maybe albums not on
-              iTunes"). Every other record on this site arrives with its cover
-              attached; this is the one that has to be told where to find one.
-
-              Not required. A listen has had no requirements since this morning
-              and this is not the place to bring one back — a beacon with no
-              cover draws its own quiet square, and it can be filled in later
-              from the entry. But it is asked for here rather than left to be
-              discovered, because the blank square is the first thing you see
-              and the link is easiest to fetch while you are already looking at
-              the record's page. */}
-          <label className="ses-field">
-            <span className="ses-label">Album art</span>
-            <input
-              className="ses-input"
-              type="url"
-              inputMode="url"
-              placeholder="Link to a cover image"
-              value={hand.art}
-              onChange={e => setHand(h => ({ ...h, art: e.target.value }))}
-            />
-          </label>
-          {/* What is different about this way in, said before you take it
-              rather than found out on the next screen. */}
-          <p className="ses-hand-note">
-            Nowhere has this record, so nothing can be looked up for it. You
-            will be asked to type the tracklist in yourself, one title a line,
-            on the screen after this.
-          </p>
-          <div className="ses-actions">
-            <button type="button" className="ses-btn ses-btn--primary" onClick={takeByHand} disabled={!hand.album.trim() || !hand.artist.trim()}>
-              Start listening →
-            </button>
-            <button type="button" className="ses-quiet" onClick={() => setByHand(false)}>← Back to search</button>
-          </div>
-        </div>
-      ) : (
-        <>
-          {/* ── What are you putting on? 2026-10-21 ─────────────────────────
-              The sheet's first words, in her mockup's: the question the
-              picker is asking, over the field that answers it. On the
-              session's picker only; the send sheet's is choosing a gift. */}
-          {/* Whatever the page puts above the question: Echo, on a phone
-              (app/session/page.js), the wall gathered into a dot. */}
-          {!noDrafts && lead}
+  // The search, the field and what it finds: above the shelf, or, squared,
+  // the shelf's first page.
+  const searchBlock = (
+    <>
           {/* The question is gone, 2026-11-28 (Miyel: "I don't want it to
               feel like it's talking, more just a look"). It was "What are you
               putting on?" over the field from 2026-10-21. */}
@@ -926,6 +860,86 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
             </>
           )}
 
+    </>
+  );
+  // Squared, Search is page 0 and the shelf's pages come after it.
+  const base = squared ? 1 : 0;
+  const shelfShown = squared || (!noDrafts && !typed.trim() && (drafts.length > 0 || sentShown.length > 0));
+
+  return (
+    <div className={'ses-picker' + (inline ? ' ses-picker--inline' : '') + (squared ? ' ses-picker--squared' : '')}>
+      {/* The same row every other page carries — the mark in the middle, the
+          day-and-night switch top right. It goes home; there is no dashboard
+          door here, because the desk is where this opened from and the way
+          back to it is the layer's own swipe.
+
+          Not inline: the cross has its own bar and its own mark, and a second
+          logo under the first is the one thing a pane must not do. */}
+      {!inline && !sheet && <SiteNav />}
+
+      {byHand ? (
+        <div className="ses-hand">
+          <label className="ses-field">
+            <span className="ses-label">Album</span>
+            <input className="ses-input" value={hand.album} onChange={e => setHand(h => ({ ...h, album: e.target.value }))} autoFocus />
+          </label>
+          <label className="ses-field">
+            <span className="ses-label">Artist</span>
+            <input className="ses-input" value={hand.artist} onChange={e => setHand(h => ({ ...h, artist: e.target.value }))} />
+          </label>
+          <label className="ses-field ses-field--year">
+            <span className="ses-label">Year</span>
+            <input className="ses-input" value={hand.year} onChange={e => setHand(h => ({ ...h, year: e.target.value }))} />
+          </label>
+          {/* ── The cover, since nowhere is going to hand us one ─────────────
+              A record typed in by hand is a record Apple Music does not have —
+              a small press, a Bandcamp release, a tape (Miyel, 2026-09-18:
+              "this is for smaller indie projects, or maybe albums not on
+              iTunes"). Every other record on this site arrives with its cover
+              attached; this is the one that has to be told where to find one.
+
+              Not required. A listen has had no requirements since this morning
+              and this is not the place to bring one back — a beacon with no
+              cover draws its own quiet square, and it can be filled in later
+              from the entry. But it is asked for here rather than left to be
+              discovered, because the blank square is the first thing you see
+              and the link is easiest to fetch while you are already looking at
+              the record's page. */}
+          <label className="ses-field">
+            <span className="ses-label">Album art</span>
+            <input
+              className="ses-input"
+              type="url"
+              inputMode="url"
+              placeholder="Link to a cover image"
+              value={hand.art}
+              onChange={e => setHand(h => ({ ...h, art: e.target.value }))}
+            />
+          </label>
+          {/* What is different about this way in, said before you take it
+              rather than found out on the next screen. */}
+          <p className="ses-hand-note">
+            Nowhere has this record, so nothing can be looked up for it. You
+            will be asked to type the tracklist in yourself, one title a line,
+            on the screen after this.
+          </p>
+          <div className="ses-actions">
+            <button type="button" className="ses-btn ses-btn--primary" onClick={takeByHand} disabled={!hand.album.trim() || !hand.artist.trim()}>
+              Start listening →
+            </button>
+            <button type="button" className="ses-quiet" onClick={() => setByHand(false)}>← Back to search</button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {/* ── What are you putting on? 2026-10-21 ─────────────────────────
+              The sheet's first words, in her mockup's: the question the
+              picker is asking, over the field that answers it. On the
+              session's picker only; the send sheet's is choosing a gift. */}
+          {/* Whatever the page puts above the question: Echo, on a phone
+              (app/session/page.js), the wall gathered into a dot. */}
+          {!noDrafts && lead}
+          {!squared && searchBlock}
           {/* ── Drafts, and Submissions beside them, 2026-11-28 ────────────
               (named Sent to you until her word the same day)
               Two pages side by side under two words, drafts first: the
@@ -936,18 +950,27 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
               with ink for the page that is showing (her pick, the same day,
               after words, glyphs and the two mixed); each page says what it
               is at its top. */}
-          {!noDrafts && !typed.trim() && (drafts.length > 0 || sentShown.length > 0) && (
+          {shelfShown && (
             <div className="ses-shelf-words">
+              {squared && (
+                <button type="button" className={'ses-shelf-word' + (shelf === 0 ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(0)} aria-label="Search" title="Search"></button>
+              )}
               {drafts.length > 0 && (
-                <button type="button" className={'ses-shelf-word' + (shelf === 0 ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(0)} aria-label="Drafts" title="Drafts"></button>
+                <button type="button" className={'ses-shelf-word' + (shelf === base ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(base)} aria-label="Drafts" title="Drafts"></button>
               )}
               {sentShown.length > 0 && (
-                <button type="button" className={'ses-shelf-word' + (shelf === (drafts.length > 0 ? 1 : 0) ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(drafts.length > 0 ? 1 : 0)} aria-label="Submissions" title="Submissions"></button>
+                <button type="button" className={'ses-shelf-word' + (shelf === base + (drafts.length > 0 ? 1 : 0) ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(base + (drafts.length > 0 ? 1 : 0))} aria-label="Submissions" title="Submissions"></button>
               )}
             </div>
           )}
-          {!noDrafts && !typed.trim() && (drafts.length > 0 || sentShown.length > 0) && (
+          {shelfShown && (
             <div className="ses-shelf-pages" ref={pagesRef} onScroll={readShelf}>
+              {squared && (
+                <div className="ses-shelf-page ses-shelf-page--search">
+                  <p className="ses-label ses-shelf-title">Search</p>
+                  {searchBlock}
+                </div>
+              )}
               {drafts.length > 0 && (
                 <div className="ses-shelf-page">
                   <p className="ses-label ses-shelf-title">Drafts</p>

@@ -3823,6 +3823,30 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   border: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent);
   color: var(--ink-soft); text-decoration: none; -webkit-tap-highlight-color: transparent;
 }
+/* A button since it opens the Mini session in place (2026-11-29). */
+button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: pointer; }
+/* ── The Mini session, 2026-11-29 ───────────────────────────────────────────
+   (MiniSession.js.) + Listen opened where it stands: a square as wide as the
+   wall, Search · Drafts · Submissions as pages to swipe under three dots,
+   each page scrolling inside the square. */
+.ms {
+  grid-column: 1 / -1; position: relative; aspect-ratio: 1 / 1; min-width: 0;
+  border-radius: 18px; overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, var(--bg));
+  display: flex; flex-direction: column;
+}
+.ms-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink);
+}
+.ms .ses-picker--squared { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 6px; --ses-bleed: 12px; }
+.ms .ses-picker--squared .ses-shelf-words { margin: 0 0 4px; }
+.ms .ses-picker--squared .ses-shelf-pages { flex: 1; min-height: 0; align-items: stretch; }
+.ms .ses-picker--squared .ses-shelf-page { overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 14px; scrollbar-width: none; }
+.ms .ses-picker--squared .ses-shelf-page::-webkit-scrollbar { display: none; }
+.ms .ses-picker--squared .ses-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .lt-plus { font-family: var(--font-sans); font-size: 26px; line-height: 1; font-weight: 300; }
 .lt-word { font-family: var(--font-label); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }
 .lt--held { border: 0; color: #fff; justify-content: flex-end; align-items: stretch; }
