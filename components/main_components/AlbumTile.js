@@ -57,6 +57,7 @@ import { entryTracks, splitNotes } from '../../library/entry_formatter';
 import { readArtColor } from '../../library/music_data_api';
 import { useSnippet, useSnippetState, toggleSnippet, useQuiet } from '../../hooks/useSnippet';
 import StarRating from './StarRating';
+import MarqueeTitle from './MarqueeTitle';
 import { Marks } from '../../app/directory/Directory';
 
 // The post itself, for one opened on the wall: loaded the first time a post
@@ -201,10 +202,6 @@ export default function AlbumTile({ album, going = false, density = null, open =
 // header. It folds when it is scrolled away or another cover is opened.
 // Room under the album's art for its name and keys, on the widget's ground.
 const WIDGET_NAME_ROOM = 66;
-// On a song the art is a square this share of the widget's width, the
-// player beside it (Miyel, 2026-11-29: "more square of the art and less
-// cropped"); .ft-w-art's width in journal.css is the same share.
-const WIDGET_SONG_ART = 0.46;
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
@@ -371,7 +368,6 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
-  const songArt = heroW ? Math.round(heroW * WIDGET_SONG_ART) : 166;
   const goPlay = i => { asked.current = true; setAt(Math.max(-1, Math.min(i, last))); };
   const keyPress = (e, fn) => { e.preventDefault(); e.stopPropagation(); fn(); };
   const playKey = (
@@ -400,11 +396,12 @@ function OpenPost({ cover, opens, keeper, onFold }) {
       ref={box}
       style={hue == null ? undefined : { '--w-hue': hue }}
     >
-      {/* On the album the art is the whole width and square, its name and
-          keys on the ground under it (Miyel: "less fade out loss of album
-          art"); on a song it is the left of a strip. */}
-      <div className="ft-w-hero" ref={hero} style={album ? (heroW ? { height: heroW + WIDGET_NAME_ROOM } : undefined) : { height: songArt }}>
-        <div className="ft-story-art ft-w-art" style={album ? (heroW ? { height: heroW } : undefined) : { height: songArt }} onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
+      {/* The art is the whole width and square, on the album and on a song
+          alike; under it, on the ground, the album's name and play, or the
+          song's player (Miyel, 2026-11-29: "try the player under the art
+          instead"). */}
+      <div className="ft-w-hero" ref={hero} style={album && heroW ? { height: heroW + WIDGET_NAME_ROOM } : undefined}>
+        <div className="ft-story-art ft-w-art" style={heroW ? { height: heroW } : undefined} onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
           {cover}
         </div>
         {/* Close: a tap on the art goes through the songs, so the way out
@@ -425,7 +422,9 @@ function OpenPost({ cover, opens, keeper, onFold }) {
           </div>
         ) : (
           <div className="ft-w-side ft-w-side--song">
-            <h3 className="ft-story-title">{song.name}</h3>
+            {/* One line; a long name runs as a marquee (Miyel: "long song
+                titles should marquee not just stack"). */}
+            <h3 className="ft-story-title"><MarqueeTitle text={song.name} /></h3>
             <p className="ft-w-by">{[entry?.artist || opens.artist, entry?.album || opens.album].filter(Boolean).join(' – ')}</p>
             {/* Where the song is, for every song alike, so one with no words
                 still has its moment (Miyel). */}

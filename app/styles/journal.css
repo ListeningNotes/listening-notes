@@ -939,46 +939,37 @@
   transition: height 0.5s cubic-bezier(0.65, 0, 0.25, 1);
 }
 .ft-widget--album .ft-w-hero { aspect-ratio: 1; }
-.ft-widget--album .ft-w-art { aspect-ratio: 1; height: auto; }
-/* On a song the art keeps to the left and its fade ends where the player
-   starts, so nothing of the player sits on the art (Miyel, 2026-11-29). */
+/* The art is whole on the album and on a song alike, square, only its foot
+   fading into the ground (Miyel, 2026-11-29: "less fade out loss of album
+   art"; "try the player under the art instead"). */
 .ft-w-art {
-  position: absolute; left: 0; top: 0; width: 46%; height: 100%;
-  transition: width 0.5s cubic-bezier(0.65, 0, 0.25, 1), height 0.5s cubic-bezier(0.65, 0, 0.25, 1);
-  -webkit-mask-image: linear-gradient(90deg, #000 55%, transparent);
-  mask-image: linear-gradient(90deg, #000 55%, transparent);
-}
-.ft-widget--album .ft-w-art {
-  width: 100%;
-  /* Most of the art kept, only its foot fading (Miyel, 2026-11-29: "less
-     fade out loss of album art on the main page"). */
+  position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1;
   -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
 }
+/* On a song the player follows the art in the flow, as tall as it needs. */
+.ft-widget--song .ft-w-art { position: relative; }
 .ft-w-art .ft { aspect-ratio: auto; height: 100%; }
 .ft-open .ft-w-art .ft-face { border-radius: 0; box-shadow: none; }
 .ft-w-art .ft-art { object-position: center top; }
-@media (prefers-reduced-motion: reduce) { .ft-w-hero, .ft-w-art { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ft-w-hero { transition: none; } }
 .ft-w-side { position: absolute; z-index: 1; display: flex; }
 .ft-w-side--album { left: 0; right: 0; bottom: 0; align-items: center; gap: 10px; padding: 0 10px 8px 16px; }
 .ft-w-name { flex: 1; min-width: 0; }
 .ft-w-side--song {
-  right: 0; top: 0; bottom: 0; width: 54%;
-  flex-direction: column; justify-content: center; gap: 7px;
-  padding: 8px 10px 4px 8px; text-align: center;
+  position: relative; flex-direction: column; gap: 6px;
+  margin-top: -8px; padding: 0 16px 2px; text-align: center;
 }
-/* The player sits up beside the square art; the song's name keeps clear of
-   the ✕ in the corner on both sides, so it stays centred. */
-.ft-widget--song .ft-w-side--song .ft-story-title { padding: 0 34px; }
-.ft-widget--song .ft-w-side--song { gap: 4px; }
-.ft-widget--song .ft-w-key { padding: 4px; }
 .ft-widget--song .ft-w-by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ft-widget .ft-story-title { flex: none; color: var(--w-deep); font-size: 22px; }
 .ft-widget--album .ft-story-title { font-size: 25px; }
-.ft-widget--song .ft-story-title { font-size: 18px; line-height: 1.15; text-wrap: balance; text-align: center; }
+/* A long song name runs as a marquee on one line rather than stacking
+   (Miyel, 2026-11-29). */
+.ft-widget--song .ft-story-title { font-size: 21px; line-height: 1.2; text-align: center; min-width: 0; }
+.ft-widget--song .ft-w-keys { justify-content: center; gap: 34px; }
 .ft-w-by { margin: 3px 0 0; font-weight: 700; font-size: 13px; opacity: 0.85; }
 .ft-w-run { display: flex; flex-direction: column; gap: 5px; }
-.ft-widget .ft-story-play-run { background: color-mix(in srgb, var(--w-deep) 22%, transparent); height: 4px; }
+.ft-widget .ft-story-play-run { flex: none; background: color-mix(in srgb, var(--w-deep) 22%, transparent); height: 4px; }
 .ft-widget .ft-story-play-run i { background: var(--w-deep); }
 .ft-w-times {
   display: flex; justify-content: space-between;
