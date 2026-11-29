@@ -50,7 +50,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Heart } from '@phosphor-icons/react';
+import { Heart, VinylRecord } from '@phosphor-icons/react';
 import { handOff } from '../../library/handoff';
 import { entryTracks, splitNotes } from '../../library/entry_formatter';
 import { readArtColor } from '../../library/music_data_api';
@@ -268,7 +268,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
   const line = useRef(null);
   const which = x => {
     const r = line.current.getBoundingClientRect();
-    return Math.max(-1, Math.min(last, Math.floor(((x - r.left) / r.width) * (tracks.length + 1)) - 1));
+    return Math.max(0, Math.min(last, Math.floor(((x - r.left) / r.width) * tracks.length)));
   };
   const scrubDown = e => {
     e.preventDefault();
@@ -329,8 +329,19 @@ function OpenPost({ cover, opens, keeper, onFold }) {
         {cover}
       </div>
       {tracks.length > 0 && (
-        <div className="ft-story-line" ref={line} onPointerDown={scrubDown} onPointerMove={scrubMove} role="group" aria-label="The album and its songs">
-          <span className={'ft-tl ft-tl--album' + (at > -1 ? ' ft-tl--done' : ' ft-tl--now')}><b style={{ height: '30%' }}><em style={at === -1 ? { transform: 'scaleY(1)' } : undefined} /></b></span>
+        <div className="ft-story-line">
+          {/* The album itself, not a bar: a record at the start of the
+              horizon, filled while the album is showing (Miyel: "it can't
+              be a notch in the horizon"). */}
+          <button
+            type="button"
+            className={'ft-tl-start' + (at === -1 ? ' ft-tl-start--on' : '')}
+            onClick={() => setAt(-1)}
+            aria-label="The album"
+          >
+            <VinylRecord size={18} weight={at === -1 ? 'fill' : 'regular'} aria-hidden="true" />
+          </button>
+          <div className="ft-tl-bars" ref={line} onPointerDown={scrubDown} onPointerMove={scrubMove} role="group" aria-label="The songs">
           {tracks.map((t, i) => (
             <span key={i} className={'ft-tl' + (i < at ? ' ft-tl--done' : i === at ? ' ft-tl--now' : '')} aria-label={`${i + 1}. ${t.name}`}>
               {t.favorite && <i className="ft-tl-heart" style={{ bottom: `calc(${height(t.stars)}% + 3px)` }} aria-hidden="true"><Heart size={8} weight="fill" /></i>}
@@ -341,6 +352,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
               {(t.note || '').trim() && <i className="ft-tl-dot" aria-hidden="true" />}
             </span>
           ))}
+          </div>
         </div>
       )}
       <div className="ft-story-under" ref={under}>
