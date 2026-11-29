@@ -258,7 +258,7 @@ export function ListenTile({ held, live = false }) {
     const done = setTimeout(settle, GROW_MS + 40);
     return () => { cancelAnimationFrame(frame); clearTimeout(done); settle(); };
   }, [mini]);
-  if (!held && mini) return <MiniSession boxRef={self} onClose={() => change(false)} />;
+  if (mini) return <MiniSession boxRef={el => { self.current = el; }} held={held} onClose={() => change(false)} />;
   if (!held) {
     return (
       <button type="button" ref={self} className="lt" onClick={() => change(true)} aria-label="Start a listen">
@@ -267,7 +267,7 @@ export function ListenTile({ held, live = false }) {
       </button>
     );
   }
-  return <HeldScreen held={held} live={live} />;
+  return <HeldScreen held={held} live={live} boxRef={self} onOpen={() => change(true)} />;
 }
 
 // ── A listen in hand, as a screen, 2026-11-28 ─────────────────────────────
@@ -303,7 +303,7 @@ async function endHeld(held) {
   return true;
 }
 
-function HeldScreen({ held, live }) {
+function HeldScreen({ held, live, boxRef, onOpen }) {
   const [asking, setAsking] = useState(false);
   const [ending, setEnding] = useState(false);
   const [trouble, setTrouble] = useState(false);
@@ -326,8 +326,10 @@ function HeldScreen({ held, live }) {
   // One big square of the album, the width of the wall, and a fade at its
   // foot with the track playing (Miyel, 2026-11-28).
   return (
-    <div className="lt lt--held lt--screen">
-      <Link href="/session" className="lt-screen-in" data-grows="/session" aria-label={`Back to ${held.album}`}>
+    <div className="lt lt--held lt--screen" ref={boxRef}>
+      {/* Pressed, the listen opens again in the square, on its cover
+          (MiniSession.js, 2026-11-29); it went to the listen page until then. */}
+      <button type="button" className="lt-screen-in" onClick={onOpen} aria-label={`Back to ${held.album}`}>
         {held.artUrl ? <img className="lt-screen-art" src={held.artUrl} alt="" aria-hidden="true" /> : <span className="lt-screen-art" />}
         <span className="lt-screen-said">
           <span className="lt-screen-state">
@@ -339,7 +341,7 @@ function HeldScreen({ held, live }) {
             : <span className="lt-screen-album">{held.album}</span>}
           <span className="lt-screen-artist">{held.lit?.title ? [held.album, held.artist].filter(Boolean).join(' · ') : held.artist}</span>
         </span>
-      </Link>
+      </button>
       <button type="button" className={'lt-screen-end' + (asking ? ' lt-screen-end--asking' : '')} onClick={end} disabled={ending}>
         <Eject size={20} weight="regular" aria-hidden="true" />
         {ending ? 'Ending' : trouble ? 'Try again' : asking ? 'End?' : 'End'}

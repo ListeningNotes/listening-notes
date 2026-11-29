@@ -791,6 +791,10 @@ export function useListeningSession({ step }) {
     // Lowering: the sheet is going but the listen is not, so leaving the
     // screen this time leaves the needle where it is.
     putDown: () => { downRef.current = true; },
+    // And picked up again: the listen is ending here after all, so leaving
+    // the screen lifts the needle as it always did (the Mini session's End,
+    // components/main_components/MiniSession.js).
+    pickUp: () => { downRef.current = false; },
     doFormat,
     doSave,
   };
