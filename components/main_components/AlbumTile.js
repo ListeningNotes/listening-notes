@@ -416,7 +416,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
           <div className="ft-w-side ft-w-side--album">
             <div className="ft-w-name">
               <h3 className="ft-story-title">{entry?.album || opens.album}</h3>
-              <p className="ft-w-by">{[entry?.artist || opens.artist, entry?.year || opens.year].filter(Boolean).join(' · ')}</p>
+              <p className="ft-w-by">{[entry?.artist || opens.artist, entry?.year || opens.year, tracks.length ? `${tracks.length} songs` : ''].filter(Boolean).join(' · ')}</p>
             </div>
             {/* Play alone on the album (Miyel: "the play button just be
                 there with no arrow, then it changes to the player and shows
@@ -476,19 +476,25 @@ function OpenPost({ cover, opens, keeper, onFold }) {
             </div>
           </div>
         )}
-        <div className="ft-w-meta">
-          <span className="ft-w-where">{album ? (tracks.length ? `${tracks.length} songs` : '') : `${at + 1} of ${tracks.length}`}</span>
-          <span className="ft-story-marks">
-            {album
-              ? <><Marks entry={opens} size={17} />{Number(opens.rating_value) > 0 && <StarRating rating={Number(opens.rating_value)} size={17} />}</>
-              /* No stars on a song: its bar on the horizon already stands
-                 as tall as they would, and a number of stars under every
-                 song makes being honest about one feel harsher (Miyel,
-                 2026-11-29: "people would feel less bad being honest"). */
-              : <>{song.favorite && <Heart size={17} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}</>}
-          </span>
-          {album && !slot && tools}
-        </div>
+        {album ? (
+          /* The album's stars and marks, centre stage (Miyel, 2026-11-29:
+             "so small and minuscule when that's really a big part of the
+             app"): a row of their own, as large as the name's line. */
+          <div className="ft-w-meta ft-w-meta--album">
+            {Number(opens.rating_value) > 0 ? <StarRating rating={Number(opens.rating_value)} size={26} /> : <span />}
+            <span className="ft-w-marks"><Marks entry={opens} size={26} /></span>
+            {!slot && tools}
+          </div>
+        ) : (
+          <div className="ft-w-meta">
+            <span className="ft-w-where">{`${at + 1} of ${tracks.length}`}</span>
+            {/* No stars on a song: its bar on the horizon already stands
+                as tall as they would, and a number of stars under every
+                song makes being honest about one feel harsher (Miyel,
+                2026-11-29: "people would feel less bad being honest"). */}
+            {song.favorite && <Heart size={17} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}
+          </div>
+        )}
         {/* In the same card (Miyel, 2026-11-29: apart was tried, then "put
             the note back in the same card too"). */}
         {words && <p className="ft-story-say">{words}</p>}

@@ -993,6 +993,8 @@
 .ft-widget .ft-tl em, .ft-widget .ft-tl-dot { background: var(--w-deep); }
 .ft-widget .ft-tl-start--on { box-shadow: 0 0 0 1.5px var(--w-deep); }
 .ft-w-meta { display: flex; align-items: center; gap: 10px; }
+.ft-w-meta--album { justify-content: space-between; gap: 14px; padding: 10px 0 4px; }
+.ft-w-marks, .ft-w-marks .ln-mini-flags { display: inline-flex; align-items: center; gap: 12px; }
 .ft-w-where {
   flex: 1; font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.08em;
   text-transform: uppercase; opacity: 0.7;
