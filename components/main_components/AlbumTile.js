@@ -190,10 +190,11 @@ export default function AlbumTile({ album, going = false, density = null, open =
 // a tap on the art goes to the next song, a tap on its left edge back; a
 // hold pauses. Each song plays as it arrives unless the header's sound is
 // off (the switch beside the moon, useQuiet), and when its preview ends the
-// story moves on by itself. Under the art the horizon is the timeline: a bar
-// for the album and one a song, as tall as its stars, a heart over the loved
-// ones; the songs passed in ink, the one playing filling, the rest pale; a
-// drag along it jumps. Under that, only the moment: the song's name and
+// story moves on by itself. Under the art the horizon is the map: a tiny
+// cover for the album and a bar a song, as tall as its stars, a heart over
+// the loved ones, a dot under the written-about; the song you are on lit,
+// the rest pale; a drag along it jumps. The song's own playing line shows
+// how far in it is. Under that, only the moment: the song's name and
 // marks, then her words in a bubble, or nothing. The box takes the cover's
 // colour, as home's wash does. No face by her own words: hers is in the
 // header. It folds when it is scrolled away or another cover is opened.
@@ -321,7 +322,6 @@ function OpenPost({ cover, opens, keeper, onFold }) {
   }, [at, entry]);
 
   const words = song ? (song.note || '').trim() : (entry ? splitNotes(entry.notes).albumNotes : '');
-  const fill = key && now.key === key && now.duration > 0 ? Math.min(1, now.at / now.duration) : 1;
   const height = s => Math.max(14, ((Number(s) || 0) / 5) * 100);
 
   return (
@@ -355,10 +355,14 @@ function OpenPost({ cover, opens, keeper, onFold }) {
           </button>
           <div className="ft-tl-bars" ref={line} onPointerDown={scrubDown} onPointerMove={scrubMove} role="group" aria-label="The songs">
           {tracks.map((t, i) => (
-            <span key={i} className={'ft-tl' + (i < at ? ' ft-tl--done' : i === at ? ' ft-tl--now' : '')} aria-label={`${i + 1}. ${t.name}`}>
+            <span key={i} className={'ft-tl' + (i === at ? ' ft-tl--now' : '')} aria-label={`${i + 1}. ${t.name}`}>
               {t.favorite && <i className="ft-tl-heart" style={{ bottom: `calc(${height(t.stars)}% + 3px)` }} aria-hidden="true"><Heart size={8} weight="fill" /></i>}
               <b style={{ height: `${height(t.stars)}%` }}>
-                <em style={i === at ? { transform: `scaleY(${fill})` } : undefined} />
+                {/* Only the song you are on is lit; the songs before it do not
+                    fill (Miyel: jumping and seeing the ones before fill "is
+                    disorienting") — the playing line under it carries the
+                    run. */}
+                <em />
               </b>
               {/* A song she wrote about, a dot under its bar (Miyel). */}
               {(t.note || '').trim() && <i className="ft-tl-dot" aria-hidden="true" />}

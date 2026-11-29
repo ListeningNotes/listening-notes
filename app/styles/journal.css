@@ -860,8 +860,8 @@
   display: block; width: 100%; position: relative; overflow: hidden; border-radius: 2px;
   background: color-mix(in srgb, var(--ink) 16%, transparent);
 }
-.ft-tl em { position: absolute; inset: 0; background: var(--ink); transform-origin: bottom; transform: scaleY(0); transition: transform 0.25s linear; }
-.ft-tl--done em { transform: scaleY(1); }
+.ft-tl em { position: absolute; inset: 0; background: var(--ink); transform-origin: bottom; transform: scaleY(0); }
+.ft-tl--now em { transform: scaleY(1); }
 .ft-tl-heart { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; color: var(--fav, #f0484f); line-height: 0; }
 .ft-tl-dot { position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); }
 .ft-story-under { padding: 12px 8px 0; -webkit-user-select: text; user-select: text; }
