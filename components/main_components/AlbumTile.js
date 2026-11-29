@@ -199,7 +199,6 @@ export default function AlbumTile({ album, going = false, density = null, open =
 // marks, then her words in a bubble, or nothing. The box takes the cover's
 // colour, as home's wash does. No face by her own words: hers is in the
 // header. It folds when it is scrolled away or another cover is opened.
-const STORY_BACK = 0.3;
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
@@ -267,9 +266,11 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     e.preventDefault();
     e.stopPropagation();
     if (hold.current.held) { hold.current.held = false; return; }
-    const r = e.currentTarget.getBoundingClientRect();
-    if (e.clientX - r.left < r.width * STORY_BACK) setAt(a => Math.max(-1, a - 1));
-    else setAt(a => Math.min(a + 1, last));
+    // On a song the art is the way back to the album, wherever it is
+    // tapped (Miyel, 2026-11-29: "make clicking the album art take you
+    // back to the overview"); the keys beside it go through the songs.
+    if (at > -1) { setAt(-1); return; }
+    setAt(a => Math.min(a + 1, last));
   };
 
   // The horizon under the art: a drag along it jumps.
