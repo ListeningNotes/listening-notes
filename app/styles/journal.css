@@ -825,7 +825,9 @@
 .ft-unfold .ln-entry--inline { background: none; }
 .ft-unfold .ln-entry--inline .ln-card-cover { display: none; }
 .ft-unfold .ln-entry--inline { min-height: 0 !important; }
-.ft-unfold .ln-card { margin: 0; }
+/* No card round it (Miyel: "I don't want it to be a pill, on the wall is
+   fine"): the post's pieces stand straight on the wall under the cover. */
+.ft-unfold .ln-card { margin: 0; padding: 4px 2px 0; background: none; box-shadow: none; border-radius: 0; }
 .ft-unfold .ln-card-album { grid-template-columns: minmax(0, 1fr); }
 .ft-unfold-doors { display: flex; justify-content: center; gap: 40px; margin: 18px 0 6px; }
 .ft-unfold-door {

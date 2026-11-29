@@ -10,7 +10,7 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowSquareOut, DotsThree, Envelope, Fingerprint, Heart, Pause, Play, SketchLogo, VinylRecord } from '@phosphor-icons/react';
+import { ArrowSquareOut, Envelope, Fingerprint, Heart, Pause, Play, SketchLogo, VinylRecord } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { fonts } from '../../../library/sitewide_visuals';
 import { sizedAlbumArt, fetchAlbumArtUrl } from '../../../library/music_data_api';
@@ -64,6 +64,8 @@ import { LineChooser, PinThisLine, usePinning } from '../../../components/main_c
 // numbers (EntryPlate.js), through hooks/usePress.js. Choices are kept for
 // the session, per browser.
 const PRINT_STORE = 'ln-printing';
+// A tool pressed on a post open on the wall, for the whole post to start.
+const POST_ACTION = 'ln_post_action';
 // Whichever look, a record's print is Animated, a video, or Still, the picture.
 // `unlock` is what Animated is stored as, from when it had that name.
 const EFFECTS = ['unlock', 'still'];
@@ -463,11 +465,41 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     router.push('/session');
   };
 
+  // ── The tools, on the wall, 2026-11-28 ──────────────────────────────────
+  // Open on the wall (inline) the ··· is the post's own. What it can do
+  // there it does — another listen, delete; what needs the whole post (a
+  // correction, the printer, a credit, a send, the month's prompt) opens it
+  // and starts that there, the press handed over in this tab's storage.
+  const fullPost = useRef(null);
+  const goFull = action => {
+    try { sessionStorage.setItem(POST_ACTION, JSON.stringify({ slug: entry.slug, action })); } catch { /* it still opens */ }
+    fullPost.current?.click();
+  };
+  useEffect(() => {
+    if (inline || preview) return undefined;
+    let asked = null;
+    try { asked = JSON.parse(sessionStorage.getItem(POST_ACTION) || 'null'); } catch { /* nothing asked */ }
+    if (!asked || asked.slug !== entry.slug) return undefined;
+    // Spent only once it has been done, so a mount that is undone before
+    // the beat is up leaves it for the one that stays.
+    const go = setTimeout(() => {
+      try { sessionStorage.removeItem(POST_ACTION); } catch { /* done anyway */ }
+      if (asked.action === 'edit') edit.begin();
+      else if (asked.action === 'print') setPrinting(true);
+      else if (asked.action === 'sender') setSendering(window.matchMedia('(max-width: 768px)').matches ? 'phone' : 'desk');
+      else if (asked.action === 'send') setSending(true);
+      else if (asked.action === 'submit') setSubmitting(true);
+    }, 450);
+    return () => clearTimeout(go);
+  // Once, as the post opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const keeperTools = authed && !edit.editing && !printing && (
     <KeeperTools
-      onEdit={edit.begin}
+      onEdit={inline ? () => goFull('edit') : edit.begin}
       slug={entry.slug}
-      onPrint={() => setPrinting(true)}
+      onPrint={inline ? () => goFull('print') : () => setPrinting(true)}
       /* Sent by unfolds where its answer prints, in the slot under the chips,
          rather than turning the whole page into a form for one field. */
       // Which of the two slots is on screen, decided once, at the press. The
@@ -477,14 +509,14 @@ export default function FullPostPage({ entry, references = [], authed = false, l
       // shared bar, the hidden copy's landed on top, and it saved nobody over
       // the name you had just picked. Miyel, 2026-09-22, crediting a record to
       // a tester: "when I click and click save it just doesn't stick."
-      onSender={() => setSendering(window.matchMedia('(max-width: 768px)').matches ? 'phone' : 'desk')}
+      onSender={inline ? () => goFull('sender') : () => setSendering(window.matchMedia('(max-width: 768px)').matches ? 'phone' : 'desk')}
       /* And Send opens the same sheet a row in the address book opens, with
          this record already in it — the two ways in differ only in which
          half is answered before the sheet arrives. */
-      onSend={() => setSending(true)}
+      onSend={inline ? () => goFull('send') : () => setSending(true)}
       /* And this record for the month's prompt, while one is open and
          nothing has been sent for it. */
-      onSubmit={maySend(prompt, entry.slug) ? () => setSubmitting(true) : null}
+      onSubmit={maySend(prompt, entry.slug) ? (inline ? () => goFull('submit') : () => setSubmitting(true)) : null}
       /* And another listen of the same record, which is a new entry and never
          an edit of this one. */
       onRelisten={revisit}
@@ -1604,16 +1636,10 @@ export default function FullPostPage({ entry, references = [], authed = false, l
               {/* The ···, on the card rather than a row of its own over it
                   (Miyel, 2026-11-18). Over the journal only: a page opened
                   cold keeps its own row, and the tools in it. */}
-              {headerSlot && keeperTools && <div className="ln-card-tools">{keeperTools}</div>}
-              {/* Open on the wall, the ··· is the way to the whole post, where
-                  its tools are (AlbumTile, Unfolded). */}
-              {inline && authed && !headerSlot && (
-                <div className="ln-card-tools">
-                  <Link href={`/entries/${entry.slug}`} className="ln-card-more" aria-label="The whole post, with its tools">
-                    <DotsThree size={22} weight="bold" aria-hidden="true" />
-                  </Link>
-                </div>
-              )}
+              {(headerSlot || inline) && keeperTools && <div className="ln-card-tools">{keeperTools}</div>}
+              {/* The way to the whole post for a tool that needs it (goFull):
+                  a link the router makes, so it opens over the wall. */}
+              {inline && <Link ref={fullPost} href={`/entries/${entry.slug}`} hidden tabIndex={-1} aria-hidden="true" />}
               <h1 className="ln-card-title">{entry.album}</h1>
               <div className="ln-card-byline">{entry.artist}{entry.year ? ' · ' + entry.year : ''}</div>
               {displayRating > 0 && (
