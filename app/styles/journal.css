@@ -939,19 +939,18 @@
   transition: height 0.5s cubic-bezier(0.65, 0, 0.25, 1);
 }
 .ft-widget--album .ft-w-hero { aspect-ratio: 1; }
-/* The art is whole on the album and on a song alike, square, only its foot
-   fading into the ground (Miyel, 2026-11-29: "less fade out loss of album
-   art"; "try the player under the art instead"). */
+/* The art framed in the card, 2026-11-29 (Miyel's pick of five edges:
+   "Framed art"): a rounded square with the ground showing round it and a
+   soft shadow under it, nothing faded or cut. 12px is WIDGET_FRAME in
+   AlbumTile.js. */
 .ft-w-art {
-  position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1;
-  /* Only the last sliver fades (Miyel, 2026-11-29: "lets just have less
-     fade off the album"; the cover's own foot colour was tried the same day
-     and she preferred the soft tint). */
-  -webkit-mask-image: linear-gradient(180deg, #000 95%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 95%, transparent 100%);
+  position: absolute; left: 12px; top: 12px; width: calc(100% - 24px); aspect-ratio: 1;
+  border-radius: 14px; overflow: hidden;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
 }
 /* On a song the player follows the art in the flow, as tall as it needs. */
-.ft-widget--song .ft-w-art { position: relative; }
+.ft-widget--song .ft-w-art { position: relative; left: auto; top: auto; margin: 12px 12px 0; }
+.ft-widget .ft-story-close { top: 22px; right: 22px; }
 .ft-w-art .ft { aspect-ratio: auto; height: 100%; }
 .ft-open .ft-w-art .ft-face { border-radius: 0; box-shadow: none; }
 .ft-w-art .ft-art { object-position: center top; }
@@ -961,7 +960,7 @@
 .ft-w-name { flex: 1; min-width: 0; }
 .ft-w-side--song {
   position: relative; flex-direction: column; gap: 6px;
-  margin-top: -8px; padding: 0 16px 2px; text-align: center;
+  margin-top: 14px; padding: 0 16px 2px; text-align: center;
 }
 .ft-widget--song .ft-w-by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ft-widget .ft-story-title { flex: none; color: var(--w-deep); font-size: 22px; }
