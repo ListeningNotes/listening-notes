@@ -20,7 +20,7 @@ import SiteNav from '../../../components/main_components/SiteNav';
 import { createPortal } from 'react-dom';
 import { useLayerHeaderSlot, useFolder, useReturnToSheet } from '../../../components/main_components/LayerEntry';
 import FolderFooter from '../../../components/main_components/FolderFooter';
-import KeeperTools from '../../../components/main_components/KeeperTools';
+import KeeperTools, { KeeperRow } from '../../../components/main_components/KeeperTools';
 import EditingBar from '../../../components/main_components/EditingBar';
 import { entryPlate } from '../../../components/main_components/EntryPlate';
 import { GROUNDS, lookOf } from '../../../components/main_components/looks';
@@ -142,7 +142,7 @@ const COVER_LABELS = { toCode: 'Show the code for this entry', toPicture: 'Show 
 // `folder` is the record's entries, oldest first, when it has more than one
 // (2026-09-25): the entry is then a page of a folder, with its tabs at the
 // foot of the screen and the rest a swipe away (useFolder, FolderFooter).
-export default function FullPostPage({ entry, references = [], authed = false, layered = false, preview = false, folder = null, inline = false, toolsOnly = false }) {
+export default function FullPostPage({ entry, references = [], authed = false, layered = false, preview = false, folder = null, inline = false, toolsOnly = false, row = false }) {
   const router = useRouter();
   const turnTo = useFolder(preview ? null : folder, entry.slug);
   const inFolder = !preview && folder?.length > 1;
@@ -495,8 +495,11 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // In the top row (row: AlbumTile's OpenPost, 2026-11-28) the same presses
+  // are doors along the row rather than a ··· drawer (KeeperRow).
+  const Tools = row ? KeeperRow : KeeperTools;
   const keeperTools = authed && !edit.editing && !printing && (
-    <KeeperTools
+    <Tools
       onEdit={inline ? () => goFull('edit') : edit.begin}
       slug={entry.slug}
       onPrint={inline ? () => goFull('print') : () => setPrinting(true)}
@@ -1729,6 +1732,12 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // Only the ··· and its tools, for a post told as a story on the wall
   // (AlbumTile, OpenPost), which draws everything else itself.
   if (inline && toolsOnly) {
+    if (row) return keeperTools ? (
+      <>
+        {keeperTools}
+        <Link ref={fullPost} href={`/entries/${entry.slug}`} hidden tabIndex={-1} aria-hidden="true" />
+      </>
+    ) : null;
     return keeperTools ? (
       <span className="ln-entry ln-entry--tools">
         <span className="ln-card-tools">{keeperTools}</span>

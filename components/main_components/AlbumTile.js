@@ -48,6 +48,7 @@
 
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { CaretLeft, CaretRight, Heart, X } from '@phosphor-icons/react';
@@ -321,6 +322,19 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     return () => { clearTimeout(done); free(); };
   }, [at, entry]);
 
+  // The tools, in the top row while the post is open (Miyel's pick,
+  // 2026-11-28: Home · Friends · Community step aside for Edit · Share ·
+  // Send · More; Header.js holds the slot, nav.css the stepping aside).
+  // Where there is no row to stand in, they stay by the artist line.
+  // A post only opens on a press, in the browser, so the row is there to
+  // be found as it mounts.
+  const [slot] = useState(() => (typeof document === 'undefined' ? null : document.getElementById('hdr-post-tools')));
+  const tools = keeper && entry
+    ? (slot
+      ? createPortal(<Post entry={entry} authed inline toolsOnly row />, slot)
+      : <span className="ft-story-tools"><Post entry={entry} authed inline toolsOnly /></span>)
+    : null;
+
   const words = song ? (song.note || '').trim() : (entry ? splitNotes(entry.notes).albumNotes : '');
   const height = s => Math.max(14, ((Number(s) || 0) / 5) * 100);
 
@@ -371,6 +385,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
           </div>
         </div>
       )}
+      {slot && tools}
       <div className="ft-story-under" ref={under}>
         <div className="ft-story-head">
           <h3 className="ft-story-title">{song ? song.name : (entry?.album || opens.album)}</h3>
@@ -383,7 +398,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
         {!song && (
           <div className="ft-story-byrow">
             <p className="ft-story-by">{[entry?.artist || opens.artist, entry?.year || opens.year].filter(Boolean).join(' · ')}</p>
-            {keeper && entry && <span className="ft-story-tools"><Post entry={entry} authed inline toolsOnly /></span>}
+            {!slot && tools}
           </div>
         )}
         {/* Where the song is, for every song alike, so one with no words

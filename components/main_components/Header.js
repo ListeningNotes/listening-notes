@@ -124,6 +124,10 @@ export default function Header({
           ))}
         </nav>
       ) : null}
+      {/* While a post is open on the wall, its tools stand here and the
+          three stops step aside (Miyel's pick, 2026-11-28): AlbumTile's
+          OpenPost draws them into this slot (KeeperRow). */}
+      {stops.length > 0 && <div className="hdr-post-tools" id="hdr-post-tools" />}
     </div>
   );
 }

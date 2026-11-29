@@ -434,3 +434,67 @@ export default function KeeperTools({
     </div>
   );
 }
+
+// ── The tools in the top row, for a post open on the wall, 2026-11-28 ─────
+// Miyel's pick of three places (prototype "Art Steps Back"): while a post is
+// open on the phone's wall, Home · Friends · Community step aside and the
+// top row carries what can be done to the post — Edit · Share · Send · More,
+// each a glyph over its word, the visitor's doors' shape (Header.js). More
+// turns the row to the rest — Credit · Relisten · Delete — and an ✕ turns it
+// back; the swap is instant (no fades). Delete still takes two presses, the
+// first saying "Delete?", and a press anywhere else takes the question back.
+// Drawn by AlbumTile's OpenPost into the row's slot (#hdr-post-tools).
+export function KeeperRow({ onEdit, onPrint = null, onSender = null, onSend = null, onRelisten = null, onDelete = null }) {
+  const words = WORDS.entry;
+  const [more, setMore] = useState(false);
+  const [sure, setSure] = useState(false);
+  // The second set is wider and would reach the LN. mark on a small phone,
+  // so while it is out the row is the menu and the mark steps out — what
+  // the ··· drawer does to its row (data-tooling, above).
+  const mine = useRef(null);
+  useEffect(() => {
+    const row = mine.current && mine.current.closest('.hdr');
+    if (!row) return undefined;
+    row.toggleAttribute('data-tooling', more);
+    return () => row.removeAttribute('data-tooling');
+  }, [more]);
+  useEffect(() => {
+    if (!sure) return undefined;
+    const away = event => {
+      if (event.target?.closest?.('.hdr-stop--end')) return;
+      setSure(false);
+    };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [sure]);
+  const door = (key, [word, whole], Glyph, onPress, extra = '', weight = 'regular') => (
+    <button key={key} type="button" className={'hdr-stop' + extra} onClick={onPress} aria-label={whole} title={whole}>
+      <span className="hdr-glyph"><Glyph size={19} weight={weight} aria-hidden="true" /></span>
+      <span className="hdr-word">{word}</span>
+    </button>
+  );
+  const first = [
+    onEdit && door('edit', words.edit, Pencil, onEdit),
+    onPrint && door('print', words.print, Export, onPrint),
+    onSend && door('send', words.send, EnvelopeSimple, onSend),
+    door('more', ['More', 'More you can do with this entry'], DotsThree, () => setMore(true), '', 'bold'),
+  ];
+  const rest = [
+    onSender && door('sender', words.sender, UserCircle, () => { setMore(false); onSender(); }),
+    onRelisten && door('relisten', words.relisten, FilePlus, onRelisten),
+    onDelete && door(
+      'remove',
+      sure ? ['Delete?', 'Press again to delete this entry for good'] : words.remove,
+      Trash,
+      () => { if (!sure) { setSure(true); return; } setSure(false); onDelete(); },
+      ' hdr-stop--end' + (sure ? ' hdr-stop--sure' : ''),
+      sure ? 'fill' : 'regular',
+    ),
+    door('less', ['Close', 'Back to Edit, Share and Send'], X, () => { setSure(false); setMore(false); }),
+  ];
+  return (
+    <nav ref={mine} className="hdr-stops hdr-stops--doors hdr-stops--post" aria-label="This post">
+      {(more ? rest : first).filter(Boolean)}
+    </nav>
+  );
+}

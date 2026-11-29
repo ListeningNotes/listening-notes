@@ -3876,6 +3876,17 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .ld-doors-ask .ln-say-field { flex: 1; min-width: 0; }
   .hdr-stops--doors .hdr-stop { color: var(--ink); }
   .hdr-stops--doors .hdr-word { display: block; text-decoration: none; color: var(--ink-soft); }
+  /* A post open on the wall: its tools in the row, the three stops stepped
+     aside (Header.js, the slot; KeeperRow). The slot is empty otherwise. */
+  .hdr-post-tools { display: contents; }
+  .ln-post-open:not(.ln-locked) .hdr-stops:not(.hdr-stops--post):not(.hdr-stops--doors) { display: none; }
+  /* And while something is laid over the wall (the whole post, for Edit or
+     Share; ln-locked), the row is the journal's again. */
+  .ln-locked .hdr-stops--post { display: none; }
+  .hdr[data-tooling] .hdr-mark--middle { visibility: hidden; }
+  .hdr-stops--post { gap: 12px; }
+  .hdr-stops--post .hdr-stop--sure,
+  .hdr-stops--post .hdr-stop--sure .hdr-word { color: var(--fav); }
 }
 .ld-doors-ask { display: none; }
 @media (max-width: 768px) { .ld-doors-ask { display: flex; } }
