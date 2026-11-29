@@ -392,7 +392,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
 
   return (
     <div
-      className={'ft-story ft-widget' + (album ? ' ft-widget--album' : ' ft-widget--song') + (hue == null ? ' ft-widget--plain' : '')}
+      className={'ft-story ft-widget ft-widget--apart' + (album ? ' ft-widget--album' : ' ft-widget--song') + (hue == null ? ' ft-widget--plain' : '')}
       ref={box}
       style={hue == null ? undefined : { '--w-hue': hue }}
     >
@@ -446,6 +446,11 @@ function OpenPost({ cover, opens, keeper, onFold }) {
         )}
       </div>
       <div className="ft-w-rest" ref={under}>
+        {/* Tried apart, 2026-11-29 (Miyel: "let me see them separated
+            instead of one continuous screen… keep the color matching"):
+            the horizon and where you are in one card, the words in
+            another, both in the cover's colour. */}
+        <div className="ft-w-card">
         {/* The horizon comes with the player: the album is the art, its
             name and play, and what was said. */}
         {!album && tracks.length > 0 && (
@@ -486,7 +491,8 @@ function OpenPost({ cover, opens, keeper, onFold }) {
           </span>
           {album && !slot && tools}
         </div>
-        {words && <p className="ft-story-say">{words}</p>}
+        </div>
+        {words && <div className="ft-w-card"><p className="ft-story-say">{words}</p></div>}
       </div>
       {slot && tools}
     </div>
