@@ -51,7 +51,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Heart, Pause, Play, SkipBack, SkipForward, X } from '@phosphor-icons/react';
+import { Fingerprint, Heart, Pause, Play, SkipBack, SkipForward, SketchLogo, X } from '@phosphor-icons/react';
 import { handOff } from '../../library/handoff';
 import { entryTracks, splitNotes } from '../../library/entry_formatter';
 import { readArtColor } from '../../library/music_data_api';
@@ -200,11 +200,6 @@ export default function AlbumTile({ album, going = false, density = null, open =
 // marks, then her words in a bubble, or nothing. The box takes the cover's
 // colour, as home's wash does. No face by her own words: hers is in the
 // header. It folds when it is scrolled away or another cover is opened.
-// Room under the album's art for its name and keys, on the widget's ground.
-const WIDGET_NAME_ROOM = 74;
-// The art is framed in the card (Miyel's pick, 2026-11-29: "Framed art"):
-// this much of the ground shows round it; .ft-w-art's inset in journal.css.
-const WIDGET_FRAME = 12;
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
@@ -362,20 +357,13 @@ function OpenPost({ cover, opens, keeper, onFold }) {
   // horizon, where you are with the stars, and what was said.
   const album = !song;
   const sounding = Boolean(key && now.key === key && (now.playing || now.waiting));
-  const hero = useRef(null);
-  const [heroW, setHeroW] = useState(0);
-  useEffect(() => {
-    const el = hero.current;
-    if (!el || typeof ResizeObserver !== 'function') return undefined;
-    const watch = new ResizeObserver(([one]) => setHeroW(Math.round(one.contentRect.width)));
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, []);
   const yes = v => v === true || v === 'true';
+  // Each mark a tag: its emblem in its own colour, then its word (Miyel,
+  // 2026-11-29: "emblem inside pill with text left aligned").
   const markWords = [
-    yes(opens.favorite) && 'Favorite',
-    yes(opens.masterpiece) && 'Masterpiece',
-    yes(opens.formative) && 'Formative',
+    yes(opens.favorite) && { word: 'Favorite', glyph: <Heart size={14} weight="fill" color="var(--fav, #f0484f)" aria-hidden="true" /> },
+    yes(opens.masterpiece) && { word: 'Masterpiece', glyph: <SketchLogo size={14} weight="fill" color="var(--mp, #4a9bf0)" aria-hidden="true" /> },
+    yes(opens.formative) && { word: 'Formative', glyph: <Fingerprint size={14} weight="bold" color="var(--formative, #3fa96b)" aria-hidden="true" /> },
   ].filter(Boolean);
   const goPlay = i => { asked.current = true; setAt(Math.max(-1, Math.min(i, last))); };
   const keyPress = (e, fn) => { e.preventDefault(); e.stopPropagation(); fn(); };
@@ -409,8 +397,11 @@ function OpenPost({ cover, opens, keeper, onFold }) {
           a song alike; under it, on the ground, the album's name and play, or
           the song's player (Miyel, 2026-11-29: "try the player under the art
           instead"; "Framed art"). */}
-      <div className="ft-w-hero" ref={hero} style={album && heroW ? { height: heroW - WIDGET_FRAME + WIDGET_NAME_ROOM } : undefined}>
-        <div className="ft-story-art ft-w-art" style={heroW ? { height: heroW - 2 * WIDGET_FRAME } : undefined} onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
+      {/* Everything under the art follows it in the flow, so a long name
+          takes the lines it needs instead of climbing over the art (Miyel,
+          2026-11-29: "why are some titles overlapping the art"). */}
+      <div className="ft-w-hero">
+        <div className="ft-story-art ft-w-art" onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
           {cover}
         </div>
         {/* Close: a tap on the art goes through the songs, so the way out
@@ -485,7 +476,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
                 mood tags"). Labels, not buttons: nothing to press. */}
             {markWords.length > 0 && (
               <span className="ft-w-tags">
-                {markWords.map(w => <span key={w} className="ft-w-tag">{w}</span>)}
+                {markWords.map(m => <span key={m.word} className="ft-w-tag">{m.glyph}{m.word}</span>)}
               </span>
             )}
             {!slot && tools}

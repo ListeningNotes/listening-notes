@@ -927,29 +927,22 @@
 }
 .ft-widget--plain { --w-ground: color-mix(in srgb, var(--ink) 7%, var(--bg)); --w-deep: var(--ink); }
 [data-theme='dark'] .ft-widget--plain { --w-ground: color-mix(in srgb, var(--ink) 9%, var(--bg)); --w-deep: var(--ink); }
-.ft-w-hero {
-  position: relative; overflow: hidden; width: 100%;
-  transition: height 0.5s cubic-bezier(0.65, 0, 0.25, 1);
-}
-.ft-widget--album .ft-w-hero { aspect-ratio: 1; }
+.ft-w-hero { position: relative; width: 100%; }
 /* The art framed in the card, 2026-11-29 (Miyel's pick of five edges:
    "Framed art"): a rounded square with the ground showing round it and a
    soft shadow under it, nothing faded or cut. 12px is WIDGET_FRAME in
    AlbumTile.js. */
 .ft-w-art {
-  position: absolute; left: 12px; top: 12px; width: calc(100% - 24px); aspect-ratio: 1;
+  position: relative; margin: 12px 12px 0; aspect-ratio: 1;
   border-radius: 14px; overflow: hidden;
   box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
 }
-/* On a song the player follows the art in the flow, as tall as it needs. */
-.ft-widget--song .ft-w-art { position: relative; left: auto; top: auto; margin: 12px 12px 0; }
 .ft-widget .ft-story-close { top: 22px; right: 22px; }
 .ft-w-art .ft { aspect-ratio: auto; height: 100%; }
 .ft-open .ft-w-art .ft-face { border-radius: 0; box-shadow: none; }
 .ft-w-art .ft-art { object-position: center top; }
-@media (prefers-reduced-motion: reduce) { .ft-w-hero { transition: none; } }
-.ft-w-side { position: absolute; z-index: 1; display: flex; }
-.ft-w-side--album { left: 0; right: 0; bottom: 0; align-items: center; gap: 10px; padding: 0 10px 8px 16px; }
+.ft-w-side { position: relative; z-index: 1; display: flex; }
+.ft-w-side--album { align-items: center; gap: 10px; padding: 14px 10px 0 16px; }
 .ft-w-name { flex: 1; min-width: 0; }
 .ft-w-side--song {
   position: relative; flex-direction: column; gap: 6px;
@@ -989,11 +982,12 @@
 .ft-w-meta--album > .ln-stars, .ft-w-meta--album > :first-child { flex-basis: 100%; }
 /* The marks as word tags (Miyel's "mood tags" look): the tag a tap named
    them in, kept. */
-.ft-w-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.ft-w-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .ft-w-tag {
-  padding: 6px 10px 5px; border-radius: 8px; white-space: nowrap;
+  padding: 6px 9px 5px 8px; border-radius: 8px; white-space: nowrap;
   background: var(--w-deep); color: var(--w-ground);
-  font-family: var(--font-label); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase;
+  display: inline-flex; align-items: center; gap: 5px; text-align: left;
 }
 .ft-w-where {
   flex: 1; font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.08em;
