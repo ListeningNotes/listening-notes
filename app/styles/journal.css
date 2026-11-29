@@ -978,11 +978,12 @@
 .ft-widget .ft-tl b { background: color-mix(in srgb, var(--w-deep) 20%, transparent); }
 .ft-widget .ft-tl em, .ft-widget .ft-tl-dot { background: var(--w-deep); }
 .ft-w-meta { display: flex; align-items: center; gap: 10px; }
-.ft-w-meta--album { flex-wrap: wrap; gap: 10px 8px; padding: 10px 0 4px; }
-.ft-w-meta--album > .ln-stars, .ft-w-meta--album > :first-child { flex-basis: 100%; }
+/* Centred, stars over the tags (Miyel, 2026-11-29: "maybe stars and
+   pills can be centered"). */
+.ft-w-meta--album { flex-direction: column; align-items: center; gap: 10px; padding: 14px 0 4px; }
 /* The marks as word tags (Miyel's "mood tags" look): the tag a tap named
    them in, kept. */
-.ft-w-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ft-w-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ft-w-tag {
   padding: 6px 9px 5px 8px; border-radius: 8px; white-space: nowrap;
   background: var(--w-deep); color: var(--w-ground);
