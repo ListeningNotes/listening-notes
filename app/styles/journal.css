@@ -1002,9 +1002,13 @@
 /* Apart, tried 2026-11-29: the widget as separate cards with a gap
    between, each in the cover's colour — the art with its name or player,
    the horizon with where you are, the words. */
-.ft-widget--apart { background: none; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 8px; }
-.ft-widget--apart .ft-w-hero { background: var(--w-ground); border-radius: 22px; }
-.ft-widget--song.ft-widget--apart .ft-w-hero { padding-bottom: 14px; }
+.ft-widget--apart { background: none; border-radius: 0; overflow: visible; display: flex; flex-direction: column; gap: 0; }
+/* The player and the horizon are one card, no gap between (Miyel: "I
+   like how Kate NV looks, I just don't want that gap between player and
+   horizon"); the words stand apart under them. */
+.ft-widget--apart .ft-w-hero { background: var(--w-ground); border-radius: 22px 22px 0 0; }
+.ft-widget--song.ft-widget--apart .ft-w-hero { padding-bottom: 2px; }
+.ft-widget--apart .ft-w-rest > .ft-w-card:first-child { border-radius: 0 0 22px 22px; padding-top: 7px; margin-top: -1px; }
 .ft-widget--apart .ft-w-rest { padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ft-w-card { background: var(--w-ground); border-radius: 22px; padding: 12px 16px 14px; }
 .ft-widget--apart .ft-w-card .ft-story-line { margin-top: 4px; }
