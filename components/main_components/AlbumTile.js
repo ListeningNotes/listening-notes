@@ -55,7 +55,7 @@ import { Fingerprint, Heart, Pause, Play, SkipBack, SkipForward, SketchLogo, X }
 import { handOff } from '../../library/handoff';
 import { entryTracks, splitNotes } from '../../library/entry_formatter';
 import { readArtColor } from '../../library/music_data_api';
-import { useSnippet, useSnippetState, toggleSnippet, useQuiet } from '../../hooks/useSnippet';
+import { useSnippet, useSnippetState, useSnippetNow, toggleSnippet, useQuiet } from '../../hooks/useSnippet';
 import StarRating from './StarRating';
 import MarqueeTitle from './MarqueeTitle';
 import { Marks } from '../../app/directory/Directory';
@@ -229,16 +229,27 @@ function OpenPost({ cover, opens, keeper, onFold }) {
   const play = song ? snippet.playFor(song.num, song.name) : null;
 
   // A song plays as it arrives, once, unless the header says quiet.
-  // A press on the player's keys plays even when the header says quiet.
+  // Which of this post's songs is sounding, if any, whatever is on screen:
+  // going back to the album leaves it playing, and the album's play opens
+  // the player on that song rather than starting over (Miyel, 2026-11-29:
+  // "have it open without the song switching").
+  const deckNow = useSnippetNow();
+  const postKey = deckNow.key && deckNow.key.startsWith(`${opens.slug}:`) ? deckNow.key : null;
+  const postSounding = Boolean(postKey && (deckNow.playing || deckNow.waiting));
+  const soundingAt = postKey ? Number(postKey.slice(opens.slug.length + 1)) : -1;
+  // A press on the player's keys plays even when the header says quiet, and
+  // so does moving to another song while one of this post's is sounding:
+  // the song on screen is always the one you hear (Miyel: "make sure the
+  // song you clicked on is the one playing").
   const started = useRef(null);
   const asked = useRef(false);
   useEffect(() => {
     if (!key || !play || started.current === key) return;
-    if (quiet && !asked.current) return;
+    if (quiet && !asked.current && !postSounding) return;
     asked.current = false;
     started.current = key;
     toggleSnippet(key, play);
-  }, [key, quiet, play]);
+  }, [key, quiet, play, postSounding]);
   // And when it has played out, the story goes on.
   useEffect(() => {
     if (!key || now.key !== key || now.playing || now.waiting) return;
@@ -372,7 +383,10 @@ function OpenPost({ cover, opens, keeper, onFold }) {
       type="button"
       className="ft-w-key ft-w-key--big"
       onClick={e => keyPress(e, () => {
-        if (album) goPlay(0);
+        // On the album: back to the song that is sounding, as it is; else
+        // the one last heard, played; else the first.
+        if (album && postSounding) setAt(soundingAt);
+        else if (album) goPlay(soundingAt >= 0 ? soundingAt : 0);
         else if (play) { started.current = key; toggleSnippet(key, play); }
       })}
       aria-label={sounding ? 'Pause' : 'Play'}
@@ -421,11 +435,18 @@ function OpenPost({ cover, opens, keeper, onFold }) {
             {tracks.length > 0 && <div className="ft-w-keys">{playKey}</div>}
           </div>
         ) : (
-          <div className="ft-w-side ft-w-side--song">
-            {/* One line; a long name runs as a marquee (Miyel: "long song
-                titles should marquee not just stack"). */}
-            <h3 className="ft-story-title"><MarqueeTitle text={song.name} /></h3>
-            <p className="ft-w-by">{[entry?.artist || opens.artist, entry?.album || opens.album].filter(Boolean).join(' – ')}</p>
+          // The song laid out as the album is (Miyel, 2026-11-29: "make the
+          // song view match the album"): its name and line at the left, play
+          // and next at the right; the playing line under them.
+          <div className="ft-w-song">
+            <div className="ft-w-side ft-w-side--album">
+              <div className="ft-w-name">
+                {/* One line; a long name runs as a marquee (Miyel). */}
+                <h3 className="ft-story-title"><MarqueeTitle text={song.name} /></h3>
+                <p className="ft-w-by">{[entry?.artist || opens.artist, entry?.album || opens.album].filter(Boolean).join(' – ')}</p>
+              </div>
+              <div className="ft-w-keys">{playKey}{nextKey}</div>
+            </div>
             {/* Where the song is, for every song alike, so one with no words
                 still has its moment (Miyel). */}
             <div className="ft-w-run">
@@ -434,13 +455,6 @@ function OpenPost({ cover, opens, keeper, onFold }) {
                 <span>{key && now.key === key && now.duration > 0 ? clock(now.at) : (quiet ? 'Sound off' : '0:00')}</span>
                 <span>{now.key === key && now.duration > 0 ? clock(now.duration) : '0:30'}</span>
               </span>
-            </div>
-            <div className="ft-w-keys">
-              <button type="button" className="ft-w-key" onClick={e => keyPress(e, () => goPlay(at - 1))} aria-label={at === 0 ? 'The album' : 'Back a song'}>
-                <SkipBack size={22} weight="fill" aria-hidden="true" />
-              </button>
-              {playKey}
-              {nextKey}
             </div>
           </div>
         )}
@@ -482,13 +496,17 @@ function OpenPost({ cover, opens, keeper, onFold }) {
             {!slot && tools}
           </div>
         ) : (
-          <div className="ft-w-meta">
+          <div className="ft-w-meta ft-w-meta--album ft-w-meta--song">
             <span className="ft-w-where">{`${at + 1} of ${tracks.length}`}</span>
             {/* No stars on a song: its bar on the horizon already stands
-                as tall as they would, and a number of stars under every
-                song makes being honest about one feel harsher (Miyel,
-                2026-11-29: "people would feel less bad being honest"). */}
-            {song.favorite && <Heart size={17} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}
+                as tall as they would, and stars under every song make being
+                honest about one feel harsher (Miyel, 2026-11-29). A loved
+                song wears the album's Favorite tag. */}
+            {song.favorite && (
+              <span className="ft-w-tags">
+                <span className="ft-w-tag"><Heart size={14} weight="fill" color="var(--fav, #f0484f)" aria-hidden="true" />Favorite</span>
+              </span>
+            )}
           </div>
         )}
         {/* In the same card (Miyel, 2026-11-29: apart was tried, then "put

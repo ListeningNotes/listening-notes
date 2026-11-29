@@ -944,17 +944,13 @@
 .ft-w-side { position: relative; z-index: 1; display: flex; }
 .ft-w-side--album { align-items: center; gap: 10px; padding: 14px 10px 0 16px; }
 .ft-w-name { flex: 1; min-width: 0; }
-.ft-w-side--song {
-  position: relative; flex-direction: column; gap: 6px;
-  margin-top: 14px; padding: 0 16px 2px; text-align: center;
-}
 .ft-widget--song .ft-w-by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ft-widget .ft-story-title { flex: none; color: var(--w-deep); font-size: 22px; }
 .ft-widget--album .ft-story-title { font-size: 25px; }
 /* A long song name runs as a marquee on one line rather than stacking
    (Miyel, 2026-11-29). */
-.ft-widget--song .ft-story-title { font-size: 21px; line-height: 1.2; text-align: center; min-width: 0; }
-.ft-widget--song .ft-w-keys { justify-content: center; gap: 34px; }
+.ft-widget--song .ft-story-title { line-height: 1.2; min-width: 0; }
+.ft-w-song .ft-w-run { padding: 12px 16px 0; }
 .ft-w-by { margin: 3px 0 0; font-weight: 700; font-size: 13px; opacity: 0.85; }
 .ft-w-run { display: flex; flex-direction: column; gap: 5px; }
 .ft-widget .ft-story-play-run { flex: none; background: color-mix(in srgb, var(--w-deep) 22%, transparent); height: 4px; }

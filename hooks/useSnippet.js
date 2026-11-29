@@ -301,6 +301,12 @@ export function toggleQuiet() {
 
 function subscribe(fn) { const d = deck(); d.listeners.add(fn); return () => d.listeners.delete(fn); }
 
+// The player as a whole page sees it: whatever is playing, or idle — for a
+// post that needs to know which of its songs is sounding (AlbumTile).
+export function useSnippetNow() {
+  return useSyncExternalStore(subscribe, () => deck().state, () => idle);
+}
+
 // The player as one button sees it: itself, or nothing.
 export function useSnippetState(key) {
   const now = useSyncExternalStore(subscribe, () => deck().state, () => idle);
