@@ -418,7 +418,10 @@ function OpenPost({ cover, opens, keeper, onFold }) {
               <h3 className="ft-story-title">{entry?.album || opens.album}</h3>
               <p className="ft-w-by">{[entry?.artist || opens.artist, entry?.year || opens.year].filter(Boolean).join(' · ')}</p>
             </div>
-            {tracks.length > 0 && <div className="ft-w-keys">{playKey}{nextKey}</div>}
+            {/* Play alone on the album (Miyel: "the play button just be
+                there with no arrow, then it changes to the player and shows
+                the horizon"). */}
+            {tracks.length > 0 && <div className="ft-w-keys">{playKey}</div>}
           </div>
         ) : (
           <div className="ft-w-side ft-w-side--song">
@@ -444,7 +447,9 @@ function OpenPost({ cover, opens, keeper, onFold }) {
         )}
       </div>
       <div className="ft-w-rest" ref={under}>
-        {tracks.length > 0 && (
+        {/* The horizon comes with the player: the album is the art, its
+            name and play, and what was said. */}
+        {!album && tracks.length > 0 && (
           <div className="ft-story-line">
             {/* The album itself, not a bar: a tiny cover at the start of the
                 horizon, outlined while the album is showing (Miyel). */}
