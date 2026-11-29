@@ -819,7 +819,21 @@
    ··· to the whole post — and Fold at its foot. */
 .ft-open { grid-column: 1 / -1; min-width: 0; }
 .ft-open .ft-face { border-radius: calc(var(--tile-r) + 2px); }
-.ft-unfold { padding: 12px 0 8px; color: var(--ink); }
+/* Under the art, a quiet box, in from the sides (Miyel: "not a huge pill but
+   just something subtle… so it's not text and album art edge to edge"). */
+.ft-unfold {
+  margin: 10px 4px 6px; padding: 16px 16px 18px; color: var(--ink);
+  border-radius: 16px; background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+/* The cover's code, from a mark in its corner; a press on the code turns it
+   back (CodeSlot). */
+.ft-open-code {
+  position: absolute; top: 10px; left: 10px; z-index: 2;
+  width: 26px; height: 26px; border-radius: 8px; border: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: rgba(0,0,0,0.38); color: #fff;
+}
+.ft-open-slot { position: absolute !important; inset: 0; z-index: 3; border-radius: calc(var(--tile-r) + 2px); overflow: hidden; }
 /* The post's own card under the cover (FullPostPage, inline): the cover is
    the wall's, grown open above it, so the card's own stands down. */
 .ft-unfold .ln-entry--inline { background: none; }
@@ -829,13 +843,6 @@
    fine"): the post's pieces stand straight on the wall under the cover. */
 .ft-unfold .ln-card { margin: 0; padding: 4px 2px 0; background: none; box-shadow: none; border-radius: 0; }
 .ft-unfold .ln-card-album { grid-template-columns: minmax(0, 1fr); }
-.ft-unfold-doors { display: flex; justify-content: center; gap: 40px; margin: 18px 0 6px; }
-.ft-unfold-door {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  background: none; border: 0; padding: 4px 8px; cursor: pointer; text-decoration: none;
-  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
-  color: var(--ink-soft);
-}
 
 /* ── The tools step aside while you read, 2026-11-28 ───────────────────────
    On a phone the bar slides up behind the top row while the wall is
@@ -872,9 +879,10 @@
   border-radius: 3px 3px 0 0; background: rgba(255,255,255,0.36);
   transition: background 0.2s;
 }
-.ft-bar--on b { background: #fff; }
+.ft-bar--on b { background: rgba(255,255,255,0.72); }
+/* A preview playing fills its bar from the foot, a shade brighter. */
 .ft-bar em {
-  position: absolute; inset: 0; background: var(--fav, #f0484f);
+  position: absolute; inset: 0; background: rgba(255,255,255,0.95);
   transform-origin: bottom; transition: transform 0.25s linear;
 }
 .ft-bar-heart {
@@ -885,8 +893,9 @@
   position: absolute; left: 50%; bottom: -9px; width: 4px; height: 4px; margin-left: -2px;
   border-radius: 50%; background: #fff;
 }
-.ft-song { padding: 16px 2px 6px; }
+.ft-song { padding: 0; }
 .ft-song-at {
+  display: block; text-align: center;
   font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--ink-faint);
 }

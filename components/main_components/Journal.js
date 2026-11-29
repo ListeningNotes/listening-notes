@@ -1459,6 +1459,16 @@ function Journal({
     const box = grid.current;
     if (!from || !box) return;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    // The wall is put where the open post meets the top row before anything
+    // is measured, so the glide from where every cover was carries the post
+    // straight up under the header: one motion, not a grow and then a
+    // scroll (Miyel: "one fluid motion not one then the other").
+    if (from.opening) {
+      const opened = box.querySelector(`[data-tile-key="${CSS.escape(from.opening)}"]`);
+      const port = scroller?.current || document.scrollingElement;
+      const line = lineWrap.current ? parseFloat(getComputedStyle(lineWrap.current).top) || 0 : 0;
+      if (opened && port) port.scrollTop += opened.getBoundingClientRect().top - line - 10;
+    }
     const moved = [];
     if (!still) for (const tile of box.querySelectorAll('[data-tile-key]')) {
       const was = from.rects.get(tile.dataset.tileKey);
@@ -1476,14 +1486,7 @@ function Journal({
       if (s < 0.99) tile.style.clipPath = `inset(0 0 ${Math.max(0, now.height - was.height / s)}px 0)`;
       moved.push(tile);
     }
-    const settle = () => {
-      if (!from.opening) return;
-      const opened = box.querySelector(`[data-tile-key="${CSS.escape(from.opening)}"]`);
-      const port = scroller?.current || document.scrollingElement;
-      const line = lineWrap.current?.getBoundingClientRect().bottom ?? 0;
-      if (opened && port) port.scrollBy({ top: opened.getBoundingClientRect().top - line - 10, behavior: still ? 'auto' : 'smooth' });
-    };
-    if (!moved.length) { settle(); return; }
+    if (!moved.length) return;
     requestAnimationFrame(() => requestAnimationFrame(() => {
       for (const tile of moved) {
         tile.style.transition = `transform ${OPEN_MS}ms cubic-bezier(0.16, 1, 0.3, 1), clip-path ${OPEN_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`;
@@ -1493,7 +1496,6 @@ function Journal({
     }));
     clocks.current.push(setTimeout(() => {
       for (const tile of moved) { tile.style.transition = ''; tile.style.transformOrigin = ''; tile.style.clipPath = ''; }
-      settle();
     }, OPEN_MS + 40));
   }, [openKey, scroller]);
   // ── The tools step aside, 2026-11-28 ──────────────────────────────────
