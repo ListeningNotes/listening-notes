@@ -50,7 +50,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Heart } from '@phosphor-icons/react';
+import { CaretLeft, CaretRight, Heart, X } from '@phosphor-icons/react';
 import { handOff } from '../../library/handoff';
 import { entryTracks, splitNotes } from '../../library/entry_formatter';
 import { readArtColor } from '../../library/music_data_api';
@@ -198,6 +198,7 @@ export default function AlbumTile({ album, going = false, density = null, open =
 // colour, as home's wash does. No face by her own words: hers is in the
 // header. It folds when it is scrolled away or another cover is opened.
 const STORY_BACK = 0.3;
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
   const [at, setAt] = useState(-1);
@@ -255,7 +256,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     if (hold.current.held && key && play) toggleSnippet(key, play);
   };
   const tap = e => {
-    if (e.target.closest('.ft-story-tools')) return;
+    if (e.target.closest('.ft-story-tools, .ft-story-close')) return;
     e.preventDefault();
     e.stopPropagation();
     if (hold.current.held) { hold.current.held = false; return; }
@@ -327,6 +328,16 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     <div className="ft-story" ref={box} style={tint ? { '--story-tint': tint } : undefined}>
       <div className="ft-story-art" onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
         {cover}
+        {/* Close: a tap on the art goes through the songs now, so the way
+            out is its own (Miyel: "there needs to be an X"). */}
+        <button type="button" className="ft-story-close" onClick={e => { e.preventDefault(); e.stopPropagation(); onFold?.(); }} aria-label="Close">
+          <X size={15} weight="bold" aria-hidden="true" />
+        </button>
+        {/* That the art taps through: a caret at each edge there is
+            somewhere to go (Miyel: "it's not immediately apparent… that
+            I can even click through it"). */}
+        {at > -1 && <span className="ft-story-way ft-story-way--back" aria-hidden="true"><CaretLeft size={18} weight="bold" /></span>}
+        {at < last && <span className="ft-story-way ft-story-way--on" aria-hidden="true"><CaretRight size={18} weight="bold" /></span>}
       </div>
       {tracks.length > 0 && (
         <div className="ft-story-line">
@@ -369,6 +380,15 @@ function OpenPost({ cover, opens, keeper, onFold }) {
           <div className="ft-story-byrow">
             <p className="ft-story-by">{[entry?.artist || opens.artist, entry?.year || opens.year].filter(Boolean).join(' · ')}</p>
             {keeper && entry && <span className="ft-story-tools"><Post entry={entry} authed inline toolsOnly /></span>}
+          </div>
+        )}
+        {/* Where the song is, for every song alike, so one with no words
+            still has its moment (Miyel: "it just looks the worst when it's
+            no note"): the preview's run, or the song quietly waiting. */}
+        {song && (
+          <div className="ft-story-play">
+            <span className="ft-story-play-run"><i style={{ transform: `scaleX(${key && now.key === key && now.duration > 0 ? Math.min(1, now.at / now.duration) : 0})` }} /></span>
+            <span className="ft-story-play-at">{key && now.key === key && now.duration > 0 ? `${clock(now.at)} / ${clock(now.duration)}` : (quiet ? 'Sound off' : '')}</span>
           </div>
         )}
         {words && <p className="ft-story-say">{words}</p>}

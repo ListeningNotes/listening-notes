@@ -1467,7 +1467,9 @@ function Journal({
       const opened = box.querySelector(`[data-tile-key="${CSS.escape(from.opening)}"]`);
       const port = scroller?.current || document.scrollingElement;
       const line = lineWrap.current ? parseFloat(getComputedStyle(lineWrap.current).top) || 0 : 0;
-      if (opened && port) port.scrollTop += opened.getBoundingClientRect().top - line - 10;
+      // Flush under the top row, a fresh screen (Miyel: "bumper to bumper
+      // on the top screen").
+      if (opened && port) port.scrollTop += opened.getBoundingClientRect().top - line;
     }
     const moved = [];
     if (!still) for (const tile of box.querySelectorAll('[data-tile-key]')) {
@@ -1522,6 +1524,16 @@ function Journal({
     target.addEventListener('scroll', read, { passive: true });
     return () => target.removeEventListener('scroll', read);
   }, [isPhone, scroller]);
+
+  // While a post is open the home screen does not slide sideways to Friends
+  // (Miyel: "too much movement"). Set as the post opens and cleared as it
+  // folds, never in the middle of a scroll — changing the rail's overflow
+  // mid-scroll is what stopped scrolling dead once (nav.css, the rail lock).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.toggle('ln-post-open', Boolean(openHere && openKey));
+    return () => root.classList.remove('ln-post-open');
+  }, [openHere, openKey]);
 
   const laid = openHere && openKey ? placeOpen(shown, openKey, openCols, Boolean(first) && density !== 'list' && density !== 'feed') : shown;
 

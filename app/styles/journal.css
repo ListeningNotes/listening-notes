@@ -890,3 +890,31 @@
   font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--ink-soft);
 }
+.ft-story-art { position: relative; }
+.ft-story-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: rgba(0,0,0,0.42); color: #fff;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+.ft-story-way {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 1;
+  color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.55));
+  pointer-events: none; display: inline-flex;
+}
+.ft-story-way--back { left: 6px; }
+.ft-story-way--on { right: 6px; }
+.ft-story-play { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.ft-story-play-run {
+  flex: 1; height: 3px; border-radius: 2px; overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.ft-story-play-run i { display: block; height: 100%; background: var(--ink); transform-origin: left; transition: transform 0.25s linear; }
+.ft-story-play-at {
+  flex: none; min-width: 64px; text-align: right;
+  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.06em; color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+/* No sliding sideways to Friends while a post is open (Journal). */
+@media (max-width: 768px) { .ln-post-open .hn-rail { overflow-x: hidden; } }
