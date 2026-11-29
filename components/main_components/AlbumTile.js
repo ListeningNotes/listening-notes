@@ -442,12 +442,9 @@ function OpenPost({ cover, opens, keeper, onFold }) {
             <div className="ft-w-side ft-w-side--album">
               <div className="ft-w-name">
                 {/* One line; a long name runs as a marquee (Miyel). A loved
-                    song wears its heart at the left of its name, no word
-                    (Miyel, 2026-11-29). */}
-                <div className="ft-w-songname">
-                  {song.favorite && <Heart className="ft-w-songheart" size={20} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}
-                  <h3 className="ft-story-title"><MarqueeTitle text={song.name} /></h3>
-                </div>
+                    song's heart is on the horizon only (Miyel, 2026-11-29:
+                    the heart by the name taken away). */}
+                <h3 className="ft-story-title"><MarqueeTitle text={song.name} /></h3>
                 <p className="ft-w-by">{[entry?.artist || opens.artist, entry?.album || opens.album].filter(Boolean).join(' – ')}</p>
               </div>
               {/* Back and next both, either side of play (Miyel: "I want
@@ -514,7 +511,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
             {/* No stars on a song: its bar on the horizon already stands
                 as tall as they would, and stars under every song make being
                 honest about one feel harsher (Miyel, 2026-11-29). A loved
-                song's heart sits by its name. */}
+                song's heart is on the horizon. */}
           </div>
         )}
         {/* In the same card (Miyel, 2026-11-29: apart was tried, then "put
