@@ -50,10 +50,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Heart, Pause, Play } from '@phosphor-icons/react';
+import { Heart } from '@phosphor-icons/react';
 import { handOff } from '../../library/handoff';
-import { entryTracks } from '../../library/entry_formatter';
-import { useSnippet, useSnippetState, toggleSnippet } from '../../hooks/useSnippet';
+import { entryTracks, splitNotes } from '../../library/entry_formatter';
+import { readArtColor } from '../../library/music_data_api';
+import { useSnippet, useSnippetState, toggleSnippet, useQuiet } from '../../hooks/useSnippet';
 import StarRating from './StarRating';
 import { Marks } from '../../app/directory/Directory';
 
@@ -177,25 +178,30 @@ export default function AlbumTile({ album, going = false, density = null, open =
   // move to the wrapper, so the wall follows the record by the same key.
   return (
     <div className="ft-open" data-tile-key={album.key} data-tile-slug={opens.slug}>
-      <OpenPost cover={cover} opens={opens} keeper={keeper} />
+      <OpenPost cover={cover} opens={opens} keeper={keeper} onFold={() => onOpen?.(album.key)} />
     </div>
   );
 }
 
-// ── The post, open on the wall, 2026-11-28 ─────────────────────────────────
-// The cover is the player (Miyel's pick of the prototypes, "On the cover,
-// quieter"): the horizon rises from its foot, a bar a song — a heart over
-// one she loved, a dot under one she wrote about — and a press or a drag
-// along them chooses a song. Under the art then comes that song and only
-// what there is of it: its name, the play button, the marks it got, and the
-// note if there is one; the room grows and shrinks to fit. The lit bar
-// pressed again, or the cover, lets the song go and the album comes back:
-// the post's own card (FullPostPage, inline) — record, marks, the date and
-// Apple Music, the note, the ··· and its tools — without its song list,
-// which the bars have become.
-function OpenPost({ cover, opens, keeper }) {
+// ── The post, open on the wall, as a story, 2026-11-28 ─────────────────────
+// Miyel's pick of the prototypes ("Album Story"): the post is a journey you
+// tap through, not a page you read down. It starts on the album — the art,
+// its name and marks, the artist and year, and what she said about it — and
+// a tap on the art goes to the next song, a tap on its left edge back; a
+// hold pauses. Each song plays as it arrives unless the header's sound is
+// off (the switch beside the moon, useQuiet), and when its preview ends the
+// story moves on by itself. Under the art the horizon is the timeline: a bar
+// for the album and one a song, as tall as its stars, a heart over the loved
+// ones; the songs passed in ink, the one playing filling, the rest pale; a
+// drag along it jumps. Under that, only the moment: the song's name and
+// marks, then her words in a bubble, or nothing. The box takes the cover's
+// colour, as home's wash does. No face by her own words: hers is in the
+// header. It folds when it is scrolled away or another cover is opened.
+const STORY_BACK = 0.3;
+function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
   const [at, setAt] = useState(-1);
+  const [tint, setTint] = useState('');
   useEffect(() => {
     let alive = true;
     fetch(`/api/entries/${encodeURIComponent(opens.slug)}`, { cache: 'no-store' })
@@ -204,109 +210,157 @@ function OpenPost({ cover, opens, keeper }) {
       .catch(() => {});
     return () => { alive = false; };
   }, [opens.slug]);
+  useEffect(() => {
+    let alive = true;
+    readArtColor(opens.album_art).then(c => { if (alive && c && !c.plain) setTint(`hsl(${Math.round(c.hue)} 58% 60%)`); });
+    return () => { alive = false; };
+  }, [opens.album_art]);
 
   const tracks = entry ? entryTracks(entry) : [];
+  const last = tracks.length - 1;
+  const quiet = useQuiet();
   const snippet = useSnippet(entry?.album, entry?.artist, entry?.year, tracks.length);
   const song = at >= 0 ? tracks[at] : null;
   const key = song ? `${opens.slug}:${at}` : null;
   const now = useSnippetState(key);
   const play = song ? snippet.playFor(song.num, song.name) : null;
 
-  // A press or a drag along the bars; the lit one pressed again lets go.
-  const bars = useRef(null);
-  const which = x => {
-    const r = bars.current.getBoundingClientRect();
-    return Math.max(0, Math.min(tracks.length - 1, Math.floor(((x - r.left) / r.width) * tracks.length)));
+  // A song plays as it arrives, once, unless the header says quiet.
+  const started = useRef(null);
+  useEffect(() => {
+    if (!key || quiet || !play || started.current === key) return;
+    started.current = key;
+    toggleSnippet(key, play);
+  }, [key, quiet, play]);
+  // And when it has played out, the story goes on.
+  useEffect(() => {
+    if (!key || now.key !== key || now.playing || now.waiting) return;
+    if (!(now.duration > 0 && now.at >= now.duration - 0.3 && at < last)) return undefined;
+    const on = setTimeout(() => setAt(a => Math.min(a + 1, last)), 250);
+    return () => clearTimeout(on);
+  }, [key, now, at, last]);
+
+  // A tap on the art: the left edge back, anywhere else on; a hold pauses.
+  const hold = useRef({ timer: 0, held: false });
+  const press = e => {
+    hold.current.held = false;
+    clearTimeout(hold.current.timer);
+    hold.current.timer = setTimeout(() => {
+      if (key && now.playing && play) { hold.current.held = true; toggleSnippet(key, play); }
+    }, 320);
+    e.currentTarget.dataset.x = String(e.clientX);
   };
-  const down = e => {
+  const release = () => {
+    clearTimeout(hold.current.timer);
+    if (hold.current.held && key && play) toggleSnippet(key, play);
+  };
+  const tap = e => {
+    if (e.target.closest('.ft-story-tools')) return;
+    e.preventDefault();
     e.stopPropagation();
-    try { bars.current.setPointerCapture(e.pointerId); } catch { /* a press is enough */ }
-    const i = which(e.clientX);
-    setAt(i === at ? -1 : i);
+    if (hold.current.held) { hold.current.held = false; return; }
+    const r = e.currentTarget.getBoundingClientRect();
+    if (e.clientX - r.left < r.width * STORY_BACK) setAt(a => Math.max(-1, a - 1));
+    else setAt(a => Math.min(a + 1, last));
   };
-  const move = e => {
-    if (!bars.current?.hasPointerCapture?.(e.pointerId)) return;
+
+  // The horizon under the art: a drag along it jumps.
+  const line = useRef(null);
+  const which = x => {
+    const r = line.current.getBoundingClientRect();
+    return Math.max(-1, Math.min(last, Math.floor(((x - r.left) / r.width) * (tracks.length + 1)) - 1));
+  };
+  const scrubDown = e => {
+    e.preventDefault();
+    try { line.current.setPointerCapture(e.pointerId); } catch { /* a press is enough */ }
     const i = which(e.clientX);
     if (i !== at) setAt(i);
   };
+  const scrubMove = e => {
+    if (!line.current?.hasPointerCapture?.(e.pointerId)) return;
+    const i = which(e.clientX);
+    if (i !== at) setAt(i);
+  };
+
+  // Scrolled away, it folds.
+  const box = useRef(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof IntersectionObserver !== 'function') return undefined;
+    let seen = false;
+    const watch = new IntersectionObserver(([one]) => {
+      if (one.isIntersecting) seen = true;
+      else if (seen) onFold?.();
+    });
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, [onFold]);
+
   // The room under the art, to the height of what is in it.
   const under = useRef(null);
   const was = useRef(null);
   useLayoutEffect(() => {
     const el = under.current;
     if (!el) return undefined;
+    // Free first, so a tap that lands mid-way measures what is really there.
+    const shown = el.getBoundingClientRect().height;
+    const free = () => { el.style.height = ''; el.style.overflow = ''; el.style.transition = ''; };
+    free();
     const tall = el.scrollHeight;
-    const from = was.current;
+    const from = was.current == null ? null : shown;
     was.current = tall;
     if (from == null || Math.abs(from - tall) < 2) return undefined;
     el.style.height = `${from}px`;
     el.style.overflow = 'hidden';
     void el.offsetHeight;
-    el.style.transition = 'height 0.4s cubic-bezier(0.25, 0.1, 0.2, 1)';
+    el.style.transition = 'height 0.35s cubic-bezier(0.25, 0.1, 0.2, 1)';
     el.style.height = `${tall}px`;
-    const done = setTimeout(() => { el.style.height = ''; el.style.overflow = ''; el.style.transition = ''; }, 420);
-    return () => clearTimeout(done);
+    const done = setTimeout(free, 380);
+    return () => { clearTimeout(done); free(); };
   }, [at, entry]);
 
+  const words = song ? (song.note || '').trim() : (entry ? splitNotes(entry.notes).albumNotes : '');
+  const fill = key && now.key === key && now.duration > 0 ? Math.min(1, now.at / now.duration) : 1;
+  const height = s => Math.max(14, ((Number(s) || 0) / 5) * 100);
+
   return (
-    <>
-      <div className="ft-open-cover">
+    <div className="ft-story" ref={box} style={tint ? { '--story-tint': tint } : undefined}>
+      <div className="ft-story-art" onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
         {cover}
-        {tracks.length > 1 && (
-          <div className="ft-bars-wash">
-            <div
-              className="ft-bars"
-              ref={bars}
-              onPointerDown={down}
-              onPointerMove={move}
-              onClick={e => { e.preventDefault(); e.stopPropagation(); }}
-              role="group"
-              aria-label="The songs"
-            >
-              {tracks.map((t, i) => {
-                const tall = Math.max(10, ((Number(t.stars) || 0) / 5) * 100);
-                const lit = i === at;
-                return (
-                  <span key={i} className={'ft-bar' + (lit ? ' ft-bar--on' : '')} aria-label={`${i + 1}. ${t.name}`}>
-                    {t.favorite && <i className="ft-bar-heart" style={{ bottom: `calc(${tall}% + 4px)` }} aria-hidden="true"><Heart size={8} weight="fill" /></i>}
-                    <b style={{ height: `${tall}%` }}>
-                      {lit && now.duration > 0 && <em style={{ transform: `scaleY(${Math.min(1, now.at / now.duration)})` }} />}
-                    </b>
-                    {(t.note || '').trim() && <i className="ft-bar-dot" aria-hidden="true" />}
-                  </span>
-                );
-              })}
-            </div>
+      </div>
+      {tracks.length > 0 && (
+        <div className="ft-story-line" ref={line} onPointerDown={scrubDown} onPointerMove={scrubMove} role="group" aria-label="The album and its songs">
+          <span className={'ft-tl ft-tl--album' + (at > -1 ? ' ft-tl--done' : ' ft-tl--now')}><b style={{ height: '30%' }}><em style={at === -1 ? { transform: 'scaleY(1)' } : undefined} /></b></span>
+          {tracks.map((t, i) => (
+            <span key={i} className={'ft-tl' + (i < at ? ' ft-tl--done' : i === at ? ' ft-tl--now' : '')} aria-label={`${i + 1}. ${t.name}`}>
+              {t.favorite && <i className="ft-tl-heart" style={{ bottom: `calc(${height(t.stars)}% + 3px)` }} aria-hidden="true"><Heart size={8} weight="fill" /></i>}
+              <b style={{ height: `${height(t.stars)}%` }}>
+                <em style={i === at ? { transform: `scaleY(${fill})` } : undefined} />
+              </b>
+              {/* A song she wrote about, a dot under its bar (Miyel). */}
+              {(t.note || '').trim() && <i className="ft-tl-dot" aria-hidden="true" />}
+            </span>
+          ))}
+        </div>
+      )}
+      <div className="ft-story-under" ref={under}>
+        <div className="ft-story-head">
+          <h3 className="ft-story-title">{song ? song.name : (entry?.album || opens.album)}</h3>
+          <span className="ft-story-marks">
+            {song
+              ? <>{song.favorite && <Heart size={18} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}{Number(song.stars) > 0 && <StarRating rating={Number(song.stars)} size={19} />}</>
+              : <><Marks entry={opens} size={18} />{Number(opens.rating_value) > 0 && <StarRating rating={Number(opens.rating_value)} size={19} />}</>}
+          </span>
+        </div>
+        {!song && (
+          <div className="ft-story-byrow">
+            <p className="ft-story-by">{[entry?.artist || opens.artist, entry?.year || opens.year].filter(Boolean).join(' · ')}</p>
+            {keeper && entry && <span className="ft-story-tools"><Post entry={entry} authed inline toolsOnly /></span>}
           </div>
         )}
+        {words && <p className="ft-story-say">{words}</p>}
+        {song && <span className="ft-story-at">{at + 1} of {tracks.length}</span>}
       </div>
-      <div className="ft-unfold" ref={under}>
-        {song ? (
-          <div className={'ft-song' + ((song.note || '').trim() ? '' : ' ft-song--bare')}>
-            <h3 className="ft-song-title">{song.name}</h3>
-            <div className="ft-song-marks">
-              {play && (
-                <button
-                  type="button"
-                  className={'ft-song-play' + (now.playing ? ' ft-song-play--live' : '')}
-                  onClick={() => toggleSnippet(key, play)}
-                  aria-label={now.playing ? `Pause ${song.name}` : `Play a preview of ${song.name}`}
-                >
-                  {now.playing ? <Pause size={14} weight="fill" aria-hidden="true" /> : <Play size={14} weight="fill" aria-hidden="true" />}
-                </button>
-              )}
-              {Number(song.stars) > 0 && <StarRating rating={Number(song.stars)} size={15} />}
-              {song.favorite && <Heart size={15} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}
-            </div>
-            {(song.note || '').trim() && <p className="ft-song-note">{song.note}</p>}
-            {/* Where it is in the record, at the foot (Miyel). */}
-            <span className="ft-song-at">{at + 1} of {tracks.length}</span>
-          </div>
-        ) : (
-          entry && <Post entry={entry} authed={keeper} inline />
-        )}
-      </div>
-    </>
+    </div>
   );
 }
-

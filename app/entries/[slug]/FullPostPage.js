@@ -142,7 +142,7 @@ const COVER_LABELS = { toCode: 'Show the code for this entry', toPicture: 'Show 
 // `folder` is the record's entries, oldest first, when it has more than one
 // (2026-09-25): the entry is then a page of a folder, with its tabs at the
 // foot of the screen and the rest a swipe away (useFolder, FolderFooter).
-export default function FullPostPage({ entry, references = [], authed = false, layered = false, preview = false, folder = null, inline = false }) {
+export default function FullPostPage({ entry, references = [], authed = false, layered = false, preview = false, folder = null, inline = false, toolsOnly = false }) {
   const router = useRouter();
   const turnTo = useFolder(preview ? null : folder, entry.slug);
   const inFolder = !preview && folder?.length > 1;
@@ -1726,6 +1726,16 @@ export default function FullPostPage({ entry, references = [], authed = false, l
           {wayIn && <div className="ln-message-foot">{wayIn}</div>}
         </article>
       );
+  // Only the ··· and its tools, for a post told as a story on the wall
+  // (AlbumTile, OpenPost), which draws everything else itself.
+  if (inline && toolsOnly) {
+    return keeperTools ? (
+      <span className="ln-entry ln-entry--tools">
+        <span className="ln-card-tools">{keeperTools}</span>
+        <Link ref={fullPost} href={`/entries/${entry.slug}`} hidden tabIndex={-1} aria-hidden="true" />
+      </span>
+    ) : null;
+  }
   if (inline) return <div className="ln-entry ln-entry--inline">{card}</div>;
 
   return (

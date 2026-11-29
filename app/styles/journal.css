@@ -814,26 +814,10 @@
 
 /* ── A post open where it is, 2026-11-28 ───────────────────────────────────
    On a phone's own wall (AlbumTile, Journal's toggleOpen): across the wall,
-   the cover as wide as the wall, then the post under it — the record, its
-   stars and marks, the writing, the songs with their dots and previews, the
-   ··· to the whole post — and Fold at its foot. */
+   the cover as wide as the wall, told as a story (.ft-story, below). */
 .ft-open { grid-column: 1 / -1; min-width: 0; }
 .ft-open .ft-face { border-radius: calc(var(--tile-r) + 2px); }
-/* Under the art, a quiet box, in from the sides (Miyel: "not a huge pill but
-   just something subtle… so it's not text and album art edge to edge"). */
-.ft-unfold {
-  margin: 10px 4px 6px; padding: 16px 16px 18px; color: var(--ink);
-  border-radius: 16px; background: color-mix(in srgb, var(--ink) 4%, transparent);
-}
-/* The post's own card under the cover (FullPostPage, inline): the cover is
-   the wall's, grown open above it, so the card's own stands down. */
-.ft-unfold .ln-entry--inline { background: none; }
-.ft-unfold .ln-entry--inline .ln-card-cover { display: none; }
-.ft-unfold .ln-entry--inline { min-height: 0 !important; }
-/* No card round it (Miyel: "I don't want it to be a pill, on the wall is
-   fine"): the post's pieces stand straight on the wall under the cover. */
-.ft-unfold .ln-card { margin: 0; padding: 4px 2px 0; background: none; box-shadow: none; border-radius: 0; }
-.ft-unfold .ln-card-album { grid-template-columns: minmax(0, 1fr); }
+.ft-entry--tools, .ln-entry--tools { display: inline-flex; background: none; min-height: 0; }
 
 /* ── The tools step aside while you read, 2026-11-28 ───────────────────────
    On a phone the bar slides up behind the top row while the wall is
@@ -845,70 +829,57 @@
   .arc-bar-wrap--away { transform: translateY(-100%); pointer-events: none; z-index: 90; }
 }
 
-/* ── The cover is the player, 2026-11-28 ───────────────────────────────────
-   The horizon rising from the open cover's foot (AlbumTile, OpenPost): a bar
-   a song, as tall as its stars; a heart over one loved, a dot under one
-   written about; the chosen one white, filling as its preview plays. The
-   song itself is under the art (.ft-song), and the card's own song list
-   stands down, the bars having become it. */
-.ft-open-cover { position: relative; }
-.ft-bars-wash {
-  position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
-  display: flex; align-items: flex-end; padding: 0 12px 14px;
-  border-radius: 0 0 calc(var(--tile-r) + 2px) calc(var(--tile-r) + 2px);
-  background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.62));
-  pointer-events: none;
+
+/* ── The post as a story, 2026-11-28 ───────────────────────────────────────
+   (AlbumTile, OpenPost.) A box the cover's colour, the art, the horizon as
+   the timeline under it, then only the moment: the name at the left and the
+   marks at the right, the artist and year with the ··· on the album, the
+   words in a bubble, and where the song is at the foot. Nothing on it moves
+   but what is told to: the bar filling, the room fitting its words. */
+.ft-story {
+  border-radius: 18px; padding: 8px 8px 16px;
+  background: color-mix(in srgb, var(--story-tint, var(--ink)) 16%, var(--bg));
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
-.ft-bars {
-  flex: 1; display: flex; gap: 4px; align-items: flex-end; height: 64px;
-  touch-action: none; cursor: pointer; pointer-events: auto;
-  -webkit-user-select: none; user-select: none;
+.ft-story-art { -webkit-tap-highlight-color: transparent; }
+.ft-story-art img { -webkit-user-drag: none; }
+.ft-story-line {
+  display: flex; gap: 3px; align-items: flex-end; height: 40px;
+  margin: 14px 6px 6px; touch-action: none; cursor: pointer; position: relative;
 }
-.ft-bar { flex: 1; position: relative; height: 100%; display: flex; align-items: flex-end; }
-.ft-bar b {
-  display: block; width: 100%; position: relative; overflow: hidden;
-  border-radius: 3px 3px 0 0; background: rgba(255,255,255,0.36);
-  transition: background 0.2s;
+.ft-tl { flex: 1; position: relative; height: 100%; display: flex; align-items: flex-end; }
+.ft-tl b {
+  display: block; width: 100%; position: relative; overflow: hidden; border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
 }
-.ft-bar--on b { background: rgba(255,255,255,0.72); }
-/* A preview playing fills its bar from the foot, a shade brighter. */
-.ft-bar em {
-  position: absolute; inset: 0; background: rgba(255,255,255,0.95);
-  transform-origin: bottom; transition: transform 0.25s linear;
+.ft-tl em { position: absolute; inset: 0; background: var(--ink); transform-origin: bottom; transform: scaleY(0); transition: transform 0.25s linear; }
+.ft-tl--done em { transform: scaleY(1); }
+.ft-tl--album b { background: color-mix(in srgb, var(--ink) 26%, transparent); }
+.ft-tl-heart { position: absolute; left: 50%; transform: translateX(-50%); display: inline-flex; color: var(--fav, #f0484f); line-height: 0; }
+.ft-tl-dot { position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--ink); }
+.ft-story-under { padding: 12px 8px 0; -webkit-user-select: text; user-select: text; }
+.ft-story-head { display: flex; align-items: center; gap: 12px; }
+.ft-story-title {
+  flex: 1; min-width: 0; margin: 0; text-align: left;
+  font-family: var(--font-display); font-weight: var(--font-display-weight);
+  font-size: 22px; line-height: 1.15; color: var(--ink); overflow-wrap: anywhere;
 }
-.ft-bar-heart {
-  position: absolute; left: 50%; transform: translateX(-50%);
-  display: inline-flex; color: var(--fav, #f0484f); line-height: 0;
+.ft-story-marks { display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.ft-story-byrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.ft-story-by {
+  margin: 0; font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-soft);
 }
-.ft-bar-dot {
-  position: absolute; left: 50%; bottom: -9px; width: 4px; height: 4px; margin-left: -2px;
-  border-radius: 50%; background: #fff;
-}
-.ft-song { padding: 0; }
-/* A song with no words is a small finished card, centred: its name, then
-   the play button and its marks, then where it is. */
-.ft-song--bare { text-align: center; padding-top: 6px; }
-.ft-song--bare .ft-song-title { margin: 0 0 14px; font-size: 24px; text-wrap: balance; }
-.ft-song--bare .ft-song-marks { justify-content: center; }
-.ft-song--bare .ft-song-at { margin-top: 18px; }
-.ft-song-at {
-  display: block; text-align: center; margin-top: 16px;
-  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em;
-  text-transform: uppercase; color: var(--ink-faint);
-}
-.ft-song-title {
-  margin: 0 0 10px; font-family: var(--font-display); font-weight: var(--font-display-weight);
-  font-size: 22px; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere;
-}
-.ft-song-marks { display: flex; align-items: center; gap: 12px; }
-.ft-song-play {
-  width: 34px; height: 34px; flex: none; border-radius: 50%;
-  border: 1.5px solid var(--ink); background: none; color: var(--ink);
-  display: grid; place-items: center; cursor: pointer; padding: 0;
-}
-.ft-song-play--live { background: var(--ink); color: var(--bg); }
-.ft-song-note {
-  margin: 14px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--ink);
+.ft-story-tools .ln-card-tools { position: static; }
+.ft-story-say {
+  margin: 14px 0 0; padding: 11px 14px 12px;
+  background: var(--card, #fff); border-radius: 18px 18px 18px 6px;
+  font-size: 15.5px; line-height: 1.55; color: var(--ink);
   white-space: pre-line; overflow-wrap: anywhere;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
 }
-.ft-unfold .ln-card-list { display: none; }
+.ft-story-at {
+  display: block; margin-top: 12px; text-align: center;
+  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
