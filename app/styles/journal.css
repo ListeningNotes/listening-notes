@@ -846,3 +846,63 @@
   .arc-bar-wrap { transition: transform 0.38s cubic-bezier(0.25, 0.1, 0.2, 1), opacity 0.3s ease; }
   .arc-bar-wrap--away { transform: translateY(-100%); pointer-events: none; z-index: 90; }
 }
+
+/* ── The cover is the player, 2026-11-28 ───────────────────────────────────
+   The horizon rising from the open cover's foot (AlbumTile, OpenPost): a bar
+   a song, as tall as its stars; a heart over one loved, a dot under one
+   written about; the chosen one white, filling as its preview plays. The
+   song itself is under the art (.ft-song), and the card's own song list
+   stands down, the bars having become it. */
+.ft-open-cover { position: relative; }
+.ft-bars-wash {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
+  display: flex; align-items: flex-end; padding: 0 12px 14px;
+  border-radius: 0 0 calc(var(--tile-r) + 2px) calc(var(--tile-r) + 2px);
+  background: linear-gradient(180deg, rgba(0,0,0,0), rgba(0,0,0,0.62));
+  pointer-events: none;
+}
+.ft-bars {
+  flex: 1; display: flex; gap: 4px; align-items: flex-end; height: 64px;
+  touch-action: none; cursor: pointer; pointer-events: auto;
+  -webkit-user-select: none; user-select: none;
+}
+.ft-bar { flex: 1; position: relative; height: 100%; display: flex; align-items: flex-end; }
+.ft-bar b {
+  display: block; width: 100%; position: relative; overflow: hidden;
+  border-radius: 3px 3px 0 0; background: rgba(255,255,255,0.36);
+  transition: background 0.2s;
+}
+.ft-bar--on b { background: #fff; }
+.ft-bar em {
+  position: absolute; inset: 0; background: var(--fav, #f0484f);
+  transform-origin: bottom; transition: transform 0.25s linear;
+}
+.ft-bar-heart {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  display: inline-flex; color: var(--fav, #f0484f); line-height: 0;
+}
+.ft-bar-dot {
+  position: absolute; left: 50%; bottom: -9px; width: 4px; height: 4px; margin-left: -2px;
+  border-radius: 50%; background: #fff;
+}
+.ft-song { padding: 16px 2px 6px; }
+.ft-song-at {
+  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-faint);
+}
+.ft-song-title {
+  margin: 4px 0 10px; font-family: var(--font-display); font-weight: var(--font-display-weight);
+  font-size: 22px; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere;
+}
+.ft-song-marks { display: flex; align-items: center; gap: 12px; }
+.ft-song-play {
+  width: 34px; height: 34px; flex: none; border-radius: 50%;
+  border: 1.5px solid var(--ink); background: none; color: var(--ink);
+  display: grid; place-items: center; cursor: pointer; padding: 0;
+}
+.ft-song-play--live { background: var(--ink); color: var(--bg); }
+.ft-song-note {
+  margin: 14px 0 0; font-size: 15.5px; line-height: 1.6; color: var(--ink);
+  white-space: pre-line; overflow-wrap: anywhere;
+}
+.ft-unfold .ln-card-list { display: none; }

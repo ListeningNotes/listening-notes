@@ -47,11 +47,13 @@
 // There is no page listing a record's entries.
 
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { CaretUp } from '@phosphor-icons/react';
+import { CaretUp, Heart, Pause, Play } from '@phosphor-icons/react';
 import { handOff } from '../../library/handoff';
+import { entryTracks } from '../../library/entry_formatter';
+import { useSnippet, useSnippetState, toggleSnippet } from '../../hooks/useSnippet';
 import StarRating from './StarRating';
 import { Marks } from '../../app/directory/Directory';
 
@@ -175,21 +177,25 @@ export default function AlbumTile({ album, going = false, density = null, open =
   // move to the wrapper, so the wall follows the record by the same key.
   return (
     <div className="ft-open" data-tile-key={album.key} data-tile-slug={opens.slug}>
-      {cover}
-      <Unfolded opens={opens} keeper={keeper} onFold={() => onOpen?.(album.key)} />
+      <OpenPost cover={cover} opens={opens} keeper={keeper} onFold={() => onOpen?.(album.key)} />
     </div>
   );
 }
 
-// ── The post, unfolded under its cover, 2026-11-28 ──────────────────────────
-// The post's own card (FullPostPage, inline): its record and marks, the
-// writing, the songs with a dot where there is a note, each opening in place
-// with its preview, and the ··· to the whole post and its tools (Miyel:
-// "and the previews? … also toolbar. it was a tracklist with a dot if it had
-// notes"). The entry is read as the post page reads it; until it arrives,
-// nothing but the cover is open.
-function Unfolded({ opens, keeper, onFold }) {
+// ── The post, open on the wall, 2026-11-28 ─────────────────────────────────
+// The cover is the player (Miyel's pick of the prototypes, "On the cover,
+// quieter"): the horizon rises from its foot, a bar a song — a heart over
+// one she loved, a dot under one she wrote about — and a press or a drag
+// along them chooses a song. Under the art then comes that song and only
+// what there is of it: its name, the play button, the marks it got, and the
+// note if there is one; the room grows and shrinks to fit. The lit bar
+// pressed again, or the cover, lets the song go and the album comes back:
+// the post's own card (FullPostPage, inline) — record, marks, the date and
+// Apple Music, the note, the ··· and its tools — without its song list,
+// which the bars have become.
+function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
+  const [at, setAt] = useState(-1);
   useEffect(() => {
     let alive = true;
     fetch(`/api/entries/${encodeURIComponent(opens.slug)}`, { cache: 'no-store' })
@@ -198,15 +204,124 @@ function Unfolded({ opens, keeper, onFold }) {
       .catch(() => {});
     return () => { alive = false; };
   }, [opens.slug]);
+
+  const tracks = entry ? entryTracks(entry) : [];
+  const snippet = useSnippet(entry?.album, entry?.artist, entry?.year, tracks.length);
+  const song = at >= 0 ? tracks[at] : null;
+  const key = song ? `${opens.slug}:${at}` : null;
+  const now = useSnippetState(key);
+  const play = song ? snippet.playFor(song.num, song.name) : null;
+
+  // A press or a drag along the bars; the lit one pressed again lets go.
+  const bars = useRef(null);
+  const which = x => {
+    const r = bars.current.getBoundingClientRect();
+    return Math.max(0, Math.min(tracks.length - 1, Math.floor(((x - r.left) / r.width) * tracks.length)));
+  };
+  const down = e => {
+    e.stopPropagation();
+    try { bars.current.setPointerCapture(e.pointerId); } catch { /* a press is enough */ }
+    const i = which(e.clientX);
+    setAt(i === at ? -1 : i);
+  };
+  const move = e => {
+    if (!bars.current?.hasPointerCapture?.(e.pointerId)) return;
+    const i = which(e.clientX);
+    if (i !== at) setAt(i);
+  };
+  // The cover, pressed while a song is chosen, lets the song go rather
+  // than folding the post.
+  const letGo = e => {
+    if (at < 0 || e.target.closest('.ft-bars')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setAt(-1);
+  };
+
+  // The room under the art, to the height of what is in it.
+  const under = useRef(null);
+  const was = useRef(null);
+  useLayoutEffect(() => {
+    const el = under.current;
+    if (!el) return undefined;
+    const tall = el.scrollHeight;
+    const from = was.current;
+    was.current = tall;
+    if (from == null || Math.abs(from - tall) < 2) return undefined;
+    el.style.height = `${from}px`;
+    el.style.overflow = 'hidden';
+    void el.offsetHeight;
+    el.style.transition = 'height 0.4s cubic-bezier(0.25, 0.1, 0.2, 1)';
+    el.style.height = `${tall}px`;
+    const done = setTimeout(() => { el.style.height = ''; el.style.overflow = ''; el.style.transition = ''; }, 420);
+    return () => clearTimeout(done);
+  }, [at, entry]);
+
   return (
-    <div className="ft-unfold">
-      {entry && <Post entry={entry} authed={keeper} inline />}
-      <div className="ft-unfold-doors">
-        <button type="button" className="ft-unfold-door" onClick={onFold}>
-          <CaretUp size={20} weight="regular" aria-hidden="true" />
-          <span>Fold</span>
-        </button>
+    <>
+      <div className="ft-open-cover" onClickCapture={letGo}>
+        {cover}
+        {tracks.length > 1 && (
+          <div className="ft-bars-wash">
+            <div
+              className="ft-bars"
+              ref={bars}
+              onPointerDown={down}
+              onPointerMove={move}
+              onClick={e => { e.preventDefault(); e.stopPropagation(); }}
+              role="group"
+              aria-label="The songs"
+            >
+              {tracks.map((t, i) => {
+                const tall = Math.max(10, ((Number(t.stars) || 0) / 5) * 100);
+                const lit = i === at;
+                return (
+                  <span key={i} className={'ft-bar' + (lit ? ' ft-bar--on' : '')} aria-label={`${i + 1}. ${t.name}`}>
+                    {t.favorite && <i className="ft-bar-heart" style={{ bottom: `calc(${tall}% + 4px)` }} aria-hidden="true"><Heart size={8} weight="fill" /></i>}
+                    <b style={{ height: `${tall}%` }}>
+                      {lit && now.duration > 0 && <em style={{ transform: `scaleY(${Math.min(1, now.at / now.duration)})` }} />}
+                    </b>
+                    {(t.note || '').trim() && <i className="ft-bar-dot" aria-hidden="true" />}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+      <div className="ft-unfold" ref={under}>
+        {song ? (
+          <div className="ft-song">
+            <span className="ft-song-at">{at + 1} of {tracks.length}</span>
+            <h3 className="ft-song-title">{song.name}</h3>
+            <div className="ft-song-marks">
+              {play && (
+                <button
+                  type="button"
+                  className={'ft-song-play' + (now.playing ? ' ft-song-play--live' : '')}
+                  onClick={() => toggleSnippet(key, play)}
+                  aria-label={now.playing ? `Pause ${song.name}` : `Play a preview of ${song.name}`}
+                >
+                  {now.playing ? <Pause size={14} weight="fill" aria-hidden="true" /> : <Play size={14} weight="fill" aria-hidden="true" />}
+                </button>
+              )}
+              {Number(song.stars) > 0 && <StarRating rating={Number(song.stars)} size={15} />}
+              {song.favorite && <Heart size={15} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}
+            </div>
+            {(song.note || '').trim() && <p className="ft-song-note">{song.note}</p>}
+          </div>
+        ) : (
+          entry && <Post entry={entry} authed={keeper} inline />
+        )}
+        {!song && (
+          <div className="ft-unfold-doors">
+            <button type="button" className="ft-unfold-door" onClick={onFold}>
+              <CaretUp size={20} weight="regular" aria-hidden="true" />
+              <span>Fold</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
