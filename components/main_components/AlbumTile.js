@@ -50,12 +50,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Barcode, Heart, Pause, Play } from '@phosphor-icons/react';
+import { Heart, Pause, Play } from '@phosphor-icons/react';
 import { handOff } from '../../library/handoff';
-import { tidyAddress } from '../../library/return_address';
-import { useBookplate } from './Bookplate';
-import { useTheme } from './Lightswitch';
-import CodeSlot from './CodeSlot';
 import { entryTracks } from '../../library/entry_formatter';
 import { useSnippet, useSnippetState, toggleSnippet } from '../../hooks/useSnippet';
 import StarRating from './StarRating';
@@ -233,17 +229,6 @@ function OpenPost({ cover, opens, keeper }) {
     const i = which(e.clientX);
     if (i !== at) setAt(i);
   };
-  // The cover's code, from the mark in its corner: one press on the cover
-  // itself always folds the post (Miyel: "sometimes one click just means
-  // close"), so the code has a door of its own, as the face's has.
-  const [coded, setCoded] = useState(false);
-  const { site_address } = useBookplate() || {};
-  const { theme } = useTheme() || {};
-  const host = tidyAddress(site_address || '');
-  const address = host ? `https://${host}/entries/${opens.slug}` : '';
-  const codeSrc = `/api/entries/${encodeURIComponent(opens.slug)}/code?theme=${theme === 'dark' ? 'dark' : 'light'}`
-    + `&v=${artMark(entry?.album_art_source || entry?.album_art || opens.album_art || '')}`;
-
   // The room under the art, to the height of what is in it.
   const under = useRef(null);
   const was = useRef(null);
@@ -267,28 +252,7 @@ function OpenPost({ cover, opens, keeper }) {
     <>
       <div className="ft-open-cover">
         {cover}
-        {address && (
-          <button
-            type="button"
-            className="ft-open-code"
-            onClick={e => { e.preventDefault(); e.stopPropagation(); setCoded(true); }}
-            aria-label="Show the code for this entry"
-          >
-            <Barcode size={13} weight="bold" aria-hidden="true" />
-          </button>
-        )}
-        {coded && (
-          <CodeSlot
-            className="ft-open-slot"
-            picture={<img src={opens.album_art} alt="" />}
-            address={address}
-            codeSrc={codeSrc}
-            turned
-            onTurn={setCoded}
-            labels={{ toCode: 'Show the code for this entry', toPicture: 'Show the cover' }}
-          />
-        )}
-        {tracks.length > 1 && !coded && (
+        {tracks.length > 1 && (
           <div className="ft-bars-wash">
             <div
               className="ft-bars"
@@ -318,8 +282,7 @@ function OpenPost({ cover, opens, keeper }) {
       </div>
       <div className="ft-unfold" ref={under}>
         {song ? (
-          <div className="ft-song">
-            <span className="ft-song-at">{at + 1} of {tracks.length}</span>
+          <div className={'ft-song' + ((song.note || '').trim() ? '' : ' ft-song--bare')}>
             <h3 className="ft-song-title">{song.name}</h3>
             <div className="ft-song-marks">
               {play && (
@@ -336,6 +299,8 @@ function OpenPost({ cover, opens, keeper }) {
               {song.favorite && <Heart size={15} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}
             </div>
             {(song.note || '').trim() && <p className="ft-song-note">{song.note}</p>}
+            {/* Where it is in the record, at the foot (Miyel). */}
+            <span className="ft-song-at">{at + 1} of {tracks.length}</span>
           </div>
         ) : (
           entry && <Post entry={entry} authed={keeper} inline />
@@ -345,10 +310,3 @@ function OpenPost({ cover, opens, keeper }) {
   );
 }
 
-// The cover's mark in its code's address, so a new cover is a new picture
-// (FullPostPage's, the same sum).
-function artMark(text) {
-  let h = 5381;
-  for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
-  return (h >>> 0).toString(36);
-}

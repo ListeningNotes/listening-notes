@@ -825,15 +825,6 @@
   margin: 10px 4px 6px; padding: 16px 16px 18px; color: var(--ink);
   border-radius: 16px; background: color-mix(in srgb, var(--ink) 4%, transparent);
 }
-/* The cover's code, from a mark in its corner; a press on the code turns it
-   back (CodeSlot). */
-.ft-open-code {
-  position: absolute; top: 10px; left: 10px; z-index: 2;
-  width: 26px; height: 26px; border-radius: 8px; border: 0; padding: 0;
-  display: grid; place-items: center; cursor: pointer;
-  background: rgba(0,0,0,0.38); color: #fff;
-}
-.ft-open-slot { position: absolute !important; inset: 0; z-index: 3; border-radius: calc(var(--tile-r) + 2px); overflow: hidden; }
 /* The post's own card under the cover (FullPostPage, inline): the cover is
    the wall's, grown open above it, so the card's own stands down. */
 .ft-unfold .ln-entry--inline { background: none; }
@@ -894,13 +885,19 @@
   border-radius: 50%; background: #fff;
 }
 .ft-song { padding: 0; }
+/* A song with no words is a small finished card, centred: its name, then
+   the play button and its marks, then where it is. */
+.ft-song--bare { text-align: center; padding-top: 6px; }
+.ft-song--bare .ft-song-title { margin: 0 0 14px; font-size: 24px; text-wrap: balance; }
+.ft-song--bare .ft-song-marks { justify-content: center; }
+.ft-song--bare .ft-song-at { margin-top: 18px; }
 .ft-song-at {
-  display: block; text-align: center;
+  display: block; text-align: center; margin-top: 16px;
   font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--ink-faint);
 }
 .ft-song-title {
-  margin: 4px 0 10px; font-family: var(--font-display); font-weight: var(--font-display-weight);
+  margin: 0 0 10px; font-family: var(--font-display); font-weight: var(--font-display-weight);
   font-size: 22px; line-height: 1.2; color: var(--ink); overflow-wrap: anywhere;
 }
 .ft-song-marks { display: flex; align-items: center; gap: 12px; }
