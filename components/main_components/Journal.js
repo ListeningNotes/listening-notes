@@ -72,6 +72,27 @@ const TILE_OUT_MS  = 520;   // the tile shrinking where it stands
 const FILE_MS      = 700;
 // How long the covers take to reach their new size after a pinch.
 const PINCH_MS     = 1100;
+// How long a cover takes to grow open in place, or fold back.
+const OPEN_MS      = 700;
+
+// The wall's order with the open post moved to the start of the row under
+// its own, inside its band, so the row it left fills from the next and the
+// post stands across the wall with no hole beside it. `firstSlot` is the
+// Listen square, which takes the first band's first place.
+function placeOpen(list, key, cols, firstSlot) {
+  const at = list.findIndex(x => x.album.key === key);
+  if (at < 0) return list;
+  const band = list[at].band?.key;
+  let start = at;
+  while (start > 0 && list[start - 1].band?.key === band) start -= 1;
+  let end = at;
+  while (end + 1 < list.length && list[end + 1].band?.key === band) end += 1;
+  const slot = at - start + (start === 0 && firstSlot ? 1 : 0);
+  const rowEnd = (Math.floor(slot / cols) + 1) * cols - 1;
+  const rest = list.filter((_, i) => i !== at);
+  rest.splice(Math.min(at + (rowEnd - slot) + 1, end), 0, list[at]);
+  return rest;
+}
 // The views menu folding away; the length of .arc-views--leaving.
 const VIEWS_OUT_MS = 450;
 
@@ -1407,6 +1428,73 @@ function Journal({
     requestAnimationFrame(() => requestAnimationFrame(go));
   }, [density, scroller]);
 
+  // ── A post opens where it is, 2026-11-28 ───────────────────────────────
+  // On a phone, on the journal's own wall, a press on a cover no longer
+  // lays a screen over the wall: the cover grows to the width of the wall
+  // and the post unfolds under it, and a press on it again folds it back
+  // (Miyel: "everything grows to the size it needs on your wall";
+  // DECISIONS, The wall is alive). One at a time. It goes to the start of the
+  // row under its own, so its row stays whole and nothing leaves a hole; the
+  // covers glide to where they land, the way a pinch moves them.
+  const [openKey, setOpenKey] = useState(null);
+  const [openCols, setOpenCols] = useState(3);
+  const openFrom = useRef(null);
+  const openHere = isPhone && !tile;
+  function toggleOpen(key) {
+    const box = grid.current;
+    if (!box) return;
+    const rects = new Map();
+    for (const el of box.querySelectorAll('[data-tile-key]')) rects.set(el.dataset.tileKey, el.getBoundingClientRect());
+    const opening = openKey !== key;
+    openFrom.current = { rects, opening: opening ? key : null };
+    setOpenCols(getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length || 3);
+    setOpenKey(opening ? key : null);
+  }
+  useLayoutEffect(() => {
+    const from = openFrom.current;
+    openFrom.current = null;
+    const box = grid.current;
+    if (!from || !box) return;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const moved = [];
+    if (!still) for (const tile of box.querySelectorAll('[data-tile-key]')) {
+      const was = from.rects.get(tile.dataset.tileKey);
+      if (!was) continue;
+      const now = tile.getBoundingClientRect();
+      if (!now.width || !now.height) continue;
+      // One scale both ways, from the corner: a cover stays square while it
+      // grows or shrinks, and what is under an open one is cut off at the
+      // cover's foot until it has room.
+      const s = was.width / now.width;
+      if (Math.abs(was.left - now.left) < 0.5 && Math.abs(was.top - now.top) < 0.5 && Math.abs(s - 1) < 0.01) continue;
+      tile.style.transition = 'none';
+      tile.style.transformOrigin = '0 0';
+      tile.style.transform = `translate(${was.left - now.left}px, ${was.top - now.top}px) scale(${s})`;
+      if (s < 0.99) tile.style.clipPath = `inset(0 0 ${Math.max(0, now.height - was.height / s)}px 0)`;
+      moved.push(tile);
+    }
+    const settle = () => {
+      if (!from.opening) return;
+      const opened = box.querySelector(`[data-tile-key="${CSS.escape(from.opening)}"]`);
+      const port = scroller?.current || document.scrollingElement;
+      const line = lineWrap.current?.getBoundingClientRect().bottom ?? 0;
+      if (opened && port) port.scrollBy({ top: opened.getBoundingClientRect().top - line - 10, behavior: still ? 'auto' : 'smooth' });
+    };
+    if (!moved.length) { settle(); return; }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      for (const tile of moved) {
+        tile.style.transition = `transform ${OPEN_MS}ms cubic-bezier(0.16, 1, 0.3, 1), clip-path ${OPEN_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+        tile.style.transform = '';
+        if (tile.style.clipPath) tile.style.clipPath = 'inset(0 0 0 0)';
+      }
+    }));
+    clocks.current.push(setTimeout(() => {
+      for (const tile of moved) { tile.style.transition = ''; tile.style.transformOrigin = ''; tile.style.clipPath = ''; }
+      settle();
+    }, OPEN_MS + 40));
+  }, [openKey, scroller]);
+  const laid = openHere && openKey ? placeOpen(shown, openKey, openCols, Boolean(first) && density !== 'list' && density !== 'feed') : shown;
+
   // ── A filter glides as a view does, 2026-10-28 ──────────────────────────
   // Miyel: the wall "doesn't do moving animations that the sort does for
   // filters". A view took where every cover stood before it changed
@@ -1503,14 +1591,14 @@ function Journal({
           foreign ? empty : <div className="arc-empty">No entries match these filters.</div>
         ) : (
           <div className="arc-grid" data-density={density} ref={grid}>
-            {shown.map(({ album, band }, i) => (
+            {laid.map(({ album, band }, i) => (
               <Fragment key={album.key}>
                 {/* A band's heading over its first record. Inside the grid,
                     across every column, so the tiles keep one grid to file
                     across when a record comes or goes; sticky, so the band
                     you are in stays named under the line; and a button, so
                     the name is also the way to the others. */}
-                {band && (i === 0 || shown[i - 1].band.key !== band.key) && (
+                {band && (i === 0 || laid[i - 1].band.key !== band.key) && (
                   <div className={'arc-band' + (bandsOpen === band.key ? ' arc-band--open' : '')} data-band={band.key}>
                     <h3 className={'arc-band-head' + (isFolded(band.key) ? ' arc-band-head--folded' : '')}>
                       <button
@@ -1563,6 +1651,8 @@ function Journal({
                        wall; deleting one listen of three changes the tile,
                        not the wall. */
                     going={album.all.length === 1 && going === album.face.slug}
+                    open={openHere && openKey === album.key}
+                    onOpen={openHere ? toggleOpen : null}
                   />
                 )}
               </Fragment>

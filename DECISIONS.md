@@ -116,6 +116,13 @@ settles the covers into the wall. Inside, a visitor has Compare and Add,
 nothing else. A big photo, stacked text and pins as a stack were all tried
 that day and rejected: the music moves, the words stay few.
 
+**The wall is alive: things open where they are, 2026-11-28, her call.** On
+a phone a post opens in place on the wall, its cover grown to the width it
+needs and the post unfolded under it; + Listen opens its own square (Search ·
+Drafts · Submissions, then the listen itself) — no screen laid over the wall
+for either, and no endless swiping from one post to the next. Friends become a
+wall of faces, a dot (never a number) for something new or a message.
+
 **A pinned line is lifted, never typed, 2026-11-25.** It is words from the
 post's own album or song notes, chosen by tapping sentences (a phone cannot
 select), checked when pinned and each time it is read; a line the note no
