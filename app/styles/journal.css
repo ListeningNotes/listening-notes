@@ -953,6 +953,9 @@
 .ft-w-song .ft-w-run { padding: 12px 16px 0; }
 /* A song's name sits at the left like the album's, scrolling only when long. */
 .ft-w-name .marquee-clip { justify-content: flex-start; }
+.ft-w-songname { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.ft-w-songname .ft-story-title { flex: 1; }
+.ft-w-songheart { flex: none; }
 .ft-w-by { margin: 3px 0 0; font-weight: 700; font-size: 13px; opacity: 0.85; }
 .ft-w-run { display: flex; flex-direction: column; gap: 5px; }
 .ft-widget .ft-story-play-run { flex: none; background: color-mix(in srgb, var(--w-deep) 22%, transparent); height: 4px; }
