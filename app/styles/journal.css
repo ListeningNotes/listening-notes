@@ -935,7 +935,24 @@
 .ft-story--snap .ft-tl-start--on { opacity: 1; box-shadow: 0 0 0 1.5px #fff; }
 .ft-story--snap .ft-story-under { padding-top: 4px; }
 .ft-story--snap .ft-story-play { margin-top: 10px; }
-.ft-story-rate { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-.ft-story--snap .ft-story-rate + .ft-story-say { margin-top: 10px; }
+/* The bubble over the foot of the art, its tail up into the cover; the
+   horizon lifted clear of it while there is one. */
+.ft-story-bubble {
+  position: relative; z-index: 2;
+  margin: -46px 14px 0 18px; padding: 11px 14px 12px;
+  background: var(--card, #fff); border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.18), 0 1px 2px rgba(0,0,0,0.08);
+}
+.ft-story-bubble::before {
+  content: ''; position: absolute; left: 22px; top: -9px;
+  width: 18px; height: 12px; background: inherit;
+  clip-path: polygon(0 100%, 30% 0, 100% 100%);
+}
+.ft-story-bubble .ft-story-say {
+  margin: 0; padding: 0; background: none; border-radius: 0; box-shadow: none;
+}
+.ft-story-rate { display: flex; align-items: center; gap: 8px; }
+.ft-story-rate + .ft-story-say { margin-top: 8px; }
+.ft-story--said .ft-story-line { padding-bottom: 60px; padding-top: 44px; }
 /* No sliding sideways to Friends while a post is open (Journal). */
 @media (max-width: 768px) { .ln-post-open .hn-rail { overflow-x: hidden; } }
