@@ -201,6 +201,10 @@ export default function AlbumTile({ album, going = false, density = null, open =
 // header. It folds when it is scrolled away or another cover is opened.
 // Room under the album's art for its name and keys, on the widget's ground.
 const WIDGET_NAME_ROOM = 66;
+// On a song the art is a square this share of the widget's width, the
+// player beside it (Miyel, 2026-11-29: "more square of the art and less
+// cropped"); .ft-w-art's width in journal.css is the same share.
+const WIDGET_SONG_ART = 0.46;
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
@@ -367,6 +371,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
+  const songArt = heroW ? Math.round(heroW * WIDGET_SONG_ART) : 166;
   const goPlay = i => { asked.current = true; setAt(Math.max(-1, Math.min(i, last))); };
   const keyPress = (e, fn) => { e.preventDefault(); e.stopPropagation(); fn(); };
   const playKey = (
@@ -398,8 +403,8 @@ function OpenPost({ cover, opens, keeper, onFold }) {
       {/* On the album the art is the whole width and square, its name and
           keys on the ground under it (Miyel: "less fade out loss of album
           art"); on a song it is the left of a strip. */}
-      <div className="ft-w-hero" ref={hero} style={album ? (heroW ? { height: heroW + WIDGET_NAME_ROOM } : undefined) : { height: 222 }}>
-        <div className="ft-story-art ft-w-art" style={album ? (heroW ? { height: heroW } : undefined) : { height: 222 }} onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
+      <div className="ft-w-hero" ref={hero} style={album ? (heroW ? { height: heroW + WIDGET_NAME_ROOM } : undefined) : { height: songArt }}>
+        <div className="ft-story-art ft-w-art" style={album ? (heroW ? { height: heroW } : undefined) : { height: songArt }} onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
           {cover}
         </div>
         {/* Close: a tap on the art goes through the songs, so the way out
