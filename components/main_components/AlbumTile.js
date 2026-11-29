@@ -50,7 +50,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Heart, VinylRecord } from '@phosphor-icons/react';
+import { Heart } from '@phosphor-icons/react';
 import { handOff } from '../../library/handoff';
 import { entryTracks, splitNotes } from '../../library/entry_formatter';
 import { readArtColor } from '../../library/music_data_api';
@@ -330,16 +330,17 @@ function OpenPost({ cover, opens, keeper, onFold }) {
       </div>
       {tracks.length > 0 && (
         <div className="ft-story-line">
-          {/* The album itself, not a bar: a record at the start of the
-              horizon, filled while the album is showing (Miyel: "it can't
-              be a notch in the horizon"). */}
+          {/* The album itself, not a bar: a tiny cover at the start of the
+              horizon, outlined while the album is showing (Miyel: "it can't
+              be a notch in the horizon"; the record mark tried first, "tiny
+              cover" her pick). */}
           <button
             type="button"
             className={'ft-tl-start' + (at === -1 ? ' ft-tl-start--on' : '')}
             onClick={() => setAt(-1)}
             aria-label="The album"
           >
-            <VinylRecord size={18} weight={at === -1 ? 'fill' : 'regular'} aria-hidden="true" />
+            {opens.album_art ? <img src={opens.album_art} alt="" draggable={false} /> : null}
           </button>
           <div className="ft-tl-bars" ref={line} onPointerDown={scrubDown} onPointerMove={scrubMove} role="group" aria-label="The songs">
           {tracks.map((t, i) => (
