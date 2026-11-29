@@ -916,38 +916,87 @@
   font-family: var(--font-label); font-size: 10px; letter-spacing: 0.06em; color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
-/* ── A snapshot of the listen, 2026-11-28 ──────────────────────────────────
-   (AlbumTile, OpenPost.) The names above the art; the horizon along the
-   art's foot over a shade so its bars read on any cover, white, the song
-   you are on solid; under the art, what was said. */
-.ft-story-top { padding: 6px 8px 12px; }
-.ft-story--snap .ft-story-line {
-  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1;
-  margin: 0; padding: 34px 12px 16px;
-  border-radius: 0 0 calc(var(--tile-r) + 2px) calc(var(--tile-r) + 2px);
-  background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.5));
+/* ── The post as one widget, 2026-11-29 ────────────────────────────────────
+   (AlbumTile, OpenPost; Miyel's "Widget, whole".) One ground in the cover's
+   colour (--w-hue, read from the art) holds everything: light and soft by
+   day, deep by night, the words in the same hue run dark (or light). The
+   art is whole on the album, fading into the ground at its foot; on a song
+   it glides to the left half and melts sideways. It moves; nothing fades. */
+.ft-widget {
+  --w-ground: hsl(var(--w-hue, 40) 40% 86%);
+  --w-deep: hsl(var(--w-hue, 40) 55% 21%);
+  padding: 0; overflow: hidden; border-radius: 22px;
+  background: var(--w-ground); color: var(--w-deep);
 }
-.ft-story--snap .ft-tl-bars { height: 36px; }
-.ft-story--snap .ft-tl b { background: rgba(255,255,255,0.38); }
-.ft-story--snap .ft-tl em { background: #fff; }
-.ft-story--snap .ft-tl-dot { background: #fff; bottom: -8px; }
-.ft-story--snap .ft-tl-start { background: rgba(255,255,255,0.2); opacity: 0.7; }
-.ft-story--snap .ft-tl-start--on { opacity: 1; box-shadow: 0 0 0 1.5px #fff; }
-.ft-story--snap .ft-story-under { padding-top: 4px; }
-.ft-story--snap .ft-story-play { margin-top: 10px; }
-/* The card over the foot of the art (Miyel: "less a real chat bubble and
-   more like natural"): no tail, a quiet shadow; the names and then the
-   words. The horizon sits clear above it. */
-.ft-story-bubble {
-  position: relative; z-index: 2;
-  margin: -42px 12px 0; padding: 13px 15px 14px;
-  background: var(--card, #fff); border-radius: 16px;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.10);
+[data-theme='dark'] .ft-widget {
+  --w-ground: hsl(var(--w-hue, 40) 26% 17%);
+  --w-deep: hsl(var(--w-hue, 40) 45% 87%);
 }
-.ft-story-bubble .ft-story-title { font-size: 21px; }
-.ft-story-bubble .ft-story-say {
-  margin: 10px 0 0; padding: 0; background: none; border-radius: 0; box-shadow: none;
+.ft-widget--plain { --w-ground: color-mix(in srgb, var(--ink) 7%, var(--bg)); --w-deep: var(--ink); }
+[data-theme='dark'] .ft-widget--plain { --w-ground: color-mix(in srgb, var(--ink) 9%, var(--bg)); --w-deep: var(--ink); }
+.ft-w-hero {
+  position: relative; overflow: hidden; width: 100%;
+  transition: height 0.5s cubic-bezier(0.65, 0, 0.25, 1);
 }
-.ft-story--said .ft-story-line { padding-bottom: 56px; padding-top: 44px; }
+.ft-widget--album .ft-w-hero { aspect-ratio: 1; }
+.ft-w-art {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 60%;
+  transition: width 0.5s cubic-bezier(0.65, 0, 0.25, 1);
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent);
+  mask-image: linear-gradient(90deg, #000 40%, transparent);
+}
+.ft-widget--album .ft-w-art {
+  width: 100%;
+  -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent 97%);
+  mask-image: linear-gradient(180deg, #000 60%, transparent 97%);
+}
+.ft-w-art .ft { aspect-ratio: auto; height: 100%; }
+.ft-open .ft-w-art .ft-face { border-radius: 0; box-shadow: none; }
+.ft-w-art .ft-art { object-position: center top; }
+@media (prefers-reduced-motion: reduce) { .ft-w-hero, .ft-w-art { transition: none; } }
+.ft-w-side { position: absolute; z-index: 1; display: flex; }
+.ft-w-side--album { left: 0; right: 0; bottom: 0; align-items: flex-end; gap: 10px; padding: 0 12px 12px 16px; }
+.ft-w-name { flex: 1; min-width: 0; }
+.ft-w-side--song {
+  right: 0; top: 0; bottom: 0; width: 54%;
+  flex-direction: column; justify-content: center; gap: 7px;
+  padding: 46px 12px 10px 4px; text-align: center;
+}
+.ft-widget--song .ft-w-by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ft-widget .ft-story-title { flex: none; color: var(--w-deep); font-size: 22px; }
+.ft-widget--album .ft-story-title { font-size: 25px; }
+.ft-widget--song .ft-story-title { font-size: 19px; text-wrap: balance; }
+.ft-w-by { margin: 3px 0 0; font-weight: 700; font-size: 13px; opacity: 0.85; }
+.ft-w-run { display: flex; flex-direction: column; gap: 5px; }
+.ft-widget .ft-story-play-run { background: color-mix(in srgb, var(--w-deep) 22%, transparent); height: 4px; }
+.ft-widget .ft-story-play-run i { background: var(--w-deep); }
+.ft-w-times {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums; opacity: 0.7;
+}
+.ft-w-keys { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.ft-w-side--album .ft-w-keys { gap: 2px; }
+.ft-w-key {
+  border: 0; background: none; padding: 6px; margin: 0; cursor: pointer;
+  color: var(--w-deep); display: grid; place-items: center; border-radius: 50%;
+  -webkit-tap-highlight-color: transparent;
+}
+.ft-w-key:disabled { opacity: 0.3; cursor: default; }
+.ft-w-key:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.ft-w-rest { padding: 4px 16px 18px; -webkit-user-select: text; user-select: text; }
+.ft-widget .ft-story-line { margin: 8px 0 14px; }
+.ft-widget .ft-tl b { background: color-mix(in srgb, var(--w-deep) 20%, transparent); }
+.ft-widget .ft-tl em, .ft-widget .ft-tl-dot { background: var(--w-deep); }
+.ft-widget .ft-tl-start--on { box-shadow: 0 0 0 1.5px var(--w-deep); }
+.ft-w-meta { display: flex; align-items: center; gap: 10px; }
+.ft-w-where {
+  flex: 1; font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.08em;
+  text-transform: uppercase; opacity: 0.7;
+}
+.ft-widget .ft-story-say {
+  margin: 10px 0 0; padding: 0; background: none; box-shadow: none; border-radius: 0;
+  color: var(--w-deep);
+}
 /* No sliding sideways to Friends while a post is open (Journal). */
 @media (max-width: 768px) { .ln-post-open .hn-rail { overflow-x: hidden; } }
