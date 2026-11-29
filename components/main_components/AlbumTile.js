@@ -246,6 +246,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
   // A tap on the art: the left edge back, anywhere else on; a hold pauses.
   const hold = useRef({ timer: 0, held: false });
   const press = e => {
+    if (e.target.closest('.ft-story-line')) return;
     hold.current.held = false;
     clearTimeout(hold.current.timer);
     hold.current.timer = setTimeout(() => {
@@ -258,7 +259,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     if (hold.current.held && key && play) toggleSnippet(key, play);
   };
   const tap = e => {
-    if (e.target.closest('.ft-story-tools, .ft-story-close')) return;
+    if (e.target.closest('.ft-story-tools, .ft-story-close, .ft-story-line')) return;
     e.preventDefault();
     e.stopPropagation();
     if (hold.current.held) { hold.current.held = false; return; }
@@ -338,8 +339,32 @@ function OpenPost({ cover, opens, keeper, onFold }) {
   const words = song ? (song.note || '').trim() : (entry ? splitNotes(entry.notes).albumNotes : '');
   const height = s => Math.max(14, ((Number(s) || 0) / 5) * 100);
 
+  // A snapshot of the listen, 2026-11-28 (Miyel: "titles are above the art
+  // and horizon gets incorporated into album art… its like a snapshot of a
+  // listen and a session"): what you are on is named above the art — the
+  // album, its marks and stars, artist and year; then a song's name — the
+  // horizon lies along the foot of the art, and under the art only what was
+  // said: the album note in a bubble, or the song's stars and its note.
   return (
-    <div className="ft-story" ref={box} style={tint ? { '--story-tint': tint } : undefined}>
+    <div className="ft-story ft-story--snap" ref={box} style={tint ? { '--story-tint': tint } : undefined}>
+      <div className="ft-story-top">
+        <div className="ft-story-head">
+          <h3 className="ft-story-title">{song ? song.name : (entry?.album || opens.album)}</h3>
+          {!song && (
+            <span className="ft-story-marks">
+              <Marks entry={opens} size={18} />{Number(opens.rating_value) > 0 && <StarRating rating={Number(opens.rating_value)} size={19} />}
+            </span>
+          )}
+        </div>
+        <div className="ft-story-byrow">
+          <p className="ft-story-by">
+            {song
+              ? [`${at + 1} of ${tracks.length}`, entry?.album || opens.album].filter(Boolean).join(' · ')
+              : [entry?.artist || opens.artist, entry?.year || opens.year].filter(Boolean).join(' · ')}
+          </p>
+          {!song && !slot && tools}
+        </div>
+      </div>
       <div className="ft-story-art" onPointerDown={press} onPointerUp={release} onPointerCancel={release} onClickCapture={tap}>
         {cover}
         {/* Close: a tap on the art goes through the songs now, so the way
@@ -352,55 +377,36 @@ function OpenPost({ cover, opens, keeper, onFold }) {
             I can even click through it"). */}
         {at > -1 && <span className="ft-story-way ft-story-way--back" aria-hidden="true"><CaretLeft size={18} weight="bold" /></span>}
         {at < last && <span className="ft-story-way ft-story-way--on" aria-hidden="true"><CaretRight size={18} weight="bold" /></span>}
-      </div>
-      {tracks.length > 0 && (
-        <div className="ft-story-line">
-          {/* The album itself, not a bar: a tiny cover at the start of the
-              horizon, outlined while the album is showing (Miyel: "it can't
-              be a notch in the horizon"; the record mark tried first, "tiny
-              cover" her pick). */}
-          <button
-            type="button"
-            className={'ft-tl-start' + (at === -1 ? ' ft-tl-start--on' : '')}
-            onClick={() => setAt(-1)}
-            aria-label="The album"
-          >
-            {opens.album_art ? <img src={opens.album_art} alt="" draggable={false} /> : null}
-          </button>
-          <div className="ft-tl-bars" ref={line} onPointerDown={scrubDown} onPointerMove={scrubMove} role="group" aria-label="The songs">
-          {tracks.map((t, i) => (
-            <span key={i} className={'ft-tl' + (i === at ? ' ft-tl--now' : '')} aria-label={`${i + 1}. ${t.name}`}>
-              {t.favorite && <i className="ft-tl-heart" style={{ bottom: `calc(${height(t.stars)}% + 3px)` }} aria-hidden="true"><Heart size={8} weight="fill" /></i>}
-              <b style={{ height: `${height(t.stars)}%` }}>
-                {/* Only the song you are on is lit; the songs before it do not
-                    fill (Miyel: jumping and seeing the ones before fill "is
-                    disorienting") — the playing line under it carries the
-                    run. */}
-                <em />
-              </b>
-              {/* A song she wrote about, a dot under its bar (Miyel). */}
-              {(t.note || '').trim() && <i className="ft-tl-dot" aria-hidden="true" />}
-            </span>
-          ))}
-          </div>
-        </div>
-      )}
-      {slot && tools}
-      <div className="ft-story-under" ref={under}>
-        <div className="ft-story-head">
-          <h3 className="ft-story-title">{song ? song.name : (entry?.album || opens.album)}</h3>
-          <span className="ft-story-marks">
-            {song
-              ? <>{song.favorite && <Heart size={18} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}{Number(song.stars) > 0 && <StarRating rating={Number(song.stars)} size={19} />}</>
-              : <><Marks entry={opens} size={18} />{Number(opens.rating_value) > 0 && <StarRating rating={Number(opens.rating_value)} size={19} />}</>}
-          </span>
-        </div>
-        {!song && (
-          <div className="ft-story-byrow">
-            <p className="ft-story-by">{[entry?.artist || opens.artist, entry?.year || opens.year].filter(Boolean).join(' · ')}</p>
-            {!slot && tools}
+        {tracks.length > 0 && (
+          <div className="ft-story-line">
+            {/* The album itself, not a bar: a tiny cover at the start of the
+                horizon, outlined while the album is showing (Miyel: "it can't
+                be a notch in the horizon"; "tiny cover" her pick). */}
+            <button
+              type="button"
+              className={'ft-tl-start' + (at === -1 ? ' ft-tl-start--on' : '')}
+              onClick={e => { e.preventDefault(); e.stopPropagation(); setAt(-1); }}
+              aria-label="The album"
+            >
+              {opens.album_art ? <img src={opens.album_art} alt="" draggable={false} /> : null}
+            </button>
+            <div className="ft-tl-bars" ref={line} onPointerDown={scrubDown} onPointerMove={scrubMove} role="group" aria-label="The songs">
+            {tracks.map((t, i) => (
+              <span key={i} className={'ft-tl' + (i === at ? ' ft-tl--now' : '')} aria-label={`${i + 1}. ${t.name}`}>
+                {t.favorite && <i className="ft-tl-heart" style={{ bottom: `calc(${height(t.stars)}% + 3px)` }} aria-hidden="true"><Heart size={8} weight="fill" /></i>}
+                {/* Only the song you are on is lit (Miyel: the ones before
+                    filling "is disorienting"). */}
+                <b style={{ height: `${height(t.stars)}%` }}><em /></b>
+                {/* A song she wrote about, a dot under its bar (Miyel). */}
+                {(t.note || '').trim() && <i className="ft-tl-dot" aria-hidden="true" />}
+              </span>
+            ))}
+            </div>
           </div>
         )}
+      </div>
+      {slot && tools}
+      <div className="ft-story-under" ref={under}>
         {/* Where the song is, for every song alike, so one with no words
             still has its moment (Miyel: "it just looks the worst when it's
             no note"): the preview's run, or the song quietly waiting. */}
@@ -410,8 +416,15 @@ function OpenPost({ cover, opens, keeper, onFold }) {
             <span className="ft-story-play-at">{key && now.key === key && now.duration > 0 ? `${clock(now.at)} / ${clock(now.duration)}` : (quiet ? 'Sound off' : '')}</span>
           </div>
         )}
+        {/* The song's stars with its note, at the foot (Miyel: "any track
+            notes at the bottom with stars"). */}
+        {song && (song.favorite || Number(song.stars) > 0) && (
+          <div className="ft-story-rate">
+            {song.favorite && <Heart size={18} weight="fill" color="var(--fav, #f0484f)" aria-label="Favorite" />}
+            {Number(song.stars) > 0 && <StarRating rating={Number(song.stars)} size={19} />}
+          </div>
+        )}
         {words && <p className="ft-story-say">{words}</p>}
-        {song && <span className="ft-story-at">{at + 1} of {tracks.length}</span>}
       </div>
     </div>
   );
