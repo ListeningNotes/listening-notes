@@ -848,13 +848,6 @@
   flex: 1; display: flex; gap: 3px; align-items: flex-end; height: 40px;
   touch-action: none; cursor: pointer; position: relative;
 }
-.ft-tl-start {
-  flex: none; width: 26px; height: 26px; border: 0; padding: 0; cursor: pointer;
-  border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--ink) 16%, transparent);
-  opacity: 0.55;
-}
-.ft-tl-start img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ft-tl-start--on { opacity: 1; box-shadow: 0 0 0 1.5px var(--ink); }
 .ft-tl { flex: 1; position: relative; height: 100%; display: flex; align-items: flex-end; }
 .ft-tl b {
   display: block; width: 100%; position: relative; overflow: hidden; border-radius: 2px;
@@ -991,10 +984,19 @@
 .ft-widget .ft-story-line { margin: 8px 0 14px; }
 .ft-widget .ft-tl b { background: color-mix(in srgb, var(--w-deep) 20%, transparent); }
 .ft-widget .ft-tl em, .ft-widget .ft-tl-dot { background: var(--w-deep); }
-.ft-widget .ft-tl-start--on { box-shadow: 0 0 0 1.5px var(--w-deep); }
 .ft-w-meta { display: flex; align-items: center; gap: 10px; }
 .ft-w-meta--album { justify-content: space-between; gap: 14px; padding: 10px 0 4px; }
 .ft-w-marks, .ft-w-marks .ln-mini-flags { display: inline-flex; align-items: center; gap: 12px; }
+.ft-w-marks { position: relative; }
+.ft-w-marks .ln-mini-flag { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* A mark's name, over it for a moment after a tap; it appears and goes,
+   no fade. */
+.ft-w-mark-name {
+  position: absolute; bottom: calc(100% + 8px);
+  padding: 5px 9px 4px; border-radius: 8px; white-space: nowrap; pointer-events: none;
+  background: var(--w-deep); color: var(--w-ground);
+  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+}
 .ft-w-where {
   flex: 1; font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.08em;
   text-transform: uppercase; opacity: 0.7;

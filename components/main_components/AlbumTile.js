@@ -371,6 +371,21 @@ function OpenPost({ cover, opens, keeper, onFold }) {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
+  const [named, setNamed] = useState(null);
+  const namedClock = useRef(0);
+  useEffect(() => () => clearTimeout(namedClock.current), []);
+  const nameMark = e => {
+    const mark = e.target.closest('.ln-mini-flag');
+    if (!mark) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const box = e.currentTarget.getBoundingClientRect();
+    const r = mark.getBoundingClientRect();
+    // Its right edge on the mark's, so the name stays inside the card.
+    setNamed({ word: mark.getAttribute('aria-label'), right: box.right - r.right });
+    clearTimeout(namedClock.current);
+    namedClock.current = setTimeout(() => setNamed(null), 1800);
+  };
   const goPlay = i => { asked.current = true; setAt(Math.max(-1, Math.min(i, last))); };
   const keyPress = (e, fn) => { e.preventDefault(); e.stopPropagation(); fn(); };
   const playKey = (
@@ -453,16 +468,8 @@ function OpenPost({ cover, opens, keeper, onFold }) {
             name and play, and what was said. */}
         {!album && tracks.length > 0 && (
           <div className="ft-story-line">
-            {/* The album itself, not a bar: a tiny cover at the start of the
-                horizon, outlined while the album is showing (Miyel). */}
-            <button
-              type="button"
-              className={'ft-tl-start' + (album ? ' ft-tl-start--on' : '')}
-              onClick={e => { e.preventDefault(); e.stopPropagation(); setAt(-1); }}
-              aria-label="The album"
-            >
-              {opens.album_art ? <img src={opens.album_art} alt="" draggable={false} /> : null}
-            </button>
+            {/* No tiny cover at the horizon's start any more: a tap on the
+                art takes a song back to the album (Miyel, 2026-11-29). */}
             <div className="ft-tl-bars" ref={line} onPointerDown={scrubDown} onPointerMove={scrubMove} role="group" aria-label="The songs">
             {tracks.map((t, i) => (
               <span key={i} className={'ft-tl' + (i === at ? ' ft-tl--now' : '')} aria-label={`${i + 1}. ${t.name}`}>
@@ -482,7 +489,13 @@ function OpenPost({ cover, opens, keeper, onFold }) {
              app"): a row of their own, as large as the name's line. */
           <div className="ft-w-meta ft-w-meta--album">
             {Number(opens.rating_value) > 0 ? <StarRating rating={Number(opens.rating_value)} size={26} /> : <span />}
-            <span className="ft-w-marks"><Marks entry={opens} size={26} /></span>
+            {/* A tap on a mark says its name for a moment (Miyel, 2026-11-29:
+                "make the marks show their name when tapped"); a phone has no
+                hover to show the title. */}
+            <span className="ft-w-marks" onClick={nameMark}>
+              <Marks entry={opens} size={26} />
+              {named && <span className="ft-w-mark-name" style={{ right: named.right }} role="status">{named.word}</span>}
+            </span>
             {!slot && tools}
           </div>
         ) : (
