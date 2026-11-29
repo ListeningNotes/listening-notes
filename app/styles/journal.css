@@ -999,15 +999,5 @@
   margin: 10px 0 0; padding: 0; background: none; box-shadow: none; border-radius: 0;
   color: var(--w-deep);
 }
-/* A short note set as a headline (NoteText in AlbumTile.js): one line,
-   fitted; a few lines' worth, large. */
-.ft-widget .ft-say--headline {
-  font-family: var(--font-display); font-weight: var(--font-display-weight);
-  line-height: 1.05; letter-spacing: -0.02em; margin-top: 14px;
-}
-.ft-widget .ft-say--large {
-  font-family: var(--font-display); font-weight: var(--font-display-weight);
-  font-size: 24px; line-height: 1.25; letter-spacing: -0.01em;
-}
 /* No sliding sideways to Friends while a post is open (Journal). */
 @media (max-width: 768px) { .ln-post-open .hn-rail { overflow-x: hidden; } }

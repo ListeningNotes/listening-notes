@@ -200,43 +200,6 @@ export default function AlbumTile({ album, going = false, density = null, open =
 // marks, then her words in a bubble, or nothing. The box takes the cover's
 // colour, as home's wash does. No face by her own words: hers is in the
 // header. It folds when it is scrolled away or another cover is opened.
-// ── A short note as a headline, 2026-11-29 ────────────────────────────────
-// Miyel: "if I just have one word, for example Binasu by Kate NV, it can
-// pick up on that and make the words I do have bigger, almost like a
-// newspaper cover… like mini ads for these albums" — her note, not the
-// album's name. A note short enough is set as large as fits its line (one
-// word, a few), up to NOTE_MOST; a few lines' worth is set large; anything
-// longer reads at the usual size. Measured, not guessed from the letters.
-const NOTE_LEAST = 15.5;
-const NOTE_MOST = 64;
-const NOTE_FIT = 28;      // characters or fewer: fitted to one line
-const NOTE_LARGE = 90;    // characters or fewer: large, wrapping
-function NoteText({ text }) {
-  const ref = useRef(null);
-  const short = text.length <= NOTE_FIT;
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    if (!short) { el.style.fontSize = ''; el.style.whiteSpace = ''; return undefined; }
-    const fit = () => {
-      el.style.fontSize = '100px';
-      el.style.whiteSpace = 'nowrap';
-      const wide = el.scrollWidth;
-      const room = el.clientWidth;
-      const size = wide > 0 ? Math.floor((100 * room) / wide) : NOTE_LEAST;
-      el.style.fontSize = `${Math.max(22, Math.min(NOTE_MOST, size))}px`;
-      el.style.whiteSpace = size >= 22 ? 'nowrap' : '';
-    };
-    fit();
-    if (typeof ResizeObserver !== 'function') return undefined;
-    const watch = new ResizeObserver(fit);
-    watch.observe(el.parentElement);
-    return () => watch.disconnect();
-  }, [text, short]);
-  const cls = 'ft-story-say' + (short ? ' ft-say--headline' : text.length <= NOTE_LARGE ? ' ft-say--large' : '');
-  return <p ref={ref} className={cls}>{text}</p>;
-}
-
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 function OpenPost({ cover, opens, keeper, onFold }) {
   const [entry, setEntry] = useState(null);
@@ -556,7 +519,7 @@ function OpenPost({ cover, opens, keeper, onFold }) {
         )}
         {/* In the same card (Miyel, 2026-11-29: apart was tried, then "put
             the note back in the same card too"). */}
-        {words && <NoteText text={words} />}
+        {words && <p className="ft-story-say">{words}</p>}
       </div>
       {slot && tools}
     </div>
