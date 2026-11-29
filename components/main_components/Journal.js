@@ -1367,7 +1367,9 @@ function Journal({
       done = true;
       // The page keeps its top (Miyel, 2026-11-27): the first album showing
       // under the line stays where it is, whichever way the size goes.
-      const line = lineWrap.current?.getBoundingClientRect().bottom ?? 0;
+      // The top row's foot: where the bar rests, which is where the wall
+      // meets the top once the bar has stepped aside.
+      const line = lineWrap.current ? parseFloat(getComputedStyle(lineWrap.current).top) || 0 : 0;
       const rects = new Map();
       let under = null, underRect = null;
       for (const tile of grid.current?.querySelectorAll('[data-tile-key]') || []) {
@@ -1449,6 +1451,7 @@ function Journal({
     openFrom.current = { rects, opening: opening ? key : null };
     setOpenCols(getComputedStyle(box).gridTemplateColumns.split(' ').filter(Boolean).length || 3);
     setOpenKey(opening ? key : null);
+    if (opening) setBarAway(true);
   }
   useLayoutEffect(() => {
     const from = openFrom.current;
@@ -1493,6 +1496,31 @@ function Journal({
       settle();
     }, OPEN_MS + 40));
   }, [openKey, scroller]);
+  // ── The tools step aside, 2026-11-28 ──────────────────────────────────
+  // On a phone the row of search, order and filters slides up out of the
+  // way while the wall is scrolled down, or a post is opened, so the wall
+  // meets the top row with one layer of tools over it rather than two; a
+  // scroll back up brings it again (Miyel: "when you scroll back up is when
+  // they show again"). Near the top it is always there.
+  const [barAway, setBarAway] = useState(false);
+  useEffect(() => {
+    if (!isPhone) { setBarAway(false); return undefined; }
+    const port = scroller?.current || document.scrollingElement;
+    const target = scroller?.current || window;
+    if (!port) return undefined;
+    let last = port.scrollTop;
+    const read = () => {
+      const y = port.scrollTop;
+      if (y < 60) { setBarAway(false); last = y; return; }
+      const d = y - last;
+      if (Math.abs(d) < 8) return;
+      last = y;
+      setBarAway(d > 0);
+    };
+    target.addEventListener('scroll', read, { passive: true });
+    return () => target.removeEventListener('scroll', read);
+  }, [isPhone, scroller]);
+
   const laid = openHere && openKey ? placeOpen(shown, openKey, openCols, Boolean(first) && density !== 'list' && density !== 'feed') : shown;
 
   // ── A filter glides as a view does, 2026-10-28 ──────────────────────────
@@ -1667,7 +1695,7 @@ function Journal({
         {more && !loading && <div ref={setWallEnd} className="arc-more" aria-hidden="true" />}
         {!more && foot}
       </main>
-      <div className="arc-bar-wrap" ref={lineWrap}>
+      <div className={'arc-bar-wrap' + (barAway && !viewsOpen ? ' arc-bar-wrap--away' : '')} ref={lineWrap}>
         {/* Catches the press that closes the views, and nothing else: it is
             clear, and before the bar so the bar stays above it. */}
         {viewsOpen && !isPhone && <div className="arc-views-scrim" onClick={closeViews} />}

@@ -836,3 +836,13 @@
   font-family: var(--font-label); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--ink-soft);
 }
+
+/* ── The tools step aside while you read, 2026-11-28 ───────────────────────
+   On a phone the bar slides up behind the top row while the wall is
+   scrolled down or a post is open, and comes back on the way up (Journal,
+   barAway). It moves; it does not fade. Under the top row while it is away,
+   so it is never drawn over the face and the mark. */
+@media (max-width: 768px) {
+  .arc-bar-wrap { transition: transform 0.38s cubic-bezier(0.25, 0.1, 0.2, 1), opacity 0.3s ease; }
+  .arc-bar-wrap--away { transform: translateY(-100%); pointer-events: none; z-index: 90; }
+}
