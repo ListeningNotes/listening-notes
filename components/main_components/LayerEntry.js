@@ -50,7 +50,7 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { RecordScreen } from './LayerWaiting';
 import { tileOf, bringTileIntoView, tileBoxOf, neighboursOf, handOffNeighbour, arrivingBySwipe, tookASwipe, growBoxOf, arrivingBack, cameBack, cameAlone, arrivingAlone, carryReading, endReading, cameReadingOn } from '../../library/handoff';
 
@@ -319,6 +319,14 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
     if (arrives === 'bottom' && pathname === '/session' && !reduced
       && window.matchMedia('(max-width: 768px)').matches) {
       const square = growBoxOf(pathname);
+      // ── Unless it is a new listen: Echo, 2026-11-28 ──────────────────
+      // The plain + Listen square (not a listen in hand, which grows back
+      // into its own screen) opens at rest, and the wall under it lets go
+      // into a dot of covers instead (session_components/Echo.js). The
+      // sheet is there at once, so its first frame is the wall's covers
+      // where they were, drawn by Echo.
+      const fresh = document.querySelector('a.lt[data-grows="/session"]');
+      if (fresh && square && square.y < window.innerHeight && square.y > -square.h) return { swiped: 0, growFrom: null, alone, square: true, still: true };
       if (square && square.y < window.innerHeight && square.y > -square.h) return { swiped: 0, growFrom: square, alone, square: true };
     }
     if (arrives === 'bottom') return { swiped: 0, growFrom: null, alone };
@@ -954,7 +962,13 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
           of the listen's own words (session.css), so the corner's caret
           stands down on a sheet (entry.css). A press that was a pull never
           arrives as a click. */}
-      {sheet && <button type="button" className="lay-grip" onClick={() => leave()} aria-label="Put this down" />}
+      {/* A caret pointing down, not a bar, 2026-11-28 (Miyel): the way
+          the sheet goes is what it shows. */}
+      {sheet && (
+        <button type="button" className="lay-grip" onClick={() => leave()} aria-label="Put this down">
+          <CaretDown size={20} weight="bold" aria-hidden="true" />
+        </button>
+      )}
       <div className="lay-back-slot">
         <button type="button" className="lay-back" onClick={() => leave()} aria-label="Close" title="Close">
           <CaretLeft size={18} weight="bold" aria-hidden="true" />

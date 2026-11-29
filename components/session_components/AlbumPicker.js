@@ -132,7 +132,7 @@ function sinceLabel(iso) {
 // recent, albums and tracks, and none of the unfinished listens — a draft is
 // a listen you walked away from, and it has nothing to do with handing a
 // record to somebody. The list is neither asked for nor drawn.
-export default function AlbumPicker({ onPick, onResume, onPickSong = null, inline = false, noDrafts = false, sheet = false }) {
+export default function AlbumPicker({ onPick, onResume, onPickSong = null, inline = false, noDrafts = false, sheet = false, lead = null }) {
   const [typed, setTyped]       = useState('');
   const [results, setResults]   = useState([]);
   // The songs the same search found. Albums above songs, always, so the
@@ -559,6 +559,35 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
   // word is only for a screen that has nothing on it yet.
   const lookingOnEmpty = looking && results.length === 0 && songs.length === 0;
 
+  // ── A send already started is a draft, 2026-11-28 ─────────────────────────
+  // A record somebody sent that you have begun is shown once, among the
+  // drafts, wearing the sender's face, rather than under Sent to you as well
+  // (Miyel: "Sent you in drafts, great"). Matched on the send the draft
+  // answers, or else on the same record.
+  const fold = x => (x || '').trim().toLowerCase();
+  const sentOf = draft => sent.find(one => (draft.submission_id != null && one.id === draft.submission_id)
+    || (fold(one.album) === fold(draft.album) && fold(one.song) === fold(draft.song)));
+  const sentShown = sent.filter(one => !drafts.some(draft => sentOf(draft) === one));
+
+  // Which of the two pages under the field is showing, read off the scroll.
+  const pagesRef = useRef(null);
+  const [shelf, setShelf] = useState(0);
+  function readShelf() {
+    const el = pagesRef.current;
+    if (el && el.clientWidth) setShelf(Math.round(el.scrollLeft / el.clientWidth));
+  }
+  // Drafts arrive after the sends, and a page put in front of the one on
+  // screen leaves the browser holding the sends; drafts are the first page.
+  const hasDrafts = drafts.length > 0;
+  useEffect(() => {
+    pagesRef.current?.scrollTo({ left: 0 });
+    setShelf(0);
+  }, [hasDrafts]);
+  function turnTo(page) {
+    const el = pagesRef.current;
+    if (el) el.scrollTo({ left: page * el.clientWidth, behavior: 'smooth' });
+  }
+
   return (
     <div className={'ses-picker' + (inline ? ' ses-picker--inline' : '')}>
       {/* The same row every other page carries — the mark in the middle, the
@@ -629,7 +658,12 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
               The sheet's first words, in her mockup's: the question the
               picker is asking, over the field that answers it. On the
               session's picker only; the send sheet's is choosing a gift. */}
-          {!noDrafts && <h2 className="ses-ask">What are you putting on?</h2>}
+          {/* Whatever the page puts above the question: Echo, on a phone
+              (app/session/page.js), the wall gathered into a dot. */}
+          {!noDrafts && lead}
+          {/* The question is gone, 2026-11-28 (Miyel: "I don't want it to
+              feel like it's talking, more just a look"). It was "What are you
+              putting on?" over the field from 2026-10-21. */}
           {/* A hairline and a magnifier when it is inline — no border but the
               underline (the mockup). The glyph is inside the label so the
               whole line is the tap target, which is what a rule with no box
@@ -653,7 +687,7 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
               onBlur={() => setTimeout(() => setFieldOn(false), 200)}
               value={typed}
               onChange={e => type(e.target.value)}
-              placeholder={noDrafts ? 'Search an artist, album, or track' : 'An album, or a song'}
+              placeholder={noDrafts ? 'Search an artist, album, or track' : 'Search an artist, album, or song'}
               autoComplete="off"
               /* Not inline, and this is the whole of Miyel's "it goes off the
                  screen and everything goes way too high" on a real phone,
@@ -892,50 +926,32 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
             </>
           )}
 
-          {sent.length > 0 && !typed.trim() && (
-            <>
-              <p className="ses-label ses-kind ses-kind--shelf">Sent to you</p>
-              <div className="ses-grid">
-                {sent.map(one => (
-                  <div key={one.id} className="ses-tile ses-tile--sent">
-                    <button
-                      type="button"
-                      className="ses-tile-open"
-                      onClick={e => takeSent(one, e)}
-                      aria-label={`${one.song || one.album}, from ${one.submitter_name || 'someone'}`}
-                    >
-                      <span className={'ses-tile-art' + (one.song ? ' ln-fold' : '')}>
-                        {one.album_art ? <img src={one.album_art} alt="" loading="lazy" /> : null}
-                        {one.song && one.album_art && (
-                          <span className="ln-fold-flap" aria-hidden="true"><img src={one.album_art} alt="" /></span>
-                        )}
-                        {/* The inbox's own face on the corner (forms.css,
-                            .ib-held-face): their portrait from their
-                            journal, or the person glyph where there is
-                            none. */}
-                        <span className="ib-held-face" aria-hidden="true">
-                          <User size={12} weight="regular" />
-                          {tidyJournal(one.sender_url) && (
-                            <img src={`${journalUrl(tidyJournal(one.sender_url))}/api/portrait`} alt="" loading="lazy" onError={ev => { ev.currentTarget.style.display = 'none'; }} />
-                          )}
-                        </span>
-                      </span>
-                      <span className="ses-tile-name">{one.song || one.album}</span>
-                      <span className="ses-tile-year ses-split">
-                        <span className="ses-split-by">{one.song ? one.album : one.artist}</span>
-                      </span>
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </>
+          {/* ── Drafts, and Submissions beside them, 2026-11-28 ────────────
+              (named Sent to you until her word the same day)
+              Two pages side by side under two words, drafts first: the
+              listens you have started are what this screen is mostly for,
+              and what was sent waits one swipe (or a press of its word) to
+              the right (Miyel: "drafts should be mainly visible", "or scroll
+              between them on this screen"). Nothing but a dot for each, filled
+              with ink for the page that is showing (her pick, the same day,
+              after words, glyphs and the two mixed); each page says what it
+              is at its top. */}
+          {!noDrafts && !typed.trim() && (drafts.length > 0 || sentShown.length > 0) && (
+            <div className="ses-shelf-words">
+              {drafts.length > 0 && (
+                <button type="button" className={'ses-shelf-word' + (shelf === 0 ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(0)} aria-label="Drafts" title="Drafts"></button>
+              )}
+              {sentShown.length > 0 && (
+                <button type="button" className={'ses-shelf-word' + (shelf === (drafts.length > 0 ? 1 : 0) ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(drafts.length > 0 ? 1 : 0)} aria-label="Submissions" title="Submissions"></button>
+              )}
+            </div>
           )}
-
-          {!noDrafts && drafts.length > 0 && !typed.trim() && (
-            <p className="ses-label ses-kind ses-kind--shelf">Drafts</p>
-          )}
-          {!noDrafts && drafts.length > 0 && !typed.trim() && (
-            /* ── Drafts, as the same squares a search gives ────────────────
+          {!noDrafts && !typed.trim() && (drafts.length > 0 || sentShown.length > 0) && (
+            <div className="ses-shelf-pages" ref={pagesRef} onScroll={readShelf}>
+              {drafts.length > 0 && (
+                <div className="ses-shelf-page">
+                  <p className="ses-label ses-shelf-title">Drafts</p>
+            {/* ── Drafts, as the same squares a search gives ────────────────
                They were rows — a small cover, a name, and the step they were
                left on — under a heading, beside a grid of album art. Two
                shapes for one act. Miyel, 2026-09-18: "making the drafts and
@@ -957,7 +973,7 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
                nobody was asking: opening it puts you where you were.
 
                Only the discard is extra, and it sits on the art, so the tile's
-               footprint is a search result's to the pixel. */
+               footprint is a search result's to the pixel. */}
             <div className="ses-grid" ref={gridRef}>
               {/* A track note's draft, 2026-09-26, is one of these too: in
                   the same list, newest first, the same as everything else
@@ -967,6 +983,7 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
                   A picker that offers no songs shows none. */}
               {drafts.filter(draft => onPickSong || !draft.song).map(draft => {
                 const armed = confirmDiscard === draft.id;
+                const from = sentOf(draft);
                 return (
                   <div key={draft.id} data-draft={draft.id} className={'ses-tile ses-tile--draft' + (armed ? ' ses-tile--armed' : '')}>
                     <button
@@ -1015,6 +1032,14 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
                         {draft.song && draft.album_art && (
                           <span className="ln-fold-flap" aria-hidden="true"><img src={draft.album_art} alt="" /></span>
                         )}
+                        {from && !armed && (
+                          <span className="ib-held-face" aria-hidden="true">
+                            <User size={12} weight="regular" />
+                            {tidyJournal(from.sender_url) && (
+                              <img src={`${journalUrl(tidyJournal(from.sender_url))}/api/portrait`} alt="" loading="lazy" onError={ev => { ev.currentTarget.style.display = 'none'; }} />
+                            )}
+                          </span>
+                        )}
                         {armed && (
                           <span className="ses-tile-sure">
                             <Trash size={20} weight="fill" aria-hidden="true" />
@@ -1038,6 +1063,47 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
                   </div>
                 );
               })}
+            </div>
+                </div>
+              )}
+              {sentShown.length > 0 && (
+                <div className="ses-shelf-page">
+                  <p className="ses-label ses-shelf-title">Submissions</p>
+              <div className="ses-grid">
+                {sentShown.map(one => (
+                  <div key={one.id} className="ses-tile ses-tile--sent">
+                    <button
+                      type="button"
+                      className="ses-tile-open"
+                      onClick={e => takeSent(one, e)}
+                      aria-label={`${one.song || one.album}, from ${one.submitter_name || 'someone'}`}
+                    >
+                      <span className={'ses-tile-art' + (one.song ? ' ln-fold' : '')}>
+                        {one.album_art ? <img src={one.album_art} alt="" loading="lazy" /> : null}
+                        {one.song && one.album_art && (
+                          <span className="ln-fold-flap" aria-hidden="true"><img src={one.album_art} alt="" /></span>
+                        )}
+                        {/* The inbox's own face on the corner (forms.css,
+                            .ib-held-face): their portrait from their
+                            journal, or the person glyph where there is
+                            none. */}
+                        <span className="ib-held-face" aria-hidden="true">
+                          <User size={12} weight="regular" />
+                          {tidyJournal(one.sender_url) && (
+                            <img src={`${journalUrl(tidyJournal(one.sender_url))}/api/portrait`} alt="" loading="lazy" onError={ev => { ev.currentTarget.style.display = 'none'; }} />
+                          )}
+                        </span>
+                      </span>
+                      <span className="ses-tile-name">{one.song || one.album}</span>
+                      <span className="ses-tile-year ses-split">
+                        <span className="ses-split-by">{one.song ? one.album : one.artist}</span>
+                      </span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+                </div>
+              )}
             </div>
           )}
         </>

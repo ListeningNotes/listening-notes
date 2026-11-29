@@ -58,6 +58,7 @@ import TrackNotes from '../../components/session_components/steps/TrackNotes';
 import AlbumNotes from '../../components/session_components/steps/AlbumNotes';
 import SessionPreview from '../../components/session_components/steps/SessionPreview';
 import Trouble from '../../components/session_components/Trouble';
+import Echo, { EchoSlot } from '../../components/session_components/Echo';
 import TrackNotePage from '../entries/[slug]/TrackNotePage';
 import { useBeforeLeaving } from '../../components/main_components/LayerEntry';
 import { announce } from '../../hooks/useListeningBeacon';
@@ -170,6 +171,46 @@ export default function SessionPage() {
     watch?.observe(el);
     return () => watch?.disconnect();
   }, [listening, checking, authed]);
+
+  // ── Echo, 2026-11-28 ─────────────────────────────────────────────────────
+  // On a phone, opened over the wall, the listen's first screen begins with
+  // the wall's covers gathering into a dot (components/session_components/
+  // Echo.js). Asked once, at arrival: a phone, motion allowed, and home
+  // underneath (a journal with nothing logged gets a sphere of the
+  // catalogue's covers). Opened cold from an address, the picker stands as
+  // it did.
+  const [echo] = useState(() => typeof window !== 'undefined'
+    && window.matchMedia('(max-width: 768px)').matches
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    && Boolean(document.querySelector('.hn')));
+
+  // The sphere is drawn for the picker and stays up across the pick: the
+  // record chosen is formed out of its pieces in the box the listen keeps
+  // its cover in (Echo's `album`), and the listen's own cover shows once
+  // the last piece is in. Not when a listen in hand is opened again — that
+  // grows out of its square on the wall, with no sphere to form from.
+  const [echoOn, setEchoOn] = useState(() => echo && !pending?.album);
+  const [echoAlbum, setEchoAlbum] = useState(null);
+  const [formedHere, setFormedHere] = useState(false);
+  const pickerShowing = !pending?.album && !song;
+  useEffect(() => {
+    // Back on the picker (a discard, a save to drafts): the sphere again.
+    if (echo && pickerShowing) { setEchoAlbum(null); setEchoOn(true); }
+  }, [echo, pickerShowing]);
+
+  // The wall's own measure, so the listen's squares are the wall's squares
+  // (session.css, --wall-*): its gutter, its gap and how many across, read
+  // off the wall under the sheet whatever size it was pinched to.
+  useEffect(() => {
+    const el = root.current;
+    const grid = echo ? document.querySelector('.arc-grid') : null;
+    if (!el || !grid) return;
+    const style = getComputedStyle(grid);
+    const cols = style.gridTemplateColumns.split(' ').filter(Boolean).length;
+    if (cols) el.style.setProperty('--wall-cols', String(cols));
+    el.style.setProperty('--wall-gap', style.columnGap);
+    el.style.setProperty('--wall-pad', `${Math.round(grid.getBoundingClientRect().left)}px`);
+  }, [echo, checking]);
 
   // ── A track's note, under its row ────────────────────────────────────────
   // Which track's field is open, or null. One at a time; it shuts when it is
@@ -653,7 +694,10 @@ export default function SessionPage() {
     setSong(null);
     saidSoAboutTheDesk();
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (from && record.artUrl && !still) setLanding({ art: record.artUrl, from, to: null, go: false });
+    // Echo forms the record out of the sphere where the cover will stand;
+    // anywhere else the pressed cover flies up to it.
+    if (echoOn && record.artUrl && !still) { setEchoAlbum(record.artUrl); setFormedHere(true); }
+    else if (from && record.artUrl && !still) setLanding({ art: record.artUrl, from, to: null, go: false });
     show(record);
   }
 
@@ -988,7 +1032,8 @@ export default function SessionPage() {
   }
 
   return (
-    <div className={'ses' + (wide ? ' ses--wide' : '') + (typing ? ' ses--typing' : '')} ref={root}>
+    <div className={'ses' + (wide ? ' ses--wide' : '') + (typing ? ' ses--typing' : '') + (echo ? ' ses--echo' : '') + (echoOn && echoAlbum ? ' ses--forming' : '') + (formedHere ? ' ses--formed-here' : '')} ref={root}>
+      {echoOn && !song && <Echo album={echoAlbum} onFormed={() => setEchoOn(false)} />}
       {!layered && (
         <button type="button" className="ses-back" onClick={backToTheJournal} aria-label="Back to the journal" title="Back to the journal">
           <CaretLeft size={18} weight="bold" aria-hidden="true" />
@@ -1045,7 +1090,7 @@ export default function SessionPage() {
           }}
         />
       ) : !open ? (
-        <AlbumPicker onPick={pick} onResume={resume} onPickSong={beginTrackNote} sheet={layered} />
+        <AlbumPicker onPick={pick} onResume={resume} onPickSong={beginTrackNote} sheet={layered} lead={echo ? <EchoSlot /> : null} />
       ) : (
         <>
           {/* ── The three words: Discard · Save draft · Post ─────────────

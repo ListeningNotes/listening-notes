@@ -1123,3 +1123,105 @@
    them (app/session/page.js, post). */
 .ln-word.ses-bar-post--refused { animation: ses-no 0.42s ease-out; }
 @media (prefers-reduced-motion: reduce) { .ln-word.ses-bar-post--refused { animation: none; } }
+
+/* ── Echo, 2026-11-28 ──────────────────────────────────────────────────────
+   The wall gathered into a dot of covers at the top of a new listen, on a
+   phone (components/session_components/Echo.js). The slot is the room the
+   dot sits in, so it scrolls with the picker; the canvas is fixed over the
+   sheet and only draws the pieces, so a press goes through it. The rest of
+   the picker comes up from below, slowly, while the dot gathers. */
+.echo-slot { height: 268px; margin: 22px 0 14px; }
+.echo {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 3;
+}
+.ses--echo .ses-picker > :not(.echo-slot):not(.echo) {
+  animation: echo-rise 1.1s cubic-bezier(0.25, 0.1, 0.2, 1) 0.25s both;
+}
+@keyframes echo-rise {
+  from { transform: translateY(72vh); }
+  to   { transform: none; }
+}
+/* The listen's search, softer, 2026-11-28 (Miyel): no rule round it, a
+   faint fill and a rounder box, so the sphere is what you look at. Only in
+   the listen; the send sheet's picker keeps its box. */
+.ses .ses-search {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border-radius: 14px;
+}
+.ses .ses-search:focus-within { border-color: transparent; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* ── Drafts and Sent to you, side by side, 2026-11-28 ──────────────────────
+   Two words over two pages you swipe between, drafts first (AlbumPicker),
+   centred, a dot for each. */
+.ses-shelf-words { display: flex; justify-content: center; gap: 6px; margin: 2px 0 12px; }
+/* A dot under each word, an open ring until its page is the one showing,
+   then filled with ink (Miyel, 2026-11-28). */
+.ses-shelf-word {
+  background: none; border: 0; padding: 8px; cursor: pointer;
+  color: var(--ink-faint);
+  display: flex; flex-direction: column; align-items: center;
+}
+.ses-shelf-word::after {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  box-sizing: border-box; border: 1.2px solid currentColor;
+}
+.ses-shelf-word--on { color: var(--ink); }
+.ses-shelf-word--on::after { background: currentColor; }
+.ses-shelf-pages {
+  display: flex; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  overflow-anchor: none; align-items: flex-start;
+  scrollbar-width: none;
+}
+.ses-shelf-pages::-webkit-scrollbar { display: none; }
+.ses-shelf-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.ses-shelf-page .ses-grid { margin-top: 0; }
+.ses-shelf-title { margin: 0 0 12px; text-align: center; }
+
+/* The listen's squares are the wall's on a phone, 2026-11-28 (Miyel: "the
+   session square and the one on the main wall same size"), so one can go
+   back into the other. The wall's gutter, gap and columns are read off the
+   wall when the listen opens (app/session/page.js); these are its usual. */
+@media (max-width: 768px) {
+  .ses--echo .ses-picker {
+    padding-left: var(--wall-pad, 14px); padding-right: var(--wall-pad, 14px);
+    --ses-bleed: var(--wall-pad, 14px);
+  }
+  .ses--echo .ses-grid {
+    grid-template-columns: repeat(var(--wall-cols, 3), minmax(0, 1fr));
+    gap: 16px var(--wall-gap, 9px);
+  }
+}
+
+/* ── The album formed where the sphere was, 2026-11-28 ─────────────────────
+   On a phone over the wall, the listen's cover stands large and centred at
+   the top — the size the sphere was, where Echo forms it — with the record's
+   name, artist and stars under it (Miyel: "it makes the album right there on
+   the screen… then the metrics are under, and the session just starts right
+   there"). It bends her row of 2026-10-23, the cover at the left with the
+   words beside it, which was about fitting the words in; here the album she
+   has just made is what she is looking at. Opened cold, or on a desk, the
+   row stands as it did. */
+@media (max-width: 768px) {
+  .ses--echo:not(.ses--wide) .ses-record-head {
+    flex-direction: column; align-items: center; text-align: center; gap: 16px;
+    margin-top: 22px;
+  }
+  .ses--echo:not(.ses--wide) .ses-record-head .ses-record-cover {
+    width: min(248px, 66vw); height: min(248px, 66vw); border-radius: 12px;
+  }
+  .ses--echo:not(.ses--wide) .ses-record-says { align-items: center; text-align: center; }
+  .ses--echo:not(.ses--wide) .ses-record-head .ses-record-marks { justify-content: center; }
+}
+/* While Echo is forming it, the box is only a place: its picture, its ground
+   and its shadow wait for the last piece. */
+.ses--forming .ses-record-cover { background: none; box-shadow: none; }
+.ses--forming .ses-record-cover img { visibility: hidden; }
+/* And what is under the cover comes up from below as the album forms. */
+.ses--formed-here .ses-record-says,
+.ses--formed-here .ses-record-head ~ *,
+.ses--formed-here .ses-tracks {
+  animation: echo-rise 1.2s cubic-bezier(0.25, 0.1, 0.2, 1) 0.9s both;
+}

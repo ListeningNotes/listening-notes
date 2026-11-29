@@ -271,31 +271,25 @@
   display: flex;
   justify-content: center;
   width: 100%;
-  height: 22px;
-  margin: 0 0 -22px;
+  height: 34px;
+  margin: 0 0 -34px;
   padding: 0;
   border: 0;
   background: var(--bg);
+  align-items: center;
+  color: var(--ink-faint);
   touch-action: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.lay-grip:hover::before { opacity: 0.9; }
+.lay-grip:hover { color: var(--ink-soft); }
 .lay-grip:focus-visible { outline: none; }
-.lay-grip:focus-visible::before { opacity: 1; outline: 2px solid var(--ink-faint); outline-offset: 3px; }
+.lay-grip:focus-visible svg { outline: 2px solid var(--ink-faint); outline-offset: 3px; border-radius: 4px; }
 /* The corner's caret stands down on a sheet: the grip puts it down, and the
    sheet's top is the three words' row (.ses-bar, session.css). */
 .lay--sheet .lay-back-slot { display: none; }
-.lay-grip::before {
-  content: '';
-  display: block;
-  width: 38px;
-  height: 4px;
-  margin-top: 9px;
-  border-radius: 999px;
-  background: var(--ink-faint);
-  opacity: 0.5;
-}
+/* The caret it wears, 2026-11-28 (Miyel): it was a bar, the grip every
+   phone's sheet has; a caret says which way the sheet goes. */
 /* ── The sheet carries the wash, 2026-11-02 ────────────────────────────────
    While the record is live, home's wash goes on down the sheet (HomeNav, And
    the listen's sheet): the tab and the top of the listen in the colour of
@@ -2523,6 +2517,12 @@ html[data-printing] .sitenav-row { display: none; }
    and stops at the top row, so the strip under the clock is the page's. */
 @media (max-width: 768px) {
   .lay--over-journal { top: calc(var(--lay-lift, 0px) + var(--hn-bar-h, 80px)); }
+  /* Except a listen, 2026-11-28: it takes the whole screen, top row and
+     all (Miyel: "it's not like you'd need those while here anyway, you
+     should close the session to see those so you don't have to go back to
+     the wrong page"). Closing it is the way back to Home, Friends and
+     Community. */
+  .lay--sheet.lay--over-journal { top: calc(var(--lay-lift, 0px) + var(--sheet-top)); }
   .lay--over-journal .sitenav-row { top: var(--hn-bar-h, 80px); min-height: 48px; padding: 0 12px; }
   .lay--over-journal .sitenav-logo,
   .lay--over-journal .ln-crown { display: none; }
