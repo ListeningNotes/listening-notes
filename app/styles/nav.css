@@ -3834,7 +3834,6 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   border-radius: 18px; overflow: hidden;
   background: color-mix(in srgb, var(--ink) 6%, var(--bg));
   display: flex; flex-direction: column;
-  transition: height 0.55s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .ms-close {
   position: absolute; top: 10px; right: 10px; z-index: 2;
@@ -3844,10 +3843,14 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
 }
 .ms .ses-picker--squared { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 6px; --ses-bleed: 12px; }
 .ms .ses-picker--squared .ses-shelf-words { margin: 0 0 4px; }
-/* Each page as tall as what it holds; the square follows the one on screen
-   (MiniSession.js sets both heights, the square's gliding). */
-.ms .ses-picker--squared .ses-shelf-pages { align-items: flex-start; transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
-.ms .ses-picker--squared .ses-shelf-page { padding: 0 12px 14px; }
+/* The square stays the wall's square; each page scrolls inside what is left
+   of it (Miyel, 2026-11-29: grown to fit, it was "way too big"). */
+.ms .ses-picker--squared .ses-shelf-pages { flex: 1; min-height: 0; align-items: stretch; }
+.ms .ses-picker--squared .ses-shelf-page {
+  padding: 0 12px 14px; overflow-y: auto; overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.ms .ses-picker--squared .ses-shelf-page::-webkit-scrollbar { display: none; }
 .ms .ses-picker--squared .ses-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 /* The listen in the square (MiniSession.js, SquareListen): the cover fills
    it, a wash at its foot under the record's horizon and a strip of pages,

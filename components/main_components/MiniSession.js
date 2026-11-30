@@ -26,7 +26,7 @@
 // this tab's storage (MINI_PICK); `takeMiniPick` is its half of that.
 'use client';
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { Eject, Fingerprint, Heart, PaperPlaneTilt, PencilSimple, SketchLogo, X } from '@phosphor-icons/react';
@@ -77,59 +77,15 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
     saidSoAboutTheDesk();
     setRecord(next);
   }, []);
-  // ── As tall as what it shows, 2026-11-29 ────────────────────────────────
-  // Miyel, on her phone, the search cut off inside the square: "the session
-  // take up more space… however much is showing for that search and it
-  // grows… and when you choose it it can shrink back down". Choosing, the
-  // square is as tall as the page on screen (never shorter than it is wide)
-  // and the wall under it moves down; a record chosen, it is a square
-  // again. The height glides, so the covers under it glide with it.
+  // ── The wall's square, choosing too, 2026-11-29 ──────────────────────────
+  // Grown to the page on screen, the square was "way too big" choosing an
+  // album (Miyel, the same day). It stays the wall's square throughout, and
+  // Search, Drafts and Submissions each scroll inside it.
   const own = useRef(null);
   const holdBox = el => {
     own.current = el;
     boxRef?.(el);
   };
-  useLayoutEffect(() => {
-    const box = own.current;
-    if (!box) return undefined;
-    let first = true;
-    let frame = 0;
-    const size = () => {
-      frame = 0;
-      const wide = box.clientWidth;
-      let tall = wide;
-      const shelf = !record && box.querySelector('.ses-shelf-pages');
-      if (shelf) {
-        const pages = [...shelf.children];
-        const page = pages[Math.round(shelf.scrollLeft / (shelf.clientWidth || 1))] || pages[0];
-        if (page) {
-          shelf.style.height = page.offsetHeight + 'px';
-          const top = shelf.getBoundingClientRect().top - box.getBoundingClientRect().top;
-          tall = Math.max(wide, Math.ceil(top + page.offsetHeight));
-        }
-      }
-      if (first) {
-        box.style.transition = 'none';
-        box.style.height = tall + 'px';
-        void box.offsetHeight;
-        box.style.transition = '';
-        first = false;
-      } else box.style.height = tall + 'px';
-    };
-    const soon = () => { if (!frame) frame = requestAnimationFrame(size); };
-    size();
-    const watch = new ResizeObserver(soon);
-    watch.observe(box);
-    const shelf = box.querySelector('.ses-shelf-pages');
-    const pages = shelf ? [...shelf.children] : [];
-    pages.forEach(p => watch.observe(p));
-    shelf?.addEventListener('scroll', soon, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      watch.disconnect();
-      shelf?.removeEventListener('scroll', soon);
-    };
-  }, [record]);
   // A record chosen far down a long search: the square, shrinking, comes
   // up to meet the top of the screen rather than folding away above it.
   useEffect(() => {
