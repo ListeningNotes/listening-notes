@@ -204,6 +204,7 @@ function SquareListen({ record, onDone }) {
   // A sheet up from the foot of the screen, for a song (its number) or the
   // album ('album'); written straight into the listen as it is typed.
   const [noting, setNoting] = useState(null);
+  const player = useRef(null);
 
   // ── The swipe ────────────────────────────────────────────────────────────
   const drag = useRef(null);
@@ -238,7 +239,7 @@ function SquareListen({ record, onDone }) {
 
   return (
     <>
-      <div className="msl" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div className="msl" ref={player} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {art ? <img className="msl-art" src={sizedAlbumArt(art, 600)} alt="" draggable={false} /> : <div className="msl-art msl-art--none" />}
         <div className="msl-wash" aria-hidden="true" />
         <span className="msl-state ses-label"><i aria-hidden="true" />Listening</span>
@@ -334,6 +335,7 @@ function SquareListen({ record, onDone }) {
 
       <NoteSheet
         open={noting !== null}
+        player={player}
         art={art}
         title={noting === 'album' ? (s.albumInput || record.album) : tracks[noting]?.title || ''}
         under={noting === 'album' ? 'The album' : noting !== null ? `Song ${noting + 1}` : ''}
@@ -363,22 +365,59 @@ function SquareListen({ record, onDone }) {
   );
 }
 
-// ── The note, as a sheet ────────────────────────────────────────────────────
-// Up from the foot of the screen and sitting on the keyboard (the visual
-// viewport says where its top is). It slides; nothing fades.
-function NoteSheet({ open, art, title, under, value, onChange, onDone }) {
+// ── The note, joined to the player ──────────────────────────────────────────
+// Miyel, 2026-11-29: "The place where you type album notes should be connected
+// to the player. It can be big. No gap." The field hangs from the square's
+// foot, in the player's own dark, down to the keyboard (the visual viewport
+// says where that is), so nothing of the wall shows between them. Opening,
+// the wall moves so the player keeps its top part on screen and the field
+// takes the rest. It slides; nothing fades.
+const FIELD_LEAST = 180;
+function NoteSheet({ open, player, art, title, under, value, onChange, onDone }) {
   const [host] = useState(() => (typeof document === 'undefined' ? null : document.body));
   const [lift, setLift] = useState(0);
+  const [box, setBox] = useState(null);
   const field = useRef(null);
   useEffect(() => {
     const vv = window.visualViewport;
-    if (!open || !vv) return undefined;
-    const read = () => setLift(Math.max(0, window.innerHeight - vv.height - vv.offsetTop));
-    read();
-    vv.addEventListener('resize', read);
-    vv.addEventListener('scroll', read);
-    return () => { vv.removeEventListener('resize', read); vv.removeEventListener('scroll', read); };
-  }, [open]);
+    const square = player?.current?.closest('.ms');
+    if (!open || !square) return undefined;
+    let port = square.parentElement;
+    while (port && port !== document.body && !/(auto|scroll)/.test(getComputedStyle(port).overflowY)) port = port.parentElement;
+    const scroller = port && port !== document.body ? port : window;
+    square.classList.add('ms--noting');
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const vTop = vv ? vv.offsetTop : 0;
+      const vH = vv ? vv.height : window.innerHeight;
+      const under = Math.max(0, window.innerHeight - vH - vTop);
+      setLift(under);
+      const r = square.getBoundingClientRect();
+      setBox({ top: r.bottom, left: r.left, width: r.width });
+    };
+    const soon = () => { if (!frame) frame = requestAnimationFrame(read); };
+    // The player's foot set where the field is big and the player still shows.
+    const settle = () => {
+      const vTop = vv ? vv.offsetTop : 0;
+      const vH = vv ? vv.height : window.innerHeight;
+      const want = vTop + Math.min(vH * 0.45, vH - FIELD_LEAST);
+      const by = square.getBoundingClientRect().bottom - want;
+      if (Math.abs(by) > 4) scroller.scrollBy({ top: by, behavior: 'auto' });
+      soon();
+    };
+    settle();
+    vv?.addEventListener('resize', settle);
+    vv?.addEventListener('scroll', soon);
+    scroller.addEventListener('scroll', soon, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      square.classList.remove('ms--noting');
+      vv?.removeEventListener('resize', settle);
+      vv?.removeEventListener('scroll', soon);
+      scroller.removeEventListener('scroll', soon);
+    };
+  }, [open, player]);
   useEffect(() => {
     if (!open) return undefined;
     const t = setTimeout(() => field.current?.focus(), 320);
@@ -386,7 +425,11 @@ function NoteSheet({ open, art, title, under, value, onChange, onDone }) {
   }, [open]);
   if (!host) return null;
   return createPortal(
-    <div className={'msl-sheet' + (open ? ' msl-sheet--open' : '')} style={{ bottom: lift }} aria-hidden={!open}>
+    <div
+      className={'msl-sheet' + (open ? ' msl-sheet--open' : '')}
+      style={open && box ? { top: Math.max(0, box.top), left: box.left, width: box.width, bottom: lift } : { bottom: lift }}
+      aria-hidden={!open}
+    >
       <div className="msl-sheet-head">
         {art && <img src={sizedAlbumArt(art, 120)} alt="" />}
         <div className="msl-sheet-for">
