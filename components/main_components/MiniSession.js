@@ -28,7 +28,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eject, Fingerprint, Heart, PaperPlaneTilt, PencilSimple, SketchLogo, X } from '@phosphor-icons/react';
+import { Eject, Eye, EyeClosed, Fingerprint, Heart, PaperPlaneTilt, PencilSimple, SketchLogo, X } from '@phosphor-icons/react';
 import AlbumPicker from '../session_components/AlbumPicker';
 import StarRating from '../session_components/StarRating';
 import SessionPreview from '../session_components/steps/SessionPreview';
@@ -237,6 +237,14 @@ function SquareListen({ record, onDone }) {
     setPull(0);
   };
 
+  // The songs' average, behind the eye on the album's page and drawn into
+  // its stars once asked, as the listen page has it (AlbumNotes.js): she
+  // rates blind on purpose, so nothing shows until pressed (Miyel,
+  // 2026-11-29: "Viewing average should come back").
+  const [avgShown, setAvgShown] = useState(false);
+  const ratedSoFar = Object.values(s.trackRatings || {}).filter(v => v > 0);
+  const avg = ratedSoFar.length ? (ratedSoFar.reduce((a, b) => a + b, 0) / ratedSoFar.length).toFixed(2) : null;
+
   const art = s.albumArt || record.artUrl || '';
   const bar = v => `${Math.max(12, ((v || 0) / 5) * 100)}%`;
 
@@ -307,8 +315,20 @@ function SquareListen({ record, onDone }) {
                 <span className="ses-label msl-by">{[s.artistName || record.artist, s.year].filter(Boolean).join(' · ')}</span>
                 <div className={'msl-row' + (refused ? ' msl-row--asked' : '')}>
                   <span className="msl-stars">
-                    <StarRating value={s.Masterpiece ? 5 : s.rating} onChange={s.setRating} size={23} roomy locked={s.Masterpiece} />
+                    <StarRating value={s.Masterpiece ? 5 : s.rating} onChange={s.setRating} size={23} roomy ghost={avgShown && avg ? Number(avg) : 0} locked={s.Masterpiece} />
                   </span>
+                  {avg && (
+                    <button
+                      type="button"
+                      className={'msl-key msl-eye' + (avgShown ? ' msl-eye--open' : '')}
+                      onClick={() => setAvgShown(v => !v)}
+                      aria-pressed={avgShown}
+                      aria-label={avgShown ? `Hide the songs' average, ${avg}` : "Reveal the songs' average"}
+                    >
+                      {avgShown ? <Eye size={18} aria-hidden="true" /> : <EyeClosed size={18} aria-hidden="true" />}
+                      {avgShown && <span className="ses-label msl-eye-n">{avg}</span>}
+                    </button>
+                  )}
                   <span className="msl-gap" />
                   <button type="button" className="msl-key" aria-label={s.overallNotes ? 'Edit note' : 'Add a note'} onClick={() => { go(T); setWriting(true); }}>
                     <PencilSimple size={22} aria-hidden="true" />

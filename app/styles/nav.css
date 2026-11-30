@@ -3891,6 +3891,10 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
 .msl-gap { flex: 1; }
 .msl-key { border: 0; background: none; padding: 5px; color: rgba(244, 241, 234, 0.78); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .msl-key--loved { color: var(--fav); }
+/* The eye beside the album's stars: the songs' average, shut until pressed. */
+.msl-eye { display: inline-flex; align-items: center; gap: 5px; color: rgba(244, 241, 234, 0.55); }
+.msl-eye--open { color: rgba(244, 241, 234, 0.9); }
+.msl-eye-n { color: inherit; white-space: nowrap; }
 .msl-post { border: 0; background: none; padding: 2px 4px; color: #f4f1ea; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .msl-post .ses-label { color: inherit; font-size: 9px; }
 .msl-post--ready { color: #7cff9b; }
