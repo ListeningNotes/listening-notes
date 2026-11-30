@@ -26,8 +26,7 @@
 // this tab's storage (MINI_PICK); `takeMiniPick` is its half of that.
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eject, Fingerprint, Heart, PaperPlaneTilt, PencilSimple, SketchLogo, X } from '@phosphor-icons/react';
 import AlbumPicker from '../session_components/AlbumPicker';
@@ -336,7 +335,6 @@ function SquareListen({ record, onDone }) {
       <NoteSheet
         open={noting !== null}
         player={player}
-        art={art}
         title={noting === 'album' ? (s.albumInput || record.album) : tracks[noting]?.title || ''}
         under={noting === 'album' ? 'The album' : noting !== null ? `Song ${noting + 1}` : ''}
         value={noting === 'album' ? s.overallNotes : (s.trackNotes[noting] || '')}
@@ -365,57 +363,44 @@ function SquareListen({ record, onDone }) {
   );
 }
 
-// ── The note, joined to the player ──────────────────────────────────────────
-// Miyel, 2026-11-29: "The place where you type album notes should be connected
-// to the player. It can be big. No gap." The field hangs from the square's
-// foot, in the player's own dark, down to the keyboard (the visual viewport
-// says where that is), so nothing of the wall shows between them. Opening,
-// the wall moves so the player keeps its top part on screen and the field
-// takes the rest. It slides; nothing fades.
+// ── The note, one piece with the player ─────────────────────────────────────
+// Miyel, 2026-11-29: "connected to the player. It can be big. No gap", then
+// "There's a hairline. Why can't it be the whole thing as one widget?" So the
+// note is not a sheet over the page: it is the lower part of the square
+// itself. Writing, the square grows taller, the cover stays a square at its
+// top and the field fills the rest, one box, one dark, one set of corners.
+// The wall moves so the box's foot sits on the keyboard (the visual viewport
+// says where that is). It grows; nothing fades.
 const FIELD_LEAST = 180;
-function NoteSheet({ open, player, art, title, under, value, onChange, onDone }) {
-  const [host] = useState(() => (typeof document === 'undefined' ? null : document.body));
-  const [lift, setLift] = useState(0);
-  const [box, setBox] = useState(null);
+function NoteSheet({ open, player, title, under, value, onChange, onDone }) {
   const field = useRef(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const vv = window.visualViewport;
     const square = player?.current?.closest('.ms');
     if (!open || !square) return undefined;
     let port = square.parentElement;
     while (port && port !== document.body && !/(auto|scroll)/.test(getComputedStyle(port).overflowY)) port = port.parentElement;
     const scroller = port && port !== document.body ? port : window;
+    const side = square.clientWidth;
+    square.style.height = side + 'px';
     square.classList.add('ms--noting');
-    let frame = 0;
-    const read = () => {
-      frame = 0;
-      const vTop = vv ? vv.offsetTop : 0;
-      const vH = vv ? vv.height : window.innerHeight;
-      const under = Math.max(0, window.innerHeight - vH - vTop);
-      setLift(under);
-      const r = square.getBoundingClientRect();
-      setBox({ top: r.bottom, left: r.left, width: r.width });
-    };
-    const soon = () => { if (!frame) frame = requestAnimationFrame(read); };
-    // The player's foot set where the field is big and the player still shows.
+    void square.offsetHeight;
     const settle = () => {
       const vTop = vv ? vv.offsetTop : 0;
       const vH = vv ? vv.height : window.innerHeight;
-      const want = vTop + Math.min(vH * 0.45, vH - FIELD_LEAST);
-      const by = square.getBoundingClientRect().bottom - want;
+      const tall = side + Math.max(FIELD_LEAST, Math.round(vH * 0.55));
+      square.style.height = tall + 'px';
+      // Its foot on the keyboard, measured as it will be once grown.
+      const foot = square.getBoundingClientRect().top + tall;
+      const by = foot - (vTop + vH - 8);
       if (Math.abs(by) > 4) scroller.scrollBy({ top: by, behavior: 'auto' });
-      soon();
     };
     settle();
     vv?.addEventListener('resize', settle);
-    vv?.addEventListener('scroll', soon);
-    scroller.addEventListener('scroll', soon, { passive: true });
     return () => {
-      cancelAnimationFrame(frame);
-      square.classList.remove('ms--noting');
       vv?.removeEventListener('resize', settle);
-      vv?.removeEventListener('scroll', soon);
-      scroller.removeEventListener('scroll', soon);
+      square.classList.remove('ms--noting');
+      square.style.height = '';
     };
   }, [open, player]);
   useEffect(() => {
@@ -423,20 +408,15 @@ function NoteSheet({ open, player, art, title, under, value, onChange, onDone })
     const t = setTimeout(() => field.current?.focus(), 320);
     return () => clearTimeout(t);
   }, [open]);
-  if (!host) return null;
-  return createPortal(
-    <div
-      className={'msl-sheet' + (open ? ' msl-sheet--open' : '')}
-      style={open && box ? { top: Math.max(0, box.top), left: box.left, width: box.width, bottom: lift } : { bottom: lift }}
-      aria-hidden={!open}
-    >
+  if (!open) return null;
+  return (
+    <div className="msl-sheet">
       <div className="msl-sheet-head">
-        {art && <img src={sizedAlbumArt(art, 120)} alt="" />}
         <div className="msl-sheet-for">
           <b>{title}</b>
           <span className="ses-label">{under}</span>
         </div>
-        <button type="button" className="ln-word msl-sheet-done" onClick={onDone} tabIndex={open ? 0 : -1}>Done</button>
+        <button type="button" className="ln-word msl-sheet-done" onClick={onDone}>Done</button>
       </div>
       <textarea
         ref={field}
@@ -444,9 +424,7 @@ function NoteSheet({ open, player, art, title, under, value, onChange, onDone })
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder="What it did, where you were, what you noticed…"
-        tabIndex={open ? 0 : -1}
       />
-    </div>,
-    host,
+    </div>
   );
 }
