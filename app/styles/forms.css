@@ -3984,3 +3984,73 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .lc-page > .lc { max-width: 560px; margin: 0 auto; }
 @keyframes lc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lc-page { animation: none; } }
+
+/* ── The wall of faces, 2026-11-29 ──────────────────────────────────────────
+   Friends as a wall shaped like home's (PeopleScreen.js): three across, a
+   round face for each friend, Add first. A dot at the shoulder for something
+   new, never a number; the green ring while they log. A face opens where it
+   stands, full width; the glide is drawn by the component. */
+.pf {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 14px 10px;
+  margin: 16px 24px 0; padding-bottom: 40px;
+}
+.pf-one {
+  position: relative; min-width: 0;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 6px 6px 2px; border: 0; background: none; color: inherit; font: inherit;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.pf-one:focus-visible, .pf-who:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 2px; border-radius: 12px; }
+.pf-face {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  width: 100%; aspect-ratio: 1;
+  border-radius: 50%; overflow: hidden;
+  background: var(--panel); color: var(--ink-faint);
+}
+.pf-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.pf-one--live .pf-face, .pf-who--live .pf-face { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 5px var(--live-deep); }
+.pf-dot {
+  position: absolute; top: 9%; right: 11%;
+  width: 13px; height: 13px; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 0 0 3px var(--bg);
+}
+.pf-name {
+  display: block; max-width: 100%; margin-top: 8px;
+  font-size: 13px; font-weight: 700;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pf-face--add { background: none; border: 1.5px dashed var(--ink-faint); color: var(--ink-faint); }
+.pf-add .pf-name { color: var(--ink-faint); font-weight: 600; }
+.pf-add--on .pf-face--add { border-style: solid; color: var(--ink); }
+
+.pf-open { grid-column: 1 / -1; min-width: 0; padding: 4px 2px 18px; }
+.pf-who {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 4px 2px; border: 0; background: none; color: inherit; font: inherit;
+  text-align: left; cursor: pointer;
+}
+.pf-face--big { width: 72px; flex: none; }
+.pf-who-name { min-width: 0; font-family: var(--font-display); font-weight: var(--font-display-weight, 800); font-size: 24px; line-height: 1.15; }
+.pf-live {
+  display: flex; align-items: center; gap: 10px;
+  margin: 14px 2px 0; padding: 10px 12px; border-radius: 12px;
+  background: color-mix(in srgb, var(--live-deep) 12%, transparent);
+}
+.pf-live img { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; flex: none; }
+.pf-live-words { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pf-live-said { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); }
+.pf-live-album { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--live-deep); flex: none; }
+.pf-open .fp { margin-top: 14px; }
+.pf-theirs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+.pf-record { position: relative; display: block; aspect-ratio: 1; border-radius: 9px; overflow: hidden; background: var(--panel); }
+.pf-record img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pf-record .ft-placeholder { display: grid; place-items: center; width: 100%; height: 100%; }
+.pf-record--new::after {
+  content: ''; position: absolute; top: 6px; right: 6px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--ink); box-shadow: 0 0 0 2.5px var(--bg);
+}
