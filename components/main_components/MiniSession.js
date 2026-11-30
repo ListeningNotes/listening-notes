@@ -201,9 +201,13 @@ function SquareListen({ record, onDone }) {
   }, [s.saved]);
 
   // ── A note ───────────────────────────────────────────────────────────────
-  // A sheet up from the foot of the screen, for a song (its number) or the
-  // album ('album'); written straight into the listen as it is typed.
-  const [noting, setNoting] = useState(null);
+  // Written straight into the listen as it is typed, and always to what is
+  // on screen: the song the pager is on, or the album on its last page. There
+  // is no other number to fall out of step with it (Miyel, 2026-11-29: "the
+  // note on the incorrect song"): swipe while writing and the field moves to
+  // that song's own note.
+  const [writing, setWriting] = useState(false);
+  const noting = !writing ? null : here === T ? 'album' : here;
   const player = useRef(null);
 
   // ── The swipe ────────────────────────────────────────────────────────────
@@ -290,7 +294,7 @@ function SquareListen({ record, onDone }) {
                     >
                       <Heart size={22} weight={s.trackFavorites[i] ? 'fill' : 'regular'} aria-hidden="true" />
                     </button>
-                    <button type="button" className="msl-key" aria-label={s.trackNotes[i] ? 'Edit note' : 'Add a note'} onClick={() => { putOnAir(i); setNoting(i); }}>
+                    <button type="button" className="msl-key" aria-label={s.trackNotes[i] ? 'Edit note' : 'Add a note'} onClick={() => { go(i); setWriting(true); }}>
                       <PencilSimple size={22} aria-hidden="true" />
                     </button>
                   </div>
@@ -307,7 +311,7 @@ function SquareListen({ record, onDone }) {
                     <StarRating value={s.Masterpiece ? 5 : s.rating} onChange={s.setRating} size={23} roomy locked={s.Masterpiece} />
                   </span>
                   <span className="msl-gap" />
-                  <button type="button" className="msl-key" aria-label={s.overallNotes ? 'Edit note' : 'Add a note'} onClick={() => setNoting('album')}>
+                  <button type="button" className="msl-key" aria-label={s.overallNotes ? 'Edit note' : 'Add a note'} onClick={() => { go(T); setWriting(true); }}>
                     <PencilSimple size={22} aria-hidden="true" />
                   </button>
                   <button type="button" className={'msl-post' + (s.rating || s.Masterpiece ? ' msl-post--ready' : '')} onClick={post}>
@@ -339,8 +343,13 @@ function SquareListen({ record, onDone }) {
         title={noting === 'album' ? (s.albumInput || record.album) : tracks[noting]?.title || ''}
         under={noting === 'album' ? 'The album' : noting !== null ? `Song ${noting + 1}` : ''}
         value={noting === 'album' ? s.overallNotes : (s.trackNotes[noting] || '')}
-        onChange={text => (noting === 'album' ? s.setOverallNotes(text) : s.setTrackNotes(p => ({ ...p, [noting]: text })))}
-        onDone={() => setNoting(null)}
+        onChange={text => {
+          if (noting === 'album') { s.setOverallNotes(text); return; }
+          const i = noting;
+          if (!Number.isInteger(i) || i < 0 || i >= T) return;
+          s.setTrackNotes(p => ({ ...p, [i]: text }));
+        }}
+        onDone={() => setWriting(false)}
       />
 
       {step === 1 && (

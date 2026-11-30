@@ -3919,6 +3919,9 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
    visualViewport into --ms-top and --ms-room); the cover cropped to what is
    left above the field. A spacer keeps its place on the wall. */
 .ms-spacer { grid-column: 1 / -1; }
+/* Writing, the words are in the field below; the page's own line of them
+   goes, so they never show twice. */
+.ms--noting .msl-said { display: none; }
 .ms--writing {
   position: fixed; z-index: 900; transition: none;
   top: calc(var(--ms-top, 0px) + env(safe-area-inset-top, 0px) + 8px);
