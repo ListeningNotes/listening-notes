@@ -3914,6 +3914,18 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
 .ms--noting { aspect-ratio: auto; transition: height 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
 .ms--noting .msl { position: relative; inset: auto; flex: none; aspect-ratio: 1 / 1; }
 .ms--noting .msl-wash { background: linear-gradient(rgba(22,20,15,0), rgba(22,20,15,0.6) 38%, #16140f); }
+/* Writing on a touch screen: the box fixed to the visible part of the screen,
+   from under the status bar to the top of the keyboard (MiniSession.js reads
+   visualViewport into --ms-top and --ms-room); the cover cropped to what is
+   left above the field. A spacer keeps its place on the wall. */
+.ms-spacer { grid-column: 1 / -1; }
+.ms--writing {
+  position: fixed; z-index: 900; transition: none;
+  top: calc(var(--ms-top, 0px) + env(safe-area-inset-top, 0px) + 8px);
+  height: calc(var(--ms-room, 100dvh) - env(safe-area-inset-top, 0px) - 16px);
+}
+.ms--writing .msl { flex: 1 1 0; min-height: 0; aspect-ratio: auto; }
+.ms--writing .msl-sheet { flex: 0 0 auto; height: clamp(120px, 42%, 320px); }
 .msl-sheet {
   flex: 1; min-height: 0; display: flex; flex-direction: column;
   background: #16140f; color: #f4f1ea;

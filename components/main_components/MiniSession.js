@@ -36,6 +36,7 @@ import Trouble from '../session_components/Trouble';
 import { useListeningSession, PENDING_KEY, TRACK_NOTE_KEY, saidSoAboutTheDesk, saidSoAboutTheEntry } from '../../hooks/useListeningSession';
 import { announce, refreshBeacon } from '../../hooks/useListeningBeacon';
 import { sizedAlbumArt } from '../../library/music_data_api';
+import { useHoldStill } from '../../hooks/useHoldStill';
 import { TrackLength } from '../../library/session_timers';
 
 const MINI_PICK = 'ln_mini_pick';
@@ -367,45 +368,64 @@ function SquareListen({ record, onDone }) {
 // Miyel, 2026-11-29: "connected to the player. It can be big. No gap", then
 // "There's a hairline. Why can't it be the whole thing as one widget?" So the
 // note is not a sheet over the page: it is the lower part of the square
-// itself. Writing, the square grows taller, the cover stays a square at its
-// top and the field fills the rest, one box, one dark, one set of corners.
-// The wall moves so the box's foot sits on the keyboard (the visual viewport
-// says where that is). It grows; nothing fades.
-const FIELD_LEAST = 180;
+// itself, one box, one dark, one set of corners.
+//
+// ── With the keyboard up, 2026-11-29 ───────────────────────────────────────
+// Grown in place it did not fit over the keyboard: iOS scrolled the page to
+// the field and the box went under the clock (her screenshots: "using the
+// keyboard is terrible"). On a touch screen, writing, the box leaves its place
+// on the wall (a spacer keeps the place) and is fixed to the part of the screen
+// you can see: from under the status bar to the top of the keyboard, read off
+// visualViewport the way the send does (SendSheet.js). The cover gives up
+// height, cropped, and the field takes the rest; the page behind is held still
+// and the field takes focus without scrolling anything. With a mouse there is
+// no keyboard to meet, and the box grows where it is.
+const FIELD_DESK = 220;
 function NoteSheet({ open, player, title, under, value, onChange, onDone }) {
   const field = useRef(null);
+  useHoldStill(player, open && typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches);
   useLayoutEffect(() => {
-    const vv = window.visualViewport;
     const square = player?.current?.closest('.ms');
     if (!open || !square) return undefined;
-    let port = square.parentElement;
-    while (port && port !== document.body && !/(auto|scroll)/.test(getComputedStyle(port).overflowY)) port = port.parentElement;
-    const scroller = port && port !== document.body ? port : window;
     const side = square.clientWidth;
-    square.style.height = side + 'px';
-    square.classList.add('ms--noting');
-    void square.offsetHeight;
-    const settle = () => {
-      const vTop = vv ? vv.offsetTop : 0;
-      const vH = vv ? vv.height : window.innerHeight;
-      const tall = side + Math.max(FIELD_LEAST, Math.round(vH * 0.55));
-      square.style.height = tall + 'px';
-      // Its foot on the keyboard, measured as it will be once grown.
-      const foot = square.getBoundingClientRect().top + tall;
-      const by = foot - (vTop + vH - 8);
-      if (Math.abs(by) > 4) scroller.scrollBy({ top: by, behavior: 'auto' });
+    const touch = window.matchMedia?.('(pointer: coarse)').matches;
+    if (!touch) {
+      square.style.height = side + 'px';
+      square.classList.add('ms--noting');
+      void square.offsetHeight;
+      square.style.height = side + FIELD_DESK + 'px';
+      return () => {
+        square.classList.remove('ms--noting');
+        square.style.height = '';
+      };
+    }
+    const vv = window.visualViewport;
+    const r = square.getBoundingClientRect();
+    const spacer = document.createElement('div');
+    spacer.className = 'ms-spacer';
+    spacer.style.height = r.height + 'px';
+    square.before(spacer);
+    square.style.left = r.left + 'px';
+    square.style.width = r.width + 'px';
+    const sync = () => {
+      square.style.setProperty('--ms-top', `${Math.max(0, Math.round(vv ? vv.offsetTop : 0))}px`);
+      square.style.setProperty('--ms-room', `${Math.round(vv ? vv.height : window.innerHeight)}px`);
     };
-    settle();
-    vv?.addEventListener('resize', settle);
+    sync();
+    square.classList.add('ms--noting', 'ms--writing');
+    vv?.addEventListener('resize', sync);
+    vv?.addEventListener('scroll', sync);
     return () => {
-      vv?.removeEventListener('resize', settle);
-      square.classList.remove('ms--noting');
-      square.style.height = '';
+      vv?.removeEventListener('resize', sync);
+      vv?.removeEventListener('scroll', sync);
+      square.classList.remove('ms--noting', 'ms--writing');
+      ['left', 'width', '--ms-top', '--ms-room'].forEach(k => square.style.removeProperty(k));
+      spacer.remove();
     };
   }, [open, player]);
   useEffect(() => {
     if (!open) return undefined;
-    const t = setTimeout(() => field.current?.focus(), 320);
+    const t = setTimeout(() => field.current?.focus({ preventScroll: true }), 320);
     return () => clearTimeout(t);
   }, [open]);
   if (!open) return null;
