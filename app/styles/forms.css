@@ -4054,3 +4054,64 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
   width: 9px; height: 9px; border-radius: 50%;
   background: var(--ink); box-shadow: 0 0 0 2.5px var(--bg);
 }
+
+/* ── Friends as one list, 2026-11-30 ────────────────────────────────────────
+   A face, a name and one line each, the new covers fanned at the end of the
+   row (PeopleScreen.js). A row opens where it stands; each new record is a
+   square, the cover with its name on it and the writing under it on the
+   dark of the + Listen square, both notes as bubbles where you logged it
+   too. The glide is drawn by the component. */
+.pl { display: flex; flex-direction: column; gap: 2px; margin: 12px 14px 0; padding-bottom: 40px; }
+.pl-one { border-radius: 22px; min-width: 0; }
+.pl-one--open { background: var(--panel-strong, var(--panel)); box-shadow: 0 0 0 1px var(--hairline, rgba(0,0,0,0.08)); padding-bottom: 14px; margin: 4px 0; }
+.pl-row {
+  display: flex; align-items: center; gap: 14px; width: 100%;
+  padding: 10px 10px; border: 0; background: none; color: inherit; font: inherit;
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.pl-row:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 2px; border-radius: 16px; }
+.pl-who-face { position: relative; flex: none; border-radius: 50%; }
+.pl-face { width: 48px; }
+.pl-face--big { width: 60px; }
+.pl-who-face--live .pl-face { box-shadow: 0 0 0 2.5px var(--bg), 0 0 0 5px var(--live-deep); }
+.pl-dot { top: -1px; right: -1px; width: 12px; height: 12px; }
+.pl-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pl-name { font-family: var(--font-display); font-weight: var(--font-display-weight, 800); font-size: 17px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-one--open .pl-name { font-size: 22px; }
+.pl-line { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-line--live { color: var(--live-deep); }
+.pl-line--new { color: var(--ink); }
+.pl-blurb { flex: none; display: flex; align-items: center; }
+.pl-blurb img { width: 38px; height: 38px; border-radius: 7px; object-fit: cover; box-shadow: 0 0 0 2px var(--bg); }
+.pl-blurb img + img { margin-left: -16px; }
+.pl-inside { display: flex; flex-direction: column; gap: 12px; padding: 2px 12px 0; }
+.pl-quiet { margin: 0 2px; font-size: 14px; line-height: 1.45; color: var(--ink-faint); }
+.pl-group { display: flex; flex-direction: column; gap: 8px; }
+.pl-k { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); margin: 0 2px; }
+.pl-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-tile { width: 72px; aspect-ratio: 1; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--panel); cursor: pointer; display: block; }
+.pl-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pl-tile .ft-placeholder, .pl-sq-art .ft-placeholder { display: grid; place-items: center; width: 100%; height: 100%; }
+.pl-sq { border-radius: 18px; overflow: hidden; background: #16140f; color: #f4f1ea; }
+.pl-sq-art { position: relative; aspect-ratio: 1; }
+.pl-sq-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pl-sq-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(22,20,15,0) 50%, rgba(22,20,15,0.65) 80%, #16140f); pointer-events: none; }
+.pl-sq-cap { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 1; display: flex; flex-direction: column; gap: 3px; }
+.pl-sq-cap h3 { margin: 0; font-family: var(--font-display); font-weight: var(--font-display-weight, 800); font-size: 23px; line-height: 1.1; text-wrap: balance; }
+.pl-sq-cap span { font-size: 13.5px; font-weight: 700; color: rgba(244,241,234,0.75); }
+.pl-sq-under { display: flex; flex-direction: column; gap: 10px; padding: 4px 16px 16px; }
+.pl-sq-note { margin: 0; font-size: 16px; line-height: 1.5; text-wrap: pretty; white-space: pre-wrap; }
+.pl-sq-when { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(244,241,234,0.5); }
+.pl-bub { display: flex; align-items: flex-end; gap: 8px; }
+.pl-bub--you { flex-direction: row-reverse; }
+.pl-bub-face { position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: rgba(244,241,234,0.15); color: rgba(244,241,234,0.7); }
+.pl-bub-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pl-bub-says { max-width: 84%; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 8px 12px 10px; border-radius: 16px 16px 16px 4px; background: rgba(244,241,234,0.1); }
+.pl-bub--you .pl-bub-says { border-radius: 16px 16px 4px 16px; background: rgba(244,241,234,0.2); }
+.pl-bub-who { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(244,241,234,0.55); }
+.pl-bub-says p { margin: 0; font-size: 15.5px; line-height: 1.45; text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere; }
+.pl-bub-says .pl-bub-wait { color: rgba(244,241,234,0.5); }
+.pl-foot { display: flex; justify-content: center; padding-top: 2px; }
+.pl-visit { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--ink-faint); text-decoration: none; }
+.pl-visit span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
+.pl-one--open .fp { margin-top: 2px; }

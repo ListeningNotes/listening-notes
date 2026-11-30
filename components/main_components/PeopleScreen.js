@@ -74,10 +74,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, Camera, MagnifyingGlass, Plus, Ticket, User } from '@phosphor-icons/react';
+import { ArrowRight, Camera, House, MagnifyingGlass, Plus, Ticket, User } from '@phosphor-icons/react';
 import { foldForSearch } from './Journal';
 import CodeScanner from './CodeScanner';
-import FriendPanel, { waitingFrom, seeAll, strangersIn } from './Friend_panel';
+import FriendPanel, { waitingFrom, seeAll, strangersIn, when } from './Friend_panel';
+import StarRating from './StarRating';
 import InviteSheet from './InviteSheet';
 import WaveSheet from './WaveSheet';
 import PullDown from './PullDown';
@@ -86,6 +87,8 @@ import { useFriendsBeacons, refreshFriends } from '../../hooks/useFriendsBeacons
 import { carrySender, journalUrl, tidyJournal } from '../../library/return_address';
 import { handOff, handOffOrder } from '../../library/handoff';
 import { BOARD_OPEN, DIRECTORY_URL } from '../../library/version';
+import { sizedAlbumArt } from '../../library/music_data_api';
+import { splitNotes } from '../../library/entry_formatter';
 
 
 // How long one journal gets to answer before its records are simply absent
@@ -109,6 +112,13 @@ const NEW_FOR_DAYS = 14;
 const SEEN_AFTER_MS = 800;
 
 const newestFirst = (a, b) => new Date(b.posted_at || 0) - new Date(a.posted_at || 0);
+// A note as words to read: a cross-reference's brackets and a link's address
+// dropped, as Compare reads one (ListenCompare.js).
+const plainNote = text => String(text || '')
+  .replace(/\[\[([^\]|]*)\|([^\]]*)\]\]/g, '$2')
+  .replace(/\[\[([^\]]*)\]\]/g, '$1')
+  .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+  .trim();
 
 export default function PeopleScreen({ scroller, onScreen = true, pullMark = null }) {
   const { keeper_name, site_address } = useBookplate();
@@ -385,6 +395,9 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   }, [people, beacons, journals, arrivals, held, shuffle]);
   // A face pressed opens where it stands on the wall; pressed again, it folds.
   const [open, setOpen] = useState(null);
+  // The one record opened from a tile (You both logged, or their last), as
+  // `address/slug`; the new ones are open as their friend is (2026-11-30).
+  const [unfolded, setUnfolded] = useState(null);
 
   // New, when something of theirs waits: the app's one mark (the brief, "the
   // word New on a pill"), tucked under the chin and never across the face.
@@ -527,13 +540,14 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
       ], { duration: GLIDE_MS, easing: GLIDE_EASE }));
     });
     return () => runs.forEach(r => r.cancel());
-  }, [open]);
+  }, [open, unfolded]);
   const pressFace = address => {
     if (adding) stopAdding();
     settleHeld();
     measure();
     // Their new records were in front of you while the face was open.
     if (open) markSeen(freshOf(open));
+    setUnfolded(null);
     if (open === address) { setOpen(null); return; }
     const f = lineup.find(x => x.address === address);
     // Every face opens its three doors now, waiting or not (Friend_panel.js,
@@ -554,6 +568,21 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
     <div className="ps-head">
       <h2 className="ps-head-said">Your friends</h2>
       <div className="ps-glyphs">
+        <button
+          type="button"
+          className={'ps-glyph' + (adding ? ' ps-glyph--on' : '')}
+          onClick={() => {
+            if (adding) { stopAdding(); return; }
+            setAdding(true);
+            setSaid('');
+            scroller?.current?.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          aria-expanded={adding}
+          aria-label={adding ? 'Never mind' : 'Add a journal'}
+        >
+          <Plus size={20} weight="regular" aria-hidden="true" />
+          <span className="ps-glyph-word">Add</span>
+        </button>
         {canFind && (
           <button
             type="button"
@@ -600,21 +629,26 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   ) : null;
   const nobodyFound = finding && soughtNow && shown.length === 0;
 
-  // ── The wall of faces, 2026-11-29 ───────────────────────────────────────
-  // Miyel's living wall, piece three (her pick of three looks, "Faces"):
-  // Friends is a wall shaped like home's, three across, a round face for
-  // each friend, and Add first, as + Listen is first on home. A dot at the
-  // shoulder while there is something new from them — a record they logged,
-  // or anything they sent — and never a number; the green ring while they
-  // are logging. The order is the row's (lineup, above). A face pressed opens
-  // where it stands, full width, the rest gliding round it: their face and
-  // name (pressed again, it folds), what they are logging, their doors
-  // (Friend_panel.js), and their records as covers, the new ones dotted,
-  // each opening inside this journal as a record on home does. It replaced
-  // the row of faces over a wall of everybody's records, and Headlines.
+  // ── Friends as one list, 2026-11-30 ─────────────────────────────────────
+  // Miyel, after she and a friend logged the same album and could not find
+  // each other's words: "I really just want it to be like two speech
+  // bubbles." So Friends is a list, a face and a name and one line each —
+  // what they are logging, else what is new, else what they logged last —
+  // and whoever has new records wears those covers at the end of the row.
+  // A row pressed opens where it stands, the rest gliding down, and shows
+  // only what is new: each record a square, the cover with its name on it
+  // and the writing underneath, as the + Listen square is. Where you logged
+  // the record too, both notes sit under it as bubbles, theirs and yours.
+  // Under them, You both logged: the other records you have in common,
+  // each opening the same way. Notes are read live from each journal when a
+  // square is on screen and kept nowhere (AGENTS, Never: your page about
+  // somebody may show their note on a record you both logged). No number
+  // beside anybody: the line says New, never how many. It replaced the wall
+  // of faces (2026-11-29), whose doors and grid of covers she found
+  // disjointed; the doors stay only while something they sent is waiting.
   const faceArt = (address, big = false) => (
-    <span className={'pf-face' + (big ? ' pf-face--big' : '')} aria-hidden="true">
-      <User size={big ? 30 : 26} weight="regular" />
+    <span className={'pf-face pl-face' + (big ? ' pl-face--big' : '')} aria-hidden="true">
+      <User size={big ? 24 : 20} weight="regular" />
       {!String(address).startsWith('nobody-') && (
         <img
           src={`${journalUrl(address)}/api/portrait`}
@@ -626,125 +660,232 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
       )}
     </span>
   );
-  const theirRecords = address => [...(journals[address]?.entries || [])]
+  const theirRecords = useCallback(address => [...(journals[address]?.entries || [])]
     .filter(e => !e.song && e.slug)
-    .sort(newestFirst);
-  const openOne = f => {
-    const id = idOf.get(f.address);
-    const records = theirRecords(f.address);
-    const fresh = new Set(freshOf(f.address));
-    const at = e => (id ? `/dashboard/people/${id}/${encodeURIComponent(e.slug)}` : '');
-    const order = id ? records.map(e => ({ ...e, path: at(e) })) : [];
+    .sort(newestFirst), [journals]);
+  const freshRecords = useCallback(address => {
+    const fresh = new Set(freshOf(address));
+    return theirRecords(address).filter(e => fresh.has(`${tidyJournal(address)}/${e.slug}`));
+  }, [freshOf, theirRecords]);
+
+  // Your own records, by the record's key, the latest listen of each: what
+  // You both logged and your bubble are made from.
+  const [mine, setMine] = useState(null);
+  useEffect(() => {
+    fetch('/api/public/entries', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : { entries: [] }))
+      .then(d => {
+        const by = new Map();
+        for (const e of [...(d.entries || [])].sort(newestFirst)) {
+          if (!e.song && e.album_key && e.slug && !by.has(e.album_key)) by.set(e.album_key, e);
+        }
+        setMine(by);
+      })
+      .catch(() => setMine(new Map()));
+  }, []);
+  const together = useCallback(address => {
+    if (!mine) return [];
+    const seenKeys = new Set();
+    return theirRecords(address).filter(e => {
+      if (!e.album_key || !mine.has(e.album_key) || seenKeys.has(e.album_key)) return false;
+      seenKeys.add(e.album_key);
+      return true;
+    });
+  }, [mine, theirRecords]);
+
+
+  // Notes, read live as their squares come on screen: theirs from their
+  // journal's one-note door, yours from this journal's entry. Kept for the
+  // visit and nowhere else.
+  const [words, setWords] = useState({});
+  const askedWords = useRef(new Set());
+  const squaresOpen = useMemo(() => {
+    if (!open) return [];
+    const out = [...freshRecords(open)];
+    const one = theirRecords(open).find(e => `${open}/${e.slug}` === unfolded);
+    if (one) out.push(one);
+    return out;
+  }, [open, unfolded, freshRecords, theirRecords]);
+  useEffect(() => {
+    if (!open) return;
+    const ask = (key, url, pick) => {
+      if (askedWords.current.has(key)) return;
+      askedWords.current.add(key);
+      fetch(url, { signal: AbortSignal.timeout(EACH_MS), cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then(d => setWords(prev => ({ ...prev, [key]: { note: plainNote(pick(d)) } })))
+        .catch(() => setWords(prev => ({ ...prev, [key]: { note: '' } })));
+    };
+    for (const e of squaresOpen) {
+      ask(`t:${open}/${e.slug}`, `${journalUrl(open)}/api/public/notes/${encodeURIComponent(e.slug)}`, d => d.note);
+      const m = e.album_key && mine?.get(e.album_key);
+      if (m) ask(`m:${m.slug}`, `/api/entries/${encodeURIComponent(m.slug)}`, d => splitNotes(d.entry?.notes).albumNotes);
+    }
+  }, [open, squaresOpen, mine]);
+
+  // One record as the square: the cover with its name on it, and under it
+  // their stars and note — beside yours, as two bubbles, where you logged it.
+  const square = (f, e) => {
+    const m = e.album_key && mine?.get(e.album_key);
+    const theirs = words[`t:${f.address}/${e.slug}`];
+    const yours = m ? words[`m:${m.slug}`] : null;
+    const bubble = (who, face, entry, said) => (
+      <div className={'pl-bub' + (who === 'you' ? ' pl-bub--you' : '')}>
+        <span className="pl-bub-face" aria-hidden="true">
+          <User size={14} weight="regular" />
+          <img src={face} alt="" loading="lazy" draggable={false} onError={ev => { ev.currentTarget.style.display = 'none'; }} />
+        </span>
+        <div className="pl-bub-says">
+          <span className="pl-bub-who">{who === 'you' ? 'You' : f.name}</span>
+          {Number(entry.rating_value) > 0 && <StarRating rating={Number(entry.rating_value)} size={13} />}
+          {said?.note ? <p>{said.note}</p> : said ? null : <p className="pl-bub-wait">…</p>}
+        </div>
+      </div>
+    );
+    const key = `${f.address}/${e.slug}`;
     return (
-      <div key={f.address} data-face-key={f.address} className="pf-open">
-        <button
-          type="button"
-          className={'pf-who' + (f.live ? ' pf-who--live' : '')}
-          onClick={() => pressFace(f.address)}
-          aria-expanded="true"
-          aria-label={`Fold ${f.name || 'this friend'}`}
-        >
-          {faceArt(f.address, true)}
-          <span className="pf-who-name">{f.name}</span>
-        </button>
-        {f.live && (
-          <div className="pf-live">
-            {f.beacon.art && <img src={f.beacon.art} alt="" />}
-            <span className="pf-live-words">
-              <span className="pf-live-said">Logging now</span>
-              <span className="pf-live-album">{f.beacon.album}</span>
-            </span>
-            <span className="pf-live-dot" aria-hidden="true" />
+      <article key={key} data-face-key={`sq:${key}`} className="pl-sq">
+        <div className="pl-sq-art">
+          {e.album_art
+            ? <img src={sizedAlbumArt(e.album_art, 600)} alt="" draggable={false} />
+            : <span className="ft-placeholder">{(e.album || '?')[0]}</span>}
+          <div className="pl-sq-cap">
+            <h3>{e.album}</h3>
+            <span>{[e.artist, e.year].filter(Boolean).join(' · ')}</span>
           </div>
+        </div>
+        <div className="pl-sq-under">
+          {m ? (
+            <>
+              {bubble('them', `${journalUrl(f.address)}/api/portrait`, e, theirs)}
+              {bubble('you', '/api/portrait', m, yours)}
+            </>
+          ) : (
+            <>
+              {Number(e.rating_value) > 0 && <StarRating rating={Number(e.rating_value)} size={15} />}
+              {theirs?.note && <p className="pl-sq-note">{theirs.note}</p>}
+            </>
+          )}
+          {e.posted_at && <span className="pl-sq-when">{when(e.posted_at)}</span>}
+        </div>
+      </article>
+    );
+  };
+  const tile = (f, e) => {
+    const key = `${f.address}/${e.slug}`;
+    if (unfolded === key) return null;
+    return (
+      <button
+        key={key}
+        type="button"
+        data-face-key={`sq:${key}`}
+        className="pl-tile"
+        onClick={() => { measure(); setUnfolded(key); }}
+        aria-label={`${e.album}${e.artist ? ` by ${e.artist}` : ''}`}
+      >
+        {e.album_art ? <img src={sizedAlbumArt(e.album_art, 200)} alt="" loading="lazy" draggable={false} /> : <span className="ft-placeholder">{(e.album || '?')[0]}</span>}
+      </button>
+    );
+  };
+
+  const lineOf = (f, fresh) => {
+    if (f.live) return <span className="pl-line pl-line--live">Logging {f.beacon.album} now</span>;
+    if (fresh.length) return <span className="pl-line pl-line--new">New · {fresh[0].album}</span>;
+    if (f.stranger) return <span className="pl-line pl-line--new">Not one of your friends</span>;
+    if (f.isNew) return <span className="pl-line pl-line--new">Something waiting</span>;
+    const last = theirRecords(f.address)[0];
+    return last ? <span className="pl-line">Last · {last.album}</span> : null;
+  };
+
+  const rowOf = f => {
+    const isOpen = open === f.address;
+    const fresh = freshRecords(f.address);
+    const dot = !isOpen && fresh.length === 0 && f.isNew;
+    const id = idOf.get(f.address);
+    const row = (
+      <button
+        type="button"
+        className="pl-row"
+        onClick={() => pressFace(f.address)}
+        aria-expanded={isOpen}
+        aria-label={[isOpen ? `Fold ${f.name || 'this friend'}` : f.name, !isOpen && f.live && 'logging', !isOpen && (fresh.length || f.isNew) && 'something new'].filter(Boolean).join(', ')}
+      >
+        <span className={'pl-who-face' + (f.live ? ' pl-who-face--live' : '')}>
+          {faceArt(f.address, isOpen)}
+          {dot && <span className="pf-dot pl-dot" aria-hidden="true" />}
+        </span>
+        <span className="pl-who">
+          <span className="pl-name">{f.name}</span>
+          {lineOf(f, fresh)}
+        </span>
+        {!isOpen && fresh.length > 0 && (
+          <span className="pl-blurb" aria-hidden="true">
+            {fresh.slice(0, 3).map(e => (e.album_art ? <img key={e.slug} src={sizedAlbumArt(e.album_art, 120)} alt="" loading="lazy" draggable={false} /> : null))}
+          </span>
         )}
-        <FriendPanel
-          person={f.person}
-          name={f.name}
-          items={f.items}
-          newHere={held?.address === f.address ? held.keys : null}
-          there={there}
-          onAnswered={onAnswered}
-          onMoved={() => { readBook(); refreshFriends(); }}
-          stranger={Boolean(f.stranger)}
-          journal={f.journal || ''}
-          onAdd={file}
-          adding={filing}
-        />
-        {records.length > 0 && (
-          <div className="pf-theirs">
-            {records.map(e => {
-              const key = `${tidyJournal(f.address)}/${e.slug}`;
-              const isNew = fresh.has(key);
-              const label = `${e.album}${e.artist ? ` by ${e.artist}` : ''}${isNew ? ', new' : ''}`;
-              const art = e.album_art
-                ? <img src={e.album_art} alt="" loading="lazy" draggable={false} />
-                : <span className="ft-placeholder">{(e.album || '?')[0]}</span>;
-              return id ? (
-                <Link
-                  key={e.slug}
-                  href={at(e)}
-                  data-grows={at(e)}
-                  className={'pf-record' + (isNew ? ' pf-record--new' : '')}
-                  onClick={() => { handOffOrder(order); handOff(e); }}
-                  aria-label={label}
-                >
-                  {art}
-                </Link>
-              ) : (
-                <a
-                  key={e.slug}
-                  href={there(f.address, `/entries/${encodeURIComponent(e.slug)}`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={'pf-record' + (isNew ? ' pf-record--new' : '')}
-                  aria-label={label}
-                >
-                  {art}
-                </a>
-              );
-            })}
-          </div>
-        )}
+      </button>
+    );
+    if (!isOpen) return <div key={f.address} data-face-key={f.address} className="pl-one">{row}</div>;
+
+    const records = theirRecords(f.address);
+    const last = fresh.length === 0 ? records[0] : null;
+    const shownSlugs = new Set([...fresh, ...(last ? [last] : [])].map(e => e.slug));
+    const both = together(f.address).filter(e => !shownSlugs.has(e.slug));
+    const opened = both.find(e => unfolded === `${f.address}/${e.slug}`);
+    const waiting = f.stranger || f.items.length > 0;
+    return (
+      <div key={f.address} data-face-key={f.address} className="pl-one pl-one--open">
+        {row}
+        <div className="pl-inside">
+          {fresh.map(e => square(f, e))}
+          {fresh.length === 0 && !f.stranger && (
+            <>
+              <p className="pl-quiet">{journals[f.address]?.failed ? `${f.name || 'Their'}’s journal isn’t answering just now.` : 'Nothing new since you last looked.'}</p>
+              {last && (unfolded === `${f.address}/${last.slug}` ? square(f, last) : (
+                <div className="pl-group">
+                  <span className="pl-k">Last</span>
+                  <div className="pl-tiles">{tile(f, last)}</div>
+                </div>
+              ))}
+            </>
+          )}
+          {both.length > 0 && (
+            <div className="pl-group">
+              <span className="pl-k">You both logged</span>
+              <div className="pl-tiles">{both.map(e => tile(f, e))}</div>
+              {opened && square(f, opened)}
+            </div>
+          )}
+          {waiting && (
+            <FriendPanel
+              person={f.person}
+              name={f.name}
+              items={f.items}
+              newHere={held?.address === f.address ? held.keys : null}
+              there={there}
+              onAnswered={onAnswered}
+              onMoved={() => { readBook(); refreshFriends(); }}
+              stranger={Boolean(f.stranger)}
+              journal={f.journal || ''}
+              onAdd={file}
+              adding={filing}
+            />
+          )}
+          {!waiting && id && (
+            <div className="pl-foot">
+              <Link className="pl-visit" href={`/dashboard/people/${id}`} aria-label={`${f.name || 'Their'}’s journal`}>
+                <House size={22} weight="regular" aria-hidden="true" />
+                <span>Visit</span>
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     );
   };
   const wall = people ? (
-    <div className="pf" ref={wallRef}>
-      <button
-        type="button"
-        data-face-key="add"
-        className={'pf-one pf-add' + (adding ? ' pf-add--on' : '')}
-        onClick={() => {
-          if (adding) { stopAdding(); return; }
-          setAdding(true);
-          setSaid('');
-          scroller?.current?.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        aria-expanded={adding}
-        aria-label={adding ? 'Never mind' : 'Add a journal'}
-      >
-        <span className="pf-face pf-face--add" aria-hidden="true"><Plus size={22} weight="regular" /></span>
-        <span className="pf-name">Add</span>
-      </button>
-      {shown.map(f => {
-        if (open === f.address) return openOne(f);
-        const dot = f.isNew || freshOf(f.address).length > 0;
-        return (
-          <button
-            key={f.address}
-            type="button"
-            data-face-key={f.address}
-            className={'pf-one' + (f.live ? ' pf-one--live' : '')}
-            onClick={() => pressFace(f.address)}
-            aria-expanded="false"
-            aria-label={[f.name, f.live && 'logging', dot && 'something new'].filter(Boolean).join(', ')}
-          >
-            {faceArt(f.address)}
-            {dot && <span className="pf-dot" aria-hidden="true" />}
-            <span className="pf-name">{f.name}</span>
-          </button>
-        );
-      })}
+    <div className="pl" ref={wallRef}>
+      {shown.map(rowOf)}
     </div>
   ) : null;
   const addHere = adding ? (
