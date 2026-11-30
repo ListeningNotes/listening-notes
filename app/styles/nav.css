@@ -3930,6 +3930,14 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   height: 200px; width: 100%; border: 0; background: none; resize: none; outline: none;
   font: 18px/1.45 var(--font-sans); color: #f4f1ea; padding: 0;
 }
+/* An ordinary text box: selectable, its callout (Copy, Paste) and magnifier
+   iOS's own, nothing inherited from the player or the wall above it. The
+   page's pale selection would carry dark ink onto the dark field. */
+.msl-sheet, .msl-sheet-field {
+  -webkit-user-select: text; user-select: text;
+  -webkit-touch-callout: default; touch-action: auto;
+}
+.msl-sheet-field::selection { background: rgba(200, 225, 255, 0.35); color: #f4f1ea; }
 .msl-sheet-field::placeholder { color: rgba(244, 241, 234, 0.45); }
 .lt-plus { font-family: var(--font-sans); font-size: 26px; line-height: 1; font-weight: 300; }
 .lt-word { font-family: var(--font-label); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }

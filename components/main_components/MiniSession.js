@@ -389,7 +389,17 @@ function NoteSheet({ open, player, title, under, value, onChange, onDone }) {
   }, [open, player]);
   if (!open) return null;
   return (
-    <div className="msl-sheet">
+    // Every touch that starts in here is the field's: selecting, the
+    // magnifier, copy and paste. Nothing on the wall or the page above it
+    // (a swipe, a pull, a pinch) hears it (Miyel, 2026-11-29: "Selecting
+    // text isn't working when editing").
+    <div
+      className="msl-sheet"
+      onPointerDown={e => e.stopPropagation()}
+      onTouchStart={e => e.stopPropagation()}
+      onTouchMove={e => e.stopPropagation()}
+      onContextMenu={e => e.stopPropagation()}
+    >
       <div className="msl-sheet-head">
         <div className="msl-sheet-for">
           <b>{title}</b>
