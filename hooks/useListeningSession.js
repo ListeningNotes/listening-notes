@@ -15,18 +15,13 @@ import { useSessionDraft } from './useSessionDraft';
 // step is passed in so the hook can assemble the preview when you reach it,
 // and so the draft remembers which screen you were on (see useSessionDraft).
 
-// The two screens of a listen: the session, and the preview of the entry it
-// will make. Miyel's brief *the session becomes one screen*, 2026-09-29.
+// The two screens of a listen: the session, laid out as the entry is
+// (steps/AlbumNotes.js, steps/TrackNotes.js), and the preview of the entry
+// it will make.
 //
-// It was four — Overview · Tracks · Album · Preview — with one track per
-// screen in the middle. The Overview was the cover, the facts and the
-// tracklist; Tracks and Album were apart only because a per-track screen
-// needed somewhere to live. All three are one screen now, laid out as the
-// entry is (steps/AlbumNotes.js, steps/TrackNotes.js), and the preview is
-// what it was.
-//
-// **The stored value is still the old index.** A draft keeps the screen it
-// was left on as a number, 0 to 3, and drafts written before this are still
+// **The stored value is an older index.** A draft keeps the screen it was
+// left on as a number, 0 to 3, from when a listen was four screens —
+// Overview · Tracks · Album · Preview — and drafts written then are still
 // there. So what is stored is 0 for the session and 3 for the preview, and
 // anything under 3 reads as the session — which is what a draft left on the
 // Overview, Tracks or Album means now. See `stored` and `fromStored`.
@@ -40,7 +35,7 @@ const fromStored = n => ((Number(n) || 0) >= STORED_PREVIEW ? SESSION_STEPS.leng
 // picker, the inbox — and read by /session as it opens.
 export const PENDING_KEY = 'ln_pending_session';
 
-// ── A song, rather than a record, 2026-09-24 ────────────────────────────────
+// ── A song, rather than a record ────────────────────────────────────────────
 // The picker's Songs section starts a track note, and /session is where it is
 // written — the same door, the same sheet. The song waits under this key the
 // way a record waits under PENDING_KEY, and while it is there /session is the
@@ -63,8 +58,8 @@ export const TRACK_NOTE_WRITING = 'ln_track_note_writing';
 // the same tab — the listen opens as a layer over the desk. So the desk only
 // learned a record had been picked up when something else caused it to render,
 // which on the picker is nothing at all: the picker and the listen are one
-// route, so choosing a draft changes no address. Miyel saw that as the door
-// not lighting until she clicked something else, 2026-09-16.
+// route, so choosing a draft changes no address, and the door would not light
+// until something else was clicked.
 export const PENDING_EVENT = 'ln-pending-session';
 
 export function saidSoAboutTheDesk() {
@@ -72,8 +67,8 @@ export function saidSoAboutTheDesk() {
 }
 
 // ── And what is shouted when a listen becomes an entry ─────────────────────
-// The record leaves the beacon and falls into the journal underneath it
-// (Miyel's beacon brief, item 4). That is a thing the *cross* does, and the
+// The record leaves the beacon and falls into the journal underneath it.
+// That is a thing the *cross* does, and the
 // cross is the page the listen is sitting on top of — it never unmounted, so
 // it is right there waiting to be told.
 //
@@ -104,9 +99,8 @@ export function useListeningSession({ step }) {
   const [albumInput, setAlbumInput]       = useState('');
   const [artistName, setArtistName]       = useState('');
   const [year, setYear]                   = useState('');
-  // Apple's genre for the record, carried from the picker. It fell back to
-  // the briefing's until the research came out on 2026-09-18; a record typed
-  // in by hand now simply has no genre until the entry is corrected.
+  // Apple's genre for the record, carried from the picker. A record typed in
+  // by hand has no genre until the entry is corrected.
   const [genre, setGenre]                 = useState('');
   // Nothing asks for this any more. Blank means Personal Library, and the
   // inbox sets Submission on a listen it starts. The entry editor is where it
@@ -136,10 +130,10 @@ export function useListeningSession({ step }) {
   const [overallNotes, setOverallNotes]   = useState('');
   const [rating, setRating]               = useState(0);
   // What went wrong, if anything: { says, because }. Null the rest of the
-  // time. Three window.alert() calls fed into this on 2026-09-18 — see
-  // components/session_components/Trouble.js for why they left.
+  // time. Not window.alert() — see components/session_components/Trouble.js
+  // for why.
   const [trouble, setTrouble]             = useState(null);
-  // Masterpiece is not state and has no setter, 2026-09-17. It is what the
+  // Masterpiece is not state and has no setter. It is what the
   // tracklist says — every track rated, every rating five — so it is read off
   // the ratings rather than kept beside them, where the two could disagree.
   // Nothing presses it; it appears at the end of a listen as a fact about what
@@ -155,7 +149,7 @@ export function useListeningSession({ step }) {
   const [trackRatings, setTrackRatings]   = useState({});
   const [trackFavorites, setTrackFavorites] = useState({});   // index -> true
 
-  // See the note where this used to be a useState. The same rule the writer
+  // See the note above, with the other marks. The same rule the writer
   // enforces (library/entry_formatter.js, flawless) — stated here in the
   // session's own terms, because the session holds its ratings in a map by
   // index rather than on the tracks themselves, and a listen has to be able to
@@ -170,9 +164,7 @@ export function useListeningSession({ step }) {
   // ── The track being logged ───────────────────────────────────────────────
   // By its place in the list, and null until one is. Anything done to a
   // track in the list puts it on — its name pressed, a star, the heart, its
-  // note opened (TrackRow.js; Miyel, 2026-09-29: "any sort of click on a
-  // track counts as lighting it as live"). It was `openTrack`, the track on
-  // screen, while a listen was one track per screen.
+  // note opened (TrackRow.js): any press on a track lights it as live.
   const [onAir, setOnAir]                 = useState(null);
 
   // The draft — the browser's copy and the row in `drafts` — is kept by
@@ -194,13 +186,12 @@ export function useListeningSession({ step }) {
 
   // Session timer — runs while a record is open and stops once it is saved.
   //
-  // **A ref, not state, since 2026-09-16.** Nothing on any screen shows this
-  // number. It exists to be written into the draft row and read back when a
-  // listen is resumed — and as state it was re-rendering the whole listen once
-  // a second, for an hour at a time, while somebody typed into a textarea
-  // inside it. That is sixty re-renders a minute of the record, the tracklist
-  // and the notes to change a value no eye ever meets. It is the answer to
-  // "why does typing lag" and most of the answer to "why is the laptop hot".
+  // **A ref, not state.** Nothing on any screen shows this number. It exists
+  // to be written into the draft row and read back when a listen is resumed —
+  // and as state it would re-render the whole listen once a second, for an
+  // hour at a time, while somebody types into a textarea inside it. That is
+  // sixty re-renders a minute of the record, the tracklist and the notes to
+  // change a value no eye ever meets: typing lags and the laptop runs hot.
   //
   // A ref keeps the counting and drops the rendering. The save reads
   // `.current` at the moment it writes, which is the only moment anything has
@@ -258,44 +249,30 @@ export function useListeningSession({ step }) {
   // is the one loophole this had to close.
   // ── The song a listen got to ────────────────────────────────────────────
   // `onAir`, above, and nothing about which screen is up: going on to the
-  // preview leaves the song standing (Miyel, 2026-09-20: "if it ends on a
-  // song, leave the song up"). Blank until a song is pressed, so a record
+  // preview leaves the song standing: a listen that ends on a song shows the
+  // song. Blank until a song is pressed, so a record
   // just opened says its own name. Cleared by a different record arriving,
   // and by nothing else.
   useEffect(() => {
-    // ── Every record in hand is a beacon, 2026-09-18 ──────────────────────
-    // This was `if (step === 0 && !hasWriting) return undefined` — a record on
-    // the album screen with nothing opened and nothing written was somebody
-    // deciding whether to start, and deciding is not a beacon. That was right
-    // for the flow it was written in, where the picker was a page of its own
-    // and the album screen was where you had a last look before committing.
+    // ── Every record in hand is a beacon ──────────────────────────────────
+    // A record is chosen on the beacon: Start a listen, the picker takes that
+    // screen, and pressing a record brings the session up over it. The
+    // deciding happens in the picker, before any of that — so by the time a
+    // record is in hand the choice has been made, and a beacon that stayed
+    // dark until the first track was opened would contradict a screen
+    // somebody has already committed to. Not a gate on "nothing opened and
+    // nothing written yet".
     //
-    // It is not the flow any more. A record is chosen on the beacon: you press
-    // Start a listen, the picker takes that screen, and pressing a record
-    // brings the session up over it. The deciding happens in the picker,
-    // before any of that — so by the time a record is in hand the choice has
-    // been made, and a beacon that stayed dark until the first track was
-    // opened would be contradicting a screen somebody had already committed
-    // to. This reverses "a record with no track chosen yet is not a beacon"
-    // (DECISIONS, 2026-09-15), which the brief calls out by name.
+    // The two seconds below stand between a mis-tap and a broadcast, and
+    // leaving lifts the needle.
     //
-    // It said the record "flies out of the picker into the beacon slot" until
-    // the evening of 2026-09-18. Nothing flies any more, and the beacon does
-    // not light in front of anybody either: the sheet covers the screen and
-    // the record underneath changes behind it. The gate above is unaffected —
-    // it was never about the animation, only about when a record counts.
-    //
-    // The two seconds below still stand between a mis-tap and a broadcast,
-    // and leaving lifts the needle as it always did.
-    //
-    // ── Two seconds from the first change, not the last, 2026-10-23 ───────
-    // This was a timer set again on every change, so a listen that kept
-    // changing — a record switched in the picker and its tracks rated one
-    // after another — never wrote at all, and the beacon stayed dark behind
-    // a listen in full swing (Miyel, on the sandbox: "the issue mostly
-    // arises when I switch albums"). Now the first change starts the clock
-    // and every change after it only updates what the clock will send, so
-    // the beacon hears within two seconds however busy the listen is. And
+    // ── Two seconds from the first change, not the last ───────────────────
+    // Not a timer set again on every change: a listen that keeps changing —
+    // a record switched in the picker, its tracks rated one after another —
+    // would never write at all, and the beacon would stay dark behind a
+    // listen in full swing. The first change starts the clock and every
+    // change after it only updates what the clock will send, so the beacon
+    // hears within two seconds however busy the listen is. And
     // lowering the sheet sends it at once (the unmount, below), since the
     // listen is still in hand and is just what somebody goes to look at.
     if (!albumInput || saved) { needleNext.current = null; return undefined; }
@@ -371,12 +348,10 @@ export function useListeningSession({ step }) {
   // the dev server only, which is where it would have been seen and believed.
   const litRef = useRef(false);
 
-  // ── Closing the listen is closing the listen, 2026-09-16 ──────────────────
-  // Only two things used to put the needle down: posting, and going back to
-  // the picker. Swiping the layer away or pressing back left it standing,
-  // because a record was still on the desk — which is true, and is not what
-  // closing something feels like. Miyel shut a listen, watched the beacon go on
-  // claiming it, and was right to.
+  // ── Closing the listen is closing the listen ──────────────────────────────
+  // Swiping the layer away or pressing back puts the needle down too, not
+  // only posting: a beacon that goes on claiming a listen somebody has shut
+  // is not what closing something feels like.
   //
   // So leaving the screen ends it, and coming back lights it again a couple of
   // seconds later — the write effect above does that on its own, which is why
@@ -384,13 +359,12 @@ export function useListeningSession({ step }) {
   // unmount anything, so those keep the beacon lit and the expiry above is
   // still what catches a listen nobody ever comes back to.
   //
-  // ── Unless it was put down, 2026-10-21 ────────────────────────────────────
-  // The session is a sheet over home now, raised from the Listen bar and
-  // lowered back into it (Miyel's brief, home and the session: "lowering is
-  // not ending"). Lowered, the record is still in hand and the bar carries it
-  // with the live dot, so the beacon goes on saying so — what she objected to
-  // on the 16th was a listen she had *shut* still being claimed, and shutting
-  // is Discard, Save draft and Post, which all still lift it. The page says
+  // ── Unless it was put down ────────────────────────────────────────────────
+  // The session is a sheet over home, raised from the Listen bar and lowered
+  // back into it, and lowering is not ending. Lowered, the record is still in
+  // hand and the bar carries it with the live dot, so the beacon goes on
+  // saying so. Shutting a listen is Discard, Save draft and Post, which all
+  // lift it. The page says
   // which this is (putDown) before the sheet goes; the twenty-minute expiry
   // still catches a listen put down and never picked up again.
   const downRef = useRef(false);
@@ -570,13 +544,10 @@ export function useListeningSession({ step }) {
     setTracks(rows.map((title, i) => ({ number: i + 1, title, duration: null })));
   }
 
-  // ── The briefing and the question mark are gone, 2026-09-18 ────────────
-  // Web-searched research on the album screen, and a reference you could ask
-  // while writing. Both came out on Miyel's call: they were the only two
-  // things in this software that spent somebody's money per press, the only
-  // two that needed a key before they worked, and neither is something she
-  // could not do on a phone beside the record. The prompts — which were the
-  // work — are in the repository's history, with the reason.
+  // ── No research, no reference ──────────────────────────────────────────
+  // Nothing in a listen spends somebody's money per press or needs a key
+  // before it works; looking a record up is done on a phone beside it. The
+  // research prompts are in the repository's history.
   //
   // The `briefings` table stays where it is: the schema is additive-only, and
   // a brief already researched is somebody's record of what they read.
@@ -585,15 +556,12 @@ export function useListeningSession({ step }) {
   // Returns what it assembled as well as setting it, so a save that arrives
   // before the preview's own assembly has landed can assemble and go on.
   async function doFormat() {
-    // Anything at all, not an album note in particular (2026-09-18). The
-    // album note used to be the one thing a listen could not be saved
-    // without, which made every other kind of entry impossible: a record
-    // rated and not written about, a record you only marked a favourite, a
-    // record with notes on three tracks and nothing to say about the whole.
-    // Miyel: "if someone wants to post just an overall album score with no
-    // album notes, track notes or stars, I guess that's fine." It is —
-    // hasWriting is the test, and it was already here, deciding whether a
-    // draft was worth keeping. The same question, asked once.
+    // Anything at all, not an album note in particular. Requiring the album
+    // note would make every other kind of entry impossible: a record rated
+    // and not written about, a record only marked a favourite, a record with
+    // notes on three tracks and nothing to say about the whole, an overall
+    // score alone. hasWriting is the test, the same one that decides whether
+    // a draft is worth keeping. The same question, asked once.
     if (!hasWriting) return null;
     setFormatting(true);
     try {
@@ -632,24 +600,18 @@ export function useListeningSession({ step }) {
       // disagree the way they used to.
       //
       // ── The whole record, not the part you wrote on ────────────────────
-      // There was a `.filter(t => t.rating > 0 || t.note || t.favorite)` on
-      // the end of this until 2026-09-18, and it is what made Miyel's blank
-      // In Rainbows an entry with no tracklist at all: nothing was rated, so
-      // every track was dropped, so the record it was about had no contents.
-      // "Can we save the tracklist even when nothing is rated? It will also
-      // help with editing — right now when hitting edit you can go to the
-      // bottom screen and it's just fully blank."
-      //
-      // The filter was answering a question about *drawing* in the place that
-      // decides what is *kept*, which is the wrong place for it twice over.
-      // It threw away the record's own contents, which nothing else has,
+      // Never filter this to the tracks with a rating, a note or a heart. An
+      // entry with nothing rated would be saved with no tracklist at all, and
+      // the correction would open on a blank list. A filter here answers a
+      // question about *drawing* in the place that decides what is *kept*:
+      // it throws away the record's own contents, which nothing else has,
       // rather than an opinion, which the reader can see is absent. And it
-      // quietly lied about Masterpiece: three tracks rated five out of
-      // sixteen used to be every track five stars, because the other thirteen
-      // were not in the list to disagree.
+      // lies about Masterpiece: three tracks rated five out of sixteen would
+      // read as every track five stars, because the other thirteen would not
+      // be in the list to disagree.
       //
-      // The reading view does the filtering now, where it belongs and where
-      // being wrong costs a row rather than a record (FullPostPage).
+      // The reading view does the filtering, where it belongs and where being
+      // wrong costs a row rather than a record (FullPostPage).
       const structuredTracks = (tracks || []).map((t, i) => ({
         number: t.number || i + 1,
         title: t.title,
@@ -694,9 +656,9 @@ export function useListeningSession({ step }) {
       // ── The send that started this is settled ────────────────────────────
       // A listen begun from the inbox marked its send `reviewed`, which means
       // started. Posting is what makes it `logged`, pointed at the record —
-      // and nothing did that until 2026-09-16, so a record somebody sent could
-      // be written up and published while their send still sat in the inbox
-      // offering to resume a listen that no longer existed.
+      // without this, a record somebody sent could be written up and
+      // published while their send still sat in the inbox offering to resume
+      // a listen that no longer exists.
       //
       // The same route the "I've already logged this" button presses, doing
       // both halves: it settles the send and credits the entry to the sender,
@@ -785,7 +747,7 @@ export function useListeningSession({ step }) {
     lookAgain,
     takeHandTracks,
     saveDraft: draft.save,
-    // Discard, 2026-09-29: the listen is thrown away, both copies of the
+    // Discard: the listen is thrown away, both copies of the
     // draft with it, and the needle lifts. The caller clears the desk.
     discardDraft: async () => { liftNeedle(); await draft.finish(); },
     // Lowering: the sheet is going but the listen is not, so leaving the

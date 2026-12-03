@@ -32,15 +32,14 @@
 // one when its key is actually present — so a save that lands before the
 // fetch does leaves them alone rather than clearing them.
 //
-// received_date is deliberately not here, 2026-09-14. The send flow stamps
+// received_date is deliberately not here. The send flow stamps
 // it, where the moment is exact; a keeper crediting an old entry from memory
 // is not asked for one and nothing defaults it to today, because a confident
 // wrong date corrupts every statistic after it and a missing one costs
 // nothing — the entry's own date is the ceiling, and ordering and hit rates
 // both work from that. Left out of the draft, it is left alone on save.
 //
-// source_entry_id is not here either, and as of 2026-09-15 it is not
-// anywhere: the column is parked and nothing writes it, because an
+// source_entry_id is not here either, nor anywhere: the column is parked and nothing writes it, because an
 // `entries.id` means nothing in another copy's database and a send has no
 // way to carry one anyway. The reasoning is kept in one place, above the
 // slugs in `library/database_actions.js`.
@@ -86,8 +85,7 @@ function draftFrom(entry) {
 // than as a page of its own. It only matters to `remove` — see the note
 // there — and it defaults to the standalone case, which is the safe one.
 // An entry has just been deleted, and the wall is still on screen underneath.
-// Miyel named this on 2026-09-18: DeleteEntry. It carries the slug, which is
-// all the journal needs — the tiles are keyed by it and each one writes it on
+// The event carries the slug, which is all the journal needs — the tiles are keyed by it and each one writes it on
 // itself as data-tile-slug. Sits beside SAVED_EVENT in useListeningSession,
 // which is the same idea in the other direction: a listen telling the wall to
 // make room rather than to close a gap.
@@ -99,10 +97,8 @@ export function useEntryEditor(entry, { layered = false } = {}) {
   const [saving, setSaving] = useState(false);
   const [trouble, setTrouble] = useState(null);
   const [draft, setDraft] = useState(() => draftFrom(entry));
-  // `asking` lived here until 2026-09-18 — whether the delete had been pressed
-  // once, which raised a warning at the foot of the correction. The two
-  // presses are on the ··· itself now and never open a correction at all, so
-  // nothing sets this and nothing read it. See the note on the tool in
+  // No "are you sure" state here: the delete's two presses are on the ···
+  // itself and never open a correction. See the note on the tool in
   // KeeperTools.js.
   const [removing, setRemoving] = useState(false);
   // The address book — the people a sender can be picked from. Owner-only
@@ -159,19 +155,17 @@ export function useEntryEditor(entry, { layered = false } = {}) {
       if (!res.ok || data.error) throw new Error(data.error || 'That didn’t delete. Try again.');
 
       // ── Leaving, and why it is not a push ───────────────────────────────
-      // This was always `router.push('/')`, on the reasoning that back is this
-      // entry and this entry is gone. True on a page of its own. Over the
-      // journal it froze the app — Miyel, 2026-09-18, "deleting froze my app,
-      // I had to reset."
+      // On a page of its own, `router.push('/')` is right: back is this entry
+      // and this entry is gone. Over the journal it freezes the app.
       //
       // The layer is a parallel route (app/@layer) and it is open because the
       // address says so. A soft push to `/` does not match anything in that
       // slot, and a slot with nothing to match holds the last thing it drew —
-      // so the sheet stayed up over the homepage with a deleted entry inside
-      // it, and the document stayed `ln-locked`, which is the class the layer
+      // so the sheet stays up over the homepage with a deleted entry inside
+      // it, and the document stays `ln-locked`, which is the class the layer
       // puts on the root to stop the journal scrolling behind it. Locked with
       // nothing left to unlock it: the effect that removes the class runs when
-      // the layer unmounts, and it never unmounted.
+      // the layer unmounts, and it never unmounts.
       //
       // So a layer closes the way a layer closes, which is back — and back is
       // the journal, which is where somebody who has just deleted a record

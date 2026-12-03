@@ -24,10 +24,10 @@
 // comes off cleanly, and `.ln-locked` already exists for the entry layer.
 //
 // ── The scroll positions survive ──────────────────────────────────────────
-// Measured on 2026-09-15, because it was the one thing that could have made
-// this unusable: `overflow: hidden` on a scroll-snapping rail could have
-// dropped the reader onto another pane when the overlay closed. It does not —
-// the rail and the pane both come back exactly where they were.
+// Measured, because it is the one thing that could make this unusable:
+// `overflow: hidden` on a scroll-snapping rail could drop the reader onto
+// another pane when the overlay closes. It does not — the rail and the pane
+// both come back exactly where they were.
 'use client';
 
 import { useEffect } from 'react';

@@ -7,24 +7,24 @@
 // - state: which line the beacon prints — 'logging' while a listen is open,
 //   'logged' for the last record sat down with. 'none' is a journal with
 //   nothing to say at all: a copy on its first afternoon. The server decides
-//   which; a visitor's browser cannot know whether a listen is open. There were two more until 2026-09-16, when
-//   Last.fm came out — see app/api/public/beacon/route.js.
+//   which; a visitor's browser cannot know whether a listen is open. See
+//   app/api/public/beacon/route.js.
 // - album, artist, art, track — what to draw. `track` is empty when the last
 //   thing logged is a whole record rather than a song.
 // - isLive: whether a listen is open. It is what lights the dot on the mark.
 // - before: up to three records listened to lately, most recent first, each
 //   with a slug when it was published and none when it is still a draft.
 // - rated: while a listen is open, one number a track in track order, its
-//   rating or 0 — the bars on the cover's foot (2026-10-23). Empty otherwise.
+//   rating or 0 — the bars on the cover's foot. Empty otherwise.
 //
 // ── One poll, however many callers ─────────────────────────────────────────
 // This hook is called by four separate components — the beacon itself, the
 // identity card, the site nav and the cross — and three of them mount on the
-// landing page together. Written the obvious way, with the timer inside the
-// hook, that is three independent fifteen-second polls running in one tab.
+// landing page together. Written the obvious way, with the asking inside the
+// hook, that is three independent reads of the same thing in one tab.
 //
-// So the timer does not live in the hook. It lives in the module, with the
-// components subscribed to it, and it runs while at least one of them is
+// So the asking does not live in the hook. It lives in the module, with the
+// components subscribed to it, and it happens while at least one of them is
 // mounted. Four callers, one request. useSyncExternalStore is exactly the
 // shape of that problem — an outside thing that changes, several components
 // watching.
@@ -39,36 +39,27 @@ import { useSyncExternalStore } from 'react';
 // them is that component: the small copy in the nav bar and the one in the
 // session's header say these same two words, and a caption that lived with one
 // drawing of the beacon is a caption the other two have to guess at.
-//
-// There were four until 2026-09-16, because there were two beacons and the
-// other one was Last.fm's ("Now listening" → "Last played"). It went while
-// nobody had one connected. What is left is the better thing to find on a
-// journal anyway: somebody sitting with a record and writing about it, rather
-// than music being on in a room.
 export const CAPTION = {
   // One word. The large beacon says nothing at all while it is live — colour,
   // shadow and the lit dot on the mark are the signal there — so this is the
   // small beacon's line only, and the small beacon has no mark beside it to
-  // carry a dot. "Now logging" was two thirds of a 44px row saying what the
-  // dot in front of it already said (Miyel, 2026-09-18: "it only needs to say
-  // logging, it doesn't need to say now logging").
+  // carry a dot. Not "Now logging": that is two thirds of a 44px row saying
+  // what the dot in front of it already says.
   logging: 'Logging',
   logged: 'Last logged',
 };
 
-// ── How often, 2026-10-20 to 2026-11-25 ──────────────────────────────────
-// Every fifteen seconds while live and once a minute while not, until the
-// clock went altogether (below, No clock).
+// ── How often ─────────────────────────────────────────────────────────────
+// Never on a timer (below, No clock).
 // How long the owner's own hand outranks the server's answer. It has to clear
 // the ten seconds /api/public/beacon may be served from the edge cache, plus a
 // poll's own flight — see `announce` and the check in `poll`.
 const HOLD_MS = 12000;
 // And while a listen in this tab is telling the beacon what it is doing, as
-// it changes (useListeningSession, 2026-10-23): long enough to clear the
-// edge's ten seconds and the twenty it may go on serving the old answer
-// while it fetches a new one, so the keeper's own home never steps back to
-// what the server said a moment ago (Miyel: "how much of a delay there is
-// between the actual song that you're on and what the beacon shows").
+// it changes (useListeningSession): long enough to clear the edge's ten
+// seconds and the twenty it may go on serving the old answer while it
+// fetches a new one, so the keeper's own home never steps back to what the
+// server said a moment ago, a song or more behind the listen.
 export const LISTEN_HOLD_MS = 30000;
 
 // The same key the database generates for every entry, written out in
@@ -121,7 +112,7 @@ const beacon = {
   heldUntil: 0,
 };
 
-// Re-rendering four components every fifteen seconds to tell them the same
+// Re-rendering four components on every ask to tell them the same
 // thing is still true is most of what this hook would otherwise cost. The
 // snapshot is only replaced when something a component can actually see has
 // changed.
@@ -176,13 +167,10 @@ async function poll() {
   };
 
   // ── An answer from before the owner moved ────────────────────────────────
-  // Miyel, 2026-09-18, on saving a listen: "for some reason it came back
-  // (beacon) but then went right back off?" The drop had just put the record
-  // on the beacon captioned Last logged, correctly — and a second later it
-  // went live again, and fifteen seconds after that it went quiet again.
-  //
-  // Nothing was wrong with the needle. What lands is a poll that *left*
-  // before the save: these requests take three to seven hundred milliseconds,
+  // The trap: a listen is saved, the drop puts the record on the beacon
+  // captioned Last logged — and a second later it goes live again, then
+  // quiet again. Nothing is wrong with the needle. What lands is a poll that
+  // *left* before the save: these requests take three to seven hundred milliseconds,
   // so one sent while the entry was being written comes back afterwards
   // carrying the world as it was, and publishes it over the truth. In
   // production it is worse than a request in flight — the answer may be
@@ -212,19 +200,14 @@ async function poll() {
     beacon.heldUntil = 0;
   }
 
-  // An eight-second grace window used to sit here. Last.fm leaves a gap between
-  // one track being marked as stopped and the next as playing, so a scrobbling
-  // journal dropped to "Last played" — greying its own cover — for a poll or
-  // two in the middle of a record, and the previous answer was held rather than
-  // flickering. It went with Last.fm on 2026-09-16 and nothing replaced it: a
-  // listen does not flicker, because the needle stands until it is ended or
-  // goes twenty minutes untouched (library/needle.js).
+  // No grace window against flicker: a listen does not flicker, because the
+  // needle stands until it is ended or goes twenty minutes untouched
+  // (library/needle.js).
   publish(snapshot);
 }
 
 // ── Lighting the beacon from here ─────────────────────────────────────────
-// The owner's own beacon must not lag behind the owner (Miyel's beacon brief,
-// 2026-09-17). Picking a record puts it on the beacon; the needle that tells
+// The owner's own beacon must not lag behind the owner. Picking a record puts it on the beacon; the needle that tells
 // the server is debounced by two seconds and the answer is cached at the edge
 // for ten more, so left to the poll the keeper would watch their own pane sit
 // on the last record for a quarter of a minute after starting a listen — on
@@ -245,7 +228,7 @@ async function poll() {
 // slot refills with it, captioned Last logged, without waiting to be told
 // something it already knows.
 //
-// ── And the listen tells it as it goes, 2026-10-23 ────────────────────────
+// ── And the listen tells it as it goes ────────────────────────────────────
 // The song and the ratings so far come too, from the listen itself on every
 // change (useListeningSession), held for LISTEN_HOLD_MS: the keeper's own
 // home is told by the listen rather than by the server, which the world
@@ -274,14 +257,13 @@ export function announce({ album, artist, art, track = '', rated = [] }, state =
   publish(next);
 }
 
-// ── No clock, 2026-11-25 (her brief, the wall as home: "a light in a window,
-// not a broadcast") ───────────────────────────────────────────────────────
-// The beacon was asked every fifteen seconds while live and every minute
-// while not, and that clock was what kept the database awake. It is asked
-// now when a page that draws it opens, when the app comes back into view,
-// and on a pull down (refreshBeacon) — never on a timer. A visitor watching
-// sees a listen start when they look again, which is accepted. The keeper's
-// own device never waited on the clock anyway: `announce` publishes at once.
+// ── No clock ──────────────────────────────────────────────────────────────
+// A beacon is a light in a window, not a broadcast. A clock asking every few
+// seconds is what keeps the database awake, so the beacon is asked when a
+// page that draws it opens, when the app comes back into view, and on a pull
+// down (refreshBeacon) — never on a timer. A visitor watching sees a listen
+// start when they look again, which is accepted. The keeper's own device
+// never waits on the server anyway: `announce` publishes at once.
 function wake() {
   if (document.visibilityState !== 'visible' || beacon.listeners.size === 0) return;
   poll();
@@ -306,12 +288,10 @@ export function refreshBeacon() {
   return beacon.listeners.size === 0 ? Promise.resolve() : poll();
 }
 
-// Every journal polls. It used to be skipped for a journal whose keeper had
-// switched the beacon to Quiet, and before that for a copy that had never
-// logged anything; neither is a question any more. There is always a beacon
-// screen, blank on a copy's first afternoon (Miyel, 2026-09-16), and the
-// switch came out on 2026-09-24 — so a new journal polls like any other and
-// lights up the moment it has something to say.
+// Every journal asks, with no switch and no exception for a copy that has
+// logged nothing: there is always a beacon screen, blank on a copy's first
+// afternoon, so a new journal asks like any other and lights up the moment
+// it has something to say.
 export function useListeningBeacon() {
   return useSyncExternalStore(
     subscribe,
