@@ -9,7 +9,7 @@
 //
 // Rooms, a different one each time it comes up: the salon, the covers hung
 // frame to frame across the screen; and Echo's old screensavers brought back
-// (Miyel, 2026-12-02), the DVD logo first. The listening room (one album
+// (Miyel, 2026-12-02/03): DVD, Pong, Solitaire, Split screen, Rain, Fizzy. The listening room (one album
 // turning like a record, the rest circling it) was dropped the same day; it
 // is in git.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -160,10 +160,175 @@ function dvd(covers, W, H, when) {
   return [{ key: 'dvd', img: covers[(across.turns + down.turns) % n], x: across.at, y: down.at, s, round: 14, glow: 34 }];
 }
 
-const ROOMS = { salon, dvd };
+// Split screen (Echo's): two rows of covers sliding past each other, the
+// top one left and the bottom one right, never the same album in both.
+function split(covers, W, H, when) {
+  const n = covers.length, gap = 10, s = Math.round(Math.min((H - gap * 3) / 2, W * 0.56)), unit = s + gap;
+  const half = Math.max(1, Math.ceil(n / 2)), out = [];
+  const top = (H - s * 2 - gap) / 2;
+  [0, 1].forEach(row => {
+    const shift = when * 26 * (row ? -1 : 1), past = Math.floor(shift / unit), frac = shift - past * unit;
+    for (let c = -1; c * unit - frac < W + unit; c++) {
+      const k = c + past, pick = ((k % half) + half) % half;
+      out.push({ key: `${row},${k}`, img: covers[row ? Math.min(n - 1, half + pick) : pick], x: c * unit - frac, y: top + row * unit, s, round: 10, glow: 18 });
+    }
+  });
+  return out;
+}
+
+// Rain (Echo's): covers of every size falling down the screen, each one a
+// new album every time it comes round again.
+function rain(covers, W, H, when) {
+  const n = covers.length, out = [];
+  for (let i = 0; i < 9; i++) {
+    const l = luckOf(`rain${i}`), m = luckOf(`rainy${i}`);
+    const s = Math.round(W * (0.2 + l * 0.32)), fall = 40 + m * 50, span = H + s * 2;
+    const run = when * fall + m * span, lap = Math.floor(run / span);
+    out.push({ key: `rain${i}`, img: covers[(i * 5 + lap * 3) % n], x: ((i * 0.37 + l * 0.2) % 1) * (W - s * 0.6) - s * 0.2, y: run - lap * span - s, s, round: 8, glow: 12 + l * 24 });
+  }
+  return out.sort((a, b) => a.s - b.s);
+}
+
+// Fizzy (Echo's): covers rising like bubbles, the far ones small and slow,
+// the near ones large and quick, each swaying as it goes up.
+function fizzy(covers, W, H, when) {
+  const n = covers.length, out = [];
+  for (let i = 0; i < 14; i++) {
+    const depth = luckOf(`fizz${i}`), m = luckOf(`fizzy${i}`);
+    const s = Math.round(W * (0.08 + depth * 0.34)), rise = 18 + depth * 46, span = H + s * 2;
+    const run = when * rise + m * span, lap = Math.floor(run / span);
+    out.push({ key: `fizz${i}`, img: covers[(i * 7 + lap * 5) % n], x: m * (W - s) + Math.sin(when * (0.4 + depth * 0.5) + i) * 18, y: H + s - (run - lap * span) - s, s, round: s / 2, glow: 8 + depth * 26 });
+  }
+  return out.sort((a, b) => a.s - b.s);
+}
+
+// The rooms with a game in them keep their own state from frame to frame:
+// `init` makes it, `step` moves it on by `dt` seconds, `sprites` gives its
+// covers as the others do, and `under` and `over` draw what is not a cover
+// (trails, paddles) while it is at rest.
+const FRAME = 1 / 60;
+const inkOf = night => (night ? 'rgba(244,241,234,' : 'rgba(26,25,22,');
+// The albums a game plays with: the top of the wall, so the one in play
+// when tapped flies home to a place on its first screen.
+const atTop = n => Math.max(1, Math.min(n, 12));
+
+// Pong (Echo's, 2026-09): two paddles rallying an album between them, the
+// album turning into the next one at every hit.
+const pong = {
+  init(W, H) {
+    const ball = Math.round(W * 0.4), ph = Math.round(H * 0.18), speed = 4.2;
+    const paddle = (x, reaction, friction, most) => ({ x, y: H / 2 - ph / 2, vy: 0, reaction, friction, most, aim: 0, idle: H / 2 - ph / 2, wait: 0 });
+    const s = { ball, pw: 10, ph, speed, idx: 0, run: 0 };
+    s.serve = () => {
+      const angle = Math.random() * 1.1 - 0.55, dir = Math.random() < 0.5 ? 1 : -1;
+      s.b = { x: W / 2 - ball / 2, y: H / 2 - ball / 2, vx: speed * dir * Math.cos(angle), vy: speed * Math.sin(angle) };
+    };
+    s.left = paddle(14, 0.18, 0.78, 4.5);
+    s.right = paddle(W - 14 - s.pw, 0.1, 0.85, 3.4);
+    s.serve();
+    return s;
+  },
+  step(s, dt, W, H) {
+    s.run += dt;
+    while (s.run >= FRAME) {
+      s.run -= FRAME;
+      const { b, ball, pw, ph } = s;
+      b.x += b.vx; b.y += b.vy;
+      if (b.y <= 0) { b.y = 0; b.vy = Math.abs(b.vy); }
+      if (b.y >= H - ball) { b.y = H - ball; b.vy = -Math.abs(b.vy); }
+      const hit = (p, fromLeft) => {
+        b.x = fromLeft ? p.x + pw : p.x - ball;
+        b.vx = (fromLeft ? 1 : -1) * Math.abs(b.vx);
+        b.vy = ((b.y + ball / 2 - p.y) / ph - 0.5) * 8 + p.vy * 0.65;
+        s.idx += 1;
+        s.left.aim = (Math.random() - 0.5) * 80; s.right.aim = (Math.random() - 0.5) * 90;
+      };
+      const L = s.left, R = s.right;
+      if (b.vx < 0 && b.x <= L.x + pw && b.x + ball >= L.x && b.y + ball >= L.y && b.y <= L.y + ph) hit(L, true);
+      if (b.vx > 0 && b.x + ball >= R.x && b.x <= R.x + pw && b.y + ball >= R.y && b.y <= R.y + ph) hit(R, false);
+      const sp = Math.hypot(b.vx, b.vy), most = s.speed * 1.9;
+      if (sp > most) { b.vx = b.vx / sp * most; b.vy = b.vy / sp * most; }
+      if (b.x < -ball * 2 || b.x > W + ball * 2) s.serve();
+      for (const [p, fromLeft] of [[L, true], [R, false]]) {
+        let target;
+        if (fromLeft ? b.vx < 0 : b.vx > 0) {
+          const away = Math.abs((fromLeft ? b.x - (p.x + pw) : p.x - (b.x + ball)) / b.vx);
+          target = Math.max(0, Math.min(H - ph, b.y + b.vy * away + ball / 2 - ph / 2)) + p.aim;
+        } else {
+          if (--p.wait <= 0) { p.idle = Math.random() * (H - ph); p.wait = 60 + Math.random() * 80; }
+          target = p.idle;
+        }
+        p.vy = Math.max(-p.most, Math.min(p.most, (p.vy + (target - p.y) * p.reaction) * p.friction));
+        p.y = Math.max(0, Math.min(H - ph, p.y + p.vy));
+      }
+    }
+  },
+  sprites(s, covers) {
+    return [{ key: 'pong', img: covers[s.idx % atTop(covers.length)], x: s.b.x, y: s.b.y, s: s.ball, round: 14, glow: 30 }];
+  },
+  under(pen, s, W, H, night) {
+    pen.save(); pen.setLineDash([10, 14]); pen.strokeStyle = inkOf(night) + '0.1)'; pen.lineWidth = 3;
+    pen.beginPath(); pen.moveTo(W / 2, 0); pen.lineTo(W / 2, H); pen.stroke(); pen.restore();
+  },
+  over(pen, s, W, H, night) {
+    pen.fillStyle = inkOf(night) + '0.75)';
+    for (const p of [s.left, s.right]) { pen.beginPath(); pen.roundRect(p.x, p.y, s.pw, s.ph, 5); pen.fill(); }
+  },
+};
+
+// Solitaire (Echo's, 2026-09): an album now and then thrown off the deck,
+// bouncing to the floor and leaving the trail of itself the game's win
+// screen leaves; the oldest of the trail wears away.
+const solitaire = {
+  init(W, H) {
+    const card = Math.round(W * 0.4), k = card / 250;
+    const trail = document.createElement('canvas'), d = window.devicePixelRatio || 1;
+    trail.width = W * d; trail.height = H * d;
+    const ink = trail.getContext('2d'); ink.setTransform(d, 0, 0, d, 0, 0);
+    return { card, k, trail, ink, cards: [], wait: 8, run: 0, made: 0, frame: 0 };
+  },
+  step(s, dt, W, H, covers) {
+    s.run += dt;
+    while (s.run >= FRAME) {
+      s.run -= FRAME; s.frame += 1;
+      if (--s.wait <= 0) {
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        s.cards.push({
+          id: s.made++, idx: Math.floor(Math.random() * atTop(covers.length)),
+          x: W > s.card * 3 ? s.card + Math.random() * (W - s.card * 2) : Math.random() * (W - s.card),
+          y: Math.random() * (H / 8), vx: dir * (3 + Math.random() * 8) * s.k, vy: (-2 - Math.random() * 4) * s.k, t: 0,
+        });
+        s.wait = 45 + Math.floor(Math.random() * 75);
+      }
+      for (const c of s.cards) {
+        c.vy += 0.38 * s.k; c.x += c.vx; c.y += c.vy; c.t += 1;
+        if (c.t % 2 === 0) {
+          s.ink.save(); s.ink.beginPath(); s.ink.roundRect(c.x, c.y, s.card, s.card, 8); s.ink.clip();
+          const img = covers[c.idx];
+          if (img?.complete && img.naturalWidth) s.ink.drawImage(img, c.x, c.y, s.card, s.card);
+          s.ink.restore();
+        }
+        if (c.y + s.card >= H) { c.y = H - s.card; c.vy = -Math.abs(c.vy) * 0.7; if (Math.abs(c.vy) < 1.5 * s.k) c.dead = true; }
+        if (c.x < -s.card * 2 || c.x > W + s.card * 2) c.dead = true;
+      }
+      s.cards = s.cards.filter(c => !c.dead);
+      // The oldest of the trail wears away, a little at a time.
+      if (s.frame % 20 === 0) {
+        s.ink.save(); s.ink.globalCompositeOperation = 'destination-out'; s.ink.fillStyle = 'rgba(0,0,0,0.05)';
+        s.ink.fillRect(0, 0, W, H); s.ink.restore();
+      }
+    }
+  },
+  sprites(s, covers) {
+    return s.cards.map(c => ({ key: `card${c.id}`, img: covers[c.idx], x: c.x, y: c.y, s: s.card, round: 8, glow: 14 }));
+  },
+  under(pen, s, W, H) { pen.drawImage(s.trail, 0, 0, W, H); },
+};
+
+const ROOMS = { salon, dvd, pong, solitaire, split, rain, fizzy };
 // One room after another, a different one each time the screensaver comes
 // up, in this order.
-const TURN = ['dvd', 'salon'];
+const TURN = ['dvd', 'pong', 'solitaire', 'split', 'rain', 'fizzy', 'salon'];
 const TURN_KEY = 'ln_saver_room';
 // Asked twice for one opening (React does in development), it answers once.
 let picked = null, pickedAt = -1e9;
@@ -182,10 +347,20 @@ function Living({ entries, still, scatter = false, arrive = false }) {
   const covers = useCovers(entries, HUNG, 360);
   const [room] = useState(nextRoom);
   const plan = useRef(null);
+  const game = useRef({});
   useEffect(() => () => document.documentElement.removeAttribute('data-settling'), []);
   const draw = (pen, W, H, t) => {
     const n = covers.length;
-    const lay = ROOMS[room] || salon;
+    const def = ROOMS[room] || salon;
+    let lay = def;
+    const box = game.current;
+    if (typeof def === 'object') {
+      if (!box.state || box.W !== W || box.H !== H) { box.state = def.init(W, H); box.W = W; box.H = H; box.last = t; }
+      const dt = Math.min(0.1, Math.max(0, t - box.last)); box.last = t;
+      // Held where it was the moment it was tapped.
+      if (!scatter && n) def.step(box.state, dt, W, H, covers);
+      lay = list => def.sprites(box.state, list, W, H);
+    }
     const moving = scatter ? 'settle' : arrive ? 'arrive' : null;
     if (moving && n && (!plan.current || plan.current.kind !== moving)) {
       const standing = lay(covers, W, H, t, false);
@@ -249,7 +424,9 @@ function Living({ entries, still, scatter = false, arrive = false }) {
       drawCover(pen, img, x, y, s, round);
     };
     if (!kind || landed) {
+      def.under?.(pen, box.state, W, H, night);
       for (const c of live) paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
+      def.over?.(pen, box.state, W, H, night);
       return;
     }
     const { pairs, born, free } = plan.current;
