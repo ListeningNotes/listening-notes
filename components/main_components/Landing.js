@@ -5,7 +5,7 @@
 // journal to on a phone, the keeper as well as a visitor: the screensaver's
 // covers moving over the whole screen (Place.js), and the keeper low and
 // light at its foot — the face, the name, since when and how many, the marks
-// with their counts, the rig and the links each one quiet line — and their
+// with their counts — and their
 // answers to the card's openings coming up one at a time as a speech bubble
 // from the face, always above the face and name, never over them. A tap on
 // the covers goes in: they settle into the wall.
@@ -20,7 +20,6 @@ import { useBookplate } from './Bookplate';
 import CodeSlot from './CodeSlot';
 import { useTheme } from './Lightswitch';
 import { readBioAnswers } from '../../library/bioprompt';
-import { identify, readLink, rigIcon } from '../../library/card_links';
 import { sizedAlbumArt } from '../../library/music_data_api';
 
 export const PINNED_EVENT = 'ln-pinned';
@@ -43,7 +42,7 @@ function monthAndYear(value) {
 export default function Landing({ stamps = null, keeper = false, onEdit = null, foot = null, record = null, door = null }) {
   const {
     portrait_url: portrait, portrait_position, cover_name, bioanswers,
-    founded_at, rig, rig_icon, social_links, site_address, portrait_code_url,
+    founded_at, site_address, portrait_code_url,
   } = useBookplate();
   const { theme } = useTheme();
   const [codeUp, setCodeUp] = useState(false);
@@ -55,13 +54,6 @@ export default function Landing({ stamps = null, keeper = false, onEdit = null, 
     { key: 'masterpieces', n: stamps?.masterpieces ?? 0, Icon: SketchLogo, weight: 'fill', tone: 'var(--mp)', word: 'masterpieces' },
     { key: 'formative', n: stamps?.formative ?? 0, Icon: Fingerprint, weight: 'bold', tone: 'var(--formative)', word: 'formative' },
   ].filter(m => m.n > 0);
-  const rigNames = (Array.isArray(rig) ? rig : []).map(r => r?.name?.trim()).filter(Boolean);
-  const RigIcon = rigIcon(rig_icon).Icon;
-  const links = (Array.isArray(social_links) ? social_links.map(readLink) : [])
-    .filter(l => l.url?.trim())
-    .map(l => identify(l.url.trim(), l.icon))
-    .filter(Boolean)
-    .slice(0, 3);
 
   // One answer at a time, from the face: it grows out of the face's corner,
   // stays, shrinks back, and the next comes. Never moving for somebody who
@@ -156,22 +148,9 @@ export default function Landing({ stamps = null, keeper = false, onEdit = null, 
               ))}
             </p>
           )}
-          {rigNames.length > 0 && (
-            <p className="ld-rig">
-              {RigIcon && <RigIcon size={14} weight="regular" aria-hidden="true" />}
-              <span>{rigNames.join(' · ')}</span>
-            </p>
-          )}
-          {links.length > 0 && (
-            <p className="ld-links">
-              {links.map(({ href, label, Icon }) => (
-                <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="ld-link">
-                  <Icon size={14} weight="regular" aria-hidden="true" />
-                  {label}
-                </a>
-              ))}
-            </p>
-          )}
+          {/* The rig and the links are off the profile for now (Miyel,
+              2026-12-03): what you listened on may belong on the post
+              instead, among tags for where, with what and with whom. */}
         </div>
       </div>
       {!record && foot}

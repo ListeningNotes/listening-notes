@@ -4075,6 +4075,8 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
     box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
     transition: none; animation: none;
   }
+  /* No hairline round the glass by night (Miyel, 2026-12-03). */
+  [data-theme='dark'] .saver--pane .ld { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
   .saver--pane .ld-row { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
   .saver--pane .ld-right { align-items: center; }
   .saver--pane .ld-right .ld-who { align-items: center; }
@@ -4128,12 +4130,15 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
 }
 
 /* ── One top row on every page ──────────────────────────────────────────────
-   The big mark in the middle with a dot for each page under it and the
-   page's word under the dots; the sound at the left and Day/Night at the
-   right (Header.js). Taller than the row it replaced, so the bar is too. */
+   The big mark in the middle with a dot for each page under it; the sound
+   at the left and Day/Night at the right (Header.js). Taller than the row
+   it replaced, so the bar is too. Measured from the phone's whole top inset,
+   not --safe-top, which takes 38px off it for the old small row and put the
+   big mark under the island (Miyel, 2026-12-03: the logo is cut off). */
 @media (max-width: 768px) {
-  .hn { --hn-bar-h: calc(122px + var(--safe-top)); }
-  .hdr { height: 100px; top: calc(14px + var(--safe-top)); align-items: flex-start; justify-content: space-between; }
+  .hn { --hn-bar-h: calc(84px + env(safe-area-inset-top, 0px)); }
+  .hdr { height: 72px; top: calc(6px + env(safe-area-inset-top, 0px)); align-items: flex-start; justify-content: space-between; }
+  .hdr::before { top: calc(-6px - env(safe-area-inset-top, 0px)); height: calc(6px + env(safe-area-inset-top, 0px)); }
   .hdr-side { display: flex; align-items: center; gap: 6px; height: 44px; }
   .hdr-side--right { justify-content: flex-end; }
   .hdr .hn-lights { display: inline-flex; }
@@ -4155,11 +4160,6 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   .hdr-dot.is-on::after { opacity: 1; }
   /* Something waiting on Friends: its dot is ringed. Never a number. */
   .hdr-dot.is-new::after { box-shadow: 0 0 0 2px var(--fav); opacity: 1; }
-  .hdr-here {
-    font-family: var(--font-label); font-size: 9px; line-height: 1;
-    letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
-    min-height: 9px;
-  }
   /* On the profile the row stands over the wallpaper, in the wallpaper's ink. */
   .hn[data-pane="0"] .hdr-middle .hdr-mark, .hn[data-pane="0"] .hdr .hn-lights { color: var(--ink); }
 }
@@ -4175,8 +4175,8 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   .hn .hn-bar.hn-bar--scrolled { background: none; }
   .hn[data-pane] .hn-bar .hn-bar-ground,
   html[data-washed] .hn[data-pane] .hn-bar .hn-bar-ground {
-    height: calc(var(--hn-bar-h) + 36px);
-    background: linear-gradient(rgba(var(--hn-fade), 0.94), rgba(var(--hn-fade), 0.82) 55%, rgba(var(--hn-fade), 0));
+    height: calc(var(--hn-bar-h) + 56px);
+    background: linear-gradient(rgba(var(--hn-fade), 0.98), rgba(var(--hn-fade), 0.92) 58%, rgba(var(--hn-fade), 0.5) 80%, rgba(var(--hn-fade), 0));
   }
   .hn-pane--profile .saver--profile::before { display: none; }
 }

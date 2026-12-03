@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/Header.js
 // The top row of the phone's cross, the same on every page: the mark in the
-// middle with a dot for each page under it and the page's word under the
-// dots, the sound at the left and Day/Night at the right. Not a face and
-// three glyphs: the dots and the one word already say where you are and
-// move you, so nothing else is needed.
+// middle with a dot for each page under it, the sound at the left and
+// Day/Night at the right. Not a face and three glyphs: the dots say where
+// you are and move you. The page's word under the dots was tried and taken
+// off (Miyel, 2026-12-03: "not convinced yet"); each dot still says its
+// page's name to a screen reader.
 //
 // ── The dots ──────────────────────────────────────────────────────────────
 // A dot moves the rail exactly as a swipe does (HomeNav, goTo). A page with
@@ -33,7 +34,6 @@ export default function Header({
   pane, pages = [], goTo, onTop = null, mark = null, sound = null, theme = null,
   backToListen = null, doors = null, news = {},
 }) {
-  const here = pages.find(p => p.at === pane);
   return (
     <div className="hdr" onClick={e => { if (onTop && (e.target === e.currentTarget || e.target.closest?.('.hdr-mark'))) onTop(); }}>
       <div className="hdr-side">{sound}{doors ? theme : null}</div>
@@ -55,7 +55,6 @@ export default function Header({
             ))}
           </nav>
         )}
-        <span className="hdr-here" aria-hidden="true">{here ? here.word : ''}</span>
       </div>
       <div className="hdr-side hdr-side--right">
         {doors?.length ? (
