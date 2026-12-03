@@ -4319,3 +4319,20 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   .hn[data-pane="0"] .hdr-middle .hdr-mark, .hn[data-pane="0"] .hdr .hn-lights { color: var(--ink); }
 }
 
+
+/* ── The fade under the top row, every page, 2026-12-03 ─────────────────────
+   The profile's soft fade from the top edge, page colour to nothing, now the
+   top row's ground on every page in place of the flat band (Miyel: "keep the
+   fade to white that we had and add to other pages"). The profile's own
+   stands down so there is one. */
+@media (max-width: 768px) {
+  .hn { --hn-fade: 244, 244, 242; }
+  [data-theme='dark'] .hn { --hn-fade: 14, 14, 14; }
+  .hn .hn-bar.hn-bar--scrolled { background: none; }
+  .hn[data-pane] .hn-bar .hn-bar-ground,
+  html[data-washed] .hn[data-pane] .hn-bar .hn-bar-ground {
+    height: calc(var(--hn-bar-h) + 36px);
+    background: linear-gradient(rgba(var(--hn-fade), 0.94), rgba(var(--hn-fade), 0.82) 55%, rgba(var(--hn-fade), 0));
+  }
+  .hn-pane--profile .saver--profile::before { display: none; }
+}
