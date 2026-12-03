@@ -85,7 +85,11 @@ function starTone(hue) {
   return { on, off: `color-mix(in srgb, ${on} 24%, transparent)` };
 }
 
-export default function MiniSession({ onClose, boxRef, held = null }) {
+// ── From the profile, the whole screen ───────────────────────────────────
+// `full`: started from the profile rather than the wall, the box is the whole
+// screen and nothing else is on it, so it has room and fights nothing for
+// space: it neither grows down a page nor scrolls one.
+export default function MiniSession({ onClose, boxRef, held = null, full = false }) {
   const router = useRouter();
   // The record in hand, if there is one: a listen put down and come back to
   // opens straight onto its cover.
@@ -127,14 +131,14 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
   // up to meet the top of the screen rather than folding away above it.
   useEffect(() => {
     const box = own.current;
-    if (!record || !box) return;
+    if (!record || !box || full) return;
     const top = box.getBoundingClientRect().top;
     if (top >= 60) return;
     let port = box.parentElement;
     while (port && port !== document.body && !/(auto|scroll)/.test(getComputedStyle(port).overflowY)) port = port.parentElement;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     (port && port !== document.body ? port : window).scrollBy({ top: top - 72, behavior: still ? 'auto' : 'smooth' });
-  }, [record]);
+  }, [record, full]);
   const song = picked => {
     try { sessionStorage.setItem(MINI_PICK, JSON.stringify({ kind: 'song', song: picked })); } catch { /* the listen page opens on its picker */ }
     router.push('/session');
@@ -146,7 +150,7 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
   // the header; a listen begun, it goes back to the square.
   useLayoutEffect(() => {
     const box = own.current;
-    if (!box) return undefined;
+    if (!box || full) return undefined;
     const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const ease = 'height 380ms cubic-bezier(0.22, 0.61, 0.36, 1)';
     let late = 0;
@@ -171,12 +175,12 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
       late = setTimeout(() => { box.style.transition = ''; box.style.height = ''; }, still ? 0 : 400);
     }
     return () => { cancelAnimationFrame(frame); clearTimeout(late); };
-  }, [record]);
+  }, [record, full]);
 
   const hue = useCoverHue(record?.artUrl || '');
   return (
     <div
-      className={'ms' + (record ? ' ms--playing ms-tint' + (hue == null ? ' ms-tint--plain' : '') : ' ms--choosing')}
+      className={'ms' + (full ? ' ms--full' : '') + (record ? ' ms--playing ms-tint' + (hue == null ? ' ms-tint--plain' : '') : ' ms--choosing')}
       style={record && hue != null ? { '--w-hue': hue } : undefined}
       ref={holdBox} role="region" aria-label={record ? `Listening to ${record.album}` : 'Start a listen'}>
       {record ? (

@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use client';
 // The screensaver: album art that never stops moving, full screen, with
-// nothing on it but the LN. mark. It is the opening screen while the journal
-// loads and comes back after a while untouched (HomeNav); a tap scatters it
-// off the page.
+// nothing on it but the LN. mark. It is the profile, the first page on a
+// phone, and the row comes back to it after a while untouched (HomeNav).
 //
-// Rooms, a different one each time it comes up: the salon, the covers hung
-// frame to frame across the screen; and Echo's old screensavers: DVD, Pong,
-// Solitaire, Split screen, Rain, Fizzy, Gallery, Snake.
+// Rooms, one a day (todaysRoom): Fizzy, Pong, Solitaire, Snake and Gallery,
+// redrawn from the parked screensavers in session_components/backgrounds/
+// ("Echo's" below). The others that were tried are in git.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { sizedAlbumArt } from '../../library/music_data_api';
 
@@ -74,17 +73,17 @@ function Canvas({ draw, still }) {
   return <canvas className="pl-art" ref={ref} aria-hidden="true" />;
 }
 
-// The screensaver and the wall are one set of albums, one live thing that
-// moves into place, or into formation, like something coming awake and
-// resting. Every room is drawn the same way: a list of covers, each where it
-// is at a moment, so any room — the salon, a bouncing DVD cover, a game — can
-// turn into the wall. Tapped, each cover on the wall's screen is taken by the
-// nearest cover in the room, which glides into its place and settles there as
-// it; a place with no cover near enough to take it is poured out of the
-// nearest one, so one bouncing cover becomes the whole wall; the covers with
-// no place drift off past the nearest edge. Coming back, the covers lift off
-// the wall into the room the same way in reverse. The ground is the page's
-// own colour, Day or Night, so nothing changes colour on the way in.
+// The screensaver and the wall are one set of albums, so a room can settle
+// into the wall and lift off it again. Every room is drawn the same way: a
+// list of covers, each where it is at a moment, so any room — the bubbles, a
+// game — can turn into the wall. With `scatter`, each cover on the wall's
+// screen is taken by the nearest cover in the room, which glides into its
+// place and settles there as it; a place with no cover near enough to take
+// it is poured out of the nearest one, so one bouncing cover becomes the
+// whole wall; the covers with no place drift off past the nearest edge.
+// `arrive` is the same in reverse. Nothing passes either while the
+// screensaver is a page of its own (Screensaver, inPane). The ground is the
+// page's own colour, Day or Night, so nothing changes colour on the way in.
 export const SCATTER_MS = 1250;
 const MOVE_S = 1.2;
 
@@ -92,15 +91,6 @@ const smooth = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 const between = (a, b, k) => a + (b - a) * k;
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const luckOf = key => { let h = 0; for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(Math.sin(h)) % 1; };
-// Back and forth along a line `span` long, at `v` a second: where it is, and
-// how many times it has turned.
-const bounce = (dist, span) => {
-  const lap = Math.max(1, span);
-  const turns = Math.floor(dist / lap);
-  const along = dist - turns * lap;
-  return { at: turns % 2 ? lap - along : along, turns };
-};
-
 // The wall's covers on the screen just now: where each is, its picture and
 // its corners.
 function wallCovers(W, H) {
@@ -118,79 +108,16 @@ function wallCovers(W, H) {
 // covers as they stand: { key, img, x, y, s, round, glow }. `glow` is how far
 // a cover lifts off the ground.
 
-// The salon: the covers hung frame to frame across the whole screen, the wall
-// panning slowly past, one now and then breathing larger.
-function salon(covers, W, H, when, breathe = true) {
-  const cell = Math.round(W / 3.1), gap = 10, unit = cell + gap;
-  const n = covers.length;
-  const shift = when * 14, past = Math.floor(shift / unit), frac = shift - past * unit;
-  const beat = Math.floor(when / 3), swell = Math.sin(((when % 3) / 3) * Math.PI) * 0.12;
-  const out = [];
-  for (let r = -1; r * unit < H + unit; r++) {
-    const lean = r % 2 ? unit / 2 : 0;
-    for (let c = -1; c * unit - frac + lean < W + unit; c++) {
-      const k = c + past;
-      const near = breathe && ((r * 5 + k) % 9 + 9) % 9 === beat % 9;
-      const s = cell * (1 + (near ? swell : 0));
-      out.push({
-        key: `${r},${k}`, img: covers[((r * 7 + k * 3) % n + n) % n], s, round: 3, glow: near ? 30 : 16,
-        x: c * unit - frac + lean - (s - cell) / 2,
-        y: r * unit + 6 + Math.sin(when * 0.4 + k) * 2 - (s - cell) / 2,
-      });
-    }
-  }
-  return out;
-}
-
-// The DVD logo (Echo's, 2026-09): one cover drifting corner to corner,
-// turning into the next album each time it touches an edge.
-function dvd(covers, W, H, when) {
-  const s = Math.round(Math.min(W, H) * 0.56);
-  const across = bounce(when * 62 + W * 0.2, W - s), down = bounce(when * 47 + H * 0.15, H - s);
-  // Only the albums at the top of the wall, so the one it is showing when
-  // tapped is always on the wall's first screen and flies home to its place.
-  const n = Math.min(covers.length, 12);
-  return [{ key: 'dvd', img: covers[(across.turns + down.turns) % n], x: across.at, y: down.at, s, round: 14, glow: 34 }];
-}
-
-// Split screen (Echo's): two rows of covers sliding past each other, the
-// top one left and the bottom one right, never the same album in both.
-function split(covers, W, H, when) {
-  const n = covers.length, gap = 10, s = Math.round(Math.min((H - gap * 3) / 2, W * 0.56)), unit = s + gap;
-  const half = Math.max(1, Math.ceil(n / 2)), out = [];
-  const top = (H - s * 2 - gap) / 2;
-  [0, 1].forEach(row => {
-    const shift = when * 26 * (row ? -1 : 1), past = Math.floor(shift / unit), frac = shift - past * unit;
-    for (let c = -1; c * unit - frac < W + unit; c++) {
-      const k = c + past, pick = ((k % half) + half) % half;
-      out.push({ key: `${row},${k}`, img: covers[row ? Math.min(n - 1, half + pick) : pick], x: c * unit - frac, y: top + row * unit, s, round: 10, glow: 18 });
-    }
-  });
-  return out;
-}
-
-// Rain (Echo's): covers of every size falling down the screen, each one a
-// new album every time it comes round again.
-function rain(covers, W, H, when) {
-  const n = covers.length, out = [];
-  for (let i = 0; i < 9; i++) {
-    const l = luckOf(`rain${i}`), m = luckOf(`rainy${i}`);
-    const s = Math.round(W * (0.2 + l * 0.32)), fall = 40 + m * 50, span = H + s * 2;
-    const run = when * fall + m * span, lap = Math.floor(run / span);
-    out.push({ key: `rain${i}`, img: covers[(i * 5 + lap * 3) % n], x: ((i * 0.37 + l * 0.2) % 1) * (W - s * 0.6) - s * 0.2, y: run - lap * span - s, s, round: 8, glow: 12 + l * 24 });
-  }
-  return out.sort((a, b) => a.s - b.s);
-}
-
 // Fizzy (Echo's): covers rising like bubbles, the far ones small and slow,
-// the near ones large and quick, each swaying as it goes up.
+// the near ones large and quick, each swaying as it goes up. Square, as an
+// album is.
 function fizzy(covers, W, H, when) {
   const n = covers.length, out = [];
   for (let i = 0; i < 14; i++) {
     const depth = luckOf(`fizz${i}`), m = luckOf(`fizzy${i}`);
     const s = Math.round(W * (0.08 + depth * 0.34)), rise = 18 + depth * 46, span = H + s * 2;
     const run = when * rise + m * span, lap = Math.floor(run / span);
-    out.push({ key: `fizz${i}`, img: covers[(i * 7 + lap * 5) % n], x: m * (W - s) + Math.sin(when * (0.4 + depth * 0.5) + i) * 18, y: H + s - (run - lap * span) - s, s, round: s / 2, glow: 8 + depth * 26 });
+    out.push({ key: `fizz${i}`, img: covers[(i * 7 + lap * 5) % n], x: m * (W - s) + Math.sin(when * (0.4 + depth * 0.5) + i) * 18, y: H + s - (run - lap * span) - s, s, round: Math.max(4, s * 0.06), glow: 8 + depth * 26 });
   }
   return out.sort((a, b) => a.s - b.s);
 }
@@ -205,11 +132,11 @@ const inkOf = night => (night ? 'rgba(244,241,234,' : 'rgba(26,25,22,');
 // when tapped flies home to a place on its first screen.
 const atTop = n => Math.max(1, Math.min(n, 12));
 
-// Pong (Echo's, 2026-09): two paddles rallying an album between them, the
+// Pong (Echo's): two paddles rallying an album between them, the
 // album turning into the next one at every hit.
 const pong = {
   init(W, H) {
-    const ball = Math.round(W * 0.4), ph = Math.round(H * 0.18), speed = 4.2;
+    const ball = Math.round(W * 0.22), ph = Math.round(H * 0.12), speed = 3.4;
     const paddle = (x, reaction, friction, most) => ({ x, y: H / 2 - ph / 2, vy: 0, reaction, friction, most, aim: 0, idle: H / 2 - ph / 2, wait: 0 });
     const s = { ball, pw: 10, ph, speed, idx: 0, run: 0 };
     s.serve = () => {
@@ -258,10 +185,6 @@ const pong = {
   },
   sprites(s, covers) {
     return [{ key: 'pong', img: covers[s.idx % atTop(covers.length)], x: s.b.x, y: s.b.y, s: s.ball, round: 14, glow: 30 }];
-  },
-  under(pen, s, W, H, night) {
-    pen.save(); pen.setLineDash([10, 14]); pen.strokeStyle = inkOf(night) + '0.1)'; pen.lineWidth = 3;
-    pen.beginPath(); pen.moveTo(W / 2, 0); pen.lineTo(W / 2, H); pen.stroke(); pen.restore();
   },
   over(pen, s, W, H, night) {
     pen.fillStyle = inkOf(night) + '0.75)';
@@ -365,7 +288,7 @@ function gallery(covers, W, H, when) {
 
 // Snake (Echo's): a snake steering itself round the screen after an album,
 // each one it eats joining its body; grown long, it starts again.
-const SNAKE_TICK = 0.24;
+const SNAKE_TICK = 0.5;
 const snake = {
   init(W, H) {
     const cell = Math.floor(W / 6), cols = Math.floor(W / cell), rows = Math.floor(H / cell);
@@ -469,59 +392,29 @@ const snake = {
   },
 };
 
-const ROOMS = { fizzy, dvd, pong, solitaire, snake, gallery, split, rain, salon };
+const ROOMS = { fizzy, pong, solitaire, snake, gallery };
 const TURN = Object.keys(ROOMS);
-const TURN_KEY = 'ln_saver_room';
-// On a released copy the rooms take turns, a different one each time the
-// screensaver comes up, in this order.
-// Asked twice for one opening (React does in development), it answers once.
-let picked = null, pickedAt = -1e9;
-function nextRoom() {
-  if (picked && performance.now() - pickedAt < 1000) return picked;
-  let i = 0;
-  try { const was = TURN.indexOf(localStorage.getItem(TURN_KEY)); i = (was + 1) % TURN.length; localStorage.setItem(TURN_KEY, TURN[i]); } catch { /* storage off: the first room */ }
-  picked = TURN[i]; pickedAt = performance.now();
-  return picked;
+// One wallpaper a day, the same all day, the next one tomorrow, the way a
+// gallery wall is rehung. Counted in this phone's own days, so it turns at
+// midnight.
+function todaysRoom() {
+  const now = new Date();
+  const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+  return TURN[day % TURN.length];
 }
-// On the dev server only, a viewer for whoever is building them: swiped
-// sideways from one room to the next, round and round, with a dot for each,
-// and the one left showing comes up again.
-const VIEWER = process.env.NODE_ENV !== 'production';
-const roomListeners = new Set();
-function savedRoom() {
-  let was = null;
-  try { was = localStorage.getItem(TURN_KEY); } catch { /* storage off: the first room */ }
-  return TURN.includes(was) ? was : TURN[0];
-}
-function keepRoom(name) {
-  try { localStorage.setItem(TURN_KEY, name); } catch { /* storage off: not remembered */ }
-  roomListeners.forEach(f => f());
-}
-// What the viewer's canvas reads every frame: the room, and how far a
-// finger has carried it. One screensaver is up at a time.
-const viewer = { room: null, dx: 0, slide: null };
-function pickRoom(name) { viewer.room = name; viewer.dx = 0; viewer.slide = null; keepRoom(name); }
-function useViewerRoom() {
-  return useSyncExternalStore(f => { roomListeners.add(f); return () => roomListeners.delete(f); }, savedRoom, () => TURN[0]);
-}
-const roomBeside = (name, step) => TURN[(TURN.indexOf(name) + step + TURN.length) % TURN.length];
 
 // The page's own ground, Day or Night.
 const groundNow = () => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#16140f';
 
-// How long a swiped room takes to slide the rest of the way.
-const SLIDE_MS = 320;
-
-function Living({ entries, still, scatter = false, arrive = false, room: chosen, swiped = false }) {
+function Living({ entries, still, scatter = false, arrive = false }) {
   const covers = useCovers(entries, HUNG, 360);
-  const [turn] = useState(() => (swiped ? null : nextRoom()));
   const plan = useRef(null);
   const game = useRef({});
   useEffect(() => () => document.documentElement.removeAttribute('data-settling'), []);
   // A room by name: its covers as they stand, each game room kept going in
-  // its own box so a swipe away and back finds it where it was.
+  // its own box.
   const roomOf = (name, W, H, t, moveOn) => {
-    const def = ROOMS[name] || salon;
+    const def = ROOMS[name] || fizzy;
     if (typeof def !== 'object') return { def, box: {}, lay: def };
     const box = game.current[name] || (game.current[name] = {});
     if (!box.state || box.W !== W || box.H !== H) { box.state = def.init(W, H); box.W = W; box.H = H; box.last = t; }
@@ -531,18 +424,7 @@ function Living({ entries, still, scatter = false, arrive = false, room: chosen,
   };
   const draw = (pen, W, H, t) => {
     const n = covers.length;
-    const v = swiped ? viewer : null;
-    if (v && !v.room) v.room = savedRoom();
-    // Where the swipe stands: under a finger, or sliding home after it.
-    if (v?.slide) {
-      const k = smooth(clamp01((performance.now() - v.slide.from) / SLIDE_MS));
-      v.dx = between(v.slide.start, v.slide.to, k);
-      if (k >= 1) {
-        if (v.slide.to) { v.room = roomBeside(v.room, v.slide.to < 0 ? 1 : -1); keepRoom(v.room); }
-        v.dx = 0; v.slide = null;
-      }
-    }
-    const name = v?.room || chosen || turn;
+    const name = todaysRoom();
     // Held where it was the moment it was tapped.
     const { def, box, lay } = roomOf(name, W, H, t, !scatter && n > 0);
     const moving = scatter ? 'settle' : arrive ? 'arrive' : null;
@@ -608,20 +490,9 @@ function Living({ entries, still, scatter = false, arrive = false, room: chosen,
       drawCover(pen, img, x, y, s, round);
     };
     if (!kind || landed) {
-      const dx = v?.dx || 0;
-      const room = (d, b, list, off) => {
-        pen.save(); pen.translate(off, 0);
-        if (off) { pen.beginPath(); pen.rect(0, 0, W, H); pen.clip(); }
-        d.under?.(pen, b.state, W, H, night);
-        for (const c of list) paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
-        d.over?.(pen, b.state, W, H, night);
-        pen.restore();
-      };
-      room(def, box, live, dx);
-      if (dx) {
-        const other = roomOf(roomBeside(name, dx < 0 ? 1 : -1), W, H, t, true);
-        room(other.def, other.box, other.lay(covers, W, H, t, true), dx < 0 ? dx + W : dx - W);
-      }
+      def.under?.(pen, box.state, W, H, night);
+      for (const c of live) paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
+      def.over?.(pen, box.state, W, H, night);
       return;
     }
     const { pairs, born, free } = plan.current;
@@ -655,18 +526,14 @@ function Living({ entries, still, scatter = false, arrive = false, room: chosen,
   return <Canvas draw={draw} still={still} />;
 }
 
-// ── The screensaver ─────────────────────────────────────────────────────────
-// The salon, full screen and nothing else on it but the LN. mark: the loading
-// screen while the journal opens (the sleeping database takes a few seconds
-// to wake, and a still page in that time looks broken), and after a while
-// untouched it comes back over whatever was open. A tap — the mark, or
-// anywhere — lifts it away onto exactly where you were. Never during a listen
-// (HomeNav). The keeper's phone only.
-//
-// It cannot wait for the albums, which are the slow part, so it draws the
-// covers this browser remembers from the last time the journal was open.
-// A browser that remembers none — a new phone, a visitor — gets no loading
-// screen at all.
+// ── The screensaver ──────────────────────────────────────────────────────
+// A room, full screen and nothing else on it but the LN. mark. It is on
+// screen while the journal opens, and the sleeping database takes a few
+// seconds to wake: a still page in that time looks broken. It cannot wait
+// for the albums, which are the slow part, so it draws the covers this
+// browser remembers from the last time the journal was open. A browser that
+// remembers none — a new phone, a visitor — has nothing to draw until the
+// albums come.
 const REMEMBERED = 'ln_saver_covers';
 export function rememberCovers(entries) {
   const list = entries.filter(e => e.album_art).slice(0, HUNG).map(e => e.album_art);
@@ -696,56 +563,23 @@ export function useRemembered() {
 // While the keeper is logging, every cover in it is the album playing, moving
 // as the covers always do — the screensaver broadcasting the listen until a saver of its own
 // is thought of. `live` is that album's art.
-export function Screensaver({ entries, arriving, leaving, logo, onEnter, children = null, live = null }) {
+// `inPane` draws it as a page of its own, the first on a phone's row of
+// pages (HomeNav), swiped from to the archive; the mark then goes to the
+// archive, and a tap on the wallpaper does nothing.
+export function Screensaver({ entries, arriving, leaving, logo, onEnter, children = null, live = null, inPane = false, dots = null }) {
   const remembered = useRemembered();
   const own = entries.some(e => e.album_art) ? entries : remembered;
   const shown = live ? [{ album_art: live }] : own;
-  const room = useViewerRoom();
-  const finger = useRef(null);
-  // The viewer's finger: a sideways drag carries the room with it, and let
-  // go past a fifth of the screen it slides on to the next; a drag is never
-  // a tap, so it does not open the journal.
-  const swipe = VIEWER && !leaving && !arriving ? {
-    onPointerDown: e => { finger.current = { x: e.clientX, y: e.clientY, at: performance.now(), sideways: false, moved: false }; },
-    onPointerMove: e => {
-      const f = finger.current, v = viewer;
-      if (!f || v.slide) return;
-      const dx = e.clientX - f.x, dy = e.clientY - f.y;
-      if (!f.sideways && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) f.sideways = true;
-      if (Math.hypot(dx, dy) > 8) f.moved = true;
-      if (f.sideways) v.dx = dx;
-    },
-    onPointerUp: e => {
-      const f = finger.current, v = viewer;
-      if (!f?.sideways) return;
-      const W = window.innerWidth, dx = e.clientX - f.x, quick = Math.abs(dx) / Math.max(1, performance.now() - f.at) > 0.5;
-      const go = Math.abs(dx) > W / 5 || (quick && Math.abs(dx) > 30);
-      v.slide = { start: v.dx, to: go ? Math.sign(dx) * W : 0, from: performance.now() };
-    },
-    onPointerCancel: () => { const v = viewer; finger.current = null; if (v.dx) v.slide = { start: v.dx, to: 0, from: performance.now() }; },
-  } : {};
-  const enter = () => {
-    const f = finger.current; finger.current = null;
-    if (f?.moved) return;
-    onEnter();
-  };
-  const showing = room;
   return (
-    <div className={'saver' + (arriving ? ' saver--arriving' : '') + (leaving ? ' saver--leaving' : '') + (children ? ' saver--profile' : '') + (VIEWER ? ' saver--viewer' : '')} onClick={enter} role="presentation" {...swipe}>
-      <Living entries={shown} still={false} scatter={leaving} arrive={arriving} room={VIEWER ? showing : null} swiped={VIEWER} />
+    <div className={'saver' + (inPane ? ' saver--pane' : '') + (arriving ? ' saver--arriving' : '') + (leaving ? ' saver--leaving' : '') + (children ? ' saver--profile' : '')} onClick={inPane ? undefined : onEnter} role="presentation">
+      <Living entries={shown} still={false} scatter={leaving} arrive={arriving} />
       {children}
-      {VIEWER && !leaving && (
-        <div className="saver-dots" onClick={e => e.stopPropagation()} role="presentation">
-          {TURN.map(name => (
-            <button key={name} type="button" className={'saver-dot' + (name === showing ? ' is-on' : '')} onClick={() => pickRoom(name)} aria-label={name} />
-          ))}
-        </div>
-      )}
+      {dots}
       <button
         type="button"
         className="saver-mark"
         onClick={e => { e.stopPropagation(); onEnter(); }}
-        aria-label="Open your journal"
+        aria-label={inPane ? 'Your archive' : 'Open your journal'}
       >
         {logo}
       </button>

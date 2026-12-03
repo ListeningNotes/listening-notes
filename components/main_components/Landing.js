@@ -34,7 +34,7 @@ function monthAndYear(value) {
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
 }
 
-export default function Landing({ stamps = null, keeper = false, onEdit = null }) {
+export default function Landing({ stamps = null, keeper = false, onEdit = null, door = null }) {
   const {
     portrait_url: portrait, portrait_position, cover_name, bioanswers,
     founded_at, rig, rig_icon, social_links, site_address, portrait_code_url,
@@ -116,6 +116,8 @@ export default function Landing({ stamps = null, keeper = false, onEdit = null }
 
   return (
     <section className="ld" aria-label={cover_name || 'This journal'} onClick={e => e.stopPropagation()}>
+      {/* The keeper's way into a listen, over the card (HomeNav). */}
+      {door}
       <div className="ld-row">
         {saying && (
           <p className={'ld-bubble' + (up ? ' ld-bubble--up' : '')} aria-live="off">

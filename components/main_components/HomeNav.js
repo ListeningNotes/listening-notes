@@ -70,7 +70,7 @@
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowsLeftRight, CaretDown, Globe, SpeakerHigh, SpeakerSlash, User, Users, X } from '@phosphor-icons/react';
+import { ArrowsLeftRight, CaretDown, Globe, Plus, SpeakerHigh, SpeakerSlash, User, Users, X } from '@phosphor-icons/react';
 import { useQuiet, toggleQuiet } from '../../hooks/useSnippet';
 import { announce, refreshBeacon, useListeningBeacon } from '../../hooks/useListeningBeacon';
 import PullDown from './PullDown';
@@ -79,8 +79,9 @@ import { useTheme } from './Lightswitch';
 import { useBookplate } from './Bookplate';
 import ListeningBeacon from './ListeningBeacon';
 import Landing from './Landing';
-import ListenBar, { ListenTile } from './ListenBar';
-import { SCATTER_MS, Screensaver, rememberCovers, useRemembered } from './Place';
+import ListenBar from './ListenBar';
+import MiniSession from './MiniSession';
+import { Screensaver, rememberCovers } from './Place';
 import { AskJournal, PINNED_EVENT, VISITOR_DOORS, setPinning, usePinning, visitTheirs } from './Landing';
 import Journal from './Journal';
 import Header from './Header';
@@ -124,6 +125,13 @@ const INBOX = 3;
 // one you can swipe to is home, so a place on the rail is a pane less one. A
 // desk's rail is a grid and is never scrolled sideways.
 const RAIL_FROM = HOME;
+// ── The profile is on the rail ────────────────────────────────────────────
+// The wallpaper and the keeper's card at its foot, a page of its own and the
+// first one on a phone, swiped from to the archive; the journal lands there.
+// This overrides RAIL_FROM above on a phone. It is pane 0, where the card
+// sat, whose sheet still opens over any page; on a desk nothing changes.
+const PROFILE = 0;
+const railFrom = () => (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches ? PROFILE : RAIL_FROM);
 // How long untouched before the screensaver comes back (HomeNav, the screensaver).
 const IDLE_MS = 90 * 1000;
 
@@ -617,7 +625,7 @@ export default function HomeNav() {
     const wall = floorRef.current;
     const rail = railRef.current;
     const onTheRail = window.matchMedia('(max-width: 768px)').matches && rail;
-    const underTheSheet = !onTheRail || Math.round(rail.scrollLeft / (rail.clientWidth || 1)) + RAIL_FROM === HOME;
+    const underTheSheet = !onTheRail || Math.round(rail.scrollLeft / (rail.clientWidth || 1)) + railFrom() === HOME;
     if (underTheSheet) {
       if (wall && getComputedStyle(wall).overflowY === 'auto') wall.scrollTop = 0;
       if (pane) pane.scrollTop = floorTwo(pane);
@@ -1154,7 +1162,9 @@ export default function HomeNav() {
     const params = new URLSearchParams(window.location.search);
     // At home: the rail's first place since the card left it (RAIL_FROM).
     // /?edit=card opens the card over it instead of scrolling to a pane.
-    el.scrollLeft = 0;
+    // On a phone that is the profile; a search lands on the archive.
+    el.scrollLeft = railFrom() === PROFILE && params.get('q') ? el.clientWidth : 0;
+    if (railFrom() === PROFILE && !params.get('q')) setPane(PROFILE);
     if (params.get('edit') === 'card') setCardOpen(true);
     if (params.get('q')) {
       const home = paneRefs[HOME].current;
@@ -1172,7 +1182,7 @@ export default function HomeNav() {
     if (!el) return;
     const onScroll = () => {
       const width = el.clientWidth || 1;
-      const here = Math.round(el.scrollLeft / width) + RAIL_FROM;
+      const here = Math.round(el.scrollLeft / width) + railFrom();
       setPane(here);
       stir();
     };
@@ -1522,35 +1532,30 @@ export default function HomeNav() {
   }, [pinning]);
 
   // ── The screensaver ────────────────────────────────────────────────────
-  // The opening screen while the journal loads, which stays until it is
-  // tapped — you watch until you open — and the same art again after
-  // a while untouched — never while a listen is in hand, a post or a listen
-  // is open, or something is being typed. A tap lifts it off exactly where
-  // you were (Place.js, Screensaver).
-  const remembered = useRemembered();
-  const [saver, setSaver] = useState('loading');
+  // It is the profile, the first page on a phone (Place.js, Screensaver), and
+  // the row comes back to it after a while untouched (below).
   // A visitor pressed Compare or Add and this browser does not know their
   // journal (Landing.js, AskJournal).
   const [askingHome, setAskingHome] = useState(false);
-  const [saverLeaving, setSaverLeaving] = useState(false);
-  const liftSaver = useCallback(() => {
-    if (saverLeaving) return;
-    setSaverLeaving(true);
-    const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.setTimeout(() => { setSaver(null); setSaverLeaving(false); }, quiet ? 0 : SCATTER_MS);
-  }, [saverLeaving]);
+  // The listen, opened from the profile over the whole screen.
+  const [listening, setListening] = useState(false);
   useEffect(() => {
     if (authed && entries.length) rememberCovers(entries);
   }, [authed, entries]);
+  // A while untouched, the row goes back to the profile, the screensaver it
+  // is — never while a listen is in hand, a post is open or something is
+  // being typed.
+  const paneNow = useRef(pane);
+  paneNow.current = pane;
   useEffect(() => {
-    if (!authed || saver || path !== '/' || inHand || pinning) return undefined;
+    if (!authed || path !== '/' || inHand || pinning) return undefined;
     let t = 0;
     const later = () => {
       window.clearTimeout(t);
       t = window.setTimeout(() => {
         const el = document.activeElement;
         if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || el.isContentEditable)) { later(); return; }
-        if (document.visibilityState === 'visible') setSaver('idle');
+        if (document.visibilityState === 'visible' && railFrom() === PROFILE && paneNow.current !== PROFILE) { setCardOpen(false); railRef.current?.scrollTo({ left: 0, behavior: 'smooth' }); }
       }, IDLE_MS);
     };
     later();
@@ -1562,11 +1567,7 @@ export default function HomeNav() {
       kinds.forEach(k => document.removeEventListener(k, later, { capture: true }));
       document.removeEventListener('scroll', later, { capture: true });
     };
-  }, [authed, saver, path, inHand, pinning]);
-  // The screensaver is the profile too (Landing.js), what
-  // anybody opens a journal to on a phone, so it shows from the first paint
-  // whether or not this browser remembers any covers.
-  const saverShows = Boolean(saver);
+  }, [authed, path, inHand, pinning]);
 
 
   function goTo(index) {
@@ -1574,7 +1575,7 @@ export default function HomeNav() {
     if (!el) return;
     // A room pressed puts the card away on the way there.
     setCardOpen(false);
-    el.scrollTo({ left: (index - RAIL_FROM) * el.clientWidth, behavior: ease() });
+    el.scrollTo({ left: (index - railFrom()) * el.clientWidth, behavior: ease() });
   }
 
   // Back to the top of whichever pane you are in. The band across the top of a
@@ -1697,7 +1698,7 @@ export default function HomeNav() {
   // keeps quiet (hooks/useSnippet.js, Quiet). The same classes as the moon, so
   // it stands and stands down where the moon does.
   const quiet = useQuiet();
-  const lights = (<>
+  const themeSwitch = (
     <button className="hp-icon-btn hn-lights" onClick={toggleTheme} aria-label="Toggle theme">
       {theme === 'dark' ? (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -1705,40 +1706,38 @@ export default function HomeNav() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/></svg>
       )}
     </button>
+  );
+  const soundSwitch = (
     <button className="hp-icon-btn hn-lights hn-sound" onClick={toggleQuiet} aria-label={quiet ? 'Sound off: songs open quietly' : 'Sound on: songs play as they open'} aria-pressed={!quiet}>
       {quiet ? <SpeakerSlash size={18} weight="regular" aria-hidden="true" /> : <SpeakerHigh size={18} weight="regular" aria-hidden="true" />}
     </button>
-  </>);
+  );
 
-  // ── The top row's stops ─────────────────────────────────────────────────
-  // The keeper's three rooms, at the panes they are on the rail; a visitor
-  // has none — the row carries the mark instead (Header.js). People's word
-  // is Friends; the key stays. The inbox's pane is Community, on a copy
-  // that has a publication at all.
-  const stops = authed ? [
-    { key: 'home', word: 'Home', at: HOME },
-    { key: 'people', word: 'Friends', at: BOOK },
-    ...(PUBLICATION_URL ? [{ key: 'community', word: 'Community', at: INBOX }] : []),
-  ] : [];
+  // ── The top row's pages ─────────────────────────────────────────────────
+  // A dot each in the top row (Header.js), in the order the row swipes: the
+  // profile and the archive for everybody, Friends and Community the
+  // keeper's. People's word is Friends; the key stays `people`. Community
+  // sits on the inbox's old pane, on a copy that has a publication at all.
+  const pages = [
+    { key: 'profile', word: 'Profile', at: PROFILE },
+    { key: 'home', word: 'Archive', at: HOME },
+    ...(authed ? [{ key: 'people', word: 'Friends', at: BOOK }] : []),
+    ...(authed && PUBLICATION_URL ? [{ key: 'community', word: 'Community', at: INBOX }] : []),
+  ];
 
   const header = (
     <div className={'hn-bar' + (down[cardOpen ? 0 : pane] ? ' hn-bar--scrolled' : '')}>
-      {/* The phone's top row, over everything else the bar holds: the face,
-          the light switch, and the three rooms (Header.js). The face opens
-          the card over the page and closes it again; while it is open none of
-          the three is lit, because none of them is what you are looking at. */}
+      {/* The phone's top row, over everything else the bar holds (Header.js).
+          While the card is open over the page no dot is lit, because no page
+          is what you are looking at. */}
       <Header
         pane={cardOpen ? -1 : pane}
-        cardOpen={cardOpen}
-        stops={stops}
-        goTo={i => { putEntryAway(); goTo(i); }}
-        onHere={i => { if (putEntryAway()) return; goBack(i); }}
+        pages={pages}
+        goTo={i => { putEntryAway(); if (i === pane) goBack(i); else goTo(i); }}
         onTop={() => { if (putEntryAway()) return; if (!cardOpen) goUp(pane); }}
-        // A visitor is already standing in the card (Landing.js): the face
-        // takes them back to the top of it.
-        onFace={() => { putEntryAway(); setCardOpen(false); setSaver('idle'); }}
         news={{ people: waiting?.friends === true }}
-        lights={lights}
+        sound={soundSwitch}
+        theme={themeSwitch}
         mark={mark('hdr-mark-svg')}
         backToListen={authed && isLive && inHand ? `Back to ${inHand.album}` : null}
         doors={checked && !authed ? VISITOR_DOORS.map(d => ({ ...d, onPress: () => { if (!visitTheirs()) { setAskingHome(true); goTo(HOME); goUp(HOME); } } })) : null}
@@ -1792,7 +1791,7 @@ export default function HomeNav() {
       <button type="button" className="hn-bar-mark" onClick={() => goUp(pane)} aria-label="Back to the top">
         {mark('hn-bar-svg')}
       </button>
-      {lights}
+      {themeSwitch}{soundSwitch}
     </div>
   );
 
@@ -1960,18 +1959,6 @@ export default function HomeNav() {
   ) : null;
 
   return (<>
-    {saverShows && (
-      <Screensaver
-        entries={entries}
-        arriving={saver === 'idle'}
-        leaving={saverLeaving}
-        logo={mark('saver-mark-svg')}
-        onEnter={liftSaver}
-        live={isLive && onAir ? onAir : null}
-      >
-        <Landing stamps={stamps} keeper={authed} onEdit={() => { setSaver(null); setCardOpen(true); }} />
-      </Screensaver>
-    )}
     <div
       className={
         /* A visitor's leaf has one face, whatever this browser remembered
@@ -2016,6 +2003,42 @@ export default function HomeNav() {
       )}
 
       <div className="hn-rail" ref={railRef}>
+        {/* The profile, the first page on a phone (PROFILE, above): the
+            day's wallpaper with the keeper's card at its foot, and a dot for
+            each page under the mark. Its mark goes to the archive. While a
+            listen is on, the wallpaper is the album playing. */}
+        <section className="hn-pane hn-pane--profile" aria-label="Profile">
+          <Screensaver
+            entries={entries}
+            inPane
+            logo={mark('saver-mark-svg')}
+            onEnter={() => goTo(HOME)}
+            live={isLive && onAir ? onAir : null}
+          >
+            <Landing
+              stamps={stamps}
+              keeper={authed}
+              onEdit={() => setCardOpen(true)}
+              door={authed ? (
+                <button type="button" className={'ld-listen' + (inHand ? ' ld-listen--held' : '')} onClick={() => setListening(true)} aria-label={inHand ? `Back to ${inHand.album}` : 'Start a listen'}>
+                  {inHand
+                    ? (inHand.artUrl ? <img className="ld-listen-art" src={inHand.artUrl} alt="" /> : <span className="ld-listen-art" />)
+                    : <Plus size={22} weight="regular" aria-hidden="true" />}
+                  <span className="ld-listen-word">
+                    {inHand && isLive && <i className="lt-live" aria-hidden="true" />}
+                    {inHand ? 'Listening' : 'Listen'}
+                  </span>
+                </button>
+              ) : null}
+            />
+          </Screensaver>
+        </section>
+        {/* The listen, over the whole screen, slid up from the foot. */}
+        {authed && listening && (
+          <div className="pl-listen">
+            <MiniSession full held={inHand} onClose={() => setListening(false)} />
+          </div>
+        )}
         {/* ── The ID and the desk ──────────────────────────────────────
             Two panes on a phone, with the beacon between them on the rail; the
             spine's two pages on a desk, where one is shown at a time and the
@@ -2146,7 +2169,7 @@ export default function HomeNav() {
                   loading={loading}
                   scroller={wallScroller}
                   printable={authed}
-                  first={authed ? <ListenTile held={inHand} live={isLive} /> : null}
+                  first={null}
                   /* The version and the source at the end of the wall, where
                      the scrolling stops: every copy shows a visitor these and
                      none may switch them off (AGENTS, Never). On a phone they
