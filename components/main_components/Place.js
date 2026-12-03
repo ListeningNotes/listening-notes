@@ -9,7 +9,7 @@
 // redrawn from the parked screensavers in session_components/backgrounds/
 // ("Echo's" below). The others that were tried are in git.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { sizedAlbumArt } from '../../library/music_data_api';
+import { readArtColor, sizedAlbumArt } from '../../library/music_data_api';
 
 const HUNG = 40;
 
@@ -406,8 +406,36 @@ function todaysRoom() {
 // The page's own ground, Day or Night.
 const groundNow = () => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#16140f';
 
+// ── The wash ──────────────────────────────────────────────────────────────
+// Two soft glows drifting slowly over the ground, in the colour of the album
+// logged last (the one playing, while live): pale by Day, deep by Night. It
+// follows the Day/Night switch, never the clock (Miyel, 2026-12-03: "match
+// the lightswitch… not the real day"). A cover with hardly any colour
+// leaves the ground plain.
+function washOver(pen, W, H, t, hue, night) {
+  if (hue == null) return;
+  const [light, strength] = night ? [30, 0.42] : [78, 0.5];
+  [hue, (hue + 40) % 360].forEach((h, k) => {
+    const x = W * (k ? 0.8 : 0.2) + Math.sin(t * 0.07 + k * 2) * 40;
+    const y = H * (k ? 0.75 : 0.3) + Math.cos(t * 0.05 + k) * 50;
+    const glow = pen.createRadialGradient(x, y, 0, x, y, W * 0.9);
+    glow.addColorStop(0, `hsla(${h}, 60%, ${light}%, ${strength})`);
+    glow.addColorStop(1, `hsla(${h}, 60%, ${light}%, 0)`);
+    pen.fillStyle = glow;
+    pen.fillRect(0, 0, W, H);
+  });
+}
+
 function Living({ entries, still, scatter = false, arrive = false }) {
   const covers = useCovers(entries, HUNG, 360);
+  const washHue = useRef(null);
+  const firstArt = entries.find(e => e.album_art)?.album_art || '';
+  useEffect(() => {
+    if (!firstArt) { washHue.current = null; return undefined; }
+    let alive = true;
+    readArtColor(firstArt).then(c => { if (alive) washHue.current = c && !c.plain ? Math.round(c.hue) : null; });
+    return () => { alive = false; };
+  }, [firstArt]);
   const plan = useRef(null);
   const game = useRef({});
   useEffect(() => () => document.documentElement.removeAttribute('data-settling'), []);
@@ -472,10 +500,10 @@ function Living({ entries, still, scatter = false, arrive = false }) {
     if (landed) document.documentElement.removeAttribute('data-settling');
     // The ground is there at rest; while the covers move, the page under it —
     // the same colour — shows through.
-    if (!kind || landed) { pen.fillStyle = groundNow(); pen.fillRect(0, 0, W, H); }
+    const night = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (!kind || landed) { pen.fillStyle = groundNow(); pen.fillRect(0, 0, W, H); washOver(pen, W, H, t, washHue.current, night); }
     else pen.clearRect(0, 0, W, H);
     if (!n) return;
-    const night = document.documentElement.getAttribute('data-theme') === 'dark';
     const live = lay(covers, W, H, t, !kind || landed);
     const byKey = new Map(live.map(c => [c.key, c]));
     // Where a room's cover is: held where it was tapped going in, moving on

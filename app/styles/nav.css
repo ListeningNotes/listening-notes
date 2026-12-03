@@ -4188,13 +4188,20 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
    the top row and all; it moves in, it does not fade. */
 @media (max-width: 768px) {
   .pl-listen {
-    position: fixed; inset: 0; z-index: 1200;
-    background: var(--bg);
-    padding: calc(10px + var(--safe-top, env(safe-area-inset-top, 0px))) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    position: fixed; left: 0; right: 0; bottom: 0; top: calc(var(--hn-bar-h) - 4px); z-index: 90;
+    background: var(--bg); border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.12);
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
     display: flex; flex-direction: column;
     animation: pl-listen-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
   }
   @keyframes pl-listen-up { from { transform: translateY(100%); } to { transform: none; } }
+  .pl-listen-down {
+    flex: none; align-self: center; display: flex; justify-content: center;
+    width: 72px; height: 30px; padding: 4px 0 0; border: 0; background: none;
+    color: var(--ink-soft); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
   .ms.ms--full { flex: 1; min-height: 0; aspect-ratio: auto; height: auto; }
 }
 @media (max-width: 768px) and (prefers-reduced-motion: reduce) {

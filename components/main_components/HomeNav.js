@@ -67,6 +67,7 @@
 // layout — the stylesheet does all of it above 769px.
 
 'use client';
+import { useHoldStill } from '../../hooks/useHoldStill';
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -1541,6 +1542,8 @@ export default function HomeNav() {
   const lastOne = entries.find(e => e.album_art) || null;
   // The listen, opened from the profile over the whole screen.
   const [listening, setListening] = useState(false);
+  const listenRef = useRef(null);
+  useHoldStill(listenRef, listening);
   useEffect(() => {
     if (authed && entries.length) rememberCovers(entries);
   }, [authed, entries]);
@@ -1575,8 +1578,10 @@ export default function HomeNav() {
   function goTo(index) {
     const el = railRef.current;
     if (!el) return;
-    // A room pressed puts the card away on the way there.
+    // A room pressed puts the card away on the way there, and the listen
+    // down (kept, as Back keeps it).
     setCardOpen(false);
+    setListening(false);
     el.scrollTo({ left: (index - railFrom()) * el.clientWidth, behavior: ease() });
   }
 
@@ -1736,7 +1741,7 @@ export default function HomeNav() {
         pane={cardOpen ? -1 : pane}
         pages={pages}
         goTo={i => { putEntryAway(); if (i === pane) goBack(i); else goTo(i); }}
-        onTop={() => { if (putEntryAway()) return; if (!cardOpen) goUp(pane); }}
+        onTop={() => { if (listening) { setListening(false); return; } if (putEntryAway()) return; if (!cardOpen) goUp(pane); }}
         news={{ people: waiting?.friends === true }}
         sound={soundSwitch}
         theme={themeSwitch}
@@ -2055,9 +2060,16 @@ export default function HomeNav() {
             />
           </Screensaver>
         </section>
-        {/* The listen, over the whole screen, slid up from the foot. */}
+        {/* The listen, slid up from the foot to the top row, which stays
+            over it (Miyel, 2026-12-03: it should come up to the header
+            always). Nothing behind it moves while it is up (useHoldStill),
+            and it goes down by the caret at its top, a dot or the mark,
+            the listen kept in hand. */}
         {authed && listening && (
-          <div className="pl-listen">
+          <div className="pl-listen" ref={listenRef}>
+            <button type="button" className="pl-listen-down" onClick={() => setListening(false)} aria-label="Put the listen down">
+              <CaretDown size={22} weight="regular" aria-hidden="true" />
+            </button>
             <MiniSession full held={inHand} onClose={() => setListening(false)} />
           </div>
         )}
