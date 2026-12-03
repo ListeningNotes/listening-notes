@@ -2015,22 +2015,19 @@ export default function HomeNav() {
             onEnter={() => goTo(HOME)}
             live={isLive && onAir ? onAir : null}
           >
-            <Landing
-              stamps={stamps}
-              keeper={authed}
-              onEdit={() => setCardOpen(true)}
-              door={authed ? (
-                <button type="button" className={'ld-listen' + (inHand ? ' ld-listen--held' : '')} onClick={() => setListening(true)} aria-label={inHand ? `Back to ${inHand.album}` : 'Start a listen'}>
+            {/* The keeper's way into a listen, in the middle of the profile. */}
+            {authed && (
+                <button type="button" className={'pl-door' + (inHand ? ' pl-door--held' : '')} onClick={() => setListening(true)} aria-label={inHand ? `Back to ${inHand.album}` : 'Start a listen'}>
                   {inHand
-                    ? (inHand.artUrl ? <img className="ld-listen-art" src={inHand.artUrl} alt="" /> : <span className="ld-listen-art" />)
-                    : <Plus size={22} weight="regular" aria-hidden="true" />}
-                  <span className="ld-listen-word">
+                    ? (inHand.artUrl ? <img className="pl-door-art" src={inHand.artUrl} alt="" /> : <span className="pl-door-art" />)
+                    : <Plus size={30} weight="regular" aria-hidden="true" />}
+                  <span className="pl-door-word">
                     {inHand && isLive && <i className="lt-live" aria-hidden="true" />}
                     {inHand ? 'Listening' : 'Listen'}
                   </span>
                 </button>
-              ) : null}
-            />
+            )}
+            <Landing stamps={stamps} keeper={authed} onEdit={() => setCardOpen(true)} />
           </Screensaver>
         </section>
         {/* The listen, over the whole screen, slid up from the foot. */}

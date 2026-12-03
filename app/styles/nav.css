@@ -4114,25 +4114,25 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
 }
 
 /* ── A listen from the profile ──────────────────────────────────────────────
-   The door over the keeper's face (HomeNav, Landing's door): a glyph over
-   one word, Listen, or holding a listen its cover over Listening. Pressed,
-   the listen (MiniSession, full) slides up from the foot over the whole
-   screen, the top row and all; it moves in, it does not fade. */
-.ld-listen { display: none; }
+   The door in the middle of the profile, over the wallpaper (HomeNav): a
+   glyph over one word, Listen, or holding a listen its cover over
+   Listening. Pressed, the listen (MiniSession, full) slides up from the
+   foot over the whole screen, the top row and all; it moves in, it does not
+   fade. */
+.pl-door { display: none; }
 @media (max-width: 768px) {
-  /* Over the face, where the speech bubble, leaving the face's upper right,
-     never reaches. */
-  .ld-listen {
-    align-self: flex-start; width: 92px;
-    display: inline-flex; flex-direction: column; align-items: center; gap: 6px;
-    padding: 6px 0; margin: 0 0 2px; border: 0; background: none; cursor: pointer;
-    color: var(--sv-ink); -webkit-tap-highlight-color: transparent;
+  .pl-door {
+    position: absolute; left: 50%; top: 46%; z-index: 2; transform: translate(-50%, -50%);
+    display: inline-flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 10px 14px; border: 0; background: none; cursor: pointer;
+    color: var(--sv-ink); filter: drop-shadow(0 1px 10px rgba(var(--sv-fade), 0.95));
+    -webkit-tap-highlight-color: transparent;
   }
-  .ld-listen-word {
+  .pl-door-word {
     display: inline-flex; align-items: center; gap: 6px;
-    font-family: var(--font-label); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    font-family: var(--font-label); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
   }
-  .ld-listen-art { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; display: block; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+  .pl-door-art { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; display: block; background: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
   .pl-listen {
     position: fixed; inset: 0; z-index: 1200;
     background: var(--bg);
