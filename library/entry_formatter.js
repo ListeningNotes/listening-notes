@@ -13,10 +13,8 @@ export function buildHorizon(tracks, trackRatings) {
   if (!tracks?.length) return '';
   // A record nobody rated has no horizon. It could draw one — every track as
   // the lowest block — but a flat row of stubs is a chart saying every song
-  // was worth nothing rather than a chart saying nothing was said. This only
-  // began to matter on 2026-09-18, when the entry save stopped dropping
-  // unrated tracks: before that a list with no ratings was an empty list and
-  // never reached here.
+  // was worth nothing rather than a chart saying nothing was said. The entry
+  // save keeps unrated tracks, so a list with no ratings does reach here.
   if (!tracks.some((_, i) => (trackRatings?.[i] || 0) > 0)) return '';
   const bars = ['▁','▂','▃','▄','▅','▆','▇','█'];
   return tracks.map((_, i) => {
@@ -64,9 +62,9 @@ export function parseTracksFromNotes(notesText) {
 // ── Whether a tracklist is flawless ───────────────────────────────────────
 // Every track rated, every rating five. That is the whole of what Masterpiece
 // means — `/key` has said so all along ("An album with an entire five-star
-// tracklist. Flawless.") — and from 2026-09-17 it is the only thing that
-// decides it. Nobody sets the flag; it is derived wherever an entry is
-// written, like track_notes and the horizon beside it.
+// tracklist. Flawless.") — and it is the only thing that decides it. Nobody
+// sets the flag; it is derived wherever an entry is written, like track_notes
+// and the horizon beside it.
 //
 // **Why this is not a generated column**, which is where it belongs on paper
 // and where album_key and rating_value live: `rating_value` is already
@@ -175,7 +173,7 @@ export function entryTypeLabel(type) {
 // — Beyoncé folds to "beyonc" here and "beyonce" there — so a draft looked up
 // with the wrong one is a draft that is never found and then written over.
 //
-// A song, 2026-09-26: a track note's draft is filed under its record's key and
+// A song: a track note's draft is filed under its record's key and
 // then the song, after a bar the fold itself can never produce — so it is
 // never taken for the album's own draft, and two songs off one record are two
 // drafts. The same key names the browser's copy of what is being written
@@ -187,12 +185,8 @@ export function lookup_key(album, artist, song = '') {
 }
 
 // ── Assembling an entry out of what was written ───────────────────────────
-// This lived in library/ai_integration.js, which is gone with the research
-// (2026-09-18). It was already the odd one out in
-// there: nothing here reaches a model. The only generated thing was ever the
-// tag list, and tags went in 2026-08 — the archive searches the notes and the
-// genre is its own field — so it has been a local, instant, free assembly of
-// prose that was never round-tripped for a while now.
+// Nothing here reaches a model: it is a local, instant, free assembly of
+// prose from what was written.
 //
 // Here rather than in a file of its own because this is what this file is:
 // the shapes an entry is written in, derived from the tracks.

@@ -4,11 +4,11 @@
 // Brings a database up to date, by itself, before the site takes requests.
 //
 // ── Why this exists ───────────────────────────────────────────────────────
-// Every schema change so far has been a person pasting SQL into a console and
-// remembering which branch they were pointed at. That works exactly as long as
-// there is one database and one person, and it has already failed once: an
-// afternoon lost to a migration that ran against a dev branch while everybody
-// believed it had run against production.
+// Without it, a schema change is a person pasting SQL into a console and
+// remembering which branch they were pointed at. That works only as long as
+// there is one database and one person, and even then it fails: a migration
+// runs against a dev branch while everybody believes it ran against
+// production.
 //
 // It does not survive a second copy at all. Somebody installs this, their
 // database is empty, and there is nowhere for them to get the SQL from and no
@@ -43,19 +43,19 @@
 // the lock goes with it, so a crash cannot wedge every future boot.
 //
 // ── Except when the session outlives the process ──────────────────────────
-// Twice on 2026-09-13 it did not go with it. A dev server restarted while the
-// machine changed networks, and later Vercel's build container: each took the
-// lock, then its connection died without a clean close, and Neon kept the
-// backend alive — idle, still holding the lock — for ten minutes or more.
-// Every start in that window, on every copy that shares the database, queued
-// behind a ghost: the dev server said Ready and never answered, and a cold
-// start in production would have done the same. So the session now asks
-// Postgres to end it after two idle minutes (idle_session_timeout, Postgres 14
-// and up, which every Neon copy is), which is the only party that can see a
-// client has gone; and a waiter gives up after three (lock_timeout) rather
-// than never. Giving up is safe when nothing is pending, which is the only
-// reason a ghost is ever waited on; with something pending it is a failure,
-// said out loud, and the next start tries again.
+// Sometimes it does not go with it. A dev server restarted while the machine
+// changes networks, or a build container, takes the lock, then its connection
+// dies without a clean close, and Neon keeps the backend alive — idle, still
+// holding the lock — for ten minutes or more. Every start in that window, on
+// every copy that shares the database, queues behind a ghost: the dev server
+// says Ready and never answers, and a cold start in production does the same.
+// So the session asks Postgres to end it after two idle minutes
+// (idle_session_timeout, Postgres 14 and up, which every Neon copy is), which
+// is the only party that can see a client has gone; and a waiter gives up
+// after three (lock_timeout) rather than never. Giving up is safe when nothing
+// is pending, which is the only reason a ghost is ever waited on; with
+// something pending it is a failure, said out loud, and the next start tries
+// again.
 //
 // ── And why a Client rather than the usual handle ─────────────────────────
 // The other reason is that a migration is a whole file. The HTTP driver

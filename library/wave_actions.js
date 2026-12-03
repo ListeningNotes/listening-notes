@@ -11,8 +11,7 @@ import database from './database_connection.js';
 import { tidyJournal } from './return_address.js';
 
 // Newest first.
-// Whether a wave has arrived that has not been seen (app/api/waiting,
-// 2026-10-20).
+// Whether a wave has arrived that has not been seen (app/api/waiting).
 export async function any_unseen_waves() {
   const [row] = await database`SELECT EXISTS (SELECT 1 FROM waves WHERE seen_at IS NULL) AS any`;
   return row?.any === true;
@@ -27,12 +26,11 @@ export async function pull_waves() {
   `;
 }
 
-// One wave from a journal at a time, 2026-10-26 (Miyel's Friends answers:
-// "One wave outstanding per person at a time"). A second, while the first is
-// still here, is kept as nothing: the first keeps its time and does not turn
-// new again, so adding and removing a hundred times is still one wave. It
-// replaced the first until this day. The sender is answered the same either
-// way, because a waver never learns what this copy did (DECISIONS, A wave).
+// One wave from a journal at a time. A second, while the first is still
+// here, is kept as nothing: the first keeps its time and does not turn new
+// again, so adding and removing a hundred times is still one wave. The sender
+// is answered the same either way, because a waver never learns what this copy
+// did (DECISIONS, A wave).
 // What clears it is this keeper's press: let go, or waved back
 // (`waved_back`).
 export async function save_wave({ address, name }) {

@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The launch image, 2026-11-25 (Miyel: "add the launch image").
+// The launch image.
 //
 // A journal saved to an iPhone's home screen shows a picture the instant its
 // icon is tapped, before anything has loaded — and before the page can
@@ -26,10 +26,10 @@ export function launchMedia([w, h, r]) {
 }
 
 // Where the mark stands, in points from the top of the screen to the top of
-// the mark: since 2026-11-27 the screensaver is also the profile and its mark
-// is at the top (nav.css, .saver--profile .saver-mark) — 14 and its button's
-// 10 of padding, under the status bar: about 47 on a phone with a notch or an
-// island (taller than two to one), 20 on one with a home button.
+// the mark: the screensaver is also the profile and its mark is at the top
+// (nav.css, .saver--profile .saver-mark) — 14 and its button's 10 of padding,
+// under the status bar: about 47 on a phone with a notch or an island (taller
+// than two to one), 20 on one with a home button.
 export function markTop([w, h]) {
   return 14 + 10 + (h / w > 2 ? 47 : 20);
 }

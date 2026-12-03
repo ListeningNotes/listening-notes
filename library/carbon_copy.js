@@ -10,9 +10,9 @@
 // software: a keeper who opened it would find their writing as escaped
 // strings between ids and column names. Owning your writing means being able
 // to read it with nothing installed, on the day this software is gone — so
-// Make a copy hands over one zip with both inside (Miyel, 2026-10-08): a page
-// per entry, plain text that opens in Notes or Files or anything, and the
-// journal.json that puts it all back. One thing to keep.
+// Make a copy hands over one zip with both inside: a page per entry, plain
+// text that opens in Notes or Files or anything, and the journal.json that
+// puts it all back. One thing to keep.
 //
 // ── A page says what the entry page says ──────────────────────────────────
 // The same readers FullPostPage and TrackNotePage draw from
@@ -166,8 +166,8 @@ function sent_word(entry, credit) {
 // Counted the way the journal counts them (WITH_LISTEN_NUMBERS in
 // library/database_actions.js): album listens among album listens of the
 // same record, oldest first, and a track note never numbered at all. A record
-// is its key and its year (RECORD_YEAR there, 2026-10-13), so two records
-// with one name are numbered apart here as they are on the page.
+// is its key and its year (RECORD_YEAR there), so two records with one name
+// are numbered apart here as they are on the page.
 function numbered(entries) {
   const runs = new Map();
   for (const entry of entries) {
@@ -335,7 +335,7 @@ export function zip(files, made = new Date()) {
   return join([...body, ...directory, new Uint8Array(end.buffer)]);
 }
 
-// ── Reading a copy back, 2026-10-08 ───────────────────────────────────────
+// ── Reading a copy back ───────────────────────────────────────────────────
 // The journal out of a file somebody chose in setup (Bring your journal): the
 // zip from Make a copy — as it came, or unzipped and zipped again by a Mac,
 // which puts the folder's name in front and squeezes what this file only

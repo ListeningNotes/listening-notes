@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // library/the_issue.js
 // The issue: the month's prompt and the records keepers sent to it, which is
-// what Community is (Miyel, 2026-11-11: it replaces the Board).
+// what Community is, in place of the Board.
 //
 // ── Two halves ────────────────────────────────────────────────────────────
 // On the publication's own journal (takesPrompts, library/month_prompt.js),

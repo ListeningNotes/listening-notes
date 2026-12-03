@@ -75,16 +75,15 @@ export function handOff(entry) {
     credit_by_hand: entry.credit_by_hand === true,
     listen_total: entry.listen_total ?? 0,
     posted_at: entry.posted_at || null,
-    // Who sent it, 2026-09-15: the first screen prints a Sent by line now
-    // rather than a chip that opened one, and a face and a name arriving a
-    // beat after the entry lands is the row moving under the eye — the same
-    // mistake the rating and the flags above were left out for. The wall's
-    // read already carries both (WALL_FIELDS + CREDIT_FIELDS), so this is two
-    // fields already in memory rather than a second request.
+    // Who sent it: the first screen prints a Sent by line, and a face and a
+    // name arriving a beat after the entry lands is the row moving under the
+    // eye — the same mistake the rating and the flags above were left out for.
+    // The wall's read already carries both (WALL_FIELDS + CREDIT_FIELDS), so
+    // this is two fields already in memory rather than a second request.
     received_from: entry.received_from || '',
     received_from_url: entry.received_from_url || '',
-    // A track note's song, 2026-09-24, so the wait knows it is not about to
-    // draw a record's first screen (LayerWaiting).
+    // A track note's song, so the wait knows it is not about to draw a
+    // record's first screen (LayerWaiting).
     song: entry.song || '',
   };
 }
@@ -103,13 +102,12 @@ export function handedOver(slug) {
 // Anything else a layer can grow out of: an element that declares, in
 // data-grows, the address it opens — a row in the address book, a face in
 // the feed. The entry keeps its own lookup above; this is the general one
-// (2026-09-13, so a person's page opens from the row you pressed the way an
-// entry opens from its cover).
+// (so a person's page opens from the row you pressed the way an entry opens
+// from its cover).
 //
-// The last one drawn, 2026-10-28: a friend's record can be on the Friends
-// wall and on their page over it at once, both declaring the same address,
-// and the one pressed is the one on top — later in the page than the pane
-// under it.
+// The last one drawn: a friend's record can be on the Friends wall and on
+// their page over it at once, both declaring the same address, and the one
+// pressed is the one on top — later in the page than the pane under it.
 export function growBoxOf(path) {
   if (typeof document === 'undefined' || !path) return null;
   const all = [...document.querySelectorAll(`[data-grows="${CSS.escape(path)}"]`)].reverse();
@@ -129,13 +127,12 @@ export function tileOf(slug) {
     || document.querySelector(`[data-tile-slugs~="${CSS.escape(slug)}"]`);
 }
 
-// ── The tile back in sight before a post goes into it, 2026-11-21 ─────────
+// ── The tile back in sight before a post goes into it ─────────────────────
 // Swiped three records along, the record you end on can be a screen away on
 // the wall, and a post that shrinks into a tile nobody can see has gone
-// nowhere (Miyel's home brief: "closing after a swipe shrinks into the tile
-// of the record you ended on"). So the wall is moved, at once and under the
-// post, to put that tile in the middle of the screen. Its own scroller, by
-// hand: scrollIntoView moves every scrolling thing above it, the rooms too.
+// nowhere. So the wall is moved, at once and under the post, to put that tile
+// in the middle of the screen. Its own scroller, by hand: scrollIntoView moves
+// every scrolling thing above it, the rooms too.
 export function bringTileIntoView(slug) {
   const tile = tileOf(slug);
   if (!tile) return;
@@ -189,8 +186,8 @@ function firstScreen(entry) {
     // turned to, so the wait can keep the tabs up (LayerWaiting).
     folder: entry.folder || null,
     // Where it opens, for a record that is not one of this journal's own —
-    // a friend's post, read inside this journal (2026-10-28) — and so is
-    // not at /entries/<slug>.
+    // a friend's post, read inside this journal — and so is not at
+    // /entries/<slug>.
     path: entry.path || null,
   };
 }
@@ -220,12 +217,10 @@ export function handOffNeighbour(entry) {
 }
 
 // ── Reading on, one record to the next ────────────────────────────────────
-// Whether the record you are leaving had already collapsed into the header —
-// Miyel: "if you're in the mini version of the card, scrolling left and right
-// should keep it at mini, the next one should come up mini." The entry writes
-// it as it scrolls and the next one asks once, on the way in, so a swipe
-// carries where you were reading rather than the top of an album you did not
-// ask to see again.
+// Whether the record you are leaving had already collapsed into the header,
+// so the next one comes up collapsed too. The entry writes it as it scrolls
+// and the next one asks once, on the way in, so a swipe carries where you were
+// reading rather than the top of an album you did not ask to see again.
 // Two variables and not one, because the moment matters. `atTheNotes` is
 // live — the entry keeps it true while its cover is up in the header — and it
 // goes false again the instant the outgoing record's scroller is emptied,
@@ -239,24 +234,23 @@ export function handOffNeighbour(entry) {
 // so a record opened from the wall a moment later is not told it arrived
 // mid-read.
 let carriedAt = 0;
-// ── Asked of the page, not of a running total, 2026-09-20 ─────────────────
-// The entry kept this up to date as it scrolled, and that is a promise the
-// browser does not make: a scroll that has not been painted yet has not told
-// anybody anything, so a swipe taken straight after one carried the answer
-// from before it. The question is about what is on the screen, so it is put
-// to the screen — the record is in the header when the cover up there is the
-// size of a cover in a header.
+// ── Asked of the page, not of a running total ─────────────────────────────
+// Not kept up to date as the entry scrolls: that is a promise the browser
+// does not make — a scroll that has not been painted yet has not told
+// anybody anything, so a swipe taken straight after one would carry the
+// answer from before it. The question is about what is on the screen, so it is
+// put to the screen — the record is in the header when the cover up there is
+// the size of a cover in a header.
 //
 // Sixty, which is comfortably over the forty-four it lands at and far under
 // anything on its way there.
 export function carryReading() {
   if (typeof document === 'undefined') { carriedAt = 0; return; }
-  // Whether the header is showing the record. It asked whether the cover up
-  // there was small, which was true while the cover travelled and became
-  // true of every listen the moment it stopped travelling — so a swipe from
-  // a full card landed in the header state (Miyel: "if I'm on the full card
-  // it shouldn't switch to the mini beacon"). What is actually being asked
-  // is whether the changeover has happened, and the header says so.
+  // Whether the header is showing the record. Not whether the cover up there
+  // is small: that is true of every listen once the cover stops travelling,
+  // so a swipe from a full card would land in the header state. What is
+  // being asked is whether the changeover has happened, and the header says
+  // so.
   // How far through the header's handover the reader is. Asked of the
   // document rather than of a node, because the row is a portal and its
   // nodes are replaced — and asked as a number rather than by measuring a
@@ -276,10 +270,10 @@ export function stillReadingOn() { return cameReadingOn(); }
 
 // ── Opened from somewhere that does not browse ────────────────────────────
 // The wall's order is a module variable and it outlives the wall, which is
-// what lets a tapped cover know its neighbours. It also meant an entry opened
-// from the ID pane arrived with the wall's order behind it and could be
-// swiped through — the ID pane handing out an order it has no business
-// handing out (2026-09-15). You browse on the wall and nowhere else.
+// what lets a tapped cover know its neighbours. It also means an entry
+// opened from the ID pane would arrive with the wall's order behind it and
+// could be swiped through — the ID pane handing out an order it has no
+// business handing out. You browse on the wall and nowhere else.
 //
 // A one-shot rather than clearing `order`, and that is the point: clearing it
 // would take the wall's neighbours away for good, because the wall only calls
@@ -309,16 +303,14 @@ export function tookASwipe() { const was = bySwipe; bySwipe = 0; return was; }
 // pressed. So whoever closes a layer says so first, and the next layer to
 // mount draws at rest. Stamped, and good for a moment only: if nothing
 // mounts — the way back led to the desk — the flag must not linger to
-// silence the next door somebody presses (2026-09-13).
+// silence the next door somebody presses.
 let wentBack = 0;
 export function arrivingBack() {
   wentBack = Date.now();
-  // ── And the next press spends it, 2026-09-20 ────────────────────────────
-  // The clock alone was not enough once an album started rising. Closing one
-  // and opening another takes well under a second and a half, so the second
-  // album mounted, found this still stamped, and drew itself at rest — Miyel:
-  // "if I open one and slide it down and open the next one, it doesn't slide
-  // up, it just kind of opens."
+  // ── And the next press spends it ────────────────────────────────────────
+  // The clock alone is not enough: closing one album and opening another
+  // takes well under a second and a half, so the second would mount, find
+  // this still stamped, and draw itself at rest instead of rising.
   //
   // What this is actually for is a layer that remounts *because* another one
   // closed over it, and that happens with no hand near the screen. A press is
@@ -334,12 +326,12 @@ export function cameBack() {
   return recent;
 }
 
-// ── Opening a friend's post compared, 2026-10-28 ──────────────────────────
+// ── Opening a friend's post compared ──────────────────────────────────────
 // A record pressed in Compare on a friend's page opens their post with your
-// listen already beside theirs (ListenCompare.js) — Miyel: "basically like
-// skipping a button". Stamped rather than spent, as `wentBack` is, so the
-// post can ask more than once on its way in; a few seconds old, it is
-// forgotten, and the same post opened any other way opens as itself.
+// listen already beside theirs (ListenCompare.js), a button skipped.
+// Stamped rather than spent, as `wentBack` is, so the post can ask more than
+// once on its way in; a few seconds old, it is forgotten, and the same post
+// opened any other way opens as itself.
 let comparing = null;
 export function handOffCompare(slug) {
   comparing = slug ? { slug, at: Date.now() } : null;
@@ -348,10 +340,10 @@ export function cameToCompare(slug) {
   return Boolean(comparing && comparing.slug === slug && Date.now() - comparing.at < 4000);
 }
 
-// ── The colour a post is washed in, 2026-11-12 ──────────────────────────────
+// ── The colour a post is washed in ──────────────────────────────────────────
 // The last post's, kept here so the next one — and the layer it arrives on,
 // which is a new one every turn — starts from it rather than from no colour,
-// which was a blink of white between two posts (FullPostPage, the wash).
+// which would be a blink of white between two posts (FullPostPage, the wash).
 let washNow = '';
 export function keepWash(color) { washNow = color || ''; }
 export function washOf() { return washNow; }

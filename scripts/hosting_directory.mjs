@@ -2,10 +2,9 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // scripts/hosting_directory.mjs
-// The hosting directory, by hand (library/hosting_directory.js; Miyel's
-// name, 2026-10-20 — the library and its hand tool share one, like the
-// letterhead). Run on the canonical keeper's Mac until signup places
-// journals itself (step 4); nothing runs it on a timer.
+// The hosting directory, by hand (library/hosting_directory.js — the library
+// and its hand tool share one name, like the letterhead). Run on the
+// canonical keeper's Mac; nothing runs it on a timer.
 //
 //   npm run hosting-directory -- key
 //       Makes the directory's key, once, keeps it in this Mac's Keychain
@@ -31,9 +30,8 @@
 //
 //   npm run hosting-directory -- move <address> [--yes]
 //       Brings a journal that already has a database onto this deployment,
-//       at a new address — Miyel's first, from www.listeningnotes.blog to
-//       her own name under the domain (her name for the command,
-//       2026-10-20). The way in is read off the clipboard, as for place. Without --yes it says what
+//       at a new address. The way in is read off the clipboard, as for
+//       place. Without --yes it says what
 //       it found and what it would do, and changes nothing. With --yes it
 //       places the journal, writes its new address into it, moves its
 //       listing on the Board with it when it keeps the Board itself, and
@@ -245,7 +243,7 @@ if (what === 'key') {
     fail(`${error?.message || error} Nothing changed.`);
   }
   const sql = neon(way);
-  // Where it lived (settings.moved_from, 2026-10-21): the old address is kept
+  // Where it lived (settings.moved_from): the old address is kept
   // among those it lived at, so its sends from there are known when they
   // come back — once the journal's database has the column, which it gains
   // the first time it is opened after the release that brings it.

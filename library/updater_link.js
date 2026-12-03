@@ -10,7 +10,7 @@
 // Vercel does not hold — so every copy arrives without its updater and this
 // is how it gets one. Read here by the update route, which says whether the
 // link can be offered, and by /updates/go, which sends somebody down it; one
-// file so the two cannot drift (2026-09-30).
+// file so the two cannot drift.
 
 // The canonical updater, read from upstream rather than from this copy's own
 // files, so the link hands somebody the current file even when their copy is
@@ -24,9 +24,9 @@ const UPDATER_PATH = '.github/workflows/update.yml';
 const A_WHILE = 60 * 60;
 
 // `branch` is the one this copy was built from, which is the keeper's
-// default branch. It used to say `main` outright (fixed 2026-09-30): a copy
-// whose default branch is called anything else got a link that made a new
-// branch named main and put the workflow there, where a schedule never runs.
+// default branch. Not `main` outright: a copy whose default branch is called
+// anything else would get a link that makes a new branch named main and puts
+// the workflow there, where a schedule never runs.
 export async function updaterLink(owner, slug, branch = 'main') {
   if (!owner || !slug) return null;
   try {

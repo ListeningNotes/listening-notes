@@ -1,17 +1,16 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// The pinned albums (migrations/047_pinned.sql), 2026-11-25.
+// The pinned albums (migrations/047_pinned.sql).
 //
 // Up to three albums the keeper holds up in their room, each with one line
 // of their own writing about it. The line is lifted out of the entry's album
 // note and is only ever words that note says: it is checked against the note
 // when it is pinned and again every time it is read, and a line the note no
-// longer says is read as no line at all (Miyel's brief: "never show words
-// that are not in the entry"). Only what the entry's own page shows anybody
-// can be lifted — its album note or one of its songs' notes, or a song's own
-// post (Miyel, 2026-11-25: "what if I want to choose a line from a track
-// note") — never from an entry whose credit was kept quiet. A line comes from
-// one note: it is matched against each on its own, never across two.
+// longer says is read as no line at all, so nothing shown is words the entry
+// does not say. Only what the entry's own page shows anybody can be lifted —
+// its album note or one of its songs' notes, or a song's own post — never
+// from an entry whose credit was kept quiet. A line comes from one note: it is
+// matched against each on its own, never across two.
 //
 // settings.pinned_entry_id, the card's one pin from before, is the first
 // place: read as it while nothing has been pinned here, and kept equal to it

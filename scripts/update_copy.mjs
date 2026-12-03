@@ -25,21 +25,20 @@
 // nothing anywhere but the repository it runs in.
 //
 // ── On its own, once an hour ──────────────────────────────────────────────
-// The workflow also runs on a schedule (2026-09-15), so a copy stays current
-// without anyone pressing anything. Two things are different on a scheduled
-// run. It never crosses a major version: 1.x to 2.0 is the kind of update
-// that asks something of the keeper, so it waits for the button, and the
-// desk's line is what says so. And a clash does not fail the run — GitHub
-// would email the keeper every hour — it is written on the summary and the
-// run ends quietly; the button, pressed by a person, fails properly and
-// names the files.
+// The workflow also runs on a schedule, so a copy stays current without anyone
+// pressing anything. Two things are different on a scheduled run. It never
+// crosses a major version: 1.x to 2.0 is the kind of update that asks
+// something of the keeper, so it waits for the button, and the desk's line is
+// what says so. And a clash does not fail the run — GitHub would email the
+// keeper every hour — it is written on the summary and the run ends quietly;
+// the button, pressed by a person, fails properly and names the files.
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync } from 'node:fs';
 
 const UPSTREAM = process.env.UPSTREAM_URL || 'https://github.com/ListeningNotes/listening-notes.git';
-// What a copy takes is the latest release, never whatever main holds today
-// (2026-09-15, Miyel: cutting a release is the act that ships an update).
+// What a copy takes is the latest release, never whatever main holds today:
+// cutting a release is the act that ships an update.
 // The release is found by listing upstream's tags — no API, nothing that
 // can be rate-limited — and merged from its own ref; main is only the
 // fallback for an upstream that has never cut one.
@@ -136,9 +135,9 @@ const upstream = latest ? latest.replace(/^v/, '') : git('rev-parse', '--short',
 // The graft is what gives a button-made copy its shared history, so before it
 // the question has no answer and the first ask can only say no. A copy
 // installed from the current release is up to date the moment the graft lands
-// — and until 2026-09-30 it went on to merge nothing, commit nothing and fail,
-// every hour, forever, on every new copy. The canonical copy never saw it,
-// because a copy with history exits at the first ask and never grafts.
+// — and asked only once, it would go on to merge nothing, commit nothing and
+// fail, every hour, forever, on every new copy. A copy with history never
+// shows this, because it exits at the first ask and never grafts.
 function upToDate() {
   return tryGit('merge-base', '--is-ancestor', UPSTREAM_REF, 'HEAD').status === 0;
 }

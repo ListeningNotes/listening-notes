@@ -16,10 +16,10 @@ const clip = (value, n) => String(value ?? '').trim().slice(0, n) || null;
 
 // Whether problem reports land in this journal: its own address is where
 // REPORTS_URL points, www or not — or the address it moved from is
-// (library/hosting_directory.js, forwarding), which is how Miyel's journal
-// goes on receiving them once it has moved off www. Only that journal's
-// inbox has the line for them; on every other copy it would be a folder
-// that could never hold anything (Miyel, 2026-09-22).
+// (library/hosting_directory.js, forwarding), which is how the canonical
+// journal goes on receiving them once it has moved off www. Only that
+// journal's inbox has the line for them; on every other copy it would be a
+// folder that could never hold anything.
 export function takesReports(siteAddress) {
   const bare = value => tidyJournal(value).replace(/^www\./, '');
   const mine = bare(siteAddress);

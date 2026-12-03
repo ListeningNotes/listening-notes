@@ -13,10 +13,10 @@
 // set and its last few characters, and that is all.
 //
 // ── Where each value comes from ───────────────────────────────────────────
-// The database first, then the environment. Every one of these used to be an
-// environment variable, and for the copy this software was written in they
-// still are — so the environment goes on working for anybody who set it, and
-// a value typed into Settings wins over it because it is the later decision.
+// The database first, then the environment. Every one of these can be an
+// environment variable, as they all once were, so the environment goes on
+// working for anybody who set it, and a value typed into Settings wins over
+// it because it is the later decision.
 // The session secret is the exception: the environment wins there, because
 // changing it signs everybody out and a copy that set one on purpose should
 // not be signed out by a row it did not know existed.
@@ -36,10 +36,10 @@ const scrypt = promisify(scryptCallback);
 
 // Anything a caller sends that is not one of these is ignored — the same
 // allow-list shape save_settings uses, for the same reason.
-// `lastfm_key` left this list on 2026-09-16 with Last.fm. The column stays —
-// the schema is additive-only — so a copy that had a key keeps holding it,
-// unread and now unwritable. Clearing it is one statement in a SQL console and
-// nothing needs it done.
+// No `lastfm_key`: Last.fm is gone. The column stays — the schema is
+// additive-only — so a copy that had a key keeps holding it, unread and
+// unwritable. Clearing it is one statement in a SQL console and nothing needs
+// it done.
 const WRITABLE = ['session_secret', 'password_hash', 'claim_code', 'anthropic_key', 'setup_open_until'];
 
 // Read the row. Catches, like pull_settings: a copy whose database is not
@@ -76,7 +76,7 @@ export async function save_secrets(fields) {
   );
 }
 
-// ── The claim, inside somebody else's transaction, 2026-10-08 ─────────────
+// ── The claim, inside somebody else's transaction ─────────────────────────
 // What the setup claim writes here — the password, and the end of the claim
 // code and the window — for a journal brought in rather than started
 // (app/api/restore). There it rides the restore's own transaction, so the
@@ -98,10 +98,7 @@ export async function seal_claim(query, password_hash) {
 }
 
 // ── The API key ───────────────────────────────────────────────────────────
-// Database, then environment. Null when neither has one. There were two until
-// 2026-09-16; `lastfmKey()` went with Last.fm, and it had already stopped
-// having callers before it did — the beacon read the key straight out of its
-// own narrow reader.
+// Database, then environment. Null when neither has one.
 export async function anthropicKey() {
   const { anthropic_key } = await pull_secrets();
   return anthropic_key || deploymentSetting('ANTHROPIC_API_KEY') || null;
@@ -116,7 +113,7 @@ export async function anthropicKey() {
 // The COALESCE in the upsert makes the first write win and hands the second
 // instance the first one's value, so every instance signs with the same key.
 //
-// Kept per journal, 2026-10-20: on a deployment that hosts many, one journal's
+// Kept per journal: on a deployment that hosts many, one journal's
 // key handed to another would let a wristband from the one open the other.
 const cachedSecrets = new Map();
 
@@ -141,7 +138,7 @@ export async function sessionSecret() {
   return secret;
 }
 
-// ── The directory's code for a journal, 2026-10-07 ─────────────────────────
+// ── The directory's code for a journal ─────────────────────────────────────
 // What the registry issues a journal that asks to be listed, for it to serve
 // at /api/public/listing so the registry can see the address is theirs. Made
 // from the session secret and the address rather than kept, so asking writes
@@ -264,17 +261,16 @@ export async function claimCodeMatches(given) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-// ── The spare key, 2026-10-20 ─────────────────────────────────────────────
-// The floor (Miyel's brief, passkeys): the one way back into a journal when
-// every device that held a key is gone and the password with it, and the
-// only one on a journal that never had a password. Sixteen characters from
-// the claim code's alphabet, in fours (her pick over six words), drawn
-// without the modulo's lean; shown once when made and kept here only as a
-// hash, the password's kind. It opens the door once (her pick): the sign-in
-// spends it in the same statement that checks it is still there, so two at
-// once cannot both get through. Made again from Your keys while signed in,
-// which retires the one before. Never in pull_secrets, and never in an
-// export, which leaves the vault behind.
+// ── The spare key ─────────────────────────────────────────────────────────
+// The floor: the one way back into a journal when every device that held a key
+// is gone and the password with it, and the only one on a journal that never
+// had a password. Sixteen characters from the claim code's alphabet, in fours,
+// drawn without the modulo's lean; shown once when made and kept here only as
+// a hash, the password's kind.
+// It opens the door once: the sign-in spends it in the same statement that
+// checks it is still there, so two at once cannot both get through. Made again
+// from Your keys while signed in, which retires the one before. Never in
+// pull_secrets, and never in an export, which leaves the vault behind.
 const SPARE_LENGTH = 16;
 
 export function tidySpareKey(value) {

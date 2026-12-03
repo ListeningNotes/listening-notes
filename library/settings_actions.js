@@ -8,11 +8,11 @@ import { tidyJournal } from './return_address.js';
 // The journal's own details — what it is called, who keeps it, the portrait on
 // the cover, the links in the nav. One row, always id 1.
 //
-// These used to be constants in the source, which is fine for exactly one
-// journal and wrong for every copy of it: a new journal opened wearing this
-// one's name and linking to this one's Instagram until its owner edited code
-// they never asked to see. Reading them from here is what lets the welcome
-// screen ask instead.
+// Not constants in the source, which is fine for exactly one journal and
+// wrong for every copy of it: a new journal would open wearing another's name
+// and linking to another's Instagram until its owner edited code they never
+// asked to see. Reading them from here is what lets the welcome screen ask
+// instead.
 
 // What a journal looks like before anyone has told it anything. Returned when
 // the row is missing entirely, which is every copy's first minute — the site
@@ -29,9 +29,9 @@ const EMPTY = {
   // it could not quietly become a second name.
   keeper_name: null,
   portrait_url: null,
-  // beacon_source was here: the beacon's off switch, 2026-09-16 to
-  // 2026-09-24. Every journal broadcasts now; the column stays in the table
-  // (additive-only) and nothing reads or writes it.
+  // No beacon_source: every journal broadcasts. The column, the beacon's old
+  // off switch, stays in the table (additive-only) and nothing reads or
+  // writes it.
   site_address: null,
   founded_at: null,
   pinned_entry_id: null,
@@ -72,9 +72,9 @@ const WRITABLE = [
   'bioanswers',
   'definitions',
   'theme',
-  // This journal moved, 2026-10-21: where it lives now, when it lives
-  // somewhere else (migrations/040_moved.sql). Tidied, and never the
-  // journal's own address, by the route that takes it (app/api/settings).
+  // This journal moved: where it lives now, when it lives somewhere else
+  // (migrations/040_moved.sql). Tidied, and never the journal's own address,
+  // by the route that takes it (app/api/settings).
   'moved_to',
   // The uploaded portrait. Written by /api/portrait rather than by a form, but
   // it goes through the same door as everything else in this table.
@@ -111,13 +111,12 @@ const blankToNull = v => (typeof v === 'string' && v.trim() === '' ? null : v);
 
 // What this journal is called.
 //
-// It is called whoever keeps it. There used to be a journal_name column and a
-// separate name on the cover, which asked every owner to invent a title for
-// their own diary before they could write in it — two names for one thing, and
-// the second one always ended up being the first one again. The column is
-// still in the table and nothing reads it, and it stays there: the schema is
-// additive-only (DECISIONS, The model), so a column nothing reads is never
-// dropped.
+// It is called whoever keeps it. No journal_name and separate name on the
+// cover: that asks every owner to invent a title for their own diary before
+// they can write in it — two names for one thing, and the second one always
+// ends up being the first one again. The journal_name column is still in the
+// table and nothing reads it, and it stays there: the schema is additive-only
+// (DECISIONS, The model), so a column nothing reads is never dropped.
 //
 // The fallback is deliberately generic and deliberately not this journal's
 // name: a copy whose owner has not introduced themselves yet is "a listening
@@ -134,11 +133,11 @@ export function coverName(settings) {
 
 // The name of the software, as opposed to the name of any journal kept in it.
 //
-// Deliberately a constant and deliberately not a setting. Every other place
-// this string used to appear was a bug — a copy wearing the first journal's
-// name — and all of those are gone. This one is the opposite: it is the press
-// mark, and it is supposed to be the same in every copy. A journal called
-// after its keeper, followed by the name of the thing it was made with.
+// Deliberately a constant and deliberately not a setting. Anywhere else this
+// string appears is a bug — a copy wearing another journal's name. This one
+// is the opposite: it is the press mark, and it is supposed to be the same in
+// every copy. A journal called after its keeper, followed by the name of the
+// thing it was made with.
 const SOFTWARE_NAME = 'Listening Notes';
 
 // What this journal is called where a machine is doing the reading.
@@ -198,25 +197,21 @@ const SETTINGS_FIELDS = [
   'portrait_mime', 'portrait_position', 'rig_icon', 'rig',
   'portrait_code_url', 'display_name', 'serial', 'setup_complete',
   'bioanswers', 'theme',
-  // Where the journal lives now, if it moved (2026-10-21): public on
-  // purpose, since its beacon says it to every friend's journal and visitors
-  // are sent there.
+  // Where the journal lives now, if it moved: public on purpose, since its
+  // beacon says it to every friend's journal and visitors are sent there.
   'moved_to',
 ];
 // One boolean about the vault, answered inside the same read rather than by a
-// second one: the layout wants to know whether research is on, it does not need
-// the key, and a page render that made a second trip for a yes/no would be a
-// second trip on every page. `has_lastfm_key` was the other one and went with
-// Last.fm on 2026-09-16.
+// second one, since a page render that made a second trip for a yes/no would
+// make it on every page. With research gone, nothing reads it now.
 //
-// `has_listens` rode along here too — two EXISTS subqueries over entries and
-// drafts, on the most-read query in the app, answering whether this copy had a
-// beacon screen at all. It came off on 2026-09-16: a journal always has a
-// beacon screen now, blank on its first afternoon, so nothing needs asking.
+// No `has_listens` — two EXISTS subqueries over entries and drafts on the
+// most-read query in the app: a journal always has a beacon screen, blank on
+// its first afternoon, so nothing needs asking.
 const SETTINGS_SELECT = SETTINGS_FIELDS.map(f => `"${f}"`).join(', ')
   + `, (SELECT anthropic_key IS NOT NULL FROM secrets WHERE id = 1) AS has_anthropic_key`;
 
-// ── Being findable, 2026-10-07 ────────────────────────────────────────────
+// ── Being findable ────────────────────────────────────────────────────────
 // The code the directory issued this journal, which it serves at
 // /api/public/listing while it is listed, and null while it is not
 // (migrations/031_directory.sql). Read and written on its own and never by
@@ -308,8 +303,8 @@ export async function pull_settings() {
 // That turns a per-request read into one read per server instance, which
 // matters because this is checked on the way to every public page.
 //
-// Remembered per journal, 2026-10-20: on a deployment that hosts many, one
-// journal's yes would otherwise answer for a journal nobody has claimed.
+// Remembered per journal: on a deployment that hosts many, one journal's yes
+// would otherwise answer for a journal nobody has claimed.
 const claimed = new Set();
 
 export async function isSetUp() {
@@ -351,7 +346,7 @@ export async function pull_moved_to() {
   }
 }
 
-// ── Where this journal lived, 2026-10-21 ──────────────────────────────────
+// ── Where this journal lived ──────────────────────────────────────────────
 // `moved_from` (migrations/041_moved_from.sql): the addresses a journal
 // lived at before the one it lives at now. A send made from one comes back
 // naming it, on the entry it became. Private, read and written only here and
@@ -479,8 +474,8 @@ export async function save_settings(fields) {
      RETURNING ${SETTINGS_SELECT}`,
     values
   );
-  // The same shape a read gives. RETURNING * used to hand back the whole row,
-  // portrait bytes and all, to a caller that only wanted to know it saved —
-  // and the route passed it straight to the browser.
+  // The same shape a read gives. Not RETURNING *: that hands back the whole
+  // row, portrait bytes and all, to a caller that only wants to know it saved
+  // — and the route passes it straight to the browser.
   return { ...EMPTY, ...row, definitions: mergeDefinitions(row?.definitions) };
 }

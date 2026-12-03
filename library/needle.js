@@ -18,16 +18,15 @@ import { NoJournalHere } from './hosting_directory.js';
 
 // How long a listen can sit untouched before the needle lifts itself.
 //
-// **Twenty minutes, from 2026-09-16.** The brief said "a few hours" and three
-// was excessive on first use (Miyel): a beacon is a claim about right now, and
+// **Twenty minutes.** Not hours: a beacon is a claim about right now, and
 // three hours is long enough that it stops being one. Twenty is longer than
 // any single track and short enough that a journal nobody is at reads as
 // nobody is at it.
 //
 // What keeps it alive is doing something — turning to a track, writing a line
-// — and never the page merely being open, which is the loophole the brief
-// named. So the only way to sit through twenty minutes and go idle is to play
-// a side and touch nothing, and the next thing you touch lights it again.
+// — and never the page merely being open, which would be a loophole. So the
+// only way to sit through twenty minutes and go idle is to play a side and
+// touch nothing, and the next thing you touch lights it again.
 //
 // It is enforced here, in the read, rather than by anything having to run on
 // a schedule. A closed tab, a flat battery or a browser killed by iOS all
@@ -71,13 +70,13 @@ export async function pull_needle() {
       art: sizedAlbumArt(row.album_art || '', TILE_PX),
       track: String(row.track || '').trim(),
       // When the needle last moved. The public beacon does not send it
-      // while a listen is open (a last-seen to the second, 2026-10-07); it
-      // is here for the keeper's own screens, should one want it.
+      // while a listen is open (a last-seen to the second); it is here for the
+      // keeper's own screens, should one want it.
       at: row.updated_at ? new Date(row.updated_at).toISOString() : null,
     };
   } catch (error) {
     // A bad minute reads as nothing playing; an address with no journal is
-    // not a journal with nothing playing, and goes on to say so (2026-10-21).
+    // not a journal with nothing playing, and goes on to say so.
     if (error instanceof NoJournalHere) throw error;
     return null;
   }
@@ -107,17 +106,16 @@ export async function set_needle({ album, artist = '', album_art = '', track = '
 // The listen is finished, or the record has been taken off the desk. The
 // needle lifts off the record; the record stays on the turntable.
 //
-// It used to be a DELETE, and that was the bug: closing a record you had spent
-// an evening clicking through erased it, and the beacon fell straight past
-// that listen to whatever had been logged before it. An ended needle goes on
-// standing as the most recent listen, with the track that was open still on
-// it, until something newer happens — which is the same rule the row under the
-// beacon already follows.
+// Not a DELETE: that would erase a record you had spent an evening clicking
+// through, and the beacon would fall straight past that listen to whatever
+// had been logged before it. An ended needle goes on standing as the most
+// recent listen, with the track that was open still on it, until something
+// newer happens — which is the same rule the row under the beacon already
+// follows.
 //
-// There used to be a throw-it-away branch here for a record nobody opened a
-// track on — browsing rather than listening. It has nothing to catch since
-// 2026-09-16: a record being looked at on the album screen no longer writes a
-// needle at all, so every row that reaches this is a listen somebody sat
+// No throw-it-away branch for a record nobody opened a track on — browsing
+// rather than listening: a record being looked at on the album screen writes
+// no needle at all, so every row that reaches this is a listen somebody sat
 // through, whether or not the tracklist had arrived.
 //
 // The expiry in the read covers every listen that never gets to call this at
@@ -129,11 +127,10 @@ export async function lift_needle() {
 }
 
 // ── A listen whose post was deleted ───────────────────────────────────────
-// Deleting an entry used to take the listen with it, because the entry was
-// the only lasting record that it happened — the needle is one row and a
-// draft is gone the moment a listen is published. Miyel deleted a test post
-// on 2026-09-18 and watched the record leave the beacon: "that's not
-// necessary, the beacon isn't just about posts but also listens."
+// Without this, deleting an entry takes the listen with it, because the entry
+// is the only lasting record that it happened — the needle is one row and a
+// draft is gone the moment a listen is published. The beacon is about
+// listens, not only posts.
 //
 // So delete_entry leaves this behind first. Four columns and no fifth: what
 // the record was, and when it was on. Nothing written, nothing rated, no
@@ -159,12 +156,11 @@ export async function keep_sat_with({ album, artist, album_art, at }) {
 }
 
 // ── What was on it before ─────────────────────────────────────────────────
-// Real listens, finished or not — Miyel's call, 2026-09-15. An entry is a
-// listen that was posted, a draft is one that was written and not posted, and
-// a lifted needle is one that was sat through and not written. All three were
-// an evening with a record, which is what the row is for. With Last.fm as the
-// source these were whatever happened to autoplay, and the listens that
-// mattered got buried underneath it.
+// Real listens, finished or not. An entry is a listen that was posted, a draft
+// is one that was written and not posted, and a lifted needle is one that was
+// sat through and not written. All three were an evening with a record, which
+// is what the row is for. Not Last.fm: from there these are whatever happened
+// to autoplay, and the listens that matter get buried underneath it.
 //
 // The needle is only ever one row, so a listen that wrote nothing survives
 // exactly as long as no other record goes on the desk. That is the cost of
@@ -176,27 +172,26 @@ export async function keep_sat_with({ album, artist, album_art, at }) {
 export async function pull_recent_listens() {
   try {
     const rows = await database`
-      -- A track note carries its song, 2026-09-26 (Miyel: a track should
-      -- show up on the beacon, and stay, the way an album listen does). An
-      -- album listen's entry has none, and says the record.
+      -- A track note carries its song, so a track shows up on the beacon
+      -- and stays, the way an album listen does. An album listen's entry
+      -- has none, and says the record.
       SELECT album, artist, album_art, slug, song  AS track, posted_at  AS at FROM entries
       UNION ALL
       -- A track note half-written is not an evening with a record (the
-      -- same reason deleting one leaves no row in sat_with), 2026-09-26.
+      -- same reason deleting one leaves no row in sat_with).
       SELECT album, artist, album_art, NULL, NULL  AS track, updated_at AS at FROM drafts WHERE song IS NULL
       UNION ALL
-      -- ── An ended needle does not expire, 2026-09-20 ────────────────────
-      -- It carried the twenty-minute window the live read has, and that
-      -- window is about a *claim*: a needle nobody has touched for twenty
+      -- ── An ended needle does not expire ─────────────────────────────────
+      -- Not the twenty-minute window the live read has: that window is
+      -- about a *claim*: a needle nobody has touched for twenty
       -- minutes has stopped being "now", because nobody can say what
       -- happened to it. A needle that was deliberately ended is not a claim
       -- about now, it is a fact about the last thing that was listened to —
       -- and facts do not expire.
       --
-      -- The window measured from updated_at, which is the last track turn,
-      -- so a listen longer than twenty minutes lost its song the instant it
-      -- finished. Miyel: "I kept trying to have Dogtooth be the final song
-      -- and it keeps reverting to the album."
+      -- The window measures from updated_at, which is the last track turn,
+      -- so with it a listen longer than twenty minutes would lose its song
+      -- the instant it finished, and the beacon would fall back to the album.
       --
       -- No backticks in here. This is a tagged template and a backtick ends
       -- it, SQL comment or not.
@@ -225,13 +220,13 @@ export async function pull_recent_listens() {
         if (!kept.slug && row.slug) kept.slug = row.slug;
         // And the song, the same way. Saving a listen writes an entry stamped
         // a moment after the needle it came from, so the entry wins the order
-        // and the entry has no song in it — which took the song off the
+        // and the entry has no song in it — which would take the song off the
         // beacon at the exact moment the listen finished. The rows are two
         // halves of one listen; between them they know both things.
         //
         // Only two halves of one listen, though: within the hour. A track
-        // note carries its song since 2026-09-26, and one written last month
-        // must not lend that song to tonight's listen of the same record.
+        // note carries its song, and one written last month must not lend that
+        // song to tonight's listen of the same record.
         const stamp = row.at ? new Date(row.at).getTime() : 0;
         const twin = Math.abs(when[at.get(key)] - stamp) < 60 * 60 * 1000;
         if (!kept.track && row.track && twin) kept.track = String(row.track).trim();
@@ -249,8 +244,8 @@ export async function pull_recent_listens() {
         // than falling back to the album title — which loses the one thing
         // that said where in the record you had got to.
         track: String(row.track || '').trim(),
-        // When it was sat with, for the beacon's `at` (2026-10-06): a
-        // friend's room says "logged Voodoo, 2 hours ago" from this.
+        // When it was sat with, for the beacon's `at`: a friend's room says
+        // "logged Voodoo, 2 hours ago" from this.
         at: row.at ? new Date(row.at).toISOString() : null,
       });
     }

@@ -13,9 +13,9 @@
 //
 // ── What it does with no database ─────────────────────────────────────────
 // Says so, and lets the build carry on. A copy deployed without DATABASE_URL
-// used to fail here with a stack trace; now it builds, starts, and shows a
-// page explaining what is missing — see the hold in app/layout.js. Failing
-// the build would put the same explanation somewhere less readable.
+// builds, starts, and shows a page explaining what is missing — see the hold
+// in app/layout.js. Failing the build would put the same explanation somewhere
+// less readable.
 //
 // A database that exists but cannot be reached from the build machine is
 // also not fatal: the server migrates again on start, and the claim code is

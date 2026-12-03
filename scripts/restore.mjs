@@ -28,8 +28,8 @@
 // How the restore decides and writes — generated columns, counters, the
 // order the foreign keys give, one transaction, the ledger left alone, old
 // folders' times, a file from before messages — is library/unpacking.mjs,
-// since 2026-10-08 the same code setup runs when a journal is brought into a
-// new copy (app/api/restore). What is a terminal's alone is here: a backup
+// the same code setup runs when a journal is brought into a new copy
+// (app/api/restore). What is a terminal's alone is here: a backup
 // folder, the printing, and asking for --yes.
 
 import { Client } from '@neondatabase/serverless';
@@ -50,10 +50,10 @@ if (!source || !existsSync(source)) {
 // file per table, plus a manifest and a copy of migrations/. /api/export sends
 // a single file with every table inside it, because a download is one file or
 // it is a chore. And Settings' Make a copy hands over that same file inside a
-// zip, beside a page per entry anybody can read (2026-10-08). All three are
-// read here rather than making anyone convert one into another, since the
-// moment somebody needs this is the worst possible moment to be told their
-// backup is the wrong sort.
+// zip, beside a page per entry anybody can read. All three are read here
+// rather than making anyone convert one into another, since the moment
+// somebody needs this is the worst possible moment to be told their backup is
+// the wrong sort.
 //
 // Either way, which tables the file holds at all is part of what it says. A
 // table it does not mention is not an empty table; it is one the file cannot

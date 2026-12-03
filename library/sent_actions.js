@@ -2,9 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // library/sent_actions.js
 // The `sent` table: records this journal has sent, kept so the inbox can show
-// the ones still out — "waiting to be returned, basically" (Miyel,
-// 2026-10-14). migrations/034_sent.sql has why it exists at all, after a
-// copy went a month keeping nothing of what it sent.
+// the ones still out, waiting to be returned. migrations/034_sent.sql has
+// why it exists at all: without it a copy keeps nothing of what it sent.
 //
 // Written by /api/outbox once the other journal has taken a send, and by
 // nothing else. A row leaves the list when the record comes back — a

@@ -3,10 +3,9 @@
 // library/definitions.js
 // What the marks mean, in words that install.
 //
-// These used to sit in app/about/page.js written in the first person, which
-// made them one journal's opinions hardcoded into everyone's software. They
-// ship in the second person instead, so a fresh copy reads as an explanation
-// of the scale rather than as somebody else's diary.
+// They ship in the second person, not the first, so a fresh copy reads as an
+// explanation of the scale rather than as one journal's opinions hardcoded
+// into everyone's software.
 //
 // Every one is editable. The owner can rewrite any label or body from their
 // settings and their version is stored; anything they leave alone is not
@@ -17,20 +16,16 @@
 // vocabulary everyone can redefine is a vocabulary nobody can compare across,
 // and comparing is the point of two journals meeting.
 //
-// ── Three, from 2026-09-17 ────────────────────────────────────────────────
-// It held the whole rating scale as well: a paragraph each for 5.0 down to
-// 1.0 and one for half stars. They went on Miyel's call, and the reason is
-// that stars are ubiquitous — "I should assume that". A paragraph explaining
-// what four stars means is a site explaining something its reader learned
-// somewhere else years ago, and it buried the three that genuinely need it.
-//
-// First listen, Revisit and Study went at the same time. They were values of
-// `relationship`, and that column is dropped — the note here claiming entries
-// still carried those words had outlived the data by months.
+// ── Three ─────────────────────────────────────────────────────────────────
+// Not the rating scale: stars are everywhere, and a paragraph explaining what
+// four stars means is a site explaining something its reader learned
+// somewhere else years ago, burying the three that genuinely need it. Nor
+// First listen, Revisit and Study, which were values of `relationship`, a
+// column that is dropped.
 //
 // What is left is the three marks this site invented the meaning of, and
 // Masterpiece is the one that most needs saying, now that nobody sets it by
-// hand (DECISIONS, 2026-09-17).
+// hand (DECISIONS).
 
 export const DEFAULT_DEFINITIONS = {
   // ── the three marks ────────────────────────────────────────────────────

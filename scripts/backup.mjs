@@ -35,12 +35,12 @@
 // other. scripts/restore.mjs puts them back.
 //
 // Every table the database has, asked of the database each run — there is no
-// list here, because the list that used to be here fell seven tables behind
-// (library/whole_journal.mjs has that story). That includes `secrets`: the
-// password hash and the key that signs the wristband, so a restore brings the
-// way in back with the writing (Miyel, 2026-09-23). The export leaves that
-// table out, because a download travels; this folder does not, and it is as
-// private as .env.local on the same machine — keep it that way.
+// list here, because a list kept by hand falls behind
+// (library/whole_journal.mjs). That includes `secrets`: the password hash and
+// the key that signs the wristband, so a restore brings the way in back with
+// the writing. The export leaves that table out, because a download travels;
+// this folder does not, and it is as private as .env.local on the same machine
+// — keep it that way.
 
 import { neon } from '@neondatabase/serverless';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, cpSync } from 'node:fs';
@@ -114,8 +114,8 @@ console.log(`  into ${root}\n`);
 const manifest = { taken_at: new Date().toISOString(), host, tables: {}, total_rows: 0 };
 let failed = false;
 
-// A backup is a copy, so the journal stops asking for one, 2026-10-20 (a
-// copy that backs up every night never sees the letter): written down before
+// A backup is a copy, so the journal stops asking for one (a copy that
+// backs up every night never sees the letter): written down before
 // anything is read, and put back below if a table fails
 // (library/whole_journal.mjs).
 const was = await copy_begins(sql.query);

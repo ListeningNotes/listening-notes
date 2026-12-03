@@ -5,11 +5,11 @@
 // no library, the way carbon_copy.js writes its zip.
 //
 // Recorded with WebCodecs rather than MediaRecorder: MediaRecorder writes a
-// fragmented MP4 that Apple's players read as a twentieth of a second long
-// (found 2026-09, the printer's first try). Here the browser's own H.264
-// encoder makes the frames and this file writes the plain, unfragmented MP4
-// around them that every phone plays: the index (moov) first, so a player
-// can start before it has the whole file, then the frames (mdat).
+// fragmented MP4 that Apple's players read as a twentieth of a second long.
+// Here the browser's own H.264 encoder makes the frames and this file writes
+// the plain, unfragmented MP4 around them that every phone plays: the index
+// (moov) first, so a player can start before it has the whole file, then the
+// frames (mdat).
 //
 
 const CODECS = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028'];  // High, Main, Baseline — level 4, room for 1080×1920

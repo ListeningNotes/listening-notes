@@ -1,14 +1,12 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // library/month_prompt.js
-// The month's prompt, 2026-10-22: the blog's first piece. Listening Notes,
-// the publication, asks one thing a month, and a keeper sends it a record
-// they have already written about, from their own wall — an entry's record
-// and its writing as it stands, never something typed for the purpose
-// (Miyel: "people submit an album they've already written about ... those
-// are the only options but come from their own posts"). A record whose post
-// does not fit is answered the ordinary ways: correct the entry, or listen
-// again and send that one.
+// The month's prompt: the blog's first piece. Listening Notes, the
+// publication, asks one thing a month, and a keeper sends it a record they
+// have already written about, from their own wall — an entry's record and its
+// writing as it stands, never something typed for the purpose. A record whose
+// post does not fit is answered the ordinary ways: correct the entry, or
+// listen again and send that one.
 //
 // On every journal: the prompt as it arrived — sealed with the canonical
 // keeper's key and checked by library/letterhead.js, read_prompt — kept in
@@ -55,10 +53,9 @@ export async function keep_month_prompt(prompt) {
   return kept;
 }
 
-// ── Up to three records a prompt, 2026-11-12 ────────────────────────────
-// It was one (Miyel's pick of the brief's tray, the day Community became the
-// prompt). `sents` is every record this journal sent for the prompt, oldest
-// first; `sent` stays the latest, as it was, for anything that reads it.
+// ── Up to three records a prompt ────────────────────────────────────────
+// `sents` is every record this journal sent for the prompt, oldest first;
+// `sent` stays the latest, for anything that reads only one.
 export const MOST_RECORDS = 3;
 export function sentFor(prompt) {
   if (Array.isArray(prompt?.sents)) return prompt.sents;
@@ -88,8 +85,8 @@ function publicationDoor() {
 // Sends an entry's record and its writing, exactly as they stand at this
 // moment, to the publication for the prompt: what will be published is what
 // the keeper saw before pressing Send, and a later correction of the entry
-// changes nothing that was sent (the brief: an issue that gets printed has
-// to be frozen). The journal's address and the entry's slug go with it, so
+// changes nothing that was sent (an issue that gets printed has to be
+// frozen). The journal's address and the entry's slug go with it, so
 // the published piece can link home.
 export async function send_to_prompt({ prompt, entry, keeper, from }) {
   if (SANDBOX) return { ok: false, error: SANDBOX_SAID };
@@ -109,8 +106,8 @@ export async function send_to_prompt({ prompt, entry, keeper, from }) {
         collection_id: entry.collection_id ?? null,
         song: entry.song || '',
         note: String(entry.notes || ''),
-        // The record's stars and marks as the post has them, for the issue
-        // (2026-11-12); a publication too old to keep them ignores them.
+        // The record's stars and marks as the post has them, for the issue;
+        // a publication too old to keep them ignores them.
         rating: entry.rating ?? null,
         favorite: entry.favorite === true || entry.favorite === 'true',
         masterpiece: entry.masterpiece === true || entry.rating === 'Masterpiece',
@@ -157,8 +154,8 @@ export async function takesPrompts() {
 // writing and the journal and entry it came from, which the submissions
 // route already keeps.
 //
-// And since 2026-11-12 the record's stars and marks as the sender's post had
-// them, kept beside the prompt for the issue (library/the_issue.js).
+// And the record's stars and marks as the sender's post had them, kept beside
+// the prompt for the issue (library/the_issue.js).
 export async function mark_prompt_record(id, prompt, record = {}) {
   const rating = String(record?.rating ?? '').slice(0, 20);
   const marked = {

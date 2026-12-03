@@ -6,12 +6,11 @@
 //
 // ── Two callers, one way of doing it ──────────────────────────────────────
 // scripts/restore.mjs, from a terminal, and app/api/restore, from setup on a
-// copy nobody has claimed yet (Bring your journal, 2026-10-08). The second
-// was the reason this left the script: a restore anybody can reach without a
-// terminal has to be the same restore, decided the same way, or the day the
-// two disagree is the day somebody's journal comes back wrong. What is the
-// terminal's alone — a backup folder, printing, asking for --yes — stays in
-// the script.
+// copy nobody has claimed yet (Bring your journal). The second is why this
+// is not in the script: a restore anybody can reach without a terminal has to
+// be the same restore, decided the same way, or the day the two disagree is
+// the day somebody's journal comes back wrong. What is the terminal's alone —
+// a backup folder, printing, asking for --yes — stays in the script.
 //
 // Both hand over a client that keeps one session from BEGIN to COMMIT — the
 // driver's Client, never the HTTP handle the site reads through, which opens
@@ -39,8 +38,8 @@
 //      comment it answers.
 //   4. All or nothing. Everything happens in one transaction: a row the
 //      database refuses, or a connection that drops, rolls the lot back and
-//      the database is as it was. It used to empty every table and then fill
-//      them a row at a time over separate requests, so a failure halfway left
+//      the database is as it was. Not every table emptied and then filled a
+//      row at a time over separate requests: a failure halfway would leave
 //      half a journal.
 //   5. schema_migrations is read and never written. It lists the migrations
 //      that built *this* database — its shape, not the journal — and an older
@@ -58,7 +57,7 @@
 //      downloaded from a dev server on a laptop has the laptop's problem, and
 //      nothing here can tell.
 //   7. A file from before messages holds comments that nothing draws any
-//      more. Comments became messages on 2026-09-29: migration 027 brought
+//      more. Comments became messages with migration 027, which brought
 //      every comment on a standing entry into the inbox, once, on the day a
 //      copy took the update. A file taken before that day holds `comments`
 //      and no `messages`, and put back it would leave its comments in a table
@@ -238,7 +237,7 @@ export async function plan_unpacking(client, backup, {
     }
   }
 
-  // Tables this file leaves alone that point at one it fills, 2026-10-08.
+  // Tables this file leaves alone that point at one it fills.
   // Postgres refuses to empty a table something points at even when what
   // points at it holds nothing — and a table a later migration adds pointing
   // at entries would then refuse every copy made before it, which is the
