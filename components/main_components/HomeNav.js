@@ -70,7 +70,7 @@
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowsLeftRight, CaretDown, Globe, SpeakerHigh, SpeakerSlash, User, Users, X } from '@phosphor-icons/react';
+import { ArrowsLeftRight, CaretDown, Globe, Plus, SpeakerHigh, SpeakerSlash, User, Users, X } from '@phosphor-icons/react';
 import { useQuiet, toggleQuiet } from '../../hooks/useSnippet';
 import { announce, refreshBeacon, useListeningBeacon } from '../../hooks/useListeningBeacon';
 import PullDown from './PullDown';
@@ -79,7 +79,8 @@ import { useTheme } from './Lightswitch';
 import { useBookplate } from './Bookplate';
 import ListeningBeacon from './ListeningBeacon';
 import Landing from './Landing';
-import ListenBar, { ListenTile } from './ListenBar';
+import ListenBar from './ListenBar';
+import MiniSession from './MiniSession';
 import { Screensaver, rememberCovers } from './Place';
 import { AskJournal, PINNED_EVENT, VISITOR_DOORS, setPinning, usePinning, visitTheirs } from './Landing';
 import Journal from './Journal';
@@ -1607,6 +1608,8 @@ export default function HomeNav() {
   // A visitor pressed Compare or Add and this browser does not know their
   // journal (Landing.js, AskJournal).
   const [askingHome, setAskingHome] = useState(false);
+  // The listen, opened from the profile over the whole screen (2026-12-03).
+  const [listening, setListening] = useState(false);
   useEffect(() => {
     if (authed && entries.length) rememberCovers(entries);
   }, [authed, entries]);
@@ -2108,9 +2111,30 @@ export default function HomeNav() {
             onEnter={() => goTo(HOME)}
             live={isLive && onAir ? onAir : null}
           >
-            <Landing stamps={stamps} keeper={authed} onEdit={() => setCardOpen(true)} />
+            <Landing
+              stamps={stamps}
+              keeper={authed}
+              onEdit={() => setCardOpen(true)}
+              door={authed ? (
+                <button type="button" className={'ld-listen' + (inHand ? ' ld-listen--held' : '')} onClick={() => setListening(true)} aria-label={inHand ? `Back to ${inHand.album}` : 'Start a listen'}>
+                  {inHand
+                    ? (inHand.artUrl ? <img className="ld-listen-art" src={inHand.artUrl} alt="" /> : <span className="ld-listen-art" />)
+                    : <Plus size={22} weight="regular" aria-hidden="true" />}
+                  <span className="ld-listen-word">
+                    {inHand && isLive && <i className="lt-live" aria-hidden="true" />}
+                    {inHand ? 'Listening' : 'Listen'}
+                  </span>
+                </button>
+              ) : null}
+            />
           </Screensaver>
         </section>
+        {/* The listen, over the whole screen, slid up from the foot. */}
+        {authed && listening && (
+          <div className="pl-listen">
+            <MiniSession full held={inHand} onClose={() => setListening(false)} />
+          </div>
+        )}
         {/* ── The ID and the desk ──────────────────────────────────────
             Two panes on a phone, with the beacon between them on the rail; the
             spine's two pages on a desk, where one is shown at a time and the
@@ -2275,7 +2299,7 @@ export default function HomeNav() {
                   loading={loading}
                   scroller={wallScroller}
                   printable={authed}
-                  first={authed ? <ListenTile held={inHand} live={isLive} /> : null}
+                  first={null}
                   /* The version and the source at the end of the wall, where
                      the scrolling stops: every copy shows a visitor these and
                      none may switch them off (AGENTS, Never). On a phone they

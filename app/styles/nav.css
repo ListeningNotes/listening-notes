@@ -4336,3 +4336,37 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   }
   .hn-pane--profile .saver--profile::before { display: none; }
 }
+
+/* ── A listen from the profile, 2026-12-03 ──────────────────────────────────
+   The door over the keeper's face (HomeNav, Landing's door): a glyph over
+   one word, Listen, or holding a listen its cover over Listening. Pressed,
+   the listen (MiniSession, full) slides up from the foot over the whole
+   screen, the top row and all; it moves in, it does not fade. */
+.ld-listen { display: none; }
+@media (max-width: 768px) {
+  /* Over the face, where the speech bubble, leaving the face's upper right,
+     never reaches. */
+  .ld-listen {
+    align-self: flex-start; width: 92px;
+    display: inline-flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 6px 0; margin: 0 0 2px; border: 0; background: none; cursor: pointer;
+    color: var(--sv-ink); -webkit-tap-highlight-color: transparent;
+  }
+  .ld-listen-word {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-label); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .ld-listen-art { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; display: block; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+  .pl-listen {
+    position: fixed; inset: 0; z-index: 1200;
+    background: var(--bg);
+    padding: calc(10px + var(--safe-top, env(safe-area-inset-top, 0px))) 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: flex; flex-direction: column;
+    animation: pl-listen-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  @keyframes pl-listen-up { from { transform: translateY(100%); } to { transform: none; } }
+  .ms.ms--full { flex: 1; min-height: 0; aspect-ratio: auto; height: auto; }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .pl-listen { animation: none; }
+}
