@@ -70,6 +70,23 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
   // The record in hand, if there is one: a listen put down and come back to
   // opens straight onto its cover.
   const [record, setRecord] = useState(held?.album ? held : null);
+  // ── Back out of a listen, 2026-12-03 ───────────────────────────────────
+  // Miyel: "is there no way to get back once you've started the listen?"
+  // Back puts the listen down (kept in Recents if anything was written) and
+  // opens its album again in the box, where another album is a search away.
+  const [reopen, setReopen] = useState(null);
+  const backFrom = useCallback(was => {
+    setReopen({
+      name: was.album,
+      artist: was.artist || '',
+      year: was.year || '',
+      collectionId: was.collectionId || null,
+      genre: was.genre || '',
+      art: was.artUrl ? sizedAlbumArt(was.artUrl, 600) : '',
+      artLarge: was.artUrl || '',
+    });
+    setRecord(null);
+  }, []);
   const take = useCallback(next => {
     try { localStorage.setItem(PENDING_KEY, JSON.stringify(next)); } catch { /* the listen still opens */ }
     try { sessionStorage.removeItem(TRACK_NOTE_KEY); } catch { /* nothing to clear */ }
@@ -139,9 +156,10 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
   return (
     <div className={'ms' + (record ? ' ms--playing' : ' ms--choosing')} ref={holdBox} role="region" aria-label={record ? `Listening to ${record.album}` : 'Start a listen'}>
       {record ? (
-        <SquareListen key={record.album + '\u0000' + (record.artist || '')} record={record} onDone={onClose} />
+        <SquareListen key={record.album + '\u0000' + (record.artist || '')} record={record} onDone={onClose} onBack={() => backFrom(record)} />
       ) : (
         <SquareChoose
+          reopen={reopen}
           onClose={onClose}
           onPick={take}
           onResume={draft => take(fromDraft(draft))}
@@ -153,7 +171,7 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
 }
 
 // ── The listen on its cover ─────────────────────────────────────────────────
-function SquareListen({ record, onDone }) {
+function SquareListen({ record, onDone, onBack }) {
   const [step, setStep] = useState(0);
   const s = useListeningSession({ step });
   const { beginListen, putDown, putOnAir } = s;
@@ -194,6 +212,17 @@ function SquareListen({ record, onDone }) {
     saidSoAboutTheDesk();
     fetch('/api/needle', { method: 'DELETE' }).catch(() => {}).finally(refreshBeacon);
   };
+  // Back: as End, without the second press, and to the album rather than
+  // away. Nothing written, nothing is kept.
+  const [leavingBack, setLeavingBack] = useState(false);
+  async function back() {
+    if (leavingBack || ending) return;
+    setLeavingBack(true);
+    if (s.hasWriting && !(await s.saveDraft())) { setLeavingBack(false); return; }
+    s.pickUp();
+    offTheDesk();
+    onBack();
+  }
   async function end() {
     if (!asking) { setAsking(true); return; }
     setAsking(false);
@@ -279,13 +308,36 @@ function SquareListen({ record, onDone }) {
   return (
     <>
       <div className="msl" ref={player} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        {art ? <img className="msl-art" src={sizedAlbumArt(art, 600)} alt="" draggable={false} /> : <div className="msl-art msl-art--none" />}
-        <div className="msl-wash" aria-hidden="true" />
-        <span className="msl-state ses-label"><i aria-hidden="true" />Listening</span>
-        <button type="button" className={'msl-end' + (asking ? ' msl-end--asking' : '')} onClick={end} disabled={ending}>
-          <Eject size={20} weight="regular" aria-hidden="true" />
-          <span className="ses-label">{asking ? 'End?' : 'End'}</span>
-        </button>
+        {/* ── Like a player, 2026-12-03 ──────────────────────────────────
+            Miyel's reference: the album's colour as the ground (its cover,
+            blurred), the cover at the left with what is on beside it, the
+            controls round and glassy under it — "it technically is a
+            player", and may one day play. */}
+        {art ? <img className="msa-wash" src={sizedAlbumArt(art, 600)} alt="" aria-hidden="true" draggable={false} /> : null}
+        <div className="msa-shade" aria-hidden="true" />
+        <div className="msl-top">
+          <button type="button" className={'msl-end' + (asking ? ' msl-end--asking' : '')} onClick={end} disabled={ending}>
+            <Eject size={20} weight="regular" aria-hidden="true" />
+            <span className="ses-label">{asking ? 'End?' : 'End'}</span>
+          </button>
+        </div>
+
+        <div className="msl-head">
+          {art ? <img className="msl-cover" src={sizedAlbumArt(art, 600)} alt="" draggable={false} /> : <span className="msl-cover" />}
+          <div className="msl-now">
+            <span className="ses-label msl-at"><i className="msl-live" aria-label="Listening" />
+              {here === T
+                ? (!T && s.tracksLoading ? 'Finding the songs…' : 'The album')
+                : `${here + 1} of ${T}${tracks[here]?.duration ? ` · ${TrackLength(tracks[here].duration)}` : ''}`}
+            </span>
+            <h3 className="msl-name">{here === T ? (s.albumInput || record.album) : tracks[here]?.title}</h3>
+            <span className="msl-by">
+              {here === T
+                ? [s.artistName || record.artist, s.year].filter(Boolean).join(' · ')
+                : [s.albumInput || record.album, s.artistName || record.artist].filter(Boolean).join(' · ')}
+            </span>
+          </div>
+        </div>
 
         <div className="msl-panel">
           {/* The record's horizon: a bar a song, its stars its height, a
@@ -315,56 +367,21 @@ function SquareListen({ record, onDone }) {
             >
               {tracks.map((t, i) => (
                 <div className="msl-page" key={i} aria-hidden={here !== i}>
-                  <span className="ses-label msl-at">{i + 1} of {T}{t.duration ? ` · ${TrackLength(t.duration)}` : ''}</span>
-                  <h3 className="msl-name">{t.title}</h3>
                   <div className="msl-row">
                     <span className="msl-stars">
-                      <StarRating value={s.trackRatings[i] || 0} onChange={v => { putOnAir(i); s.setTrackRatings(p => ({ ...p, [i]: v })); }} size={23} roomy />
+                      <StarRating value={s.trackRatings[i] || 0} onChange={v => { putOnAir(i); s.setTrackRatings(p => ({ ...p, [i]: v })); }} size={25} roomy />
                     </span>
-                    <span className="msl-gap" />
-                    <button
-                      type="button" className={'msl-key' + (s.trackFavorites[i] ? ' msl-key--loved' : '')}
-                      aria-pressed={!!s.trackFavorites[i]} aria-label="Favorite"
-                      onClick={() => { putOnAir(i); s.setTrackFavorites(p => ({ ...p, [i]: !p[i] })); }}
-                    >
-                      <Heart size={22} weight={s.trackFavorites[i] ? 'fill' : 'regular'} aria-hidden="true" />
-                    </button>
-                    <button type="button" className="msl-key" aria-label={s.trackNotes[i] ? 'Edit note' : 'Add a note'} onClick={() => { go(i); setWriting(true); }}>
-                      <PencilSimple size={22} aria-hidden="true" />
-                    </button>
                   </div>
                   {s.trackNotes[i]?.trim() && <p className="msl-said">{s.trackNotes[i]}</p>}
                 </div>
               ))}
 
               <div className="msl-page" aria-hidden={here !== T}>
-                <span className="ses-label msl-at">{!T && s.tracksLoading ? 'Finding the songs…' : 'The album'}</span>
-                <h3 className="msl-name">{s.albumInput || record.album}</h3>
-                <span className="ses-label msl-by">{[s.artistName || record.artist, s.year].filter(Boolean).join(' · ')}</span>
                 <div className={'msl-row' + (refused ? ' msl-row--asked' : '')}>
                   <span className="msl-stars">
-                    <StarRating value={s.Masterpiece ? 5 : s.rating} onChange={s.setRating} size={23} roomy ghost={avgShown && avg ? Number(avg) : 0} locked={s.Masterpiece} />
+                    <StarRating value={s.Masterpiece ? 5 : s.rating} onChange={s.setRating} size={25} roomy ghost={avgShown && avg ? Number(avg) : 0} locked={s.Masterpiece} />
                   </span>
-                  {avg && (
-                    <button
-                      type="button"
-                      className={'msl-key msl-eye' + (avgShown ? ' msl-eye--open' : '')}
-                      onClick={() => setAvgShown(v => !v)}
-                      aria-pressed={avgShown}
-                      aria-label={avgShown ? `Hide the songs' average, ${avg}` : "Reveal the songs' average"}
-                    >
-                      {avgShown ? <Eye size={18} aria-hidden="true" /> : <EyeClosed size={18} aria-hidden="true" />}
-                      {avgShown && <span className="ses-label msl-eye-n">{avg}</span>}
-                    </button>
-                  )}
-                  <span className="msl-gap" />
-                  <button type="button" className="msl-key" aria-label={s.overallNotes ? 'Edit note' : 'Add a note'} onClick={() => { go(T); setWriting(true); }}>
-                    <PencilSimple size={22} aria-hidden="true" />
-                  </button>
-                  <button type="button" className={'msl-post' + (s.rating || s.Masterpiece ? ' msl-post--ready' : '')} onClick={post}>
-                    <PaperPlaneTilt size={22} aria-hidden="true" />
-                    <span className="ses-label">Post</span>
-                  </button>
+                  {avgShown && avg && <span className="ses-label msl-eye-n">{avg}</span>}
                 </div>
                 <div className="msl-tags">
                   {s.Masterpiece && (
@@ -380,6 +397,55 @@ function SquareListen({ record, onDone }) {
                 {s.overallNotes?.trim() && <p className="msl-said">{s.overallNotes}</p>}
               </div>
             </div>
+          </div>
+
+          {/* ── The buttons along the foot, 2026-12-03 ────────────────────
+              Miyel: back, favorite a song and writing at the bottom, as the
+              reference's bar; the horizon is how you get to the next song.
+              A glyph over one word each. On a song: Back, Favorite, Note; on
+              the album: Back, the average (when there is one), Note, Post. */}
+          <div className="msl-bar-row">
+            <button type="button" className="msl-door" onClick={back} disabled={leavingBack || ending}>
+              <CaretLeft size={22} aria-hidden="true" />
+              <span className="ses-label">Back</span>
+            </button>
+            {here < T ? (
+              <>
+                <button
+                  type="button" className={'msl-door' + (s.trackFavorites[here] ? ' msl-door--loved' : '')}
+                  aria-pressed={!!s.trackFavorites[here]}
+                  onClick={() => { const i = here; putOnAir(i); s.setTrackFavorites(p => ({ ...p, [i]: !p[i] })); }}
+                >
+                  <Heart size={22} weight={s.trackFavorites[here] ? 'fill' : 'regular'} aria-hidden="true" />
+                  <span className="ses-label">Favorite</span>
+                </button>
+                <button type="button" className="msl-door" onClick={() => setWriting(true)} aria-label={s.trackNotes[here] ? 'Edit note' : 'Add a note'}>
+                  <PencilSimple size={22} aria-hidden="true" />
+                  <span className="ses-label">Note</span>
+                </button>
+              </>
+            ) : (
+              <>
+                {avg && (
+                  <button
+                    type="button" className={'msl-door' + (avgShown ? ' msl-door--on' : '')}
+                    onClick={() => setAvgShown(v => !v)} aria-pressed={avgShown}
+                    aria-label={avgShown ? `Hide the songs' average, ${avg}` : "Reveal the songs' average"}
+                  >
+                    {avgShown ? <Eye size={22} aria-hidden="true" /> : <EyeClosed size={22} aria-hidden="true" />}
+                    <span className="ses-label">Average</span>
+                  </button>
+                )}
+                <button type="button" className="msl-door" onClick={() => setWriting(true)} aria-label={s.overallNotes ? 'Edit note' : 'Add a note'}>
+                  <PencilSimple size={22} aria-hidden="true" />
+                  <span className="ses-label">Note</span>
+                </button>
+                <button type="button" className={'msl-door' + (s.rating || s.Masterpiece ? ' msl-door--ready' : '')} onClick={post}>
+                  <PaperPlaneTilt size={22} aria-hidden="true" />
+                  <span className="ses-label">Post</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -486,14 +552,14 @@ function readRecent() {
   } catch { return []; }
 }
 
-function SquareChoose({ onClose, onPick, onResume, onPickSong }) {
+function SquareChoose({ reopen = null, onClose, onPick, onResume, onPickSong }) {
   const [typed, setTyped] = useState('');
   const [albums, setAlbums] = useState([]);
   const [looking, setLooking] = useState(false);
   const [asked, setAsked] = useState(false);
   const [recent, setRecent] = useState(readRecent);
   const [fieldOn, setFieldOn] = useState(false);
-  const [open, setOpen] = useState(null);          // { album, from }
+  const [open, setOpen] = useState(() => (reopen ? { album: reopen, from: null } : null));   // { album, from }
   const [drafts, setDrafts] = useState([]);
   const askedFor = useRef('');
   const field = useRef(null);
