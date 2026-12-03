@@ -143,8 +143,8 @@ the login cookie mints itself on first start.
 
 **Two key columns stay behind unread**, because the schema is additive-only
 and a column is never dropped: `secrets.lastfm_key`, from when Last.fm came
-out of the software on 2026-09-16, and `secrets.anthropic_key`, from when the
-research and the question mark came out on 2026-09-18. Nothing asks for
+out of the software, and `secrets.anthropic_key`, from when the research and
+the question mark came out. Nothing asks for
 either any more — the rows in
 Settings are gone — and `library/secrets.js` still resolves the Anthropic one
 for nobody, which is what a retirement is: the plumbing stays, nothing is
@@ -242,9 +242,8 @@ something that arrives from another journal cannot be tried there.
 ## Releases and the live site
 
 The canonical deployment — the front door and every journal it hosts,
-its keeper's included — serves the `release` branch, never main (Miyel's
-call, 2026-10-17: "I would like to release and update at the same time for
-hosted and self hosted journals"; switched on 2026-10-20). In Vercel,
+its keeper's included — serves the `release` branch, never main, so hosted
+and self-hosted journals take each release at the same time. In Vercel,
 Settings → Environments → Production → Branch Tracking says `release`. A push to main builds a
 preview, which is a sandbox (above), and changes nobody's journal.
 

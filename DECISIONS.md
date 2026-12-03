@@ -30,8 +30,8 @@ and a copy of your own has no cap. Free is what keeps API relationships
 simple — "commercial use" is the trigger clause in Apple's terms, and was in
 Last.fm's while this used them.
 
-**Listening Notes hosts journals, 2026-10-20 (Miyel; ruled out before, see
-the archive).** Each lives at its own address under listeningnotes.blog with
+**Listening Notes hosts journals, 2026-10-20 (ruled out before, see the
+archive).** Each lives at its own address under listeningnotes.blog with
 its own database and lock, and talks to other journals as a self-hosted copy
 does; self-hosting stays, and Make a copy and Bring your journal move a
 journal between the two. Why: the door opened only for developers, and people
@@ -68,7 +68,7 @@ it is the only form the address takes. Scanning someone's face to reach
 their journal is the native gesture, not a workaround.
 
 **No follower counts, no notifications, and no unread badges but one,
-2026-10-20 (Miyel).** Presence is outbound: a journal shows what its keeper
+2026-10-20.** Presence is outbound: a journal shows what its keeper
 is logging, and it never shows who is reading. It was opt-in until 2026-09-24
 (the archive has why it stopped). The one mark is a dot, in ink, on the
 keeper's own Inbox while something there is new: never a number, never seen
@@ -84,14 +84,14 @@ about reading a column's values before believing a grep, are in the archive.
 
 ## Licence and ownership
 
-**AGPL-3.0-or-later, copyright in Miyel Brown's legal name, DCO sign-off on
+**AGPL-3.0-or-later, copyright in the author's legal name, DCO sign-off on
 every commit, the two-line notice per file, and no rights to the name.** The
 reasoning — why not GPL, PolyForm, CPAL or a 7(b) clause — is settled and in
 the archive. Two of these still bind day to day: the DCO means the licence can
 no longer be changed unilaterally once a contribution is merged, and the
 licence grants no use of the Listening Notes name or mark.
 
-**No tool is named in a commit, 2026-09-03.** Commits carry Miyel's name and
+**No tool is named in a commit, 2026-09-03.** Commits carry a person's name and
 sign-off and nothing else: a `Co-Authored-By` trailer naming a model was
 putting one on GitHub's contributors list, and nothing — not the licence, the
 DCO or GitHub — asked for it. The 428 commits already carrying the trailer
@@ -102,13 +102,13 @@ were rewritten the same day, while nobody else had a clone.
 ## Structure
 
 **On the keeper's phone the wall is home, and the art is a screensaver,
-2026-11-25, her blend.** Her covers, full screen and always moving, open the
+2026-11-25.** Their covers, full screen and always moving, open the
 app while it loads and stay until tapped; they come back after ninety seconds
-untouched, never during a listen; a tap scatters them to where she was. Since
+untouched, never during a listen; a tap scatters them to where they were. Since
 2026-11-27 it carries the profile (below). The place with glass keys (2026-11-21) was rejected,
 and so were a bottom bar and a thumb index: never a nav bar or tabs again.
 
-**The profile is the screensaver, for everybody, 2026-11-27, her call.** On
+**The profile is the screensaver, for everybody, 2026-11-27.** On
 a phone a journal opens, to keeper and visitor alike, on the moving covers
 with the keeper low and light at the foot (face, name, marks, rig, links)
 and their answers as a bubble from the face, above it, never over it. A tap
@@ -116,7 +116,7 @@ settles the covers into the wall. Inside, a visitor has Compare and Add,
 nothing else. A big photo, stacked text and pins as a stack were all tried
 that day and rejected: the music moves, the words stay few.
 
-**The wall is alive: things open where they are, 2026-11-28, her call.** On
+**The wall is alive: things open where they are, 2026-11-28.** On
 a phone a post opens in place on the wall, its cover grown to the width it
 needs and the post unfolded under it; + Listen opens its own square (Search ·
 Drafts · Submissions, then the listen itself) — no screen laid over the wall
@@ -138,28 +138,28 @@ Board and Community's issue reading other journals are the next to look at.
 that exist open where they are.** A listen rises. A post grows out of its tile,
 the tile empty while it is open, and shrinks back into it — after a swipe, into
 the tile of the record it ended on. A song's note unfolds under its row. No
-fades, reduced motion included (her rule over the brief's crossfade).
+fades, reduced motion included, and no crossfade either.
 
-**Rooms still swipe on a phone, 2026-11-21, her call.** The home brief
-retired the rail (rooms reached by the glyphs alone); it was built, and the
-same day she missed it, so it came back as it was. Swiping inside an open post
-moves between records in the wall's current view and filters; the post covers
-the wall, so the two never compete. Rooms stay mounted and keep their scroll.
+**Rooms still swipe on a phone, 2026-11-21.** Retiring the rail (rooms reached
+by the glyphs alone) was built, and the same day the swipe was missed, so it
+came back as it was. Swiping inside an open post moves between records in the
+wall's current view and filters; the post covers the wall, so the two never
+compete. Rooms stay mounted and keep their scroll.
 
-**The frame: a top row, and the Listen bar at the foot, 2026-10-22, Miyel's
-answers.** The band of words at the foot is gone. The keeper's face sits top
-left and opens the card over the page; Home · People · Inbox sit top right as
-House, Users and Envelope, and only the lit one wears its word, underlined —
-`.ln-word`'s logic. Tap a word or swipe: the swipe is Home ↔ People ↔ Inbox,
-and the card is no longer a stop. The archive has the band and the card pane.
+**The frame: a top row, and the Listen bar at the foot, 2026-10-22.** The band
+of words at the foot is gone. The keeper's face sits top left and opens the
+card over the page; Home · People · Inbox sit top right as House, Users and
+Envelope, and only the lit one wears its word, underlined — `.ln-word`'s
+logic. Tap a word or swipe: the swipe is Home ↔ People ↔ Inbox, and the card
+is no longer a stop. The archive has the band and the card pane.
 
-**The face is in the top row on every page, People included, 2026-10-22,
-Miyel's call** — over the People brief's "no face on People": the row keeps
-one shape as you swipe, and the card is always one tap away.
+**The face is in the top row on every page, People included, 2026-10-22**
+— rather than no face on People: the row keeps one shape as you swipe, and
+the card is always one tap away.
 
-**The keeper's top row has the LN. mark in its middle, 2026-10-23, her
-pick.** Small, its dot green while a listen is open: when the big mark left
-home it took the only sign of a live listen with it ("I do miss it").
+**The keeper's top row has the LN. mark in its middle, 2026-10-23.** Small,
+its dot green while a listen is open: when the big mark left home it took the
+only sign of a live listen with it.
 
 **A visitor's top row is their face and the LN. mark, no words, 2026-10-22.**
 People moved to the commons, so there is nothing there for a visitor to press,
@@ -167,10 +167,10 @@ and a visitor has no Listen bar. The Source line and the version still stand
 at the foot of the card.
 
 **The Listen bar is the foot of every page of the keeper's, 2026-10-22** —
-part of the frame, not of home ("follow each page"). Where a page has its own
+part of the frame, not of home. Where a page has its own
 bar at the foot — a correction, the print bar, an open sheet — it steps down:
 one row at the foot at a time. Phone first; the desk keeps its two pages until
-she has seen the phone (her call). Not on a friend's page, 2026-10-26: it is
+the phone's frame has been tried. Not on a friend's page, 2026-10-26: it is
 laid out as their home, and the bar read as a listen on their journal.
 
 **The cross is one route, not two.** A swipe that navigated would unmount the
@@ -220,14 +220,13 @@ day. A sun and a moon — drawn as a switch on a wall for an hour on the
 grounds that the component is called Lightswitch, and the file name was the
 whole argument.
 
-**A control is the mark, not a mark in a container, 2026-09-17.** Miyel
-generally does not like the look of pills, and they had started appearing
-wherever something needed to be pressable — a heart in a bordered lozenge, a
-tick in a filled circle. The rule: a thing with its own mark wears it plainly
-and earns its touch target from padding with a matching negative margin, so a
-thumb gets its 44px and the eye sees only the mark. `.ln-pill` keeps its jobs —
-navigation, and the one primary action a screen has — and stops being the
-default shape for everything else.
+**A control is the mark, not a mark in a container, 2026-09-17.** Pills had
+started appearing wherever something needed to be pressable — a heart in a
+bordered lozenge, a tick in a filled circle. The rule: a thing with its own
+mark wears it plainly and earns its touch target from padding with a matching
+negative margin, so a thumb gets its 44px and the eye sees only the mark.
+`.ln-pill` keeps its jobs — navigation, and the one primary action a screen
+has — and stops being the default shape for everything else.
 
 **And a word is a word, 2026-09-21.** Save and Cancel on the editing bar were
 an outlined pill and a filled one. A pill is the shape for something you could
@@ -236,27 +235,26 @@ you are already in it. They are plain uppercase words now, the one that
 commits on a hairline, and no tick or cross beside them. `.ln-word`, shared by
 the four bars that share that band.
 
-**The one verb on a screen may be filled, 2026-11-11, Miyel.** The rule
+**The one verb on a screen may be filled, 2026-11-11.** The rule
 above, amended: no containers around incidental controls; the one primary
 action on a screen may be filled, and it is always a verb (Start a listen,
 Send). Filter chips may be low-contrast pills because they show state; the
 selected one is filled. Panels hold content, not controls, and are the white
-floating cards of the new look (her brief, the design pivot).
+floating cards of the new look (the design pivot).
 
 **One exception, 2026-10-21: the way into a listen is the Listen bar.** A
 raised panel at the foot of home, the session closed: *Start a listen* at rest
-(the brief's *Listen* "feels so odd", her pick, 2026-10-22), and a lowered
+(not *Listen* alone, 2026-10-22), and a lowered
 listen's cover, track and live dot — the only thing on the site shaped
 like a button, because it is the only thing that starts something; it
-licenses no second one (Miyel's brief, home and the session). The ring and
-the keeper's chevron went for it: "everything leaves in exchange for this."
-The ring of 2026-09-20 is in the archive.
+licenses no second one. The ring and the keeper's chevron went in exchange
+for it. The ring of 2026-09-20 is in the archive.
 
-**On a phone the bar floats over the wall, 2026-10-23, Miyel's pick.** A
+**On a phone the bar floats over the wall, 2026-10-23.** A
 panel 14 in from the sides, rounded all round, standing on the home bar's
 line, with the wall running on under it. It was a footer flush to the foot
-for a day (her ask, 2026-10-22), and the strip it stood on read as screen
-lost: "cutting off precious room." Of four mockups she chose this one.
+for a day (2026-10-22), and the strip it stood on read as screen
+lost. It was chosen from four mockups.
 
 **No loose icons in headers, 2026-09-15.** The mark is centred and the sides
 are for navigation. A single ··· is not a row of tools, it is a door, and it
@@ -311,14 +309,14 @@ than simply running on. Everything else scrolls, and content running off the
 edge is its own cue.
 
 **Home is one page, 2026-10-22:** the record, then the wall, in one scroll,
-with no chevron, no floors and nothing settling between them — the top row
-and the Listen bar frame it and nothing is cut off at a fold (Miyel: "it
-doesn't really need it anymore"). On a phone the wall's bar sits at the top of
-the wall, stuck under the row, as on a desk: the foot is the Listen bar's.
+with no chevron, no floors and nothing settling between them — the top row and
+the Listen bar frame it and nothing is cut off at a fold. On a phone the
+wall's bar sits at the top of the wall, stuck under the row, as on a desk: the
+foot is the Listen bar's.
 
 **A two-floor screen is two stops, and that is not a snap, 2026-09-20.**
 The entry has it (the beacon did, until home became one page; the book, until
-People became one screen, 2026-10-23: "there is no top and bottom"). The record
+People became one screen with no top and bottom, 2026-10-23). The record
 is one thing to look at and what is under it is the next; move at all and
 let go and it finishes the journey, the way you were already going. It acts
 only between those two, never past the second floor, and only with a hand
@@ -353,7 +351,7 @@ filing into the wall (the cutaway until 2026-09-24, the drop since),
 `passing` is a record leaving the big slot for the top of the column while the
 rest step down and the oldest goes. All 0.7s on the site's curve, except the
 flight, which is crossing into somewhere else. A fourth movement on that floor
-gets a name from Miyel and that clock, or it reads as a different room.
+gets a name and that clock, or it reads as a different room.
 
 **A visitor's floor holds nothing under the record, 2026-09-27.** Add, Send
 and the keeper's face are off the beacon for anybody who is not its keeper;
@@ -421,8 +419,8 @@ ordinary scrolling, and nothing has to choose between arriving and scrolling.
 a quarter of the window, draggable and remembered per browser, and turns
 between the card and the desk with a control in its own header. Three columns
 gave the desk width whether or not anybody was at it. It kept that shape when
-the phone went to three panes (Miyel: don't touch desktop, this fits perfectly
-the way it is) — and it is still not a second markup tree. The two boxes that
+the phone went to three panes, because it fits the desk as it is — and it is
+still not a second markup tree. The two boxes that
 make a spine a spine go `display: contents` under 769px, which turns the same
 two pages into rail panes of their own.
 
@@ -462,12 +460,12 @@ which went for the same reason: a blurred ground under type is the thing this
 site keeps reaching for and keeps taking back out.
 
 **On a phone the cover's colour washes down the head of home, 2026-10-23,**
-fading by the name, bending the rule above with her yes: one colour, never the
+fading by the name, bending the rule above on purpose: one colour, never the
 cover blurred or cropped. A band of the cropped cover was built that day and
 dropped: harsh, it repeated the Listen bar, and the top row got lost on it.
 
 **The bars on the beacon's cover while live are built and retired,
-2026-10-23, her call** — a visitor watching them could anticipate the score,
+2026-10-23** — a visitor watching them could anticipate the score,
 and the song on the beacon already says where a listen is. The drawing stays
 (ListeningBeacon, `.beacon-floor`); the ratings never leave the listen, and no
 column holds them. Turning them on is a migration and the writes (cover-listen,
@@ -530,8 +528,8 @@ worth offering is more of what you are in. The swipe itself is untouched —
 hiding a control is a hint; disabling a gesture halfway down reads as broken.
 
 **Fifty covers at a time, and fifty more before you reach the foot,
-2026-10-23** (Miyel: pages became "an infinite scroll", a reload back to the
-first fifty). The pages never saved a download: the wall is handed every
+2026-10-23** — an endless scroll in place of pages; a reload starts again
+from the first fifty. The pages never saved a download: the wall is handed every
 record's summary and a cover loads near the screen. Past fifty you are
 scrolling rather than looking — still true; the sticking band heading is the
 answer, not a page. A new view draws from fifty again, at the wall's start.
@@ -540,7 +538,7 @@ answer, not a page. A new view draws from fifty again, at the wall's start.
 somebody has finished looking, and three links to elsewhere is the site
 asking them to leave.
 
-**The beacon captions itself, 2026-09-07, on Miyel's call.** One line under
+**The beacon captions itself, 2026-09-07.** One line under
 the art, above the title, naming which of the three states below this is.
 Reverses 2026-08-28 (the archive has why it came off). The idle art still
 greys.
@@ -553,7 +551,7 @@ connect one, Apple Music on an iPhone being unable to at all. It went while it
 was still true that nobody had one set up, which is the cheapest moment a
 removal ever has. The argument for keeping it is in the archive.
 
-**The beacon is always on, 2026-09-24, Miyel's call.** No switch: every
+**The beacon is always on, 2026-09-24.** No switch: every
 journal broadcasts what its keeper is logging, and a copy that had chosen
 Quiet broadcasts again after the update — chosen over leaving them quiet or
 offering a way back, and said in the release note, the only place they are
@@ -636,18 +634,17 @@ draws plain and opens nothing, the way a draft's tile already does. Written
 only on a delete: this is not a log of everything played, which stays ruled out
 above.
 
-**The dot says the beacon is live, 2026-09-15.** The brief said green should
-mean playback alone and Miyel overruled it on the spot — one mechanic, not
-two. With playback gone (2026-09-16) there is one thing left that lights it,
-and the rule is what survives: the dot follows the beacon, not any particular
-source of one.
+**The dot says the beacon is live, 2026-09-15.** Not green for playback alone
+— one mechanic, not two. With playback gone (2026-09-16) there is one thing
+left that lights it, and the rule is what survives: the dot follows the
+beacon, not any particular source of one.
 
-**The canonical instance must not become the reference, 2026-09-15.** Miyel's
-copy is the one with everything connected, so it shows states nobody else's
-does — and a feature checked only against it is a feature checked against the
-best case. The default is what a beta tester sees. This is exactly how the Last.fm
-setup screen survived two failed installs, and how Last.fm itself survived a
-week past the point where nobody could connect one.
+**The canonical instance must not become the reference, 2026-09-15.** The
+canonical keeper's copy is the one with everything connected, so it shows
+states nobody else's does — and a feature checked only against it is a feature
+checked against the best case. The default is what a beta tester sees. This is
+exactly how the Last.fm setup screen survived two failed installs, and how
+Last.fm itself survived a week past the point where nobody could connect one.
 
 **No fourth metric on the card — reversed 2026-10-01, for Songs.** The rule
 was that four rows is the most a glance holds; a fourth count on the counts row
@@ -706,7 +703,7 @@ one table**, the same label-and-answer shape for all four.
 **The long note is at `/get/story`, and `/why` is retired.** The essay
 answers *how did you get this*, which is asked at `/get`, where every copy's
 About pane sends people — so it never stands between a person and the
-button. **Linked from nowhere for now, 2026-09-22** (Miyel's call); it comes
+button. **Linked from nowhere for now, 2026-09-22**; it comes
 back as a link at the foot of the steps.
 
 **The bar is page colour and nothing else, 2026-09-06 / 2026-09-20.** Once a
@@ -745,7 +742,7 @@ the canonical instance; the mark is on every copy like the colophon.
 Decorative Unicode gets mangled in PWA labels, feed readers and link previews.
 
 **`/get` and `/specs` don't ship.** Drawer rule: blank on a fresh copy means
-the page and its link don't render. These are Miyel's pages on Miyel's copy.
+the page and its link don't render. These are the canonical copy's pages.
 
 **A retired route only earns a forwarding stub if somebody has the URL.** A
 stub ships to every install to redirect from an address that never existed on
@@ -785,16 +782,16 @@ pressing. `?entry=slug` travels from an entry; the card sends nobody,
 meaning the profile. The press landed for the record on 2026-09-12; the
 card's door still says so until its plate is reworked.
 
-**What the printer is, 2026-11-03 (Miyel, trying it on her phone).** Save shows
+**What the printer is, 2026-11-03.** Save shows
 the print in a pop-up, because no web page can write to a camera roll. An album
 that turns sweeps, never a full turn (half of one shows a backwards cover). The
 journal's print opens from the wall's line and is what the wall shows. Original
 games only.
 
-**A record's looks are separate exports, not filters, 2026-11-04 (Miyel).** Until
+**A record's looks are separate exports, not filters, 2026-11-04.** Until
 then every look kept one layout and changed only the wash and ink: right while a
 print had to read as the journal's own card, wrong once a look is a costume somebody
-chose ("they should genuinely be their own export"). Now the information is fixed and
+chose. Now the information is fixed and
 the layout is not: every look draws the cover, stars, marks, title with artist and
 year, horizon and the mark, no more and no fewer, in `looks/`, on one canvas scene.
 A print is always the album's real cover: looks differ by layout, never by a version
@@ -832,8 +829,8 @@ visitor. The pane's own two entries are in the archive.
 
 **Give is the Friends header's left-hand control, Add its right, and it is
 nowhere else, 2026-09-22.** One bare mark each side, as every header has —
-the two side by side in one corner read as a toolbar, and the brief's second
-door on the card was cut (Miyel). **Nothing counts gifts:** no totals, no
+the two side by side in one corner read as a toolbar, and a second
+door on the card was cut. **Nothing counts gifts:** no totals, no
 "3 friends joined", nothing reported back to the giver. A gift is a gift,
 not a referral scheme.
 
@@ -844,7 +841,7 @@ address (`noteArrival`), so a friend who scanned a `?from=` gift would be
 signed as the giver on their next send — and a giver's own gifts pass on
 their own copy, which is how it would have shipped.
 
-**Give became Invite, 2026-10-21, Miyel's call.** Anyone can start a journal
+**Give became Invite, 2026-10-21.** Anyone can start a journal
 at the front door, so a journal is no longer a gift: the code is an
 invitation (a ticket) to the front door's Choose your address, `?invite=`,
 and every `?gift=` link reads the same. The front door names the inviter and
@@ -909,12 +906,12 @@ was three changes at once with the rail lock live; on its own the shape works.
 anywhere on the cross" — and none of the rest changed: the rail's own
 `x mandatory` is untouched, and it was never the thing being argued about.
 
-**The picker holds the rail still, 2026-09-24.** Miyel: "don't let the album
-search scroll left and right." While a record is being chosen the rail's
-overflow-x is hidden and the × is the only way out; a sideways drag used to
-back out of the picker onto the next pane. Not the lock ruled out above —
-that changed the rail's overflow in the middle of a scroll, every time a pane
-crossed a line. This one is set by a press and cleared by one.
+**The picker holds the rail still, 2026-09-24.** While a record is being
+chosen the rail's overflow-x is hidden and the × is the only way out; a
+sideways drag used to back out of the picker onto the next pane. Not the lock
+ruled out above — that changed the rail's overflow in the middle of a scroll,
+every time a pane crossed a line. This one is set by a press and cleared by
+one.
 
 **An entry is a layer over the journal, not a fourth pane, 2026-08-29.** Left
 and right meaning different things depending on which row you are in is ruled
@@ -928,7 +925,7 @@ way a photo viewer opens a picture. From the wall, left and right move
 through the wall as one long run of pages — a folder's entries oldest first,
 then the next record's — as it stands (search, filters, sort —
 `library/handoff.js`), stopping at the ends, by `router.replace` so back
-still means the wall (Miyel chose the run over stopping at a folder's end).
+still means the wall (the run, not a stop at a folder's end).
 Closing is a pull down from the top of the first screen, Escape, or back. No
 edge pull: sideways cannot mean both next and leave.
 
@@ -976,7 +973,7 @@ run forwards is as misleading as one run backwards. (The build-out and the
 and Fingerprint in `--fav`, `--mp` and `--formative`. Worded chips are too
 wide for a strip that has to leave room for an album title. **Fingerprint
 stays, 2026-10-21:** a sprout was printed to cure its smudge at 12px and nine
-other glyphs set beside it, and Miyel kept the fingerprint — heart, diamond
+other glyphs set beside it, and the fingerprint was kept — heart, diamond
 and a round print are three solid shapes; a sprout or a plant read oblong and
 eco. Don't re-propose a new Formative glyph. **A sent record
 wears an envelope, 2026-09-13**, in faint ink rather than a colour: it says
@@ -1018,11 +1015,11 @@ the other two be subjective and what makes two journals comparable at all.
 Checked before shipping: the rule agreed with all 40 entries, so nothing
 gained or lost the mark.
 
-**On a phone the session's head is her redesign as drawn, 2026-10-23:** the
+**On a phone the session's head is the redesign as drawn, 2026-10-23:** the
 cover at the left with the name, artist and stars beside it from its edge,
 the marks under, the writing on the page with no box. Centred words, the
 marks beside the cover and the marks heading a card were each tried that
-evening and dropped ("busy", "disjointed"). Masterpiece stays absent until
+evening and dropped as busy and disjointed. Masterpiece stays absent until
 earned. A desk keeps its column.
 
 **Favorite applies to tracks and albums. Masterpiece is album-only.**
@@ -1044,33 +1041,32 @@ as its own record. Between journals the key is still `album_key` alone.
 **A track note is its own entry, about one song, 2026-09-24.** Never a shorter
 album entry and never part of one: `song` beside the record's `album`
 (migration 025). Stars, words, Favorite and Formative — no tracklist, horizon,
-album rating or Masterpiece. The heart was dropped on 2026-09-26 and came
-back with Formative on 2026-09-30 (Miyel: "it just feels right… I think it
-matters"). Its ··· is Edit, Credit, Send, Delete; nothing that counts albums
-counts it — the card's Formative is still albums only, in the window it
-opens and on the wall's filter too (2026-10-06), and the card's Songs
-(2026-10-01) is the count of them. Written or corrected,
-it takes the album listen's shape. One object doing both is
-one confusing object instead of two clear ones.
+album rating or Masterpiece. The heart was dropped on 2026-09-26 and came back
+with Formative on 2026-09-30. Its ··· is Edit, Credit, Send, Delete; nothing
+that counts albums counts it — the card's Formative is still albums only, in
+the window it opens and on the wall's filter too (2026-10-06), and the card's
+Songs (2026-10-01) is the count of them. Written or corrected, it takes the
+album listen's shape. One object doing both is one confusing object instead of
+two clear ones.
 
-**A track note is a listen to the beacon, 2026-09-26, Miyel's call.** Writing
+**A track note is a listen to the beacon, 2026-09-26.** Writing
 one puts the needle down — NOW LOGGING, the song over the cover — and once
 it is saved or put down it stands as the last thing logged, song and all,
 exactly as an album listen does. The beacon's title is the song wherever the
 entry has one; an album listen's says the record.
 
-**No tool turns an album entry into a track note, 2026-09-25.** Briefed and
+**No tool turns an album entry into a track note, 2026-09-25.** Proposed and
 dropped the same day: with Albums and Songs in the picker nobody logs an
 album to write about one song, so a converter would sit in a menu nobody
 opens. The one entry already written that way is fixed by asking its
-keeper. The rule under the brief stands: nothing in a journal changes
+keeper. The rule under it stands: nothing in a journal changes
 unless its keeper changes it — no update or migration edits an entry.
 
 **Two shapes, 2026-10-13: a card, and a page for a record known only by its
 songs.** A record with an album listen behind it is a card however many
 entries it holds; one with only track notes is a page, its corner folded over,
 however many, flat and in the album's own colour. The folder — a third shape
-for more than one entry, 2026-09-24/25 — is gone (Miyel: "no more folder");
+for more than one entry, 2026-09-24/25 — is gone;
 the tabs at the foot already say what else is in a record. Archive has it.
 
 **A record with more than one entry opens to one and flips, 2026-09-25.** No
@@ -1089,38 +1085,36 @@ first listen where you left it. Recency lives on the beacon, the recents and
 the feed. A sort by latest would be a toggle beside the density control, not
 a new default — parked until it is missed. The reversal is in the archive.
 
-**The wall's views replace Sort, 2026-10-22, Miyel's call.** A filter takes
-records away (genre, year, the marks); a view rearranges all of them. When the
-views are built, Sort leaves the filter sheet and becomes the view: arrows on
-the line, its name beside them for any order but the wall's own (her call,
-same day) — "sort stays in the sheet on a phone" (2026-10-18) holds only
-until then. The home brief's views gain an A–Z, so a record can still be found
-by its name. **A grouped view's headings stick under the line, 2026-10-23,**
-each sliding over the last; pressed, one lists every band to jump to — the
-brief's "the thing that tells you where you are is the thing that moves you".
-The last band or two land only as high as the wall's foot lets them, and the
-heading then names the band before: no room is added at the foot (Miyel).
+**The wall's views replace Sort, 2026-10-22.** A filter takes records away
+(genre, year, the marks); a view rearranges all of them. When the views are
+built, Sort leaves the filter sheet and becomes the view: arrows on the line,
+its name beside them for any order but the wall's own — the earlier rule
+keeping sort in the sheet on a phone (2026-10-18) holds only until then. The
+views gain an A–Z, so a record can still be found by its name. **A grouped
+view's headings stick under the line, 2026-10-23,** each sliding over the
+last; pressed, one lists every band to jump to — the thing that tells you
+where you are is the thing that moves you. The last band or two land only as
+high as the wall's foot lets them, and the heading then names the band before:
+no room is added at the foot.
 
-**The Filters icon stays the way into the filters, 2026-10-23, Miyel's
-call.** The home brief made the count the button ("press the count to
-narrow"); built and tried on the sandbox (branch `count-door`), she kept the
-icon: "61 albums" pressed open beside the bands' own counts was
-"repetitive". The count stays words, and stays off a phone's line.
+**The Filters icon stays the way into the filters, 2026-10-23.** The count
+as the button was built and tried (branch `count-door`) and not kept:
+"61 albums" pressed open beside the bands' own counts was repetitive. The
+count stays words, and stays off a phone's line.
 
-**By color is a view, read off the covers, never stored, 2026-10-22, Miyel's
-ask.** The page reads Apple's covers; one kept elsewhere is read by the server
+**By color is a view, read off the covers, never stored, 2026-10-22.** The
+page reads Apple's covers; one kept elsewhere is read by the server
 (`/api/entries/[slug]/color`, the saved cover only). White, then one gradient
-of hue, then gray to black — named bands guessed wrong ("I only consider two of
-these orange"). The fun ones sit under the menu's rule: time of day, horizon
-(the shape of the track stars), color, Shuffle. Search grows out of its magnifier.
+of hue, then gray to black — named bands guessed wrong. The fun ones sit under
+the menu's rule: time of day, horizon (the shape of the track stars), color,
+Shuffle. Search grows out of its magnifier.
 
-**The filters drop from the line, on a phone too, 2026-10-22, Miyel's call**
-("make filters match sort"): both at the views menu's compact size ("i
-prefered the size of the sort view"), a list each; the sheet from the foot is
-gone. The views are words, the filters a glyph beside each word: Album, Track,
-the marks and Submission's envelope, then genre folded to one line and the
-year. Nothing was taken out ("I just want it to look better"). The album size
-is the views' (how the wall is shown), under the menu's last hairline.
+**The filters drop from the line, on a phone too, 2026-10-22,** to match the
+views: both at the views menu's compact size, a list each; the sheet from the
+foot is gone. The views are words, the filters a glyph beside each word:
+Album, Track, the marks and Submission's envelope, then genre folded to one
+line and the year. Nothing was taken out: only the look changed. The album
+size is the views' (how the wall is shown), under the menu's last hairline.
 
 **Definitions ship as editable defaults, and custom listen types are ruled
 out.** Universal second-person text installs and the owner can edit any of
@@ -1170,14 +1164,13 @@ code is the only form the address takes, and that is the argument for it
 being on every entry rather than card-only. The code encodes the entry's
 address, never the journal's.
 
-**While the press is in the air the art breathes, on Miyel's call,
-2026-09-12.** The pressed picture takes half a second to arrive, and a
-cover that stays put for half a second reads as a button that did nothing
-— the clipboard rule again. Tried the same day and not kept: the plain
-code drawn at once, with the photograph developing inside it. It answered
-the tap instantly, but it was a second picture replacing the first. The
-pulse says the press landed without changing what is on screen; the plain
-code stands in only when the press cannot be had.
+**While the press is in the air the art breathes, 2026-09-12.** The pressed
+picture takes half a second to arrive, and a cover that stays put for half a
+second reads as a button that did nothing — the clipboard rule again. Tried
+the same day and not kept: the plain code drawn at once, with the photograph
+developing inside it. It answered the tap instantly, but it was a second
+picture replacing the first. The pulse says the press landed without changing
+what is on screen; the plain code stands in only when the press cannot be had.
 
 **The cover's code is pressed on request and never stored; the row keeps
 only the dot, 2026-09-12.** A pressed cover is 200–360 kB, and one per entry
@@ -1190,7 +1183,8 @@ written on the first tap, never on save. Never verify on load; never base64
 a picture into a row.
 
 **Cards carry the mark only — no URL, and no code, 2026-09-12.** Printing
-the address on everyone's cards advertises Miyel, not the software. A code
+the address on everyone's cards advertises the canonical keeper's journal,
+not the software. A code
 was tried the same day and cut: a story is viewed on the phone that would
 have to scan it, so a code on a print does no work. Exporting copies the
 entry's address for a link sticker; in person, the art on the entry already
@@ -1291,7 +1285,7 @@ is the worst moment to learn their backup is the wrong sort.
 **Make a copy is one zip: a page per entry anybody can read, beside the
 journal.json that puts it back, 2026-10-08.** Owning your writing means
 reading it with nothing installed, and the JSON is legible only to this
-software; one thing to keep was Miyel's pick over two. The pages say what the
+software; one thing to keep, not two. The pages say what the
 entry pages say — the same credit rule, so a page passed on never names a
 quiet sender — made in the browser (`library/carbon_copy.js`, no library).
 
@@ -1301,14 +1295,14 @@ restore reads its order off the foreign keys. Three hand-kept lists of seven
 fell seven tables behind, the address book among them. Do not put a list back:
 a table is left out by naming it where it is left out, never by forgetting it.
 
-**The export leaves `secrets` out and the backup takes it, 2026-09-23,
-Miyel's call.** Whoever holds the session secret can sign in as the keeper
-without the password. A backup stays on the keeper's machine beside the same
-keys in `.env.local`; a download travels, and no keeper can change the key
-after. The cost: restoring an export into a new database means setting the
-copy up first, with a new password. **The keyring stays out with it,
-2026-10-20:** a passkey opens only the address it was made at, so brought
-somewhere new it opens nothing. The backup takes both.
+**The export leaves `secrets` out and the backup takes it, 2026-09-23.**
+Whoever holds the session secret can sign in as the keeper without the
+password. A backup stays on the keeper's machine beside the same keys in
+`.env.local`; a download travels, and no keeper can change the key after. The
+cost: restoring an export into a new database means setting the copy up first,
+with a new password. **The keyring stays out with it, 2026-10-20:** a passkey
+opens only the address it was made at, so brought somewhere new it opens
+nothing. The backup takes both.
 
 **Back up your journal is two presses in Settings, 2026-09-23.** Make a copy,
 then hand it over: the share sheet on a phone, Downloads on a computer. The
@@ -1327,12 +1321,12 @@ otherwise, and a table a later migration adds would refuse every older copy.
 
 **The feed is pull-based.** Every copy publishes `/feed.xml`; each copy goes
 and checks. Nobody learns they were read. **One feed** — the two views of
-2026-09-12 retired with the friends brief. **A shelf, not a river:** no
+2026-09-12 retired. **A shelf, not a river:** no
 counts, no badges, no unread state.
 
-**The feed is retired, 2026-10-23, her People brief.** What the people in
+**The feed is retired, 2026-10-23.** What the people in
 the book logged is People's wall, read from the same public feeds; the feed
-was "a stack of other people's writing to get through". `/dashboard/feed`
+was a stack of other people's writing to get through. `/dashboard/feed`
 forwards to the address book, a bookmark being a promise. Compare lives on
 in the inbox, and the Board keeps the marks. The feed's own entry is in the
 archive.
@@ -1362,66 +1356,64 @@ does reach a journal in its quiet spell, once: a press is a person asking.
 The room listens only while its pane is on screen; the last answer stays on
 the faces meanwhile and coming back asks at once.
 
-**Faces in the book are circles, 2026-10-07, Miyel's call.** With the
-friends-room mock-up beside the page: "i do think the pfps should be
-circles." It reverses 2026-09-19, when the faces became the record's rounded
-square on the grounds that a journal is a shelf of records. A person is a
-circle and a record a rounded square, which also tells the two apart in the
-band of cards, where both are drawn. The rest of the site's faces wait on her.
+**Faces in the book are circles, 2026-10-07.** It reverses 2026-09-19, when
+the faces became the record's rounded square on the grounds that a journal is
+a shelf of records. A person is a circle and a record a rounded square, which
+also tells the two apart in the band of cards, where both are drawn. The rest
+of the site's faces are not yet decided.
 
 **Friends' top: the line, Your friends, three glyphs and a drawer,
-2026-10-27 (her Friends brief, step two).** Add · Find (past twenty) ·
-Ticket, each a glyph over its word (kept over words alone, her pick). The
-row is five faces that fit, never scrolling sideways; See all under it, the
-caret under the words, or a drag down opens the rest in place. Waiting
-first, then logging, then shuffled — never by name. New under the chin,
-never a count. The stop's word is Friends.
+2026-10-27.** Add · Find (past twenty) · Ticket, each a glyph over its word
+(not words alone). The row is five faces that fit, never scrolling sideways;
+See all under it, the caret under the words, or a drag down opens the rest in
+place. Waiting first, then logging, then shuffled — never by name. New under
+the chin, never a count. The stop's word is Friends.
 
 **A face opens onto what waits from them, and only that, 2026-10-27.**
-Sends Listen · Dismiss, waves Wave back · Dismiss (her words), words Reply ·
+Sends Listen · Dismiss, waves Wave back · Dismiss, words Reply ·
 Words · Keep, each a glyph over its word; a message is never deleted. Nothing
 about the person: its head goes to their page, where Remove
 lives, and a face with nothing waiting goes straight there (the first panel's
-two halves "don't overlap well"). New clears when the face shuts.
+two halves did not sit well together). New clears when the face shuts.
 
 **Headlines hold what friends did, from their public reads alone,
 2026-10-27.** One sentence per friend logging or logged in a fortnight,
 newest first; never what they sent you, which is the faces'. Nothing that
 never leaves their copy (unfinished listens, sides). A number inside a
-sentence about one evening is description, her answers: "twice before
-noon", never a tally or a ranking.
+sentence about one evening is description — "twice before
+noon" — never a tally or a ranking.
 
 **New on a friend's record lasts until it scrolls past, 2026-10-27.** A
 fortnight after it was logged at most; it clears when it leaves over the
 top, or — on screen whole — when Friends is left, or a short wall would say
-New for two weeks. A flag in `seen_records`, sent nowhere ("New means I
-haven't seen it").
+New for two weeks. A flag in `seen_records`, sent nowhere: New means not yet
+seen.
 
 **Strangers: one thing at a time, thirty days, closed doors, 2026-10-27.**
 Held on the receiving journal's doors, in its database, by the sender's
 address (`arrival_refused`) — never the sender's client, never memory. Let go
 closes the door (`closed_doors`) until they are added; removing is not
 blocking. A refusal says so in words, and the sender's copy keeps what they
-wrote. A friend sends as many as they like (Miyel, 2026-12-02, undoing one
+wrote. A friend sends as many as they like (2026-12-02, undoing one
 unanswered send at a time); the doorman's ten-minute count still holds.
 
 **Words: one conversation per record, never a list of them all,
 2026-10-27.** One friend's page holds theirs, record by record. Your side is
 `said_back`, kept from the day it shipped and never backfilled; the page says
-from when (her answers).
+from when.
 
 **The Inbox is retired and Community is the third stop, 2026-10-27.** Every
 thing in it has a home: a person's things on their face, strangers in the
 row, what is still out under the friend's wall, the LN. Admin letter pinned
 on home, problem reports under Report a problem. `/dashboard/inbox` forwards
 to Friends, which `/dashboard/people` draws on a desk too. Community is the
-Board until its own brief.
+Board until it has a design of its own.
 
-**Pin is gone, 2026-10-26, her call ("Not needed").** Nobody in the book
+**Pin is gone, 2026-10-26.** Nobody in the book
 stands above anybody else; `pinned_at` stays, as every column does, and
 nothing reads it.
 
-**The directory, 2026-10-07, Miyel's call, and no longer ruled out.**
+**The directory, 2026-10-07, and no longer ruled out.**
 listeningnotes.blog keeps a table of the journals on the Board — the address,
 the code it proved it with, when, and the last beacon seen. A copy draws the
 Board from DIRECTORY_URL and fetches no beacon itself; it is public, and a
@@ -1433,89 +1425,87 @@ The Never list's rule is about a number attached to somebody — listens,
 gifts, who added whom, who is reading. The directory may say how many
 journals are listed and how many are logging right now, because neither names
 anybody and neither can be grown. A row is a name and a beacon, never a
-number beside a person (Miyel, amending the rule rather than excepting it).
+number beside a person (an amendment to the rule, not an exception to it).
 
 **Being on the Board is the default, proved by the address, 2026-10-08.**
-Miyel: "on by default for everyone" — every journal already serves a public
+On by default for everyone: every journal already serves a public
 journal and beacon, so the Board publishes nothing new. Said plainly at
 setup; off with one switch in Settings; one note on the Board until it is
 dismissed. The proof is unchanged: a code from the registry's secret, served
 back at /api/public/listing; delisting needs the code and the journal to have
 forgotten it. (Off by default and a press, 2026-10-07, is what this replaced.)
 
-**People is your friends alone, 2026-10-24, her call.** It reads the
+**People is your friends alone, 2026-10-24.** It reads the
 book's feeds, never the Board's list; finding people is the Board's (Add's
 name search and its way there aside). Whose records — Your friends · Your
 records · Everyone's — stood for a day and went: Your records was strangers
 on your own records, which the Board shows itself. The wall is home's; covers
 wear their loggers' faces, yours first when you have it too (not a gold dot).
 
-**A visitor's People holds the Board's public parts, 2026-10-07/08.** Miyel:
-"strangers and visitors can see this page." No Friends, no switch, no checks,
-and nothing ordered around the keeper — your records are the viewer's own,
-so a visitor has none.
+**A visitor's People holds the Board's public parts, 2026-10-07/08.**
+Strangers and visitors can see the page. No Friends, no switch, no checks, and
+nothing ordered around the keeper — your records are the viewer's own, so a
+visitor has none.
 
 **No friends of friends; address books are never published, 2026-11-11.**
-Miyel: "maybe it's just whoever is in our community, posting to the world."
-The community is whoever is on the Board; nothing publishes a keeper's book,
+The community is whoever is on the Board, posting to the world; nothing
+publishes a keeper's book,
 so Keep private went with it (`people.private` stays, unread). Song chains
 — who sent a record to whom — are a different thing and stay. Don't bring
 back /api/public/people or "a friend away" (docs/DECISIONS-ARCHIVE.md).
 
-**Community is the month's prompt, and it replaces the Board, 2026-11-11,
-Miyel.** The globe tab is the current issue: the prompt, and the records
+**Community is the month's prompt, and it replaces the Board,
+2026-11-11.** The globe tab is the current issue: the prompt, and the records
 keepers sent to it, ringed by arrival, never ranked. Nothing reports to the
 canonical copy; one thing is sent to it on a keeper's press, which is the
 month's prompt as already built. A record nobody sent has no page. The
 Board's list, sections and search go (docs/DECISIONS-ARCHIVE.md if found).
 
-**Quotes on the Board are a keeper's own words, 2026-10-08.** Miyel: the
-rule was "about people writing on other people's journals... nobody's words
-about albums or comments, not this." A line from a keeper's own public entry,
+**Quotes on the Board are a keeper's own words, 2026-10-08.** The
+rule is about people writing on other people's journals — nobody's words
+about albums, no comments — not this. A line from a keeper's own public entry,
 linked to it, may stand on the Board; a visitor's words never do.
 
 **Their note may sit beside yours on your page about them, 2026-10-24** —
 (on their post since 2026-10-28, read with the post; the route stays for
 older copies that ask it) —
-a friend's, or a stranger's off the Board, whose page opens by their address
-(her words the same day: "even if its a stranger").
-Her compare brief: reading what they actually said "is the entire point". It
+a friend's, or a stranger's off the Board, whose page opens by their address.
+Reading what they actually said is the entire point of comparing. It
 is their writing shown in full outside their journal, which the Board's quote
 is not, so it is held to three things: one entry at a time through
 `/api/public/notes/[slug]`, never a list; read live and stored nowhere; their
 face on it and their entry one press away. A quiet entry gives nothing.
 
-**Compare may set your taste beside theirs in numbers, 2026-10-24.** Her
-words: see "at a quick easy glance how you two compare… even if it's a
-stranger." Each side's share of its records by genre, decade or stars, and
-the cards (top genre, Masterpieces on what you share), describe taste; the
-no-counts rule is about a score somebody could grow, and nothing here ranks
-anyone. It stays on that page, the keeper's alone; never a row or the Board.
+**Compare may set your taste beside theirs in numbers, 2026-10-24,** so
+anybody, a stranger included, can see at a glance how the two of you compare.
+Each side's share of its records by genre, decade or stars, and the cards (top
+genre, Masterpieces on what you share), describe taste; the no-counts rule is
+about a score somebody could grow, and nothing here ranks anyone. It stays on
+that page, the keeper's alone; never a row or the Board.
 
 **The directory keeps each listed journal's records, 2026-10-08.** Titles,
 stars and marks, read from the public feed by the same job — never the
 writing. A quoted line is read from the keeper's own journal by the viewing
 journal's server (below), kept ten minutes, and never goes to the directory.
-Not yet, by the brief: forums, a "most active" view, follower counts.
+Not yet: forums, a "most active" view, follower counts.
 
-**The Board reads through one route, 2026-10-08.** Miyel: "keep the fan-out
-behind a single route, the way /api/friends/beacons already is", so what is
-behind it can become one cached crawl on a server "without touching a single
-component". /api/board on every copy is the Board's only source: the first
+**The Board reads through one route, 2026-10-08.** The fan-out stays
+behind a single route, the way /api/friends/beacons already is, so what is
+behind it can become one cached crawl on a server without touching a single
+component. /api/board on every copy is the Board's only source: the first
 screen, search, the keeper's records matched, and the lines (read on demand,
 2.5 s each, back-off, only from journals on the Board). Never a browser crawl.
 
 **Reading the directory is not phone-home, 2026-10-07.** The Board loads
-when People opens, with no press of its own. Miyel: "not what i meant by
-reporting home. dont worry about that here." The rule is about a copy
+when People opens, with no press of its own. The rule is about a copy
 reporting on itself — analytics, installs, banners — not reading a list.
 
-**The Board refreshes itself when it is looked at, 2026-10-17.** Miyel: "go
-with option 1", over an outside cron or GitHub's scheduler — nothing to set
-up, nothing runs while nobody looks. After a read of /api/directory, one
-round asks only the journals due (logging within the hour, every minute;
-otherwise every thirty; doubled per failure up to three hours), each claimed
-so two looks never ask one twice. Never a vercel.json cron (every copy's).
+**The Board refreshes itself when it is looked at, 2026-10-17,** over an
+outside cron or GitHub's scheduler — nothing to set up, nothing runs while
+nobody looks. After a read of /api/directory, one round asks only the journals
+due (logging within the hour, every minute; otherwise every thirty; doubled
+per failure up to three hours), each claimed so two looks never ask one twice.
+Never a vercel.json cron (every copy's).
 
 **A wave is the second thing one journal may put in another's inbox,
 2026-09-23.** A send was the first and a message is the third (below), and a
@@ -1525,15 +1515,14 @@ recipient asks the journal its name and keeps that, not the one handed; a
 second waits on the first (below); Leave it deletes. **Nothing is reported
 back:** a waver never learns what the other copy did.
 
-**Wave once added, and one at a time, 2026-10-26 (Miyel's Friends
-answers).** Adding stays silent, and a friend's page has no Wave (her
-call). A wave from somebody not in the book is answered by adding them,
-one from somebody in it by Wave back. The receiving journal keeps one per
-sender until its keeper lets it go or waves back; a second is kept as
-nothing and answered the same, so the waver still learns nothing.
-**The inbox says "[name] waved" and never "added you"** (Miyel, 2026-09-23):
-the wave is the quiet codeword for "I added you, add me back", and spelling
-it out was offered and turned down.
+**Wave once added, and one at a time, 2026-10-26.** Adding stays silent, and a
+friend's page has no Wave. A wave from somebody not in the book is answered by
+adding them, one from somebody in it by Wave back. The receiving journal keeps
+one per sender until its keeper lets it go or waves back; a second is kept as
+nothing and answered the same, so the waver still learns nothing. **The inbox
+says "[name] waved" and never "added you"** (2026-09-23): the wave is the
+quiet codeword for "I added you, add me back", and spelling it out was offered
+and turned down.
 
 **A new journal learns its giver from the deploy, or from a scan, and never
 from our server, 2026-09-23.** `/get`'s button pre-fills `GIFT_FROM` on the
@@ -1561,8 +1550,8 @@ kind:** the browser telling its own server what it read on somebody else's
 public journal — within the model, since everything social lives on your copy.
 
 **A copy keeps what it sent, 2026-10-15.** A send made from this copy is
-written to `sent` once the other journal takes it, for the inbox's Sent door
-(Miyel: "waiting to be returned, basically"). It waits until a `came_back`
+written to `sent` once the other journal takes it, for the inbox's Sent door:
+what is waiting to be returned. It waits until a `came_back`
 row names the same record from the same journal, or until its keeper removes
 it; a send the other keeper archived is never known. No count, no age, no
 reminder, and nothing before that day was kept.
@@ -1596,7 +1585,7 @@ be scanned. The paste field is the fallback for an address read aloud.
 **A journal that moved says so, and a book changes only on its keeper's
 press, 2026-10-21.** Its keeper puts where it lives now in Settings; its
 beacon says it, visitors are sent on, and a friend's Inbox shows "[name]
-moved" with Update (Miyel's pick). Never written into a book by itself: a
+moved" with Update. Never written into a book by itself: a
 journal taken over could otherwise move its friends' sends and messages
 anywhere. Never the journal's own address, which is a circle.
 
@@ -1607,29 +1596,28 @@ credit on an entry keeps the address it was sent from. A journal keeps the
 addresses it lived at (`moved_from`, private), so its sends from there are
 still its own when they come back.
 
-**A friend's page is their journal, drawn by yours, 2026-10-26 (Miyel's
-Friends answers).** Visit opens `/dashboard/people/[id]`, laid out as home
-("just like an owners page"): home's row with their face and name, Compare ·
-Added for its rooms, their beacon, the line, their wall — home's components,
-their public rows. "The page is mine, the data is theirs": nothing framed,
-and (since 2026-10-28) their entries open here too. Compare is a view opened in place at the
-top of the page — her pick over a screen of its own, 2026-10-26 ("the way
-you have it designed now is great"); main's versus screen joined it
-2026-10-28, its faces and facts kept above the shared records (her call).
+**A friend's page is their journal, drawn by yours, 2026-10-26.** Visit opens
+`/dashboard/people/[id]`, laid out as home, as an owner's page is: home's row
+with their face and name, Compare · Added for its rooms, their beacon, the
+line, their wall — home's components, their public rows. The page is yours,
+the data is theirs: nothing framed, and (since 2026-10-28) their entries open
+here too. Compare is a view opened in place at the top of the page, not a
+screen of its own, 2026-10-26; the versus screen joined it 2026-10-28, its
+faces and facts kept above the shared records.
 
-**Compare is two, 2026-10-28, her split: "comparing a listen vs comparing
-with a full person".** The person is Compare on their page: the two of you,
+**Compare is two, 2026-10-28: comparing a listen, and comparing with a
+whole person.** The person is Compare on their page: the two of you,
 face to face, the facts, a wall of the records you share. The listen is
 their post (ListenCompare.js): Compare in its top right, where you have the
 record too, sets your listen beside theirs, and a shared record pressed on
-their page opens the post that way — "skipping a button".
+their page opens the post that way, skipping a button.
 
-**A friend's entry opens inside your journal, 2026-10-28, her ask ("not a
-separate page overlay").** `/dashboard/people/[id]/[slug]` (her name) reads
-it as it opens, on this copy's server, from the public `/api/entries/<slug>`
-any visitor reads, and your entry page draws it in a Bookplate of theirs: no
-keeper's tools, no links into your archive, nothing stored or listed. Words
-written there go through your outbox, kept for Words.
+**A friend's entry opens inside your journal, 2026-10-28,** not as a separate
+page laid over it. `/dashboard/people/[id]/[slug]` reads it as it opens, on
+this copy's server, from the public `/api/entries/<slug>` any visitor reads,
+and your entry page draws it in a Bookplate of theirs: no keeper's tools, no
+links into your archive, nothing stored or listed. Words written there go
+through your outbox, kept for Words.
 
 **The page about a person stays on your copy; their journal gets no door
 to it, 2026-09-13.** Considered: their right pane offering "Compare with
@@ -1681,7 +1669,7 @@ of 2026-09-14, one day old; the argument it replaced is in the archive.
 the same, and a person's page says what they have put you onto. The inbox,
 the send sheet, the quiet toggle, the ··· tool's *Credit* and every column
 keep their words: a send is an event, a put-on is the credit it leaves. Why:
-a tester credited a record he found on a journal, and nothing had been sent.
+a tester credited a record they found on a journal, and nothing had been sent.
 **The envelope is for a real send only**: a credit added by hand keeps the
 line and loses the mark (`entries.credit_by_hand`, migration 022), so the
 outside tells the grapevine from the post. Existing credits stayed envelopes.
@@ -1707,8 +1695,8 @@ because a wrong guess writes a credit onto somebody's entry.
 **"I've already logged this" means it was here before the send, 2026-09-27.**
 The press says *I already have this record; read that* — it settles the send
 and points the row at the old post. It does not say *you put me onto it*, so
-the post it names is not made a Submission and gets no sender (Miyel's
-reading; the route's credit write of 2026-09-15 is reversed and came out
+the post it names is not made a Submission and gets no sender (the
+route's credit write of 2026-09-15 is reversed and came out
 the same day — archive). A
 record listened to *because* of a send is logged from the row, as a second
 listen if need be, and that is what carries the envelope.
@@ -1758,17 +1746,17 @@ nothing. Dismissing one takes its comment with it. A backup from before then
 brings its comments into the inbox when it is restored (scripts/restore.mjs).
 
 **An open row in the inbox is doors, 2026-09-28.** What was said, then a
-glyph over one word in a row, on the Friends pane's own classes. Miyel found
-the line naming the sender, the filled button and the column of sentences
-"too bulky ... too wordy". A door with nothing behind it is not drawn. A send
+glyph over one word in a row, on the Friends pane's own classes — not a
+line naming the sender, a filled button and a column of sentences, which
+were too bulky and too wordy. A door with nothing behind it is not drawn. A send
 leads to what its sender wrote, Read, wherever they have the record posted,
 and to their journal, Visit, only where they have not: never both.
 
 **Every row in the inbox carries its kind, 2026-09-28/29.** A mark in a
 column of its own before the cover: an envelope for anything written, a disc
 for a record sent and a note for a song, a waving hand, an arrow turning
-back. A cover says what a row is about, not what it is. Miyel's pick over a
-badge on the cover's corner, and her marks.
+back. A cover says what a row is about, not what it is. Not a badge on the
+cover's corner.
 
 **A message shows what it answers, greyed, and then the response,
 2026-09-29.** The keeper's own note, read off the entry, or the words a
@@ -1776,14 +1764,14 @@ reply is replying to, which travel with it because no copy keeps what it
 sent. Three lines and the rest on a press. One line of context, not a
 thread: nothing stacks under it, and a message is still one arrival.
 
-**What each row in the inbox offers, 2026-09-29, in Miyel's words.** A
+**What each row in the inbox offers, 2026-09-29.** A
 message: Reply, Compare when the writer has logged the record too, Add for
 somebody not in the book, Dismiss. A record that came back: Read, Compare,
 Dismiss — a door to the keeper's own entry was built and cut the same day.
 A message that has been answered says *Replied*, first in its small line;
 that is a note to the keeper, and nothing is sent because of it.
 
-**The inbox is drawn from the People page, 2026-10-17, Miyel's pick.**
+**The inbox is drawn from the People page, 2026-10-17.**
 Records waiting: a grid of covers four across, one row until See all,
 opening under their row as a face does. The rest: a soft grey mark, who did
 what, and a face, stars or Add at the end — no line under, no dates, no card.
@@ -1798,7 +1786,7 @@ is no album note. Left out of the page for the keeper on their own journal.
 
 **A message starts on an entry, and nowhere else, 2026-09-29.** There is no
 door in Friends and no writing to somebody out of the address book (picked
-on the 28th, reversed on the 29th: "messaging happens only on posts"). The
+on the 28th, reversed on the 29th: messaging happens only on posts). The
 only message a copy sends is a reply to one that arrived.
 
 **A send can start on the sender's own copy, and the visitor form stays,
@@ -1916,14 +1904,14 @@ and says one line on the desk when a newer one exists. The one thing pushed
 is an LN. Admin letter (below): posted to the journals it concerns, by
 address, and nothing comes back.
 
-**LN. Admin letters are sealed, words only, and pushed, 2026-10-20 (Miyel's
-picks).** The messages door is open to anybody, so a letter carries an
-Ed25519 seal from a key that lives only on her Mac — on a server, one
+**LN. Admin letters are sealed, words only, and pushed, 2026-10-20.** The
+messages door is open to anybody, so a letter carries an Ed25519 seal from a
+key that lives only on the canonical keeper's Mac — on a server, one
 break-in could write to every journal. Words, no door, no link, under a
 fixed line: LN. Admin never asks for your password or your spare key. One
 pinned at a time; dismissing deletes it; nothing reports back.
 
-**A journal asks for a copy of itself, once, 2026-10-20 (Miyel's brief).**
+**A journal asks for a copy of itself, once, 2026-10-20.**
 Sixty days after its last copy (or first entry, knowing of none), with
 writing since, it writes itself an LN. Admin letter, checked where the Inbox
 dot is decided, never on a timer, and not again for sixty days. Make a copy
@@ -1985,7 +1973,7 @@ cannot rest on something that works sometimes.
 fails, 2026-09-30.** A screen of alternatives tells the keeper the thing is
 unreliable, which is the opposite of what this software is for. The updater
 screen is four lines and a film; everything that could go wrong is the
-brief's problem, not the keeper's.
+software's problem, not the keeper's.
 
 **Settings decides the updater's state by the version, 2026-09-30.** Matched
 shows a tick; behind shows the offer. No third state, nothing stored, and the
@@ -2003,39 +1991,40 @@ say a newer version exists, one interruption per thing worth saying.
 **A preview is a sandbox, and nothing leaves it, 2026-10-17.** Built with
 `NEXT_PUBLIC_SANDBOX` on Preview, beside a database of its own, it refuses
 every send, wave, reply, Board listing and problem report (*Nothing leaves
-the sandbox.*) and glows violet with SANDBOX in the corner (Miyel's). Every
+the sandbox.*) and glows violet with SANDBOX in the corner. Every
 write leaving a copy lives in library/outbox.js for this; one outside it must
 ask SANDBOX, or a test reaches a real person.
 
 ---
 
-**The front door is a masthead over a record wall, 2026-10-22, Miyel's
-pick of three.** The mark and the two doors at the top; under them the covers
+**The front door is a masthead over a record wall, 2026-10-22, chosen from
+three.** The mark and the two doors at the top; under them the covers
 keepers on the Board logged lately (covers only, never who), edge to edge, in
 staggered columns drifting up. A door opens where it is, never a page of its
 own: both stay, the open one lit, and pressing the other switches; `/get`,
 where invite links point, is Start open. Words never sit on a moving cover,
 nor on a sheet (it read as a pop-up).
 
-**A journal nobody sets up is let go after an hour, 2026-10-22, Miyel.** It
+**A journal nobody sets up is let go after an hour, 2026-10-22.** It
 was a day. The places are few and a name should not be held by somebody who
 will not use it; setup takes minutes. The address is free again at once, and
 its page (or setup, left open) says the setup timed out, with Start again. A
 journal that is set up is never let go, however long it goes without a post.
 
-**The front door is by invitation while it is friends, 2026-10-22, Miyel.**
+**The front door is by invitation while it is friends, 2026-10-22.**
 Start a journal makes one only on a ticket from a keeper's Invite: one
 journal, once, within two weeks; the ticket says who invited, so an address
-written into a link names nobody. Without one, her words: handed out by
-people who have one. `OPEN_DOOR` opens it to anybody, the day she says.
+written into a link names nobody. Without one, a journal is handed out by
+people who have one. `OPEN_DOOR` opens it to anybody, the day the canonical
+keeper sets it.
 
 **The month's prompt is a record from the keeper's own wall, sent on a
 press, 2026-10-22.** An entry already written — its record and writing as
 they stand, read-only, never a blank box or a catalogue — goes to
 listeningnotes.blog, kept by the studio at an address nobody is shown (the
 magazine has no sign-in). The prompt arrives sealed like an LN. Admin
-letter. Say prompt and record, never question and answer (Miyel).
-Since 2026-11-12, Miyel: up to three records a prompt, each once; what is
+letter. Say prompt and record, never question and answer.
+Since 2026-11-12: up to three records a prompt, each once; what is
 sent is published on the issue for anyone (the sheet says so); the issue's
 one filled control says Add yours.
 
@@ -2077,7 +2066,7 @@ right, an arrow between them, the order fixed: it reads as the sentence it is
 (Shrines → a friend) and person-first would read as the friend sending it. Opened from
 an entry's tools, a track row mid-listen, or a person in the book, and nothing
 about it varies by door except which square starts full. No door on the home
-pane (Miyel). It replaced the two-step sheet of 2026-09-19/21; the archive has it.
+pane. It replaced the two-step sheet of 2026-09-19/21; the archive has it.
 
 **The send is the one popup in the app, 2026-09-26.** Centred, not rising
 from the foot, and it keeps an ×: it is the only screen about two things
@@ -2102,8 +2091,8 @@ track is sendable: there is no entry yet, and "hear this now" dies waiting.
 opens the note for that song, not the record; the note carries the sender as a
 listen does and settles the send when saved; Resume finds its draft, *already
 logged* offers the song's note, and a credited note is a came-back. A listen
-with the sent track lit was built the same day and refused (Miyel: "it needs
-to send a track send to the track session page") — a song send is a song send.
+with the sent track lit was built the same day and refused — a song send is
+a song send.
 
 **The sent state is a letter seen from the front, with no journal address,
 2026-09-26.** The record as a perforated stamp, ON ITS WAY TO, the name, the
@@ -2129,19 +2118,19 @@ a building anybody may walk into.
 **The blast radius of a compromised journal is one journal.** Every journal
 checks its own password against its own database, and nobody's sign-in is
 kept anywhere else.
-**A keeper signs in at their own journal's address and nowhere else**
-(Miyel, 2026-10-20: "keep the lock on each journal"). Never through another
+**A keeper signs in at their own journal's address and nowhere else**,
+2026-10-20. Never through another
 address, the canonical one included: a shared sign-in is one door to every
 journal, and a home-screen app keeps its own sign-in, apart from Safari.
 
 **The wristband is locked to its address and read only from its own pages,
-2026-10-20 (Miyel's picks, learned from Tumblr).** In production the cookie
+2026-10-20 (learned from Tumblr).** In production the cookie
 is `__Host-ln_session`, which no other address under the same domain can
 plant or replace, and a band is read only off a request from the journal's
 own pages or the address bar (`Sec-Fetch-Site`, else Origin). A route that
 needs a band from anywhere else is the wrong route.
 
-**Every page carries a content security policy, 2026-10-20 (Miyel's pick).**
+**Every page carries a content security policy, 2026-10-20.**
 Only scripts stamped for that one request run (proxy.js), so a script slipped
 onto a page is refused; styles may be inline, images and fetches come from
 anywhere over https, and nothing may frame a journal. A new outside script,
@@ -2152,7 +2141,7 @@ frame or font is a change to the policy, made on purpose.
 opens under it in place (2026-09-10: a whole screen saying SIGN IN on
 somebody else's journal read as being asked to log in); the desk's Settings
 door when you are in. `/settings` signed out *is* the sign-in; `/login` stays
-as the address form. No gesture on the logo, on Miyel's call.
+as the address form. No gesture on the logo.
 
 **`/login` exists and nothing links to it prominently.** A gesture that is the
 only way in cannot be linked, bookmarked, or reached when it breaks on a
@@ -2168,7 +2157,7 @@ under — the keeper's name, visible, on every screen that touches the password
 the same two or three devices. Monthly logins are how a password gets weaker.
 The trade is stated: an unlocked phone is dashboard access, and that is accepted.
 
-**Passkeys open the same door, 2026-10-17 (Miyel's brief).** Face ID or its
+**Passkeys open the same door, 2026-10-17.** Face ID or its
 like hands out the same wristband the password does; the checking is
 @simplewebauthn's, never written here. The password stays as the second door,
 and the last way into a journal with no password cannot be removed. A key
@@ -2176,21 +2165,21 @@ opens the exact address it was made at, www. and all, so a move means signing
 in once another way and adding a key there.
 
 **The lock says Unlock, and Face ID is offered where the keeper is,
-2026-10-20 (Miyel's picks).** The lock is a door, the glyph over Unlock (over
+2026-10-20.** The lock is a door, the glyph over Unlock (over
 Keeper, and over the sentence beside it); the password sits in a soft well.
 After the password, *Use Face ID next time?* with not now; a keeper already
 signed in, who may not see the lock for months, is asked once at the foot of
 the card — never a sheet that pops up. Not now is kept per device.
 
 **The spare key is sixteen letters and numbers, shown once and good once,
-2026-10-20 (Miyel's picks).** The brief's floor: the way back when every
+2026-10-20.** At the least: the way back when every
 device and the password are gone, and the only one a journal without a
 password has. A hash in the vault; the sign-in spends it in the statement
 that checks it. The card's foot asks for one when there is none and when it
 has been used, after Face ID; Your keys holds it beside the password.
 
 **Setup offers Face ID first, and a claim keeps only its own keys,
-2026-10-20 (Miyel's picks).** The password screen is Face ID with *or choose
+2026-10-20.** The password screen is Face ID with *or choose
 a password* under it, for a new journal and a brought one alike; claimed
 with a key, there is no password and the spare key is made next. Anybody
 reaching an unclaimed copy can leave a key on its ring, so the claim names
@@ -2300,8 +2289,8 @@ Only at build — a start can be woken by anybody's visit, a build only by the
 owner. Past the window: Redeploy, or the code from the log.
 
 **Bring your journal is setup's second way in, on a copy nobody has
-claimed, 2026-10-08.** Start a new journal or Bring your journal (Miyel's
-words); the zip is read in the browser and said back before anything is
+claimed, 2026-10-08.** Start a new journal or Bring your journal; the zip
+is read in the browser and said back before anything is
 written, and the copy is claimed inside the restore's own transaction
 (`/api/restore`), so a journal never arrives without a password. The copy
 keeps its key and address; the Board's old code goes, so it lists itself.
@@ -2318,7 +2307,7 @@ what to check, in a sentence chosen from the driver's error
 link to the repository's issues. The setup invitation is still never shown on
 an error.
 
-**There is always a beacon screen, 2026-09-16, Miyel's call.** A journal
+**There is always a beacon screen, 2026-09-16.** A journal
 showing a record it sat with months ago is not a beacon failing — that is the
 signal — and a copy on its first afternoon gets a blank one standing in. It
 reverses *no Last.fm means the journal is the first screen*, which dropped the
@@ -2348,11 +2337,11 @@ gets the share-sheet steps; Chrome gets its real prompt. No service worker —
 a fetch handler that exists to satisfy a prompt is the anti-pattern Chrome
 dropped the rule over.
 
-**`/get` is the steps, then the button, 2026-09-22.** No pitch — anybody
-there has decided, and About carries it. Ten tiles (nine until 2026-09-23),
-and the deploy button after the last: a button at the top is pressed before
-the Neon step is read, and the Neon step is where installs break. `/get/install` is gone with no stub
-(Miyel's call); the story keeps `/get/story`, unlinked for now. The
+**`/get` is the steps, then the button, 2026-09-22.** No pitch — anybody there
+has decided, and About carries it. Ten tiles (nine until 2026-09-23), and the
+deploy button after the last: a button at the top is pressed before the Neon
+step is read, and the Neon step is where installs break. `/get/install` is
+gone with no stub; the story keeps `/get/story`, unlinked for now. The
 three-address door of 2026-09-03 is what this replaced.
 
 **`/get` asks for the accounts first, and its button opens a new tab,
@@ -2369,7 +2358,7 @@ as `/get`'s hero line before that.
 **"It didn't work" goes to the issues, not a troubleshooting page.** A
 troubleshooting page would be guesses; the issues people file become it once
 three people have hit the same thing. The line promises they are read.
-**It is not on `/get`, 2026-09-22** (Miyel's call): the holding pages a new
+**It is not on `/get`, 2026-09-22**: the holding pages a new
 copy can stop on carry it, which is where somebody is when it has not worked.
 **The bug button is a box on the desk that sends to the one copy the
 software comes from, 2026-09-13.** Report a problem opens a sheet: one box,
@@ -2394,12 +2383,12 @@ one, and Safari skips hidden and one-pixel fields. The keeper's name — the
 address only where none is set — on every screen that touches the password, so
 the entry saved at setup is the one offered at sign-in (usePasswordName). Not
 the address: the entry already carries it as its website, and as the username
-too it read as a mistake (Miyel). The address's reasons are in
+too it read as a mistake. The address's reasons are in
 docs/DECISIONS-ARCHIVE.md.
 
 **Links are retired from view.** Not asked at setup, not on the About pane,
 not in Settings. The column stays and `LINKS_SHOWN` in About.js is the whole
-of bringing them back. Miyel's call.
+of bringing them back.
 
 ---
 
@@ -2523,8 +2512,8 @@ lives in the app and not another tab. A question mark on the cover's corner;
 a bottom sheet on a phone, a column on a desk. **Nothing it says ever enters
 the entry** — AI is a tool the owner uses, never a voice on the page.
 
-**A listen is two steps: the session and the preview, 2026-09-29, Miyel's
-brief *the session becomes one screen*.** Everything that was Overview,
+**A listen is two steps, the session and the preview, 2026-09-29: the
+session becomes one screen.** Everything that was Overview,
 Tracks and Album is one screen, laid out as the entry is: the record with its
 stars and marks, the album note, then the tracks under the horizon they
 build. It is the page being filled in, not a form that produces one. The
@@ -2544,35 +2533,35 @@ writing once there is any; nothing under any other track. The session offers
 rather than asks.
 
 **A track's note opens under its row, with the keyboard, and only under the
-track being logged.** The brief drew a sheet and one was built for an hour;
-Miyel: "the notes field should open in the tracklist, not as a popup." What
+track being logged.** A sheet was built for an hour; the note field opens
+in the tracklist, not as a popup. What
 sank the list in 2026-09-18 was a field under every row; one field, on the
 lit row, lifted clear of the keyboard, is a different thing. Left empty it
 shuts; written in, the words stand where it was.
 
 **The track being logged is the one last touched, 2026-09-29.** Its name
-pressed, a star, the heart, its note opened — "any sort of click on a track
-counts as lighting it as live". Its number gives way to the live dot and the
+pressed, a star, the heart, its note opened — any touch on a track lights
+it as live. Its number gives way to the live dot and the
 row takes the faintest green, and the pencil stands at the end of that row
 alone. Nothing about the beacon changes.
 
 **The stars tell a scroll from a tap from a drag, 2026-09-29.** Nothing is
 set on the way down: up-and-down is the page's, sideways is the rating,
 still is a tap. Every row's stars are live because of it. The lock — a row
-dead until pressed — was tried for an hour and was "super awkward" the other
+dead until pressed — was tried for an hour and was awkward the other
 way.
 
-**On a touch screen the stars stand up over the thumb, 2026-10-17, Miyel's
-idea.** A slide, or a rest, raises the five stars large, centred and nearly
-screen-wide; the big star over the thumb is the rating — read off the small
-row, it ran five stars off the screen's edge. While they are up the page
-holds still; a touch that starts up or down is still a scroll. Not the
-send's popup: a magnifier that is never pressed.
+**On a touch screen the stars stand up over the thumb, 2026-10-17.** A slide,
+or a rest, raises the five stars large, centred and nearly screen-wide; the
+big star over the thumb is the rating — read off the small row, it ran five
+stars off the screen's edge. While they are up the page holds still; a touch
+that starts up or down is still a scroll. Not the send's popup: a magnifier
+that is never pressed.
 
-**An album is saved with its stars, 2026-10-17, Miyel's call.** Save to
+**An album is saved with its stars, 2026-10-17.** Save to
 journal on a record with no album stars shakes no and takes you back up to
 them; a Masterpiece counts, being five. Amends "anything at all" of
-2026-09-18 for albums. A track note is not held to it — not asked.
+2026-09-18 for albums. A track note is not held to it — not yet decided.
 
 **A note being written sits on the keyboard, 2026-10-17.** The foot of its
 box just over the keys, nothing between — the session's foot steps down
@@ -2583,9 +2572,9 @@ written note open a track's note; a name, star or heart never does.
 **A pencil at the end of the lit row, 2026-10-21, and no sending from a
 listen.** In a slot every row keeps and leaves empty, so the stars never move
 when it appears — what sank the envelope in September; a word or an open box
-read as a field to fill in, and a track note has to feel optional (Miyel's
-brief, home and the session). Send track went with the two words: a song is
-sent from a real post, not from a listen (Miyel). The archive has the words.
+read as a field to fill in, and a track note has to feel optional. Send track
+went with the two words: a song is sent from a real post, not from a listen.
+The archive has the words.
 
 **A brow the height of the status bar stands over every page, 2026-09-29.**
 Solid, the page's colour, no blur and no hairline; what scrolls goes under
@@ -2594,19 +2583,18 @@ that is where the site's fixed rows start (`--safe-top`); at the inset's
 full height it cut their tops off. Nothing where the inset is zero.
 
 **On a phone they are doors in a raised bar at the sheet's foot,
-2026-10-23, her pick of three, over the row below** — the words read past
-("easy to miss"); a glyph over one word each, the Listen bar's shape, gone
+2026-10-23, chosen from three, over the row below** — the words read past,
+easy to miss; a glyph over one word each, the Listen bar's shape, gone
 while a note is written. A desk keeps the row.
 
-**Discard · Save draft · Post in a row under the sheet's grip, phone and
-desk alike, 2026-10-22, Miyel's pick** over the foot, at the cost of a
-longer reach (the foot was for the thumb). Discard asks twice. Discard and
-Save draft end the listen and go back to the picker in the sheet — "discard
-and draft technically are back" — and so does a track note's Cancel; the
-grip, pressed or pulled, puts the sheet away. Opened cold: the foot. Post opens the entry
-as it will look, with Go back and a green Post? that posts — Miyel's pick,
-2026-10-17, over posting straight from the session. The word was Preview
-until then; testers did not know what a preview was.
+**Discard · Save draft · Post in a row under the sheet's grip, phone and desk
+alike, 2026-10-22,** over the foot, at the cost of a longer reach (the foot
+was for the thumb). Discard asks twice. Discard and Save draft end the listen
+and go back to the picker in the sheet, and so does a track note's Cancel; the
+grip, pressed or pulled, puts the sheet away. Opened cold: the foot. Post
+opens the entry as it will look, with Go back and a green Post? that posts —
+2026-10-17, over posting straight from the session. The word was Preview until
+then; testers did not know what a preview was.
 
 **The cover lands on the record's own cover at the top of the session.**
 There is no header for it to land in.
@@ -2616,8 +2604,8 @@ ending, 2026-10-21.** It stops 44 under the status bar and opens on the
 picker — *What are you putting on?*, Sent to you with faces, Drafts, search —
 and its grip is a tab, pulled from anywhere or pressed. Lowered, the record
 stays in hand, the beacon lit, the bar carrying cover, track and live dot.
-Reverses "leaving the screen ends it" (2026-09-16): she objected to a listen
-she had *shut*, and shutting is Discard, Save draft and Post.
+Reverses "leaving the screen ends it" (2026-09-16): a listen ends only when
+it is *shut*, and shutting is Discard, Save draft and Post.
 
 **The mobile version is not a reduced version.** Every screen holds one thing
 and runs full-bleed on both devices; nothing exists on one and not the other.
@@ -2642,12 +2630,11 @@ mid-sentence. Saving the entry waits for any draft write still in the air.
 The *Save draft* word of 2026-09-29 does not change this: it leaves, and the
 leaving saves.
 
-**A saved listen drops onto the journal, 2026-09-24, Miyel's call.** The
-sheet goes down the way it came up, the journal already under it with the
-record filing into the top, and you stay there. The cutaway — down to the
-wall, file in, back up to the drafts — is parked until it can be seamless
-("I do love the cutaway, but if it's not going to be seamless, I would rather
-not have it for now"). What changes under a sheet changes while it covers.
+**A saved listen drops onto the journal, 2026-09-24.** The sheet goes down the
+way it came up, the journal already under it with the record filing into the
+top, and you stay there. The cutaway — down to the wall, file in, back up to
+the drafts — is parked until it can be seamless. What changes under a sheet
+changes while it covers.
 
 **The preview is the entry page.** FullPostPage, handed a row that does not
 exist yet — no fetches, no comment controls — on its own sheet, reachable
@@ -2687,9 +2674,8 @@ A number that quietly undercounts is worse than one that admits its gap.
 
 **The ten screensavers, 2026-09-06.** 2,500 lines of canvas nothing mounts
 since the owner's pages went plain. Kept behind their one index rather than
-deleted, on Miyel's call: wanted back as plates for the share printer.
-Wiring them back is importing the array. The one exception to "no reader,
-no file".
+deleted: wanted back as plates for the share printer. Wiring them back is
+importing the array. The one exception to "no reader, no file".
 
 - Spotify Connect transport control (fragile: two API tightenings in eighteen
   months; needs per-copy client ID and Premium). After the deploy button.

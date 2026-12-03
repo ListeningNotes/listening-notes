@@ -22,8 +22,8 @@ Think of it like a house.
 **Public side** — what anyone visiting the site can see:
 - The homepage: the cross. On a phone it is a rail of panes with a band at
   the foot naming them — Card, Beacon, About for a visitor; Card, Beacon,
-  Friends, Community for the keeper (the desk left the phone on 2026-09-19;
-  Community took the Inbox's place, 2026-10-27).
+  Friends, Community for the keeper (there is no desk on a phone;
+  Community took the Inbox's place).
   Sideways is you, down is the records: only the beacon has a cover, so only
   it has two floors and a down caret. On a desk it is an open book — the
   spine on the left turns between the card and the desk (or, signed out, the
@@ -54,23 +54,21 @@ publicly):
   it opens as a layer, the way an entry does, and a swipe puts you back — on a
   desk that layer is the right page, so the spine stays beside it
 - `/dashboard/inbox` — forwards to `/dashboard/people` (next.config.mjs): the
-  inbox retired with the Friends brief, 2026-10-27; what a person sends waits
-  on their face in Friends
+  inbox is retired; what a person sends waits on their face in Friends
 - `/dashboard/report` — report a problem: one box, sent to the copy the
   software comes from; on that copy, the problems keepers wrote in, under it
 - `/dashboard/feed` — forwards to `/dashboard/people` (next.config.mjs): the
-  feed was retired with the People brief, 2026-10-23, its records on People's
-  wall now
+  feed is retired, its records on People's wall now
 - `/dashboard/people` — the address book as a grid of faces (Friends), with
   the ways one gets in — a paste, a scanned code, a send that carried one —
-  and Invite and Add in its header. Since 2026-10-27 the address draws the
+  and Invite and Add in its header. The address draws the
   Friends screen (PeopleScreen.js) wherever it is opened
 - `/dashboard/people/[id]` — a friend's journal page, on your copy, laid out
   as home: home's top row with their face and name and Compare · Added, their
   beacon with the three before it, the line and their wall from their public
   feed, and under it what you sent them that is still out. By their number
   in your book or, for a
-  keeper off the Board, by their address (main's Compare, 2026-10-24).
+  keeper off the Board, by their address.
   Compare opens in place at its top: the two of you, a colour each; face to
   face, your share of your records against theirs by genre, decade, artist,
   stars or how new; the facts as cards swiped through; and a wall of the
@@ -154,7 +152,7 @@ The update button
 
 The other scripts — run by hand or by a machine, never by the site
   scripts/backup.mjs             Every table to $BACKUP_DIR/<timestamp>/ with migrations/ beside it; 30 kept; carries secrets; counts as a copy (docs/OPERATIONS.md)
-  scripts/letterhead.mjs         The canonical keeper's, on her Mac: makes the LN. Admin key (its private half in the Keychain) and seals and posts a letter to the journals it concerns
+  scripts/letterhead.mjs         The canonical keeper's, on the Mac that holds the key: makes the LN. Admin key (its private half in the Keychain) and seals and posts a letter to the journals it concerns
   scripts/hosting_directory.mjs  The hosting directory by hand: its key and way in kept in the Keychain, a journal placed at an address (way in off the clipboard), the addresses listed and checked, a journal moved in at a new address
   scripts/restore.mjs            Puts a backup or an export back — a folder, the zip from Make a copy, or a bare journal.json; a dry run without --yes; empties only the tables the file holds. The restore itself is library/unpacking.mjs
   scripts/prepare_database.mjs   Runs before next build: migrates and prints the claim notice; never fails the build
@@ -175,16 +173,16 @@ The front doors — receive requests, hand them off, send back responses
     drafts/route.js            Unfinished listens — owner-only both ways, the read included
     drafts/[id]/route.js       DELETE one draft
     format/route.js            Assemble your notes into a post (local, no model)
-    messages/route.js          Messages — POST is public: from a person on an entry here, from another copy's server replying, or an LN. Admin letter, kept only with a good seal (library/letterhead.js); GET, PATCH and DELETE are the keeper's Since 2026-10-27, a stranger's words wait at a closed door (409); GET `?person=` is Words with one friend, `?letter=1` the letter alone; keeping a stranger's words closes their door.
-    submissions/route.js       POST: a send arrives — from the visitor form or from another copy's server; GET for the owner; on the publication's own journal, a record sent for the month's prompt, its words or none, marked with the prompt Since 2026-10-27, refused with words (409) while a friend's last send is unanswered, or a stranger has a thing waiting or a closed door.
+    messages/route.js          Messages — POST is public: from a person on an entry here, from another copy's server replying, or an LN. Admin letter, kept only with a good seal (library/letterhead.js); GET, PATCH and DELETE are the keeper's. A stranger's words wait at a closed door (409); GET `?person=` is Words with one friend, `?letter=1` the letter alone; keeping a stranger's words closes their door.
+    submissions/route.js       POST: a send arrives — from the visitor form or from another copy's server; GET for the owner; on the publication's own journal, a record sent for the month's prompt, its words or none, marked with the prompt. Refused with words (409) while a friend's last send is unanswered, or a stranger has a thing waiting or a closed door.
     prompt/route.js            The month's prompt — GET the keeper's (open, and what was sent for it); POST sealed by the canonical keeper (pinned, as an LN. Admin letter is), or the keeper's press: an entry's record and its writing as they stand, to Listening Notes, once a prompt
     submissions/[id]/route.js  One send: settling it, saying it was already logged, naming who it came from; owner-only
     settings/route.js          The settings row — public to read, owner-only to write; `moved_to` is kept tidy and is never this journal's own address
-    people/route.js            The address book — owner-only: the list, with every address this journal answers to (where it lives and where it lived), and filing an address; GET also carries the friends' records already seen, PATCH marks more (2026-10-27); filing an address opens a door closed on it
-    outbox/route.js            Where a send leaves from — owner-only: the person resolved out of the address book, the record (or the song) handed to library/outbox.js, which posts to their copy's /api/submissions, and a send that landed written to `sent`; a wave goes the same road, and so does a reply, whose recipient is read off the message it answers A reply that lands is kept in `said_back` (2026-10-27). Words may also start on a friend's entry read here: `person_id` and the entry, kept the same way (2026-10-28).
+    people/route.js            The address book — owner-only: the list, with every address this journal answers to (where it lives and where it lived), and filing an address; GET also carries the friends' records already seen, PATCH marks more; filing an address opens a door closed on it
+    outbox/route.js            Where a send leaves from — owner-only: the person resolved out of the address book, the record (or the song) handed to library/outbox.js, which posts to their copy's /api/submissions, and a send that landed written to `sent`; a wave goes the same road, and so does a reply, whose recipient is read off the message it answers. A reply that lands is kept in `said_back`. Words may also start on a friend's entry read here: `person_id` and the entry, kept the same way.
     came-back/route.js         What came back — owner-only: the inbox's list, what People noticed, a row opened, and a row dismissed
     sent/route.js              What this journal sent that has not come back — owner-only: the inbox's Sent list, and a row removed; written only by outbox/route.js
-    waves/route.js             Waves — POST is public, from another copy's server: a journal and a name, nothing else, checked and counted; GET, PATCH and DELETE are the keeper's A stranger's wave waits at a closed door; one let go closes it (2026-10-27).
+    waves/route.js             Waves — POST is public, from another copy's server: a journal and a name, nothing else, checked and counted; GET, PATCH and DELETE are the keeper's. A stranger's wave waits at a closed door; one let go closes it.
     people/[id]/route.js       One person: reading them, crossing them out, and Update — `{ moved: true }` takes the move their journal said it made, everywhere this journal names them but its entries, at once
     reports/route.js           A problem written in — POST from any copy (rate-limited, cross-origin), GET for the owner
     reports/[id]/route.js      Marking one read or dismissed
@@ -205,19 +203,19 @@ The front doors — receive requests, hand them off, send back responses
     public/beacon/route.js     What the keeper is listening to — anyone may ask; cached at the edge; with `moved_to` when the journal lives somewhere else now (Settings, or asked at the address it moved off)
     public/entries/route.js    The public feed another copy reads — PUBLIC_FIELDS only, with keeper_name beside them
     public/notes/[slug]/route.js  One entry's album note, for a friend's page about this keeper — one at a time, never stored by the reader, 404 for a track note, a quiet entry or none
-    public/stamps/route.js     The card's counted facts — records, songs, first entry, top genres, the two flag counts; readable from another journal's pages since 2026-10-29, for a friend's card
+    public/stamps/route.js     The card's counted facts — records, songs, first entry, top genres, the two flag counts; readable from another journal's pages, for a friend's card
     public/card/route.js       The card as a visitor sees it, for a friend's page on another copy to draw from their face — the card's part of BOOKPLATE_FIELDS (name, portrait path, founded, links, answers, rig) and the pinned record as itself; nothing a visitor's page does not already carry
     public/listing/route.js    The code the directory issued this journal, as plain text, or 404 — how the registry proves the address
-    tickets/route.js           POST, the keeper's own: a ticket to start a journal at the front door, for Invite — one journal, once, within two weeks, naming the journal the press came from; `hosted: false` on a copy of its own (2026-10-22)
+    tickets/route.js           POST, the keeper's own: a ticket to start a journal at the front door, for Invite — one journal, once, within two weeks, naming the journal the press came from; `hosted: false` on a copy of its own
     front-door/route.js        The front door only: GET the places left or whether an address is free (and whether it is a kept word, which Find a journal never opens); POST makes a journal — only on a good ticket unless OPEN_DOOR is set, taken as the making begins and given back if it fails — and says where its setup is (the claim code after #, whoever the ticket says invited them as ?invite=, and the ticket, for Start again)
     friends/beacons/route.js   Everyone in the address book's beacon, through one door — owner-only; each journal's public beacon in parallel, a round kept a minute, a journal that fails asked less often, thirty on the timer; a friend whose beacon says it moved is written down (`people.moved_to`) for the Inbox to offer
-    listing/route.js           On the Board — owner-only: GET says whether this journal is listed and on the Board, and lists it if it is meant to be and is not yet (on by default, 2026-10-08); POST is the switch in Settings, through library/outbox.js
+    listing/route.js           On the Board — owner-only: GET says whether this journal is listed and on the Board, and lists it if it is meant to be and is not yet (on by default); POST is the switch in Settings, through library/outbox.js
     issue/route.js             Community's door to the issue — public: the publication's answer, asked server to server and kept, `stale` when it could not be reached (library/the_issue.js)
     public/issue/route.js      The issue, on the publication's own journal only (404 elsewhere): the newest prompt and the records sent to it, in the order they arrived, as they were sent
-    board/route.js             Everything the Board reads, through one door on this journal (Miyel: keep the fan-out behind a single route): the first screen, a search, the keeper's own records matched (behind the wristband), and lines of keepers' own writing read from their journals by this server — 2.5 s each, kept ten minutes, back-off, only journals on the Board, counted per asker. The Board component talks to this and nothing else
-    directory/route.js         The registry's list — public, read across origins: `?board` is the Board's first screen (everybody logging right now, a shuffled dozen of everybody else, the last day's records, and the community's two counts); `?q=` looks up a name or a record; `?among=` which of some hashed addresses are on the Board; `?alike=` who else logged some hashed records; `?covers` the records keepers on the Board logged lately, as covers alone (the front door's record wall); plain, thirty journals and a cursor. Read from the tables, never from the journals; after answering, one round of the refresh (`gather`, only the journals due) — how the Board stays current since 2026-10-17
+    board/route.js             Everything the Board reads, through one door on this journal, so the fan-out to other journals stays behind a single route: the first screen, a search, the keeper's own records matched (behind the wristband), and lines of keepers' own writing read from their journals by this server — 2.5 s each, kept ten minutes, back-off, only journals on the Board, counted per asker. The Board component talks to this and nothing else
+    directory/route.js         The registry's list — public, read across origins: `?board` is the Board's first screen (everybody logging right now, a shuffled dozen of everybody else, the last day's records, and the community's two counts); `?q=` looks up a name or a record; `?among=` which of some hashed addresses are on the Board; `?alike=` who else logged some hashed records; `?covers` the records keepers on the Board logged lately, as covers alone (the front door's record wall); plain, thirty journals and a cursor. Read from the tables, never from the journals; after answering, one round of the refresh (`gather`, only the journals due) — how the Board stays current
     directory/listings/route.js  A journal asking to be listed (POST: issue the code, read it back, keep the row) or to leave (DELETE: the code, and the journal having forgotten it)
-    directory/gather/route.js  One round of the refresh on a schedule, behind CRON_SECRET — optional since 2026-10-17, when a look at the Board started setting off the same round; kept for an outside schedule and for hosting
+    directory/gather/route.js  One round of the refresh on a schedule, behind CRON_SECRET — optional, since a look at the Board sets off the same round; kept for an outside schedule and for hosting
 
 The hooks — reusable logic shared across pages
   hooks/
@@ -234,43 +232,43 @@ The hooks — reusable logic shared across pages
 The furniture — visual pieces
   components/
     main_components/           Everything on the public side
-      HomeNav.js               The cross itself — on a phone a rail of panes with the top row's stops (Card by the face; Home, Friends, Community for the keeper — Community is the Board, where the Inbox was until 2026-10-27). Friends is PeopleScreen.js; the LN. Admin letter and the month's prompt are pinned over the home wall; on a desk an open book — the spine on the left, the journal on the right, the fold, and a control in the spine's header to turn between its two pages
+      HomeNav.js               The cross itself — on a phone a rail of panes with the top row's stops (Card by the face; Home, Friends, Community for the keeper — Community is the Board, where the Inbox was). Friends is PeopleScreen.js; the LN. Admin letter and the month's prompt are pinned over the home wall; on a desk an open book — the spine on the left, the journal on the right, the fold, and a control in the spine's header to turn between its two pages
       About.js                 One face of the turning pane: the card, then the writing under it, in one scroll
-      IdentityCard.js          The ID: the portrait full width and square — the same object an entry's album art is — then the name, four counts — albums, songs, and the two flags in their colours — and the pinned record or song. Send and Add left it on 2026-09-19, and left the beacon too on 2026-09-27; a visitor sees the keeper here and nowhere else. This is the About page
+      IdentityCard.js          The ID: the portrait full width and square — the same object an entry's album art is — then the name, four counts — albums, songs, and the two flags in their colours — and the pinned record or song. No Send, Add or beacon on it; a visitor sees the keeper here and nowhere else. This is the About page
       IdentificationCardEditor.js  Editing the card in place
       ListeningBeacon.js       The beacon — what is playing, or last played; `BeaconCard` draws somebody else's from a row
       ListenBar.js             The way into a listen: a bar at the foot of home, the session closed — Start a listen at rest; with a listen lowered, its cover, the lit track and the live dot. Both raise /session as a sheet; the one thing shaped like a button
       Journal.js               The wall of covers, drawn fifty at a time as you scroll, with its search, filters and views (In order, A–Z, by month, era, genre, rating; then time of day, horizon, color, Shuffle; grouped views draw band headings that stick under the line and list the bands to jump to, By color reads each cover in the browser; the album size sits at the foot of the views menu). Draws People's wall too, handed somebody else's records, a tile and the scope for its line
-      PeopleScreen.js          Friends (People until 2026-10-27), one screen: Headlines; Your friends with Add · Find (past twenty) · Ticket; every face as a drawer, shut to the five that fit and opened in place by See all — strangers who sent something first, then whoever has something waiting, wearing New, then whoever is logging, then shuffled; a face with something waiting opens it under the row (Friend_panel.js), one with nothing goes to their page; Add finds a name on the Board or takes an address or a code; a hairline, then the wall of their covers with their faces in the corner, yours first on a record you have too, New until it scrolls past (`seen_records`). The wall is read off the book's public feeds in the browser. Writes what came back from a send (came_back). Drawn by the pane and by /dashboard/people
+      PeopleScreen.js          Friends (formerly People), one screen: Headlines; Your friends with Add · Find (past twenty) · Ticket; every face as a drawer, shut to the five that fit and opened in place by See all — strangers who sent something first, then whoever has something waiting, wearing New, then whoever is logging, then shuffled; a face with something waiting opens it under the row (Friend_panel.js), one with nothing goes to their page; Add finds a name on the Board or takes an address or a code; a hairline, then the wall of their covers with their faces in the corner, yours first on a record you have too, New until it scrolls past (`seen_records`). The wall is read off the book's public feeds in the browser. Writes what came back from a send (came_back). Drawn by the pane and by /dashboard/people
       JournalFilters.js        The filters, dropping from the wall's line on a phone and a desk alike — kind (albums or tracks), genre, the year range and the marks; it takes records away, the views rearrange them
-      AlbumTile.js             One record on that wall — a card for a record with a listen behind it, a page with its corner folded for a record known only by its track notes; the folder shape went on 2026-10-13 (Journal.js gathers entries into records, by title, artist and year)
+      AlbumTile.js             One record on that wall — a card for a record with a listen behind it, a page with its corner folded for a record known only by its track notes; no folder shape (Journal.js gathers entries into records, by title, artist and year)
       FolderFooter.js          A folder's tabs at the foot of the screen — Listen 1, Listen 2 or the song, the one you are on in ink — the one piece of chrome a folder adds; useFolder in LayerEntry.js does the flipping
       CodeSlot.js              A square that holds a picture and turns into that picture's code — the card's portrait and an entry's cover: the two faces, the copy and its pill, the corner mark, the wait
       AddressCode.js           A plain code for an address, drawn in the browser — what CodeSlot shows when no pressed picture can be had
       CodeScanner.js           The camera pointed at a code — the address book's way in for a card's or a cover's code
-      InviteSheet.js           Invite (Give until 2026-10-21): a code to the front door, listeningnotes.blog/get?invite=<this journal>, for a friend who has no journal — the ticket at the left of the address book's header, opposite Add
+      InviteSheet.js           Invite (formerly Give): a code to the front door, listeningnotes.blog/get?invite=<this journal>, for a friend who has no journal — the ticket at the left of the address book's header, opposite Add
       MonthPrompt.js           The month's prompt: pinned over the keeper's wall while open (what it asks, days left, the record sent); PromptSheet, the read-only sheet an entry's ··· Submit opens — what will be published and Send to Listening Notes; useMonthPrompt, one copy for the page
       WaveSheet.js             Just added somebody: "[name] is in your address book", Wave to [name] or Not now — the one moment a wave is offered
-      Dashboard.js             The desk, for the owner — Start a listen as a band, then Friends and Settings as rows; the header holds the mark alone. On a desk only since 2026-09-19, as the spine's second page
-      Friend_panel.js          What waits on a face, opened under the row on Friends (2026-10-27): what they wrote, sent, waved, logged of yours, or that they moved, newest first, New until seen, each with its own answers as glyph doors — Reply · Words · Keep, Listen · Dismiss, Wave back · Dismiss, Update — through the inbox's old routes; its head goes to their page. A stranger's head says Not one of your friends, with Add. Exports `waitingFrom`, `strangersIn` (thirty days), `seeAll` and `when`
-      ListenCompare.js         Your listen of a record and a friend's side by side (main's versus record, 2026-10-24), drawn in their post's place by Compare in its header; `FriendsPost`, the post's wrapper (their Bookplate, Visiting, the compare toggle); `lineUp`, `countHearts` and `HorizonRow`, which Compare on a person's page counts with
+      Dashboard.js             The desk, for the owner — Start a listen as a band, then Friends and Settings as rows; the header holds the mark alone. On a desk only, as the spine's second page
+      Friend_panel.js          What waits on a face, opened under the row on Friends: what they wrote, sent, waved, logged of yours, or that they moved, newest first, New until seen, each with its own answers as glyph doors — Reply · Words · Keep, Listen · Dismiss, Wave back · Dismiss, Update — through the inbox's old routes; its head goes to their page. A stranger's head says Not one of your friends, with Add. Exports `waitingFrom`, `strangersIn` (thirty days), `seeAll` and `when`
+      ListenCompare.js         Your listen of a record and a friend's side by side, drawn in their post's place by Compare in its header; `FriendsPost`, the post's wrapper (their Bookplate, Visiting, the compare toggle); `lineUp`, `countHearts` and `HorizonRow`, which Compare on a person's page counts with
       Headlines.js             Friends' top, from friends' beacons and public feeds alone: while one is logging, LOGGING RIGHT NOW and a sideways row of cards (art, name with a live dot, record, artist), each opening their page; while nobody is, small covers of what they logged lately, one of each friend's in turn, drifting left to right with the friend and the record under each, still while off show or held, each opening that entry
       Words.js                 All the words with one friend, each conversation under the record it is about — theirs left, yours right, a spine behind, Write back at the foot; opened at one record by its hash
-      PinnedLetter.js          The LN. Admin letter pinned over the home wall (from the inbox, 2026-10-27): its X, and Make a copy on the letter asking for one
-      Friends.js               The address book as a grid of faces, pinned first; a face opens its three doors in place under its own row. /dashboard/people — a page on a desk (`inPeople`, its in-place drawing on People, is unused since the drawer, 2026-10-27). Exports TopBand: who is logging right now as faces, or the last thing that happened, over the grid
-      Header.js                The phone's top row — the keeper's face (to the card), the light switch, and Home · Friends · Community with only the lit one wearing its word, New on a stop with something new; a visitor's has the mark instead of words. It replaced the band at the foot (Footer.js), 2026-10-22
+      PinnedLetter.js          The LN. Admin letter pinned over the home wall: its X, and Make a copy on the letter asking for one
+      Friends.js               The address book as a grid of faces, pinned first; a face opens its three doors in place under its own row. /dashboard/people — a page on a desk (`inPeople`, its in-place drawing on People, is unused; the drawer took its place). Exports TopBand: who is logging right now as faces, or the last thing that happened, over the grid
+      Header.js                The phone's top row — the keeper's face (to the card), the light switch, and Home · Friends · Community with only the lit one wearing its word, New on a stop with something new; a visitor's has the mark instead of words. It replaced the band at the foot (Footer.js)
       PullDown.js              Pull down to refresh: at the top of a scroller, the mark and a line in the gap the page opens, then asking — on the People pane first, Friends and Everyone alike
       EditingBar.js            The band at the foot of anything being corrected — what you are in the middle of, and Save and Cancel as words
       UpdateSwitch.js          Switching on the updater — a screen in setup, a section in Settings: hands the keeper a pre-filled GitHub link for the workflow file, then watches for the rebuild
       InstallSteps.js          /get's ten steps as tiles, plain HTML, with a ring over what to press where a picture exists
       MarqueeTitle.js          A title too long for the small beacon scrolls one lap and holds
       KeeperTools.js           The owner's ··· — top right on both, Edit/Print/Delete on an entry and Edit/Print on the ID pane; the door stays put and the tools file out of it
-      SharePrinter.js          The press's toolbox, not the press: the paper sizes (FRAMES), the page's two colours, and the canvas tools a plate draws with. The press itself has been hooks/usePress.js since 2026-09-13
+      SharePrinter.js          The press's toolbox, not the press: the paper sizes (FRAMES), the page's two colours, and the canvas tools a plate draws with. The press itself is hooks/usePress.js
       looks/                   A record's print, one file a look: the card (day.js) over backgrounds (grounds.js), Poster and TV, each day or night; index.js is the list and what they all must draw
       EntryPlate.js            A record cut as a plate — the entry page's first screen on the record's blurred colour: mark, keeper, cover, album, artist and year, stars, chips, date, horizon; no code, the press copies the address
       WritingAccess.js         The lock at the foot of the card for a visitor, the glyph over Unlock — shut, open while the door it opens in place; on a device that has unlocked with a key before, one press goes straight to Face ID
       ComingSoon.js            What a held copy shows instead of a site — unclaimed, no database, database unreachable, or no journal at the address
-      FrontDoor.js             The front door's page, drawn by the layout in place of a journal: the mark and the doors Start a journal and Find a journal at the top, each opening where it is (/get is Start open, where invite links land), over a wall of covers keepers on the Board logged lately, drifting up in staggered columns (2026-10-22)
+      FrontDoor.js             The front door's page, drawn by the layout in place of a journal: the mark and the doors Start a journal and Find a journal at the top, each opening where it is (/get is Start open, where invite links land), over a wall of covers keepers on the Board logged lately, drifting up in staggered columns
       AddToHomeScreen.js       The one step the software cannot do: the last screen of setup, and a Settings section
       Keyring.js               Your keys, in Settings: each device's key, + Add this device (Face ID or its like), a key off in two presses; then the password (changed in place) and the spare key (made, and shown once). Also the browser's half of keys — whether it can hold one, whether it has unlocked with one — KeyOffer, Use Face ID next time?, drawn after the password and at the card's foot, and KeeperFoot, the foot's one question a visit: Face ID, then the spare key
       JournalCopy.js           Back up your journal, in Settings: Make a copy fetches the export and holds it as a zip — journal.json, Read me.txt and a page per entry (library/carbon_copy.js) — then Save (the share sheet on a phone, Downloads on a computer)
@@ -307,7 +305,7 @@ The furniture — visual pieces
         AlbumNotes.js          The top of the session — cover, title, artist and year, the album's stars and marks, the album note behind *Any notes?*
         TrackNotes.js          The tracks — the label, the horizon, every track as a row (TrackRow.js)
         SessionPreview.js      The second step — the real entry page (FullPostPage in preview mode) on its own sheet, with Return to session and Save to journal at its foot
-      backgrounds/             10 animated canvas scenes — parked 2026-09-06, nothing mounts them; wanted back as plates for the share printer
+      backgrounds/             10 animated canvas scenes — parked, nothing mounts them; wanted back as plates for the share printer
         Rain.js / DVD.js / Gallery.js / Fizzy.js / SplitScreen.js
         Snake.js / Pong.js / Solitaire.js / Reel.js
         EchoNetwork.js         The network of floating covers that used to open every listen
@@ -425,23 +423,23 @@ than what anyone remembers building.
 |---|---|
 | `entries` | The journal. One row per listen — an album listened to twice is two entries, never an overwrite. `posted_at` is when, with its zone; `created_at` is the older naive stamp, kept and unread. `cover_code` is the dot that carried the cover into its code, stamped on the first tap — never the picture. `song` makes a row a track note, about that one song off the record in `album`; it is empty on every album listen, and nothing that numbers, counts or compares albums counts a row that has one; the card's Songs counts exactly those rows. |
 | `settings` | Everything that makes a copy someone's own: the keeper, the portrait, the links, the rig, the starting theme; `moved_to`, where the journal lives now when it has moved, public because the beacon says it; and `moved_from`, the addresses it lived at before, private, read only to know its own sends when they come back; and `month_prompt`, the month's prompt as it arrived, sealed, with the record sent for it — the keeper's only. Exactly one row, forced by a check on `id`. |
-| `secrets` | What must never reach a visitor: the session secret, the password hash, the claim code, the setup window, and two API key columns nothing reads any more (Last.fm, retired 2026-09-16; Anthropic, retired 2026-09-18). One row; read only by `library/secrets.js`. |
+| `secrets` | What must never reach a visitor: the session secret, the password hash, the claim code, the setup window, and two API key columns nothing reads any more (Last.fm and Anthropic, both retired). One row; read only by `library/secrets.js`. |
 | `users` | The owner. One row, written at setup. |
-| `comments` | What was said under entries until 2026-09-29, when comments became messages. Nothing reads it; the rows stay, less any whose message was dismissed or whose entry was deleted. |
+| `comments` | What was said under entries before comments became messages. Nothing reads it; the rows stay, less any whose message was dismissed or whose entry was deleted. |
 | `messages` | Somebody's words to the keeper, drawn on their face in Friends and in Words, and nowhere else; `kept_at` for one kept without a reply. Who it is from, what was said, the entry it is about as a journal and a slug with the record as it was, the line it answers when it is a reply, `seen_at` for the dot, `replied_at`, and `comment_id` with `was_comment` for one that used to be a comment. Dismissing deletes the row. |
 | `submissions` | Albums other people have sent you. `status` is pending, reviewed (a listen was started from the row), logged, or dismissed; `entry_id` is the record a send points at, set by hand on the row (*I've already logged this*) and never by matching; that press writes nothing on the record. `song` makes a send a track rather than a record, with the record it is off still in `album` and `artist`; empty is an album send, which every send before migration 026 is. `prompt` is filled only on the publication's own journal: the month's prompt a record was sent for. |
 | `waves` | Somebody added this journal and said so: one row per waving address, the name their journal gave when asked, when it arrived, and `seen_at`. No message column, now or later; Leave it deletes the row. |
-| `came_back` | Records this journal put somebody onto, logged on their journal: one row per entry, keyed by their journal and slug, with what their feed said about it, `seen_at` for the inbox's dot and `dismissed_at` for one put away — kept, so People does not bring it back. Written by the keeper's own browser, from People's match (the feed's until 2026-10-23). |
-| `sent` | Records this journal sent from its own copy, written once the other journal took them (from 2026-10-15; nothing before was kept): their address, the name the book gave them, the record or song, the cover and the note. Waiting until a `came_back` row from the same journal names the same record, matched when the list is read, or until the keeper removes it, which deletes the row. |
+| `came_back` | Records this journal put somebody onto, logged on their journal: one row per entry, keyed by their journal and slug, with what their feed said about it, `seen_at` for the inbox's dot and `dismissed_at` for one put away — kept, so People does not bring it back. Written by the keeper's own browser, from People's match. |
+| `sent` | Records this journal sent from its own copy, written once the other journal took them (nothing sent before the table existed was kept): their address, the name the book gave them, the record or song, the cover and the note. Waiting until a `came_back` row from the same journal names the same record, matched when the list is read, or until the keeper removes it, which deletes the row. |
 | `people` | The address book: one row per journal address, the name that journal gave when it was filed, and `pinned_at` for the pinned row; `moved_to`, a move their journal said it made that the keeper has not taken — only Update on their face changes the address, and a move taken back is forgotten. The face is never stored. |
 | `seen_records` | Friends' entries the keeper has seen on the Friends wall, by journal and slug, so they stop saying New; a fortnight's worth, cleared as it is written. |
-| `said_back` | What the keeper wrote back to somebody, written once it landed (from 2026-10-27; nothing before was kept): to whom, the words, the record it was about. Your side of Words. |
+| `said_back` | What the keeper wrote back to somebody, written once it landed (nothing written before the table existed was kept): to whom, the words, the record it was about. Your side of Words. |
 | `closed_doors` | Journals not in the book whose thing was let go: refused at this journal's doors until they are added. |
 | `reports` | Problems keepers wrote in from their desks. Every copy has the table; only the one in `REPORTS_URL` is written to. |
 | `needle` | What is on the desk right now, for the beacon. One row; it lifts itself when nothing has touched it for twenty minutes. |
 | `sat_with` | A listen whose post was deleted: the record and when it was on, and nothing written. |
 | `drafts` | A listening session in progress, so closing the tab does not lose it. |
-| `briefings` | Cached album research. Nothing reads or writes it since 2026-09-18 — the research came out of the software and the schema is additive-only, so the table stays with whatever is in it. |
+| `briefings` | Cached album research. Nothing reads or writes it — the research came out of the software and the schema is additive-only, so the table stays with whatever is in it. |
 | `schema_migrations` | The migration runner's ledger: which files in `migrations/` have built this database. Backed up and exported, and never written back by a restore — it describes this database's shape, not the journal. |
 
 Nothing keeps a list of these tables. The backup, the export and the restore
@@ -454,7 +452,7 @@ normalised album+artist string, which is how two journals recognise the same
 record through different punctuation).
 
 **Migrations are additive only** — add columns and tables, never rename or
-drop one. The rule has been in force since 2026-09-06, and other people have
-run copies since 2026-09-09: those are databases on machines nobody here can
+drop one. Other people run copies of their own: those are databases on
+machines nobody here can
 reach, and a migration that fails is somebody's journal that stops opening. A
 column nothing reads any more stays where it is.

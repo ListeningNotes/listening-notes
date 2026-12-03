@@ -60,9 +60,8 @@ being read by anyone.
 ## Changes to the database
 
 Migrations are **additive only**. Add columns and tables; never rename a
-column, change its type, drop one, or repurpose what one means. The rule has
-been in force since 2026-09-06, and other people have run copies since
-2026-09-09.
+column, change its type, drop one, or repurpose what one means. Other people
+run copies of their own, on older code against the same migrations.
 
 A schema change is a new numbered file in `migrations/`, written with
 `IF NOT EXISTS` like the ones before it, and nothing else: the runner treats
