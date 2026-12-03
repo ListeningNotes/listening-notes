@@ -135,7 +135,12 @@ function valueOn(clientX, span) {
 // Miyel found it. Rating blind and then checking whether it matched is the
 // whole reason this is behind a press.
 // `locked`: the stars are said, not set — a Masterpiece's five (AlbumNotes).
-export default function StarRating({ value, onChange, size = 18, roomy = false, ghost = 0, locked = false }) {
+// `tone`, 2026-12-03: { on, off } colours for the stars, where the row sits
+// on a cover's colour (the square's listen, MiniSession.js) and gold is not
+// wanted (Miyel: "lets not do gold stars"). Without it, gold as ever.
+export default function StarRating({ value, onChange, size = 18, roomy = false, ghost = 0, locked = false, tone = null }) {
+  const onInk = tone?.on || '#E8B84B';
+  const offInk = tone?.off || '#d0ccc5';
   const row = useRef(null);
   // A ref, not state: the timer that raises the stars on a rest has to read
   // it as it is, not as it was when the timer was set.
@@ -380,7 +385,7 @@ export default function StarRating({ value, onChange, size = 18, roomy = false, 
             height: 7,
             marginLeft: -1,
             borderRadius: 1,
-            background: '#E8B84B',
+            background: onInk,
             pointerEvents: 'none',
           }}
         />
@@ -390,9 +395,9 @@ export default function StarRating({ value, onChange, size = 18, roomy = false, 
         const half = !filled && display >= n - 0.5 && display < n;
         return (
           <span key={n} style={{ position: 'relative', display: 'inline-block', width: size, height: size, flexShrink: 0 }}>
-            <span style={{ position: 'absolute', inset: 0, color: '#d0ccc5', fontSize: size, lineHeight: 1, userSelect: 'none' }}>★</span>
+            <span style={{ position: 'absolute', inset: 0, color: offInk, fontSize: size, lineHeight: 1, userSelect: 'none' }}>★</span>
             {(filled || half) && (
-              <span style={{ position: 'absolute', inset: 0, overflow: 'hidden', width: filled ? size : size / 2, color: '#E8B84B', fontSize: size, lineHeight: 1, userSelect: 'none' }}>★</span>
+              <span style={{ position: 'absolute', inset: 0, overflow: 'hidden', width: filled ? size : size / 2, color: onInk, fontSize: size, lineHeight: 1, userSelect: 'none' }}>★</span>
             )}
             {/* The hint, in the same gold at half weight — the same colour so
                 it is plainly the same measure, and plainly lighter than a
@@ -405,7 +410,7 @@ export default function StarRating({ value, onChange, size = 18, roomy = false, 
                 position: 'absolute', inset: 0, overflow: 'hidden',
                 /* Exactly as far as the average reaches into this star. */
                 width: Math.min(1, showing - (n - 1)) * size,
-                color: '#E8B84B', opacity: 0.5,
+                color: onInk, opacity: 0.5,
                 fontSize: size, lineHeight: 1, userSelect: 'none', pointerEvents: 'none',
               }}>★</span>
             )}
@@ -423,9 +428,9 @@ export default function StarRating({ value, onChange, size = 18, roomy = false, 
             const half = !filled && display >= n - 0.5 && display < n;
             return (
               <span key={n} style={{ position: 'relative', display: 'inline-block', width: loupe.big, height: loupe.big, flexShrink: 0 }}>
-                <span style={{ position: 'absolute', inset: 0, color: '#d0ccc5', fontSize: loupe.big, lineHeight: 1 }}>★</span>
+                <span style={{ position: 'absolute', inset: 0, color: offInk, fontSize: loupe.big, lineHeight: 1 }}>★</span>
                 {(filled || half) && (
-                  <span style={{ position: 'absolute', inset: 0, overflow: 'hidden', width: filled ? loupe.big : loupe.big / 2, color: '#E8B84B', fontSize: loupe.big, lineHeight: 1 }}>★</span>
+                  <span style={{ position: 'absolute', inset: 0, overflow: 'hidden', width: filled ? loupe.big : loupe.big / 2, color: onInk, fontSize: loupe.big, lineHeight: 1 }}>★</span>
                 )}
               </span>
             );

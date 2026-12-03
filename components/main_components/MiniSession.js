@@ -35,7 +35,7 @@ import SessionPreview from '../session_components/steps/SessionPreview';
 import Trouble from '../session_components/Trouble';
 import { useListeningSession, PENDING_KEY, TRACK_NOTE_KEY, saidSoAboutTheDesk, saidSoAboutTheEntry } from '../../hooks/useListeningSession';
 import { announce, refreshBeacon } from '../../hooks/useListeningBeacon';
-import { fetchTracklist, searchAlbums, searchSongs, sizedAlbumArt } from '../../library/music_data_api';
+import { fetchTracklist, readArtColor, searchAlbums, searchSongs, sizedAlbumArt } from '../../library/music_data_api';
 import { lookup_key } from '../../library/entry_formatter';
 import { TrackLength } from '../../library/session_timers';
 
@@ -64,6 +64,30 @@ const fromDraft = draft => ({
   submissionId: draft.submission_id ?? null,
   draft,
 });
+
+// ── The cover's colour, 2026-12-03 ──────────────────────────────────────────
+// Miyel: "we are choosing a color like the same way when you open an album
+// entry looks. lets follow that." So the box is coloured as an opened post
+// is (AlbumTile, OpenPost; .ft-widget): one hue read from the cover, the
+// ground light by day and deep by night, the words the same hue run dark
+// (or light); a cover with hardly any colour, the plain grey.
+function useCoverHue(art) {
+  const [hue, setHue] = useState(null);
+  useEffect(() => {
+    if (!art) return undefined;
+    let alive = true;
+    readArtColor(art).then(c => { if (alive) setHue(c && !c.plain ? Math.round(c.hue) : null); });
+    return () => { alive = false; };
+  }, [art]);
+  return art ? hue : null;
+}
+// The stars in that colour rather than gold (Miyel, the same day). Concrete
+// colours, since the loupe is drawn on the page's body, outside the box.
+function starTone(hue) {
+  const night = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark';
+  const on = hue == null ? 'var(--ink)' : night ? `hsl(${hue} 45% 87%)` : `hsl(${hue} 55% 21%)`;
+  return { on, off: `color-mix(in srgb, ${on} 24%, transparent)` };
+}
 
 export default function MiniSession({ onClose, boxRef, held = null }) {
   const router = useRouter();
@@ -153,8 +177,12 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
     return () => { cancelAnimationFrame(frame); clearTimeout(late); };
   }, [record]);
 
+  const hue = useCoverHue(record?.artUrl || '');
   return (
-    <div className={'ms' + (record ? ' ms--playing' : ' ms--choosing')} ref={holdBox} role="region" aria-label={record ? `Listening to ${record.album}` : 'Start a listen'}>
+    <div
+      className={'ms' + (record ? ' ms--playing ms-tint' + (hue == null ? ' ms-tint--plain' : '') : ' ms--choosing')}
+      style={record && hue != null ? { '--w-hue': hue } : undefined}
+      ref={holdBox} role="region" aria-label={record ? `Listening to ${record.album}` : 'Start a listen'}>
       {record ? (
         <SquareListen key={record.album + '\u0000' + (record.artist || '')} record={record} onDone={onClose} onBack={() => backFrom(record)} />
       ) : (
@@ -303,18 +331,18 @@ function SquareListen({ record, onDone, onBack }) {
   const avg = ratedSoFar.length ? (ratedSoFar.reduce((a, b) => a + b, 0) / ratedSoFar.length).toFixed(2) : null;
 
   const art = s.albumArt || record.artUrl || '';
+  const tone = starTone(useCoverHue(record.artUrl || ''));
   const bar = v => `${Math.max(12, ((v || 0) / 5) * 100)}%`;
 
   return (
     <>
       <div className="msl" ref={player} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
         {/* ── Like a player, 2026-12-03 ──────────────────────────────────
-            Miyel's reference: the album's colour as the ground (its cover,
-            blurred), the cover at the left with what is on beside it, the
-            controls round and glassy under it — "it technically is a
-            player", and may one day play. */}
-        {art ? <img className="msa-wash" src={sizedAlbumArt(art, 600)} alt="" aria-hidden="true" draggable={false} /> : null}
-        <div className="msa-shade" aria-hidden="true" />
+            Miyel's reference: the album's colour as the ground (read as an
+            opened post reads it, MiniSession's .ms-tint), the cover at the
+            left with what is on beside it, the horizon, the stars, and the
+            buttons along the foot — "it technically is a player", and may
+            one day play. */}
         <div className="msl-top">
           <button type="button" className={'msl-end' + (asking ? ' msl-end--asking' : '')} onClick={end} disabled={ending}>
             <Eject size={20} weight="regular" aria-hidden="true" />
@@ -341,7 +369,7 @@ function SquareListen({ record, onDone, onBack }) {
 
         <div className="msl-panel">
           {/* The record's horizon: a bar a song, its stars its height, a
-              heart a dot over it; the album last, in gold. A bar pressed
+              heart a dot over it; the album last, a little wider. A bar pressed
               goes to its page. */}
           <div className="msl-line" role="tablist" aria-label="Songs">
             {tracks.map((t, i) => (
@@ -369,7 +397,7 @@ function SquareListen({ record, onDone, onBack }) {
                 <div className="msl-page" key={i} aria-hidden={here !== i}>
                   <div className="msl-row">
                     <span className="msl-stars">
-                      <StarRating value={s.trackRatings[i] || 0} onChange={v => { putOnAir(i); s.setTrackRatings(p => ({ ...p, [i]: v })); }} size={25} roomy />
+                      <StarRating value={s.trackRatings[i] || 0} onChange={v => { putOnAir(i); s.setTrackRatings(p => ({ ...p, [i]: v })); }} size={25} roomy tone={tone} />
                     </span>
                   </div>
                   {s.trackNotes[i]?.trim() && <p className="msl-said">{s.trackNotes[i]}</p>}
@@ -379,7 +407,7 @@ function SquareListen({ record, onDone, onBack }) {
               <div className="msl-page" aria-hidden={here !== T}>
                 <div className={'msl-row' + (refused ? ' msl-row--asked' : '')}>
                   <span className="msl-stars">
-                    <StarRating value={s.Masterpiece ? 5 : s.rating} onChange={s.setRating} size={25} roomy ghost={avgShown && avg ? Number(avg) : 0} locked={s.Masterpiece} />
+                    <StarRating value={s.Masterpiece ? 5 : s.rating} onChange={s.setRating} size={25} roomy ghost={avgShown && avg ? Number(avg) : 0} locked={s.Masterpiece} tone={tone} />
                   </span>
                   {avgShown && avg && <span className="ses-label msl-eye-n">{avg}</span>}
                 </div>
@@ -746,8 +774,8 @@ function SquareChoose({ reopen = null, onClose, onPick, onResume, onPickSong }) 
 }
 
 // ── An album, opened in the box, 2026-12-03 ────────────────────────────────
-// Miyel's reference: a widget. The album's own colour fills the box (its
-// cover, blurred), the cover at the left with its name, artist and year
+// Miyel's reference: a widget. The album's own colour fills the box (read as
+// an opened post reads it, .ms-tint), the cover at the left with its name, artist and year
 // beside it, a round play button for the whole album, and the songs under
 // it, any one a note on just that song. It grows out of the square that
 // was pressed and folds back into it; nothing fades.
@@ -783,12 +811,14 @@ function OpenAlbum({ album, from, onBack, onListen, onSong }) {
   }
 
   const art = album.art || sizedAlbumArt(album.artLarge, 600);
+  const hue = useCoverHue(art);
   const lit = fold(album.song);
   const facts = [album.year, tracks?.length ? `${tracks.length} songs` : ''].filter(Boolean).join(' · ');
   return (
-    <div className={'msa' + (leaving ? ' msa--leaving' : '')} style={{ clipPath: clip, WebkitClipPath: clip }}>
-      <img className="msa-wash" src={art} alt="" aria-hidden="true" />
-      <div className="msa-shade" aria-hidden="true" />
+    <div
+      className={'msa ms-tint' + (hue == null ? ' ms-tint--plain' : '') + (leaving ? ' msa--leaving' : '')}
+      style={{ clipPath: clip, WebkitClipPath: clip, ...(hue != null ? { '--w-hue': hue } : {}) }}
+    >
       <div className="msa-in">
         <button type="button" className="msa-back" onClick={goBack}>
           <CaretLeft size={14} weight="bold" aria-hidden="true" />

@@ -1256,37 +1256,45 @@
 .msc-shelf[hidden] { display: none; }
 .msc-shelf .ses-picker--squared { padding-top: 2px; }
 
+/* ── The cover's colour, 2026-12-03 ─────────────────────────────────────────
+   (MiniSession.js, useCoverHue.) As an opened post is coloured (.ft-widget,
+   journal.css): one hue from the cover, the ground light and soft by day and
+   deep by night, the words the same hue run dark (or light); a cover with
+   hardly any colour, the plain grey. On the album opened in the box and on
+   the listen alike. */
+.ms-tint {
+  --w-ground: hsl(var(--w-hue, 40) 40% 86%);
+  --w-deep: hsl(var(--w-hue, 40) 55% 21%);
+  --w-soft: color-mix(in srgb, var(--w-deep) 62%, transparent);
+  --w-line: color-mix(in srgb, var(--w-deep) 16%, transparent);
+}
+[data-theme='dark'] .ms-tint {
+  --w-ground: hsl(var(--w-hue, 40) 26% 17%);
+  --w-deep: hsl(var(--w-hue, 40) 45% 87%);
+}
+.ms-tint--plain { --w-ground: color-mix(in srgb, var(--ink) 7%, var(--bg)); --w-deep: var(--ink); }
+[data-theme='dark'] .ms-tint--plain { --w-ground: color-mix(in srgb, var(--ink) 9%, var(--bg)); --w-deep: var(--ink); }
+
 /* ── An album opened in the box (OpenAlbum) ──────────────────────────────────
-   Miyel's reference, a widget: the album's own colour (its cover, blurred)
-   fills the box, dark underneath so nothing ever shows white; the cover at
-   the left, its name beside it, a round play button, the songs under it. */
+   Miyel's reference, a widget: the album's colour fills the box, the cover
+   at the left, its name beside it, a round play button, the songs under it. */
 .msa {
   position: absolute; inset: 0; z-index: 3; overflow: hidden;
-  background: #16140f; color: #f4f1ea;
+  background: var(--w-ground); color: var(--w-deep);
   transition: clip-path 340ms cubic-bezier(0.22, 0.61, 0.36, 1), -webkit-clip-path 340ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 .msa--leaving { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .msa { transition: none; } }
-.msa-wash {
-  position: absolute; inset: -20%; width: 140%; height: 140%; object-fit: cover; display: block;
-  filter: blur(38px) saturate(1.6) brightness(1.08); pointer-events: none;
-}
-.msa-shade {
-  position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(rgba(22, 20, 15, 0.04), rgba(22, 20, 15, 0.22) 40%, rgba(22, 20, 15, 0.66));
-}
 .msa-in {
   position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch; scrollbar-width: none;
   padding: 14px 16px 22px;
 }
 .msa-in::-webkit-scrollbar { display: none; }
-.msa .ses-label { color: rgba(244, 241, 234, 0.72); }
-/* White words over a light cover stay readable. */
-.msa-in { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); }
+.ms-tint .ses-label { color: var(--w-soft); }
 .msa-back {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 2px; border: 0; background: none; color: #f4f1ea; cursor: pointer;
+  padding: 6px 2px; border: 0; background: none; color: var(--w-deep); cursor: pointer;
   font: inherit; -webkit-tap-highlight-color: transparent;
 }
 .msa-back .ses-label { color: inherit; }
@@ -1294,26 +1302,26 @@
   display: grid; grid-template-columns: 40% minmax(0, 1fr) auto; gap: 14px; align-items: center;
   margin-top: 10px;
 }
-.msa-cover {
-  width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+.msa-cover, .msl-cover {
+  display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px;
+  background: var(--w-line);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
 }
 .msa-said { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .msa-name {
   margin: 0; font-family: var(--font-display); font-weight: var(--font-display-weight, 700);
-  font-size: 19px; line-height: 1.2; color: #fff;
+  font-size: 19px; line-height: 1.2; color: var(--w-deep);
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
-.msa-by { font-size: 14px; color: rgba(255, 255, 255, 0.88); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msa-by { font-size: 14px; font-weight: 700; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .msa-facts { font-size: 11px; }
+/* The whole album: a round button in the deep colour, the ground's colour
+   on it. */
 .msa-play {
   width: 56px; height: 56px; border-radius: 50%; padding: 0; cursor: pointer;
-  display: grid; place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.2); color: #fff;
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  display: grid; place-items: center; border: 0;
+  background: var(--w-deep); color: var(--w-ground);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
   -webkit-tap-highlight-color: transparent;
 }
 .msa-play svg { margin-left: 3px; }
@@ -1321,77 +1329,78 @@
 .msa-songs { list-style: none; margin: 18px 0 0; padding: 0; }
 .msa-song {
   display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 11px 2px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: none; color: #f4f1ea; font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+  padding: 11px 2px; border: 0; border-bottom: 1px solid var(--w-line);
+  background: none; color: var(--w-deep); font: inherit; font-size: 15px; text-align: left; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-.msa-song-n { width: 18px; flex-shrink: 0; text-align: right; font-size: 13px; color: rgba(244, 241, 234, 0.6); }
+.msa-song-n { width: 18px; flex-shrink: 0; text-align: right; font-size: 13px; color: var(--w-soft); }
 .msa-song-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.msa-song-len { flex-shrink: 0; font-size: 13px; color: rgba(244, 241, 234, 0.6); }
-.msa-song-pen { flex-shrink: 0; color: rgba(244, 241, 234, 0.5); }
-.msa-song--lit .msa-song-title { font-weight: 700; color: #fff; }
-.msa-song--lit .msa-song-pen { color: #fff; }
+.msa-song-len { flex-shrink: 0; font-size: 13px; color: var(--w-soft); }
+.msa-song-pen { flex-shrink: 0; color: var(--w-soft); }
+.msa-song--lit .msa-song-title { font-weight: 700; }
+.msa-song--lit .msa-song-pen { color: var(--w-deep); }
 
 /* ── The listen in the box, like a player, 2026-12-03 ───────────────────────
-   (MiniSession.js, SquareListen.) Miyel's reference: the album's colour
-   bleeding through the box (its cover blurred, .msa-wash), a smaller cover
-   at the left with what is on beside it, the horizon under it as the way to
-   the next song, the stars, and a row of buttons along the foot — Back,
-   Favorite, Note; on the album, the average and Post. These win over the
-   first square's rules in nav.css; the box is at least a square and grows
+   (MiniSession.js, SquareListen.) The cover's colour as the ground, a smaller
+   cover at the left with what is on beside it, the horizon under it as the
+   way to the next song, the stars, and a row of buttons along the foot —
+   Back, Favorite, Note; on the album, the average and Post. These win over
+   the first square's rules in nav.css; the box is at least a square and grows
    if what is in it needs the room. */
+.ms.ms--playing.ms-tint { background: var(--w-ground); color: var(--w-deep); }
 .ms.ms--playing .msl {
-  position: relative; inset: auto; flex: 1; min-height: 100%;
+  position: relative; inset: auto; flex: 1;
   display: flex; flex-direction: column;
   padding: 0 0 6px; overflow: hidden;
 }
-.ms.ms--playing .msl > .msa-wash,
-.ms.ms--playing .msl > .msa-shade { position: absolute; }
-.ms.ms--playing .msl > :not(.msa-wash):not(.msa-shade) { position: relative; }
-.ms.ms--playing .msa-shade {
-  background: linear-gradient(rgba(22, 20, 15, 0.08), rgba(22, 20, 15, 0.3) 45%, rgba(22, 20, 15, 0.72));
-}
-.ms.ms--noting .msl .msa-shade {
-  background: linear-gradient(rgba(22, 20, 15, 0.08), rgba(22, 20, 15, 0.4) 50%, #16140f);
-}
 .ms.ms--playing .msl-top { display: flex; justify-content: flex-end; padding: 6px 6px 0; min-height: 44px; }
-.ms.ms--playing .msl-end { position: static; }
+.ms.ms--playing .msl-end { position: static; color: var(--w-deep); filter: none; }
+.ms.ms--playing .msl-end--asking { color: #d4493a; }
 .msl-head {
   display: grid; grid-template-columns: 34% minmax(0, 1fr); gap: 14px; align-items: center;
   padding: 0 16px; margin-top: -6px;
 }
-.msl-cover {
-  display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px;
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
-}
-.msl-now { display: flex; flex-direction: column; gap: 4px; min-width: 0; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); }
-.ms.ms--playing .msl-at { display: inline-flex; align-items: center; gap: 7px; color: rgba(244, 241, 234, 0.78); font-size: 9.5px; }
-.msl-live { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #7cff9b; animation: hp-logo-dot-pulse 2.5s ease-in-out infinite; }
+.msl-now { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms.ms--playing .msl-at { display: inline-flex; align-items: center; gap: 7px; color: var(--w-soft); font-size: 9.5px; }
+.msl-live { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #3fcf68; animation: hp-logo-dot-pulse 2.5s ease-in-out infinite; }
 .ms.ms--playing .msl-name {
-  margin: 0; font-size: 20px; line-height: 1.15; color: #fff; white-space: normal;
+  margin: 0; font-size: 20px; line-height: 1.15; color: var(--w-deep); white-space: normal;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.ms.ms--playing .msl-by { margin: 0; font-size: 13px; color: rgba(255, 255, 255, 0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms.ms--playing .msl-by { margin: 0; font-size: 13px; font-weight: 700; color: var(--w-deep); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ms.ms--playing .msl-panel { position: relative; left: auto; right: auto; bottom: auto; margin-top: auto; padding: 14px 0 0; }
+/* The horizon in the cover's colour: no gold, the album's bar only wider. */
+.ms.ms--playing .msl-bar { background: color-mix(in srgb, var(--w-deep) 24%, transparent); }
+.ms.ms--playing .msl-bar--on { background: var(--w-deep); }
+.ms.ms--playing .msl-bar--album { background: color-mix(in srgb, var(--w-deep) 24%, transparent); }
+.ms.ms--playing .msl-bar--album.msl-bar--on { background: var(--w-deep); }
 .ms.ms--playing .msl-row { justify-content: center; min-height: 40px; }
 .ms.ms--playing .msl-page { padding: 0 16px; text-align: center; }
 .ms.ms--playing .msl-tags { justify-content: center; }
-.ms.ms--playing .msl-said { text-align: center; -webkit-line-clamp: 1; }
-.ms.ms--playing .msl-eye-n { margin-left: 6px; color: rgba(244, 241, 234, 0.9); }
+.ms.ms--playing .msl-tag { border-color: color-mix(in srgb, var(--w-deep) 35%, transparent); color: var(--w-deep); }
+.ms.ms--playing .msl-tag--on { border-color: transparent; background: var(--w-deep); color: var(--w-ground); }
+.ms.ms--playing .msl-said { text-align: center; -webkit-line-clamp: 1; color: var(--w-deep); }
+.ms.ms--playing .msl-eye-n { margin-left: 6px; color: var(--w-deep); }
 /* The foot: a glyph over one word each, as the reference's bar. */
 .msl-bar-row {
   display: flex; justify-content: space-around; align-items: flex-start;
   margin-top: 12px; padding: 10px 8px 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid var(--w-line);
 }
 .msl-door {
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 4px 0; border: 0; background: none; color: rgba(244, 241, 234, 0.85); cursor: pointer;
+  padding: 4px 0; border: 0; background: none; color: var(--w-deep); cursor: pointer;
   font: inherit; -webkit-tap-highlight-color: transparent;
 }
-.msl-door .ses-label { color: inherit; font-size: 9px; }
+.ms-tint .msl-door .ses-label { color: inherit; font-size: 9px; }
 .msl-door:disabled { opacity: 0.5; }
 .msl-door--loved { color: var(--fav); }
-.msl-door--on { color: #fff; }
-.msl-door--ready { color: #7cff9b; }
+.msl-door--ready { color: #2f9e55; }
+[data-theme='dark'] .msl-door--ready { color: #7cff9b; }
+/* Writing, the note under the player in the same colour. */
+.ms.ms-tint .msl-sheet { background: var(--w-ground); color: var(--w-deep); }
+.ms.ms-tint .msl-sheet-for .ses-label { color: var(--w-soft); }
+.ms.ms-tint .msl-sheet-done { color: var(--w-deep); }
+.ms.ms-tint .msl-sheet-field { color: var(--w-deep); }
+.ms.ms-tint .msl-sheet-field::placeholder { color: var(--w-soft); }
+.ms.ms-tint .msl-sheet-field::selection { background: color-mix(in srgb, var(--w-deep) 22%, transparent); color: var(--w-deep); }
