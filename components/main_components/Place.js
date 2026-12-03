@@ -9,7 +9,7 @@
 //
 // Rooms, a different one each time it comes up: the salon, the covers hung
 // frame to frame across the screen; and Echo's old screensavers brought back
-// (Miyel, 2026-12-02/03): DVD, Pong, Solitaire, Split screen, Rain, Fizzy. The listening room (one album
+// (Miyel, 2026-12-02/03): DVD, Pong, Solitaire, Split screen, Rain, Fizzy, Gallery, Snake. The listening room (one album
 // turning like a record, the rest circling it) was dropped the same day; it
 // is in git.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -278,44 +278,69 @@ const pong = {
 
 // Solitaire (Echo's, 2026-09): an album now and then thrown off the deck,
 // bouncing to the floor and leaving the trail of itself the game's win
-// screen leaves; the oldest of the trail wears away.
+// screen leaves. Nothing fades: once the trails cover the screen, the
+// oldest album's trail goes, one at a time (Miyel, 2026-12-03).
+const GRID = 16;
 const solitaire = {
   init(W, H) {
     const card = Math.round(W * 0.4), k = card / 250;
     const trail = document.createElement('canvas'), d = window.devicePixelRatio || 1;
     trail.width = W * d; trail.height = H * d;
     const ink = trail.getContext('2d'); ink.setTransform(d, 0, 0, d, 0, 0);
-    return { card, k, trail, ink, cards: [], wait: 8, run: 0, made: 0, frame: 0 };
+    const cols = Math.ceil(W / GRID), rows = Math.ceil(H / GRID);
+    return { card, k, trail, ink, cards: [], trails: [], cover: new Uint16Array(cols * rows), cols, rows, covered: 0, wait: 8, run: 0, made: 0 };
+  },
+  // How many stamps lie over each small square of the screen, to tell when it is full.
+  mark(s, x, y, by) {
+    const x0 = Math.max(0, Math.floor(x / GRID)), x1 = Math.min(s.cols - 1, Math.floor((x + s.card) / GRID));
+    const y0 = Math.max(0, Math.floor(y / GRID)), y1 = Math.min(s.rows - 1, Math.floor((y + s.card) / GRID));
+    for (let r = y0; r <= y1; r++) for (let c = x0; c <= x1; c++) {
+      const i = r * s.cols + c, was = s.cover[i];
+      s.cover[i] = was + by;
+      if (!was && by > 0) s.covered += 1;
+      if (was && !s.cover[i]) s.covered -= 1;
+    }
+  },
+  stamp(s, img, x, y) {
+    s.ink.save(); s.ink.beginPath(); s.ink.roundRect(x, y, s.card, s.card, 8); s.ink.clip();
+    if (img?.complete && img.naturalWidth) s.ink.drawImage(img, x, y, s.card, s.card);
+    s.ink.restore();
   },
   step(s, dt, W, H, covers) {
     s.run += dt;
     while (s.run >= FRAME) {
-      s.run -= FRAME; s.frame += 1;
+      s.run -= FRAME;
       if (--s.wait <= 0) {
-        const dir = Math.random() < 0.5 ? -1 : 1;
-        s.cards.push({
-          id: s.made++, idx: Math.floor(Math.random() * atTop(covers.length)),
+        const dir = Math.random() < 0.5 ? -1 : 1, id = s.made++;
+        const c = {
+          id, idx: Math.floor(Math.random() * atTop(covers.length)),
           x: W > s.card * 3 ? s.card + Math.random() * (W - s.card * 2) : Math.random() * (W - s.card),
           y: Math.random() * (H / 8), vx: dir * (3 + Math.random() * 8) * s.k, vy: (-2 - Math.random() * 4) * s.k, t: 0,
-        });
+        };
+        s.cards.push(c); s.trails.push({ id, idx: c.idx, stamps: [] });
         s.wait = 45 + Math.floor(Math.random() * 75);
       }
       for (const c of s.cards) {
         c.vy += 0.38 * s.k; c.x += c.vx; c.y += c.vy; c.t += 1;
         if (c.t % 2 === 0) {
-          s.ink.save(); s.ink.beginPath(); s.ink.roundRect(c.x, c.y, s.card, s.card, 8); s.ink.clip();
-          const img = covers[c.idx];
-          if (img?.complete && img.naturalWidth) s.ink.drawImage(img, c.x, c.y, s.card, s.card);
-          s.ink.restore();
+          solitaire.stamp(s, covers[c.idx], c.x, c.y);
+          s.trails.find(t => t.id === c.id)?.stamps.push(c.x, c.y);
+          solitaire.mark(s, c.x, c.y, 1);
         }
         if (c.y + s.card >= H) { c.y = H - s.card; c.vy = -Math.abs(c.vy) * 0.7; if (Math.abs(c.vy) < 1.5 * s.k) c.dead = true; }
         if (c.x < -s.card * 2 || c.x > W + s.card * 2) c.dead = true;
       }
       s.cards = s.cards.filter(c => !c.dead);
-      // The oldest of the trail wears away, a little at a time.
-      if (s.frame % 20 === 0) {
-        s.ink.save(); s.ink.globalCompositeOperation = 'destination-out'; s.ink.fillStyle = 'rgba(0,0,0,0.05)';
-        s.ink.fillRect(0, 0, W, H); s.ink.restore();
+      // Full: the oldest finished trail goes, and the rest are laid down again.
+      if (s.covered > s.cols * s.rows * 0.9) {
+        const live = new Set(s.cards.map(c => c.id));
+        const old = s.trails.findIndex(t => !live.has(t.id));
+        if (old >= 0) {
+          const [gone] = s.trails.splice(old, 1);
+          for (let i = 0; i < gone.stamps.length; i += 2) solitaire.mark(s, gone.stamps[i], gone.stamps[i + 1], -1);
+          s.ink.clearRect(0, 0, W, H);
+          for (const t of s.trails) for (let i = 0; i < t.stamps.length; i += 2) solitaire.stamp(s, covers[t.idx], t.stamps[i], t.stamps[i + 1]);
+        }
       }
     }
   },
@@ -325,42 +350,209 @@ const solitaire = {
   under(pen, s, W, H) { pen.drawImage(s.trail, 0, 0, W, H); },
 };
 
-const ROOMS = { salon, dvd, pong, solitaire, split, rain, fizzy };
-// One room after another, a different one each time the screensaver comes
-// up, in this order.
-const TURN = ['dvd', 'pong', 'solitaire', 'split', 'rain', 'fizzy', 'salon'];
+// Gallery (Echo's): the albums in a row like a record shop's rack, the one
+// in front large, the others smaller to either side, the row moving along
+// one album every few seconds.
+function gallery(covers, W, H, when) {
+  const m = atTop(covers.length), beat = 4.5, glide = 0.9;
+  const t = when / beat, whole = Math.floor(t), into = (t - whole) * beat;
+  const at = whole + smooth(clamp01((into - (beat - glide)) / glide));
+  const card = Math.round(Math.min(W * 0.66, H * 0.5)), apart = card * 0.62, out = [];
+  for (let d = -3; d <= 4; d++) {
+    const slot = Math.floor(at) + d, pos = slot - at, near = Math.abs(pos);
+    const s = card * Math.max(0.42, 1 - near * 0.24);
+    out.push({
+      key: `gal${slot}`, img: covers[((slot % m) + m) % m],
+      x: W / 2 + pos * apart * (1 + near * 0.12) - s / 2, y: H / 2 - s / 2 - (1 - Math.min(1, near)) * 12,
+      s, round: 12, glow: 12 + (1 - Math.min(1, near)) * 26,
+    });
+  }
+  return out.sort((a, b) => a.s - b.s);
+}
+
+// Snake (Echo's): a snake steering itself round the screen after an album,
+// each one it eats joining its body; grown long, it starts again.
+const SNAKE_TICK = 0.24;
+const snake = {
+  init(W, H) {
+    const cell = Math.floor(W / 6), cols = Math.floor(W / cell), rows = Math.floor(H / cell);
+    const s = { cell, cols, rows, left: (W - cols * cell) / 2, top: (H - rows * cell) / 2, run: 0 };
+    s.reset = () => {
+      s.body = [{ x: Math.floor(cols / 2), y: Math.floor(rows / 2) }]; s.was = s.body.map(p => ({ ...p }));
+      s.arts = []; s.dir = { x: 1, y: 0 }; s.foodIdx = 0; s.place();
+    };
+    s.place = () => {
+      const taken = new Set(s.body.map(p => `${p.x},${p.y}`)), head = s.body[0];
+      let best = null, far = -1;
+      for (let a = 0; a < 40; a++) {
+        const f = { x: Math.floor(Math.random() * cols), y: Math.floor(Math.random() * rows) };
+        if (taken.has(`${f.x},${f.y}`)) continue;
+        const d = Math.abs(f.x - head.x) + Math.abs(f.y - head.y) + Math.random() * 3;
+        if (d > far) { far = d; best = f; }
+      }
+      s.food = best || { x: 0, y: 0 };
+    };
+    s.reset();
+    return s;
+  },
+  step(s, dt, W, H, covers) {
+    s.run += dt;
+    while (s.run >= SNAKE_TICK) {
+      s.run -= SNAKE_TICK;
+      const { cols, rows } = s, head = s.body[0], tail = s.body[s.body.length - 1];
+      const body = new Set(s.body.slice(1).map(p => `${p.x},${p.y}`));
+      const room = (sx, sy) => {
+        const seen = new Set([`${sx},${sy}`]), q = [[sx, sy]];
+        while (q.length) {
+          const [x, y] = q.shift();
+          for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = x + ax, ny = y + ay, k = `${nx},${ny}`;
+            if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || body.has(k) || seen.has(k)) continue;
+            seen.add(k); q.push([nx, ny]);
+          }
+        }
+        return seen.size;
+      };
+      const ways = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }].filter(d => {
+        if (d.x === -s.dir.x && d.y === -s.dir.y) return false;
+        const nx = head.x + d.x, ny = head.y + d.y;
+        return nx >= 0 && ny >= 0 && nx < cols && ny < rows && !body.has(`${nx},${ny}`);
+      });
+      if (!ways.length) { s.reset(); continue; }
+      const enough = Math.max(Math.floor(cols * rows * 0.35), s.body.length * 2);
+      const scored = ways.map(d => {
+        const nx = head.x + d.x, ny = head.y + d.y;
+        return { d, space: room(nx, ny), food: Math.abs(nx - s.food.x) + Math.abs(ny - s.food.y),
+          tail: Math.abs(nx - tail.x) + Math.abs(ny - tail.y), straight: d.x === s.dir.x && d.y === s.dir.y ? 3 : 0 };
+      });
+      const roomy = scored.filter(o => o.space >= enough);
+      if (roomy.length) {
+        roomy.sort((a, b) => (b.straight - b.food * 3) - (a.straight - a.food * 3));
+        s.dir = Math.random() < 0.9 ? roomy[0].d : roomy[Math.min(1, roomy.length - 1)].d;
+      } else {
+        scored.sort((a, b) => a.tail - b.tail || b.space - a.space);
+        s.dir = scored[0].d;
+      }
+      const nx = head.x + s.dir.x, ny = head.y + s.dir.y;
+      s.was = s.body.map(p => ({ ...p }));
+      if (nx === s.food.x && ny === s.food.y) {
+        s.arts.unshift(s.foodIdx);
+        s.body.push({ ...tail }); s.was.push({ ...tail });
+        s.foodIdx += 1;
+        s.place();
+      }
+      for (let i = s.body.length - 1; i > 0; i--) s.body[i] = { ...s.body[i - 1] };
+      s.body[0] = { x: nx, y: ny };
+      if (s.body.length > Math.min(18, cols * rows / 3)) s.reset();
+    }
+  },
+  // Each square slides from where it was to where it is between steps.
+  at(s, i) {
+    const k = smooth(clamp01(s.run / SNAKE_TICK)), a = s.was[i] || s.body[i], b = s.body[i];
+    return { x: s.left + between(a.x, b.x, k) * s.cell, y: s.top + between(a.y, b.y, k) * s.cell };
+  },
+  sprites(s, covers) {
+    const m = atTop(covers.length), pad = 3, size = s.cell - pad * 2, out = [];
+    out.push({ key: 'food', img: covers[s.foodIdx % m], x: s.left + s.food.x * s.cell + pad, y: s.top + s.food.y * s.cell + pad, s: size, round: 10, glow: 20 });
+    for (let i = s.body.length - 1; i > 0; i--) {
+      const { x, y } = snake.at(s, i);
+      out.push({ key: `seg${i}`, img: covers[s.arts[i - 1] % m], x: x + pad, y: y + pad, s: size, round: 10, glow: 10 });
+    }
+    return out;
+  },
+  over(pen, s, W, H, night) {
+    const pad = 3, size = s.cell - pad * 2, { x, y } = snake.at(s, 0);
+    pen.fillStyle = inkOf(night) + '0.92)';
+    pen.beginPath(); pen.roundRect(x + pad, y + pad, size, size, 10); pen.fill();
+    pen.fillStyle = night ? '#0e0e0e' : '#f4f4f2';
+    const eyes = s.dir.x ? [[0.66, 0.3], [0.66, 0.7]] : [[0.3, 0.66], [0.7, 0.66]];
+    for (const [ex, ey] of eyes) {
+      const fx = s.dir.x < 0 ? 1 - ex : ex, fy = s.dir.y < 0 ? 1 - ey : ey;
+      pen.beginPath(); pen.arc(x + s.cell * fx, y + s.cell * fy, 4, 0, Math.PI * 2); pen.fill();
+    }
+    // The album it is after, ringed.
+    pen.strokeStyle = inkOf(night) + '0.85)'; pen.lineWidth = 2.5;
+    pen.beginPath(); pen.roundRect(s.left + s.food.x * s.cell + pad, s.top + s.food.y * s.cell + pad, size, size, 10); pen.stroke();
+  },
+};
+
+const ROOMS = { fizzy, dvd, pong, solitaire, snake, gallery, split, rain, salon };
+const TURN = Object.keys(ROOMS);
 const TURN_KEY = 'ln_saver_room';
+// On a released copy the rooms take turns, a different one each time the
+// screensaver comes up, in this order.
 // Asked twice for one opening (React does in development), it answers once.
 let picked = null, pickedAt = -1e9;
 function nextRoom() {
   if (picked && performance.now() - pickedAt < 1000) return picked;
   let i = 0;
-  try { const was = localStorage.getItem(TURN_KEY); i = was == null ? 0 : ((Number(was) || 0) + 1) % TURN.length; localStorage.setItem(TURN_KEY, String(i)); } catch { /* storage off: the first room */ }
+  try { const was = TURN.indexOf(localStorage.getItem(TURN_KEY)); i = (was + 1) % TURN.length; localStorage.setItem(TURN_KEY, TURN[i]); } catch { /* storage off: the first room */ }
   picked = TURN[i]; pickedAt = performance.now();
   return picked;
 }
+// On the dev server only, a viewer for the keeper building them: swiped
+// sideways from one room to the next, round and round, with a dot for each,
+// and the one left showing comes up again (Miyel, 2026-12-03: "make them
+// clickable i can scroll through… not for everyone just for me to see them").
+const VIEWER = process.env.NODE_ENV !== 'production';
+const roomListeners = new Set();
+function savedRoom() {
+  let was = null;
+  try { was = localStorage.getItem(TURN_KEY); } catch { /* storage off: the first room */ }
+  return TURN.includes(was) ? was : TURN[0];
+}
+function keepRoom(name) {
+  try { localStorage.setItem(TURN_KEY, name); } catch { /* storage off: not remembered */ }
+  roomListeners.forEach(f => f());
+}
+// What the viewer's canvas reads every frame: the room, and how far a
+// finger has carried it. One screensaver is up at a time.
+const viewer = { room: null, dx: 0, slide: null };
+function pickRoom(name) { viewer.room = name; viewer.dx = 0; viewer.slide = null; keepRoom(name); }
+function useViewerRoom() {
+  return useSyncExternalStore(f => { roomListeners.add(f); return () => roomListeners.delete(f); }, savedRoom, () => TURN[0]);
+}
+const roomBeside = (name, step) => TURN[(TURN.indexOf(name) + step + TURN.length) % TURN.length];
 
 // The page's own ground, Day or Night.
 const groundNow = () => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#16140f';
 
-function Living({ entries, still, scatter = false, arrive = false }) {
+// How long a swiped room takes to slide the rest of the way.
+const SLIDE_MS = 320;
+
+function Living({ entries, still, scatter = false, arrive = false, room: chosen, swiped = false }) {
   const covers = useCovers(entries, HUNG, 360);
-  const [room] = useState(nextRoom);
+  const [turn] = useState(() => (swiped ? null : nextRoom()));
   const plan = useRef(null);
   const game = useRef({});
   useEffect(() => () => document.documentElement.removeAttribute('data-settling'), []);
+  // A room by name: its covers as they stand, each game room kept going in
+  // its own box so a swipe away and back finds it where it was.
+  const roomOf = (name, W, H, t, moveOn) => {
+    const def = ROOMS[name] || salon;
+    if (typeof def !== 'object') return { def, box: {}, lay: def };
+    const box = game.current[name] || (game.current[name] = {});
+    if (!box.state || box.W !== W || box.H !== H) { box.state = def.init(W, H); box.W = W; box.H = H; box.last = t; }
+    const dt = Math.min(0.1, Math.max(0, t - box.last)); box.last = t;
+    if (moveOn) def.step(box.state, dt, W, H, covers);
+    return { def, box, lay: list => def.sprites(box.state, list, W, H) };
+  };
   const draw = (pen, W, H, t) => {
     const n = covers.length;
-    const def = ROOMS[room] || salon;
-    let lay = def;
-    const box = game.current;
-    if (typeof def === 'object') {
-      if (!box.state || box.W !== W || box.H !== H) { box.state = def.init(W, H); box.W = W; box.H = H; box.last = t; }
-      const dt = Math.min(0.1, Math.max(0, t - box.last)); box.last = t;
-      // Held where it was the moment it was tapped.
-      if (!scatter && n) def.step(box.state, dt, W, H, covers);
-      lay = list => def.sprites(box.state, list, W, H);
+    const v = swiped ? viewer : null;
+    if (v && !v.room) v.room = savedRoom();
+    // Where the swipe stands: under a finger, or sliding home after it.
+    if (v?.slide) {
+      const k = smooth(clamp01((performance.now() - v.slide.from) / SLIDE_MS));
+      v.dx = between(v.slide.start, v.slide.to, k);
+      if (k >= 1) {
+        if (v.slide.to) { v.room = roomBeside(v.room, v.slide.to < 0 ? 1 : -1); keepRoom(v.room); }
+        v.dx = 0; v.slide = null;
+      }
     }
+    const name = v?.room || chosen || turn;
+    // Held where it was the moment it was tapped.
+    const { def, box, lay } = roomOf(name, W, H, t, !scatter && n > 0);
     const moving = scatter ? 'settle' : arrive ? 'arrive' : null;
     if (moving && n && (!plan.current || plan.current.kind !== moving)) {
       const standing = lay(covers, W, H, t, false);
@@ -424,9 +616,20 @@ function Living({ entries, still, scatter = false, arrive = false }) {
       drawCover(pen, img, x, y, s, round);
     };
     if (!kind || landed) {
-      def.under?.(pen, box.state, W, H, night);
-      for (const c of live) paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
-      def.over?.(pen, box.state, W, H, night);
+      const dx = v?.dx || 0;
+      const room = (d, b, list, off) => {
+        pen.save(); pen.translate(off, 0);
+        if (off) { pen.beginPath(); pen.rect(0, 0, W, H); pen.clip(); }
+        d.under?.(pen, b.state, W, H, night);
+        for (const c of list) paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
+        d.over?.(pen, b.state, W, H, night);
+        pen.restore();
+      };
+      room(def, box, live, dx);
+      if (dx) {
+        const other = roomOf(roomBeside(name, dx < 0 ? 1 : -1), W, H, t, true);
+        room(other.def, other.box, other.lay(covers, W, H, t, true), dx < 0 ? dx + W : dx - W);
+      }
       return;
     }
     const { pairs, born, free } = plan.current;
@@ -507,10 +710,47 @@ export function Screensaver({ entries, arriving, leaving, logo, onEnter, childre
   const remembered = useRemembered();
   const own = entries.some(e => e.album_art) ? entries : remembered;
   const shown = live ? [{ album_art: live }] : own;
+  const room = useViewerRoom();
+  const finger = useRef(null);
+  // The viewer's finger: a sideways drag carries the room with it, and let
+  // go past a fifth of the screen it slides on to the next; a drag is never
+  // a tap, so it does not open the journal.
+  const swipe = VIEWER && !leaving && !arriving ? {
+    onPointerDown: e => { finger.current = { x: e.clientX, y: e.clientY, at: performance.now(), sideways: false, moved: false }; },
+    onPointerMove: e => {
+      const f = finger.current, v = viewer;
+      if (!f || v.slide) return;
+      const dx = e.clientX - f.x, dy = e.clientY - f.y;
+      if (!f.sideways && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) f.sideways = true;
+      if (Math.hypot(dx, dy) > 8) f.moved = true;
+      if (f.sideways) v.dx = dx;
+    },
+    onPointerUp: e => {
+      const f = finger.current, v = viewer;
+      if (!f?.sideways) return;
+      const W = window.innerWidth, dx = e.clientX - f.x, quick = Math.abs(dx) / Math.max(1, performance.now() - f.at) > 0.5;
+      const go = Math.abs(dx) > W / 5 || (quick && Math.abs(dx) > 30);
+      v.slide = { start: v.dx, to: go ? Math.sign(dx) * W : 0, from: performance.now() };
+    },
+    onPointerCancel: () => { const v = viewer; finger.current = null; if (v.dx) v.slide = { start: v.dx, to: 0, from: performance.now() }; },
+  } : {};
+  const enter = () => {
+    const f = finger.current; finger.current = null;
+    if (f?.moved) return;
+    onEnter();
+  };
+  const showing = room;
   return (
-    <div className={'saver' + (arriving ? ' saver--arriving' : '') + (leaving ? ' saver--leaving' : '') + (children ? ' saver--profile' : '')} onClick={onEnter} role="presentation">
-      <Living entries={shown} still={false} scatter={leaving} arrive={arriving} />
+    <div className={'saver' + (arriving ? ' saver--arriving' : '') + (leaving ? ' saver--leaving' : '') + (children ? ' saver--profile' : '') + (VIEWER ? ' saver--viewer' : '')} onClick={enter} role="presentation" {...swipe}>
+      <Living entries={shown} still={false} scatter={leaving} arrive={arriving} room={VIEWER ? showing : null} swiped={VIEWER} />
       {children}
+      {VIEWER && !leaving && (
+        <div className="saver-dots" onClick={e => e.stopPropagation()} role="presentation">
+          {TURN.map(name => (
+            <button key={name} type="button" className={'saver-dot' + (name === showing ? ' is-on' : '')} onClick={() => pickRoom(name)} aria-label={name} />
+          ))}
+        </div>
+      )}
       <button
         type="button"
         className="saver-mark"

@@ -4236,6 +4236,21 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
     color: var(--sv-mark); filter: drop-shadow(0 1px 8px rgba(var(--sv-fade), 0.9));
     -webkit-tap-highlight-color: transparent;
   }
+  /* The dev server's viewer (Place.js): a finger carries the rooms sideways,
+     and a dot for each says which is showing. */
+  .saver--viewer { touch-action: pan-y; }
+  .saver-dots {
+    position: absolute; left: 0; right: 0; z-index: 3;
+    top: calc(18px + env(safe-area-inset-top, 0px));
+    display: flex; justify-content: center; gap: 2px;
+  }
+  .saver--profile .saver-dots { top: calc(96px + env(safe-area-inset-top, 0px)); }
+  .saver-dot { width: 18px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
+  .saver-dot::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+    border-radius: 50%; background: var(--sv-mark); opacity: 0.3;
+  }
+  .saver-dot.is-on::after { opacity: 1; }
   .saver-mark-svg { display: block; height: 30px; width: auto; fill: currentColor; }
   .saver-mark-svg .hn-mark-dot { fill: currentColor; }
   /* Lit while the journal is live, as the mark is everywhere else (Miyel, 2026-11-27). */
