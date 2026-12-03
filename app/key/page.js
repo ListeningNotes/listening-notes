@@ -10,11 +10,9 @@
 // on entries all over the journal and a reader who has never seen one needs
 // somewhere to look it up.
 //
-// It was the legend for the rating scale too, until 2026-09-17 — a paragraph
-// each for 5.0 down to 1.0 and one for half stars. Miyel took them out and the
-// reason is a good one to keep: stars are ubiquitous, "I should assume that".
-// Explaining them was explaining something the reader learned elsewhere years
-// ago, and six rows of it buried the three that genuinely need saying.
+// It is not a legend for the rating scale: stars are ubiquitous, and
+// explaining them is explaining something the reader learned elsewhere years
+// ago — six rows of it would bury the three that genuinely need saying.
 //
 // The marks below are the real components, not drawings of them — the same
 // chips the archive draws — so this reads as a key to those pages rather than
@@ -34,16 +32,11 @@ import SiteNav from '../../components/main_components/SiteNav';
 import Chip from '../../components/main_components/Slug_Page/Chip';
 import { DEFAULT_DEFINITIONS } from '../../library/definitions';
 
-// ── Three marks, from 2026-09-17 ──────────────────────────────────────────
-// This page held the whole rating scale as well — a paragraph each for 5.0
-// down to 1.0, and one for half stars. They went on Miyel's call: stars are
-// ubiquitous and a site explaining what four of them means is explaining
-// something its reader learned somewhere else years ago. It also buried the
-// three that genuinely need saying under six rows that did not.
-//
-// The envelope went with them, which is the one I would argue about: it is the
-// least guessable mark on the site — a heart and a gem can be guessed at, a
-// faint envelope on a record cannot. One row brings it back.
+// ── Three marks ───────────────────────────────────────────────────────────
+// No rows for the rating scale (above), and none for the envelope — the one
+// worth arguing about: it is the least guessable mark on the site — a heart
+// and a gem can be guessed at, a faint envelope on a record cannot. One row
+// brings it back.
 //
 // Each mark leads with itself and says its name in its own chip, because a
 // page about what marks mean should be made of the marks.

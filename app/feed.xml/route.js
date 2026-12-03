@@ -11,10 +11,8 @@
 // the record, how it was heard, who sent it, and a link. The writing stays on
 // the journal.
 //
-// The credit reached this route from the day it existed — pull_public_entries
-// has carried it since 2026-09-13 — and was dropped on the floor here until
-// 2026-09-15, so a reader saw "(Submission)" where another copy saw a name.
-// It says *from [name]* rather than the shelf it came off, because that is the
+// The credit comes from pull_public_entries; without it a reader would see
+// "(Submission)" where another copy sees a name. It says *from [name]* rather than the shelf it came off, because that is the
 // same fact and more of it. A name and never an address: a journal is shown
 // by its keeper's name (DECISIONS, Sharing), and a reader who wants the
 // person can follow the entry.
@@ -72,8 +70,8 @@ export async function GET(request) {
       + (e.rating ? ` — ${e.rating}` : '')
       + (heard ? ` (${heard})` : '');
 
-    // A track note is titled by its song, with its record in the summary
-    // (2026-09-24): a feed reader has no fold to draw.
+    // A track note is titled by its song, with its record in the summary: a
+    // feed reader has no fold to draw.
     return `    <item>
       <title>${e.song ? `${xml(e.song)} — ${xml(e.artist)} (from ${xml(e.album)})` : `${xml(e.album)} — ${xml(e.artist)}`}</title>
       <link>${xml(link)}</link>

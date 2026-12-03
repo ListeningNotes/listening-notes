@@ -30,16 +30,16 @@ const MAX_BYTES = 2 * 1024 * 1024;
 const ALLOWED = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 // ── What leaves is what was on the page ───────────────────────────────────
-// Every surface that draws a portrait draws it square, and until 2026-09-20
-// the squareness was a CSS `cover` — the file kept the whole photograph and
-// the page hid its edges, which is not hiding. This route is public, because
-// the face on the front of a journal is; so anybody could ask for the file
-// and get the parts that were never on screen, and on a phone a long press on
+// Every surface that draws a portrait draws it square, but a CSS `cover`
+// alone is not enough: the file keeps the whole photograph and the page hides
+// its edges, which is not hiding. This route is public, because the face on
+// the front of a journal is; so anybody could ask for the file and get the
+// parts that were never on screen, and on a phone a long press on
 // somebody's face offers exactly that.
 //
-// Uploads are cropped in the browser now (IdentificationCardEditor). This is
-// for the ones already in the database — here and on every copy that updates
-// — so nobody has to re-upload a picture to stop showing the edges of it.
+// Uploads are cropped in the browser (IdentificationCardEditor). This is for
+// the ones stored before they were — here and on every copy that updates —
+// so nobody has to re-upload a picture to stop showing the edges of it.
 // A portrait that is already square costs one metadata read and is handed
 // back untouched.
 //

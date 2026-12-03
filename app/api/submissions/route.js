@@ -16,19 +16,19 @@ import { takesPrompts, mark_prompt_record } from '@/library/month_prompt';
 // route is not a form: it has to state its own rules rather than trust that
 // the only thing posting to it is the page that shipped with it.
 //
-// ── Two kinds of sender, 2026-09-16 ───────────────────────────────────────
-// This route had one caller until now: a visitor's browser, on the form this
-// copy serves, at this copy's own address. It has a second now — another
-// keeper's *server*, posting from their copy because they pressed Send in
-// their own address book (library/outbox.js).
+// ── Two kinds of sender ───────────────────────────────────────────────────
+// This route has two callers: a visitor's browser, on the form this copy
+// serves, at this copy's own address; and another keeper's *server*, posting
+// from their copy because they pressed Send in their own address book
+// (library/outbox.js).
 //
-// Nothing about the shape of the request changes, and that is the point: the
-// visitor form is untouched and an older copy that knows nothing about any of
-// this goes on accepting sends from a newer one, because the only new field is
-// one it will quietly ignore. What changes is how the door counts, and why —
-// see library/doorman.js. Servers do not enforce CORS, so no browser rule was
-// ever in the way of this; the only thing that was is that a shared platform
-// address is not an identity.
+// The shape of the request is the same for both, and that is the point: an
+// older copy that knows nothing about server sends goes on accepting them
+// from a newer one, because the only new field is one it will quietly
+// ignore. What differs is how the door counts, and why — see
+// library/doorman.js. Servers do not enforce CORS, so no browser rule is in
+// the way of this; the only thing that is, is that a shared platform address
+// is not an identity.
 
 // Whether this looks like one copy's server talking to another rather than a
 // person's browser. A browser attaches an Origin to a cross-origin POST and
@@ -89,11 +89,11 @@ export async function POST(request) {
       album_art, collection_id, sender_url, quiet, sender_entry, song,
     } = body;
 
-    // ── A record for the month's prompt, 2026-10-22 ──────────────────────
+    // ── A record for the month's prompt ──────────────────────────────────
     // Taken only by the publication's own journal, and only from another
     // journal's server (library/month_prompt.js). Its words are the entry's
     // own as they stood when Send was pressed, and an entry with none is
-    // still an answer — the record alone (the blog's brief) — so here, and
+    // still an answer — the record alone — so here, and
     // only here, a send may come without a note.
     const publication = await takesPrompts();
     const forPrompt = publication && server && body.prompt && typeof body.prompt === 'object'
@@ -112,11 +112,11 @@ export async function POST(request) {
       return Response.json({ error: 'A name is required.' }, { status: 400 });
     }
 
-    // One at a time, 2026-10-27 (her Friends brief and answers): somebody
-    // not in the book, one thing of any kind, and nothing after it was let
-    // go until they are added. A friend, since 2026-12-02, as many as they
-    // like (library/people_actions.js). Kept in this database, by the address the send names. Not the
-    // month's prompt, which the publication's journal takes from anyone.
+    // One at a time: somebody not in the book, one thing of any kind, and
+    // nothing after it was let go until they are added. A friend, as many as
+    // they like (library/people_actions.js). Kept in this database, by the
+    // address the send names. Not the month's prompt, which the
+    // publication's journal takes from anyone.
     if (!forPrompt) {
       const refused = await arrival_refused(sender_url, 'send');
       if (refused) return Response.json({ error: refused }, { status: 409 });

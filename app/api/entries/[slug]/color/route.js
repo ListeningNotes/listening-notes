@@ -4,8 +4,8 @@
 // One entry's cover color, for the wall's By color, read here only for a
 // cover that a page is not allowed to read — one kept on Bandcamp or Discogs
 // rather than Apple, which the browser's canvas refuses (Journal.js,
-// askServerForColor). Miyel, 2026-10-22: her oldest records came over from
-// Tumblr with covers Apple does not carry, and By color put them at the end.
+// askServerForColor). Without this, covers from outside Apple (imported
+// entries especially) sort last under By color.
 //
 // It reads the cover the entry has saved and nothing else: the address is
 // looked up by the slug, never taken from the request, so this can only ever

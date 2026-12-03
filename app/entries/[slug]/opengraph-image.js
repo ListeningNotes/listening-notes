@@ -100,8 +100,8 @@ export default async function Image({ params }) {
   const stars = isMasterpiece ? 5 : score;
   const marks = Object.entries(MARKS).filter(([key]) => key === 'masterpiece' ? isMasterpiece : entry[key] === true || entry[key] === 'true');
   const listen = entry.listen_total > 1 ? `Listen ${entry.listen_number}` : null;
-  // A track note unfurls as its song, with the record it is on under it
-  // (2026-09-24) — the same order the card itself prints them in.
+  // A track note unfurls as its song, with the record it is on under it —
+  // the same order the card itself prints them in.
   const title = entry.song || entry.album;
   const line = (entry.song ? [entry.album, entry.artist] : [entry.artist, entry.year]).filter(Boolean).join('  ·  ');
 

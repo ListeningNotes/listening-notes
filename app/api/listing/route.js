@@ -4,8 +4,8 @@
 // On the Board — whether this journal is listed in the directory, behind the
 // wristband both ways.
 //
-// ── On by default, 2026-10-08 ──────────────────────────────────────────────
-// Miyel: "on by default for everyone." Every journal already serves a public
+// ── On by default ──────────────────────────────────────────────────────────
+// On for everyone unless switched off. Every journal already serves a public
 // journal and a public beacon, so the Board publishes nothing new; a keeper
 // who does not want to be on it switches it off in Settings. So GET — which
 // the keeper's own journal asks when it opens (HomeNav.js) — lists a journal
@@ -33,7 +33,7 @@ import { memoryOf } from '@/library/hosting_directory';
 // How long one server waits before asking the registry again on its own,
 // when the last time did not end with the journal listed (or delisted).
 const AGAIN_MS = 10 * 60 * 1000;
-// Per journal, 2026-10-20: on a deployment that hosts many, one journal's
+// Per journal: on a deployment that hosts many, one journal's
 // wait is not another's (library/hosting_directory.js).
 const triedAt = new Map();
 

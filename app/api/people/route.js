@@ -20,11 +20,11 @@ export async function GET(request) {
   try {
     const people = await pull_people();
     // And every address this journal answers to, where it lives and where
-    // it lived (2026-10-21), for the feed to know this journal's own sends
+    // it lived, for the feed to know this journal's own sends
     // when they come back — the keeper's to know, so here and not on a page.
     const own = await pull_own_addresses().catch(() => []);
-    // And the friends' records already seen, for New on the Friends wall
-    // (2026-10-27): a fortnight's worth, as `journal/slug`.
+    // And the friends' records already seen, for New on the Friends wall: a
+    // fortnight's worth, as `journal/slug`.
     const seen = await pull_seen_records().catch(() => []);
     return Response.json({ people, own, seen });
   } catch (error) {
@@ -44,18 +44,18 @@ export async function POST(request) {
     }
     // A journal compared with itself is nothing, and a keeper in their own
     // address book is a row that can only confuse the feed — at the address
-    // it lived at before, too (2026-10-21).
+    // it lived at before, too.
     const own = await pull_own_addresses().catch(() => []);
     if (own.includes(address)) {
       return Response.json({ error: 'That is this journal.' }, { status: 400 });
     }
     // Whether this is somebody new to the book, so the page knows to offer a
     // wave: that is offered when you add a person and at no other time, and
-    // filing an address already here is not adding anybody (2026-09-23).
+    // filing an address already here is not adding anybody.
     const fresh = !(await pull_people()).some(p => p.address === address);
     const name = await ask_journal_name(address);
     const person = await save_person({ address, name });
-    // Added, so a door closed on them as a stranger opens (2026-10-27).
+    // Added, so a door closed on them as a stranger opens.
     await open_door(address).catch(() => null);
     return Response.json({ person, reached: name !== null, fresh });
   } catch (error) {
@@ -63,7 +63,7 @@ export async function POST(request) {
   }
 }
 
-// ── Seen, 2026-10-27 ────────────────────────────────────────────────────────
+// ── Seen ────────────────────────────────────────────────────────────────────
 // The Friends wall telling this copy which of the friends' records have
 // scrolled past, so they stop saying New: `{ seen: [{ journal, slug }] }`.
 // Kept here and sent nowhere (migrations/044_seen_records.sql).

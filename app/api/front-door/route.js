@@ -1,8 +1,8 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // app/api/front-door/route.js
-// Starting a journal at the front door (library/front_door.js; Miyel's
-// name, 2026-10-20). Answers only at the front door's own address.
+// Starting a journal at the front door (library/front_door.js). Answers
+// only at the front door's own address.
 //
 //   GET                 how many places are left, and of how many
 //   GET ?name=<name>    whether that address is free, as somebody types it
@@ -45,7 +45,7 @@ export async function GET(request) {
         name: tidyName(asked), host: journalHostFor(asked), state: await nameState(asked), left,
         // A word nobody may start a journal at (KEPT_NAMES): "taken" to
         // signup, and never a door for Find a journal — the studio, kept at
-        // one, is nobody's to be shown (2026-10-22).
+        // one, is nobody's to be shown.
         kept: KEPT_NAMES.has(tidyName(asked)),
       },
       { headers: FRESH },

@@ -11,14 +11,13 @@
 // one. The record being listened to is kept in the browser, so a reload, a
 // locked phone or a closed tab reopens where you were.
 //
-// ── One screen, 2026-09-29 ────────────────────────────────────────────────
-// Miyel's brief *the session becomes one screen*. It was four — Overview,
-// Tracks one at a time, Album, Preview — and the first three are this one
-// page (steps/AlbumNotes.js, steps/TrackNotes.js). The header that carried
-// the small beacon and the steps went with them: the live dot in the list
-// says the same thing where you are already looking, and the two words that
-// used to be steps are at the foot with a third — Discard, Save draft,
-// Preview. The needle is still set and the beacon still broadcasts.
+// ── One screen ────────────────────────────────────────────────────────────
+// Not four screens — Overview, Tracks one at a time, Album, Preview: the
+// first three are this one page (steps/AlbumNotes.js, steps/TrackNotes.js).
+// No header carries the small beacon and the steps: the live dot in the list
+// says the same thing where you are already looking, and the foot holds
+// three words — Discard, Save draft, Post. The needle is still set and the
+// beacon still broadcasts.
 //
 // ── Why it is not two pages any more ──────────────────────────────────────
 // It was: /dashboard/echo found the album and /dashboard/echo/session took
@@ -104,12 +103,12 @@ export default function SessionPage() {
     } catch { return null; }
   });
 
-  // ── Or a song, 2026-09-24 ───────────────────────────────────────────────
-  // Pressed in the picker's Songs section: a track note rather than a listen
-  // (the track-notes brief). It waits in the tab under TRACK_NOTE_KEY the way
-  // a record waits in the browser, and while it is there this page is the
-  // track note's card, being written — not the four screens of a listen. Read
-  // the same way `pending` is, for the same reason.
+  // ── Or a song ───────────────────────────────────────────────────────────
+  // Pressed in the picker's Songs section: a track note rather than a listen.
+  // It waits in the tab under TRACK_NOTE_KEY the way a record waits in the
+  // browser, and while it is there this page is the track note's card, being
+  // written — not a listen. Read the same way `pending` is, for the same
+  // reason.
   const [song, setSong] = useState(() => {
     if (typeof window === 'undefined') return null;
     try {
@@ -135,13 +134,13 @@ export default function SessionPage() {
 
   const s = useListeningSession({ step });
 
-  // ── The bar's track, lit again when the sheet is raised, 2026-10-21 ──────
+  // ── The bar's track, lit again when the sheet is raised ──────────────────
   // Lowered, the record in hand carries the track that was lit (keepInHand,
   // below), and the bar says it. Raised, the browser's copy of the draft puts
   // it back on air only if something had been written, so a listen lowered
-  // after pressing a name came back with nothing lit while the bar had just
-  // said which track it was. Whenever the tracklist is in and nothing is lit,
-  // for as long as this is the record — opening it can run twice (React's
+  // after pressing a name would come back with nothing lit while the bar had
+  // just said which track it was. Whenever the tracklist is in and nothing
+  // is lit, for as long as this is the record — opening it can run twice (React's
   // development mode does, and the second clears what the first lit), so it
   // is held until another record is opened rather than spent on the first go.
   const relight = useRef(pending?.lit ? { ...pending.lit, album: pending.album } : null);
@@ -173,13 +172,13 @@ export default function SessionPage() {
     return () => watch?.disconnect();
   }, [listening, checking, authed]);
 
-  // ── Echo, 2026-11-28 ─────────────────────────────────────────────────────
+  // ── Echo ─────────────────────────────────────────────────────────────────
   // On a phone, opened over the wall, the listen's first screen begins with
   // the wall's covers gathering into a dot (components/session_components/
   // Echo.js). Asked once, at arrival: a phone, motion allowed, and home
   // underneath (a journal with nothing logged gets a sphere of the
-  // catalogue's covers). Opened cold from an address, the picker stands as
-  // it did.
+  // catalogue's covers). Opened cold from an address, the picker stands on
+  // its own.
   const [echo] = useState(() => typeof window !== 'undefined'
     && window.matchMedia('(max-width: 768px)').matches
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -217,16 +216,15 @@ export default function SessionPage() {
   // Which track's field is open, or null. One at a time; it shuts when it is
   // left empty (TrackRow.js) or when another track's opens. Only three
   // things open one, and so bring up the keyboard: Add notes, Edit notes,
-  // and the written note pressed on its row (Miyel, 2026-10-17: "if I click
-  // on a song, just to click on a song to go to it, to highlight it on the
-  // beacon or to re-rate it or something, it should not open the notes with
-  // the keyboard"). A name, a star or a heart lights the track and shuts any
-  // other's note, keyboard and all — see letGo, above the page.
+  // and the written note pressed on its row. Pressing a song to light it on
+  // the beacon or to re-rate it never opens its note or the keyboard: a
+  // name, a star or a heart lights the track and shuts any other's note,
+  // keyboard and all — see letGo, above the page.
   const [noting, setNoting] = useState(null);
   const shutNote = useCallback(() => { letGo(); setNoting(null); }, []);
   // Lighting a track shuts the box on any other: the field follows the song
-  // being logged and is never left open behind it (found in a real listen,
-  // 2026-09-30 — a box still open on track eight with track nine lit).
+  // being logged and is never left open behind it — a box still open on
+  // track eight with track nine lit.
   const putOnAir = s.putOnAir;
   const light = useCallback(k => {
     letGo(k);
@@ -234,12 +232,12 @@ export default function SessionPage() {
     setNoting(open => (open === k ? open : null));
   }, [putOnAir]);
 
-  // ── The foot steps down while a note is being written, 2026-10-17 ───────
-  // On a phone the keyboard stands where Discard · Save draft · Preview
-  // stand, and the band rode up on it into the gap between the writing and
-  // the keys — Miyel: "the notes that I'm typing into should be right above
-  // the keyboard with nothing in between." The cross's own band does the
-  // same (HomeNav, hn--typing). Read a tick after the event: `focusin` fires
+  // ── The foot steps down while a note is being written ───────────────────
+  // On a phone the keyboard stands where Discard · Save draft · Post stand,
+  // and the band would ride up on it into the gap between the writing and
+  // the keys; the note being typed belongs right above the keyboard with
+  // nothing in between. The cross's own band does the same (HomeNav,
+  // hn--typing). Read a tick after the event: `focusin` fires
   // while the focus is still moving.
   const [typing, setTyping] = useState(false);
   useEffect(() => {
@@ -267,19 +265,19 @@ export default function SessionPage() {
   const avg = ratedSoFar.length ? (ratedSoFar.reduce((a, b) => a + b, 0) / ratedSoFar.length).toFixed(2) : null;
 
 
-  // ── The note comes up to meet the keyboard, 2026-09-22 ──────────────────
-  // Miyel: "it still feels weird when I open the keyboard — it glitches just
-  // for a split second." Measured on her phone with the tape measure: about
-  // 95ms after a tap, in a single frame, iOS slid the whole screen up so the
-  // note box sat in the middle of what the keyboard leaves — 278pt the first
-  // time, 300 the second, which is to the half point what centres the box
-  // *where it was at the tap*. The sheet is pinned to the part of the screen
-  // you can see (LayerEntry), so it pulled everything straight back down: a
-  // frame or two up, then back. iOS moves the screen itself, ahead of any
-  // page code, so no pin can be quick enough to hide it.
+  // ── The note comes up to meet the keyboard ──────────────────────────────
+  // Left alone, opening the keyboard glitches for a split second. Measured
+  // on a phone with the tape measure: about 95ms after a tap, in a single
+  // frame, iOS slides the whole screen up so the note box sits in the middle
+  // of what the keyboard leaves — 278pt the first time, 300 the second,
+  // which is to the half point what centres the box *where it was at the
+  // tap*. The sheet is pinned to the part of the screen you can see
+  // (LayerEntry), so it pulls everything straight back down: a frame or two
+  // up, then back. iOS moves the screen itself, ahead of any page code, so
+  // no pin can be quick enough to hide it.
   //
-  // And lifting the note once it has the focus is too late — that was the
-  // second try, and iOS centred the box it had been shown at the tap. So the
+  // And lifting the note once it has the focus is too late: iOS centres the
+  // box it was shown at the tap. So the
   // tap on a note you are not already writing in is the listen's to handle:
   // it reads which letter the finger landed on, moves the page first, and
   // only then puts the cursor there and asks for the keyboard. iOS is shown a
@@ -288,26 +286,23 @@ export default function SessionPage() {
   // notes, the note pressed on its row — asks for the same move before it
   // takes the cursor (TrackRow.js), for the same reason.
   //
-  // ── Onto the keyboard, 2026-10-17 ───────────────────────────────────────
-  // It lifted the track's name to the top of the screen (her ask of
-  // 2026-09-22: "have the track name stay so it doesn't feel like it's going
-  // as far"), and a short note then sat at the top with half a screen of
-  // other tracks between it and the keys. Miyel: "The notes that I'm typing
-  // into should be right above the keyboard with nothing in between." So the
-  // page now moves until the foot of the note's box sits just over the
-  // keyboard — up, or down when the note is high on the screen ("bring it
-  // down and close the gap") — and never so far that the track's name goes
+  // ── Onto the keyboard ───────────────────────────────────────────────────
+  // Not the track's name lifted to the top of the screen: a short note then
+  // sits at the top with half a screen of other tracks between it and the
+  // keys. The page moves until the foot of the note's box sits just over the
+  // keyboard, with nothing in between — up, or down when the note is high on
+  // the screen, closing the gap — and never so far that the track's name goes
   // up under the top; a note longer than the room keeps its name, and then
   // the place the cursor is. As the note grows the page keeps its foot on the
   // keys, and when the keyboard's own height changes the note follows it.
   //
-  // ── And nothing moves back, 2026-10-17 ──────────────────────────────────
-  // When the keyboard went the page went back to where it had been before
-  // the note opened. Pressing another track while writing was a page sliding
-  // away from the track just pressed — part of what made clicking around a
-  // listen "feel very disconnected". It stays where the writing left it now;
-  // only the room made for going up is taken away again, and the page comes
-  // down out of that room first if it is standing in it.
+  // ── And nothing moves back ──────────────────────────────────────────────
+  // When the keyboard goes, the page does not go back to where it was before
+  // the note opened: pressing another track while writing would be a page
+  // sliding away from the track just pressed, and a listen would feel
+  // disconnected. It stays where the writing left it; only the room made for
+  // going up is taken away again, and the page comes down out of that room
+  // first if it is standing in it.
   //
   // A long press is left to the browser — it is how words get selected — and
   // is still moved once it has the focus, after iOS has had its slide.
@@ -315,7 +310,7 @@ export default function SessionPage() {
   // keyboard to make room for.
   useEffect(() => {
     // How much of the screen a keyboard leaves, once one has been seen, and
-    // before that 57% of the window — what Miyel's phone leaves, 498 of 874
+    // before that 57% of the window — what a measured iPhone leaves, 498 of 874
     // (NOTES, Gotchas). A guess that is off is put right as the keyboard
     // arrives (onViewport).
     let room = null;
@@ -356,43 +351,38 @@ export default function SessionPage() {
     // the coordinates of the part of the screen being looked at: positive
     // up, negative down. `edge` is where the keyboard's top is, or will be.
     const GAP = 10;
-    // ── And over the bar the keyboard floats, 2026-10-23 ────────────────
+    // ── And over the bar the keyboard floats ────────────────────────────
     // An iPhone sets the form's ▲ ▼ ✓ bar over the page, above the keys,
     // and the part of the screen the page is told it can see runs down
-    // under it to the keys' own top — so a note set on the keys had its foot
-    // under the bar (Miyel: "make sure … that the keyboard is under the
-    // entire text field"). On an iPhone the keys' edge is taken that bar's
-    // height higher. Measured off her screenshot: 56 points, the bar and the
-    // air either side of it.
+    // under it to the keys' own top — so a note set on the keys would have
+    // its foot under the bar, when the whole field belongs above it. On an
+    // iPhone the keys' edge is taken that bar's height higher. Measured off
+    // a screenshot: 56 points, the bar and the air either side of it.
     const IPHONE = /iP(hone|ad|od)/.test(navigator.userAgent)
       || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const KEY_BAR = IPHONE ? 56 : 0;
     const shift = (field, tapY, keysAt) => {
       const edge = keysAt - KEY_BAR;
       const root = field.closest('.ses');
-      // ── Measured from the screen, 2026-11-11 ──────────────────────────
+      // ── Measured from the screen ──────────────────────────────────────
       // The keys' edge is a distance down the part of the screen you can
-      // see; a box's place is a distance down the page's frame. The two
-      // were put side by side from the top of whatever scrolls, which was
-      // the screen's own top until the listen became a sheet that starts a
-      // strip of home below it. Then every note was set that strip too low —
-      // its line under the bar on the keys — and iOS slid the whole screen
-      // to find the cursor, the sheet chasing it (Miyel's recording: "I need
-      // to be able to see where I'm typing"). Both are read from the top of
-      // the part you can see now.
+      // see; a box's place is a distance down the page's frame. Both are
+      // read from the top of the part you can see. Not from the top of
+      // whatever scrolls: the listen is a sheet that starts a strip of home
+      // below the screen's top, so every note would be set that strip too
+      // low — its line under the bar on the keys — and iOS would slide the
+      // whole screen to find the cursor, the sheet chasing it.
       const seen = vv?.offsetTop || 0;
       // The top of the room: under the phone's status bar on a page of its
-      // own, which is where a row lifted to the very top went (Miyel's
-      // screenshot, 2026-09-29 — the track's name under the clock); in a
-      // sheet, under the three words' row stuck at its top.
+      // own, or a row lifted to the very top puts the track's name under the
+      // clock; in a sheet, under the three words' row stuck at its top.
       const bar = field.closest('.lay--sheet') && root.querySelector('.ses-bar');
       const ceiling = bar
         ? bar.getBoundingClientRect().bottom + 10
         : seen + (parseFloat(getComputedStyle(root).getPropertyValue('--ses-inset')) || 0) + 10;
       // What is kept in sight over the note: a track's row in a listen, and
-      // on a track note the head of its card — cover, song, stars, marks
-      // (Miyel, 2026-09-30: "the track data is so lost with so much empty
-      // space").
+      // on a track note the head of its card — cover, song, stars, marks —
+      // so the track is never lost above a screen of empty space.
       const above = field.closest('.ses-row')
         || field.closest('.tn-card')?.querySelector('.tn-head')
         || field.closest('.ses-grow').previousElementSibling
@@ -598,7 +588,7 @@ export default function SessionPage() {
         // behind it would light the beacon for a record nobody is playing.
         // A choice made in the Mini session square on the wall
         // (MiniSession.js), handed over to open here until the listen itself
-        // lives in the square (Miyel, 2026-11-29).
+        // lives in the square.
         const handed = ok ? takeMiniPick() : null;
         if (handed?.kind === 'pick' && handed.record?.album) pick(handed.record, null);
         else if (handed?.kind === 'resume' && handed.draft) resume(handed.draft);
@@ -624,11 +614,8 @@ export default function SessionPage() {
   useEffect(() => {
     if (!landing || landing.to) return;
     landingTimers.current.push(requestAnimationFrame(() => {
-      // The header's own cover — the mini beacon. It used to be the album
-      // screen's large one, and that screen is gone with the Overview; the
-      // contents screen deliberately has no cover on it, because the beacon
-      // already does (Miyel's contents brief, 2026-09-18). Queried rather
-      // than handed down a ref, the way the cross measures the beacon it
+      // The cover at the head of the record (.ses-record-cover). Queried
+      // rather than handed down a ref, the way the cross measures the beacon it
       // flies a record into: the destination belongs to the header, not to
       // whichever screen happens to be underneath it.
       const slot = document.querySelector('.ses .ses-record-cover');
@@ -647,12 +634,12 @@ export default function SessionPage() {
   // opens the picker rather than a saved listen; the screen you are on keeps
   // its own copy until you leave.
   //
-  // And then the desk clears itself, 2026-09-16, Miyel's, after the first real
-  // listen: posting and then being left on the thing you just posted is a
-  // screen with nothing left to do on it. Long enough to read the tick, then
-  // back to the picker, which is where the next record is chosen and where an
-  // unfinished one is waiting. The entry is on the wall; it does not need a
-  // link out of the room it was written in.
+  // And then the desk clears itself: posting and then being left on the
+  // thing you just posted is a screen with nothing left to do on it. Long
+  // enough to read the tick, then back to the picker, which is where the
+  // next record is chosen and where an unfinished one is waiting. The entry
+  // is on the wall; it does not need a link out of the room it was written
+  // in.
   useEffect(() => {
     if (!s.saved) return undefined;
     try { localStorage.removeItem(PENDING_KEY); } catch { /* nothing to clear */ }
@@ -662,10 +649,9 @@ export default function SessionPage() {
     // A listen opened from the beacon is a layer over the home pane, and the
     // pane never unmounted. So the record does not end here: it is handed
     // back, and the cross closes this layer, drops the cover into the journal
-    // underneath and puts the record on the beacon captioned Last logged
-    // (Miyel's beacon brief, item 4). Read it → and Log another are gone with
-    // that, because the journal is where you have just landed and the picker
-    // is one press of the beacon away.
+    // underneath and puts the record on the beacon captioned Last logged.
+    // No Read it → or Log another: the journal is where you have just landed
+    // and the picker is one press of the beacon away.
     //
     // Asked of the page rather than passed in: the cross is either underneath
     // us or it is not, and that is exactly the question. Opened cold from a
@@ -691,11 +677,10 @@ export default function SessionPage() {
   // From the picker: a record, and the box its cover was tapped in.
   function pick(record, from) {
     try { localStorage.setItem(PENDING_KEY, JSON.stringify(record)); } catch { /* the listen still opens */ }
-    // The beacon says so at the press, as it did when the beacon's own picker
-    // chose the record (HomeNav's beginListen, until the picker moved into
-    // the sheet, 2026-10-21): home is under the sheet and the Listen bar is
-    // read from it the moment the sheet is lowered, so neither should wait
-    // out a poll to hear what is playing. The needle's own write follows.
+    // The beacon says so at the press: home is under the sheet and the
+    // Listen bar is read from it the moment the sheet is lowered, so neither
+    // should wait out a poll to hear what is playing. The needle's own
+    // write follows.
     announce({ album: record.album, artist: record.artist, art: record.artUrl });
     // A record pressed is a listen, whatever song was on the desk before it.
     try { sessionStorage.removeItem(TRACK_NOTE_KEY); } catch { /* nothing to clear */ }
@@ -712,9 +697,8 @@ export default function SessionPage() {
   // A saved draft travels whole, so the session can put the notes back without
   // a second round trip.
   // `from` is the box of the cover on the tile that was pressed, so a resumed
-  // draft flies into the header exactly as a searched record does. It was
-  // hardcoded null, which meant every draft opened with no movement at all —
-  // the same one-argument miss the cross had (2026-09-18).
+  // draft flies into the header exactly as a searched record does; left
+  // null, every draft opens with no movement at all.
   function resume(draft, from = null) {
     pick({
       album: draft.album,
@@ -741,29 +725,16 @@ export default function SessionPage() {
     setSong(picked);
   }
 
-  // ── Putting the record down ───────────────────────────────────────────────
-  // The × in the corner, on its second press (Miyel, 2026-09-18). Ending a
-  // listen belongs in the listen: it lived on the beacon for an hour as a
-  // second line under "Back to the listen" and that was two lines of words on
-  // a screen whose whole job is one record.
-  //
-  // It is not the same thing as swiping the sheet away. Swiping is stepping
-  // away — the record stays on the desk, the beacon says Last logged until
-  // you come back, and coming back lands you on the step you left. This is
-  // putting it down: the draft is saved, the desk is cleared, and the pane
-  // you land on offers a new record rather than the old one.
-  //
-  // Two presses because it ends something, which is the same rule the discard
-  // on a draft follows — and the second press says what it will do rather
-  // than asking whether you are sure.
   const router = useRouter();
 
   // ── Putting the record down ──────────────────────────────────────────────
-  // There is no × any more (2026-09-18). The way out of a listen is the pull
-  // down that brought it up, which is the layer's own gesture and the one
-  // every other sheet on this site already uses — Miyel: "I don't have them
-  // anywhere else on the site, and swiping down is intuitive since the screen
-  // comes up."
+  // Ending a listen belongs in the listen, never as a second line of words
+  // on the beacon, a screen whose whole job is one record.
+  //
+  // No × in the corner. The way out of a listen is the pull down that
+  // brought it up, which is the layer's own gesture and the one every other
+  // sheet on this site already uses: no other sheet has a ×, and a screen
+  // that came up is swiped down.
   //
   // Which means the draft has to be written by the gesture rather than by a
   // button, and a write that fails has to stop the sheet going. That is what
@@ -782,12 +753,11 @@ export default function SessionPage() {
       return true;
     }
     if (!s.saved && !(await s.saveDraft())) return false;
-    // ── Lowering is not ending, 2026-10-21 ──────────────────────────────
+    // ── Lowering is not ending ──────────────────────────────────────────
     // The pull, Escape and the grip put the listen down: the record stays
-    // in hand and the Listen bar carries it until it is raised again
-    // (Miyel's brief, home and the session). Save draft, Discard and Post
-    // are the endings, and only they take the record off the desk — the
-    // first two without leaving the sheet, since 2026-10-22 (below).
+    // in hand and the Listen bar carries it until it is raised again. Save
+    // draft, Discard and Post are the endings, and only they take the record
+    // off the desk — the first two without leaving the sheet (below).
     if (!s.saved && pending?.album) {
       keepInHand();
       return true;
@@ -826,10 +796,9 @@ export default function SessionPage() {
   async function leave() {
     // Kept, always — not only when something has been written. A record you
     // went and found is a record you meant to play, and losing the search
-    // because you closed the screen before typing a word is the one thing
-    // Miyel kept running into while testing (2026-09-18: "let's just let the
-    // drafts build"). Drafts are cleared in a press each; a lost search is an
-    // afternoon done twice.
+    // because you closed the screen before typing a word is the easiest
+    // thing to run into. So the drafts build up: they are cleared in a press
+    // each, and a lost search is an afternoon done twice.
     //
     // A draft that would not save keeps you here. The message is up, the
     // listen is still on screen behind it, and nothing has been cleared — so
@@ -844,18 +813,17 @@ export default function SessionPage() {
     return true;
   }
 
-  // ── The three words, 2026-09-29 ─────────────────────────────────────────
+  // ── The three words ─────────────────────────────────────────────────────
   // Save draft keeps the listen and leaves it. The draft was already saving
   // itself as you went, so this is a visible way out rather than a new
   // ability: the record comes off the desk and the picker comes back.
   //
-  // ── Back to the picker, and the sheet stays up, 2026-10-22 ─────────────
-  // Over the journal it used to close the sheet the way the pull does.
-  // Miyel, with the sheet on her phone: "discard and draft technically are
-  // back (or should work that way)". In a sheet that opens on the picker,
-  // ending a listen lands on choosing the next one, and the grip is what puts
-  // the whole thing away. It replaced a back caret that lived in the corner
-  // for an hour. Opened cold it always did this.
+  // ── Back to the picker, and the sheet stays up ─────────────────────────
+  // Over the journal it does not close the sheet the way the pull does:
+  // Discard and Save draft both work as a way back. In a sheet that opens on
+  // the picker, ending a listen lands on choosing the next one, and the grip
+  // is what puts the whole thing away — so no back caret in the corner.
+  // Opened cold it does the same.
   async function saveDraftAndLeave() {
     if (!(await leave())) return;
     toTheTop();
@@ -893,12 +861,12 @@ export default function SessionPage() {
 
   // ── The way back, for a mouse, on a listen opened on its own ────────────
   // Over the journal the sheet has a caret and the pull; opened cold — a
-  // reload mid-listen, the installed app — there was no way out a mouse
-  // could make. This lowers the listen and goes to the journal, since there
+  // reload mid-listen, the installed app — there is no other way out a mouse
+  // can make. This lowers the listen and goes to the journal, since there
   // is nothing behind a cold page to go back to — the record stays in hand
-  // and the Listen bar carries it there (2026-10-21; it was Save draft's own
-  // move, which ended the listen, until the session became a sheet). Drawn
-  // for a mouse and never on a phone (.ses-back, entry.css).
+  // and the Listen bar carries it there, rather than ending the listen as
+  // Save draft does. Drawn for a mouse and never on a phone (.ses-back,
+  // entry.css).
   async function backToTheJournal() {
     if (song) {
       try { sessionStorage.removeItem(TRACK_NOTE_KEY); } catch { /* nothing to clear */ }
@@ -915,15 +883,14 @@ export default function SessionPage() {
   }
 
   // No gate on the way forward: the preview is worth a look at any moment,
-  // and saving is what waits — for the album's stars, since 2026-10-17.
+  // and saving is what waits — for the album's stars.
   function forward() { goToStep(step + 1); }
 
-  // ── Post asks for the stars first, 2026-11-07 ────────────────────────────
-  // Miyel: "when clicking post without giving the album marks it should shake
-  // no and take you to the fact that it's missing an album rating." The
-  // preview's Post? already refused a record with no stars; now the first
-  // Post does, before the preview: the door shakes no, and the listen goes
-  // up to its stars, which shake in their turn (askForStars).
+  // ── Post asks for the stars first ────────────────────────────────────────
+  // On a record with no stars, Post shakes no and takes you to what is
+  // missing, before the preview: the door shakes, and the listen goes up to
+  // its stars, which shake in their turn (askForStars). The preview's Post?
+  // refuses the same record too.
   const [postRefused, setPostRefused] = useState(false);
   function post() {
     if (s.rating || s.Masterpiece) { goToStep(1); return; }
@@ -933,12 +900,12 @@ export default function SessionPage() {
     setTimeout(() => { setPostRefused(false); askForStars(); }, 420);
   }
 
-  // ── Back up to the stars, 2026-10-17 ─────────────────────────────────────
+  // ── Back up to the stars ─────────────────────────────────────────────────
   // What Post? does on a record with no stars, once the preview
-  // has shaken no (SessionPreview). Miyel finishes a listen at the foot of
-  // the tracks, a long way under the record's stars, and saved records with
-  // none; so the listen comes back to them, and they shake once in their turn
-  // so the eye lands where the answer is. A Masterpiece needs nothing more:
+  // has shaken no (SessionPreview). A listen finishes at the foot of the
+  // tracks, a long way under the record's stars, where a record is easily
+  // saved with none; so the listen comes back to them, and they shake once
+  // in their turn so the eye lands where the answer is. A Masterpiece needs nothing more:
   // the mark is five stars (doSave). Tagged with an attribute rather than a
   // class, because the row's class is React's to write.
   function askForStars() {
@@ -963,18 +930,16 @@ export default function SessionPage() {
     if (e.touches.length !== 1) return;
     // A drag that begins on a rating belongs to the rating. Setting the
     // album's score is a horizontal drag of exactly the kind this listens
-    // for, so without this the last inch of a five-star drag turned the page
-    // to the preview (Miyel, 2026-09-18: "make sure scroll is frozen for
-    // rating album stars as well"). The same guard the tracks screen got the
-    // day before, and the same one the layer's pull-to-close uses: the row
+    // for, so without this the last inch of a five-star drag turns the page
+    // to the preview. The same guard the tracks screen has, and the same one
+    // the layer's pull-to-close uses: the row
     // says what it is with role="slider", so nothing here has to know where
     // the stars are. The track strip earns the same guard and says it with
     // `data-slide`, because a tablist cannot claim to be a slider — sliding
     // along it moves through the tracks (Strip in steps/TrackNotes.js).
     if (e.target?.closest?.('[role="slider"], [data-slide]')) { swipe.current = null; return; }
     // And a drag in the note you are writing is selecting words, not turning
-    // the page (Miyel, 2026-09-22: "I cannot highlight text without changing
-    // screens"). The tracks screen keeps the same rule for its own swipe.
+    // the page. The tracks screen keeps the same rule for its own swipe.
     if (e.target === document.activeElement && e.target.closest?.('textarea, input')) { swipe.current = null; return; }
     const t = e.touches[0];
     // Where the page was when the finger landed: a pull down means leave only
@@ -994,7 +959,7 @@ export default function SessionPage() {
     // ── Down, out of a listen with no sheet around it ─────────────────────
     // In the layer this is the layer's own job and doing it here as well
     // would put the record down twice. Opened cold there is no layer and no
-    // pull, and since the × came off (2026-09-18) there would otherwise be no
+    // pull, and with no × in the corner there would otherwise be no
     // way out of the page at all — so the same gesture is honoured here, from
     // the top of the screen, and lowers the listen the way the sheet's own
     // pull does: the draft written, the record kept in hand, home.
@@ -1004,15 +969,12 @@ export default function SessionPage() {
   }
 
   // ── Nothing blank where a record is already in hand ─────────────────────
-  // This returned an empty box for the whole of the wristband check — a few
-  // hundred milliseconds — which is invisible when you arrive at an address
-  // and ruinous when you arrive by pressing a record. The cover is in the air
-  // at that moment, flying toward the header this screen has not drawn yet:
-  // it looks for `.ses-cover`, finds a blank box, and is set down where it
-  // is. Which is precisely what Miyel kept seeing and I kept failing to
-  // explain — "the album art you choose goes to the placeholder, good, then
-  // the session screen just opens from the bottom and the art is at the mini
-  // beacon from that." The second half of the move was never running.
+  // An empty box for the whole of the wristband check — a few hundred
+  // milliseconds — is invisible when you arrive at an address and ruinous
+  // when you arrive by pressing a record. The cover is in the air at that
+  // moment, flying toward the header this screen has not drawn yet: it looks
+  // for `.ses-record-cover`, finds a blank box, and is set down where it is,
+  // so the second half of the move never runs.
   //
   // So a listen that already has a record on the desk draws while the check
   // happens. There is nothing to hide: the record came out of this browser's
@@ -1070,7 +1032,7 @@ export default function SessionPage() {
             // pressed as a draft, or found again in the search (AlbumPicker).
             written: song.written || null,
             // The send it came out of, when the inbox opened it on a song
-            // somebody sent (DECISIONS, 2026-10-06: a song send is logged as
+            // somebody sent (DECISIONS: a song send is logged as
             // a track note): the credit in the row's own words, and which
             // send to settle once the note is saved.
             entry_type: song.entryType || '',
@@ -1090,7 +1052,7 @@ export default function SessionPage() {
           }}
           onLeave={() => {
             try { sessionStorage.removeItem(TRACK_NOTE_KEY); } catch { /* nothing to clear */ }
-            // Back to the picker, in the sheet as well, 2026-10-22: ending
+            // Back to the picker, in the sheet as well: ending
             // anything in the sheet lands on choosing the next thing, the
             // way Discard and Save draft do; the grip puts it all away.
             setSong(null);
@@ -1104,29 +1066,24 @@ export default function SessionPage() {
           {/* ── The three words: Discard · Save draft · Post ─────────────
               The band the entry's correction bar is (.ln-editing-bar), with
               three words: the one that ends the listen faint, the one that
-              keeps it in ink, the one that goes forward underlined. In a
-              sheet they are a row under the grip, phone and desk alike
-              (2026-10-22, her pick); opened cold, the foot on a phone and a
-              row at the top on a desk (.ses-bar). Only on the session: the
-              preview has its own foot, with its own words.
+              keeps it in ink, the one that goes forward underlined. On a
+              desk they are a row under the grip in a sheet, and a row at the
+              top opened cold (.ses-bar); on a phone, the foot (below). Only
+              on the session: the preview has its own foot, with its own
+              words.
 
-              Post, not Preview, 2026-10-17. Miyel: "some people found it
-              confusing that it says preview because they don't really
-              understand what a preview is." The word says where the press
-              leads; the entry as it will look comes up on the way, with a
-              green Post? at its foot (SessionPreview), her pick over posting
-              straight from here.
+              Post, not Preview: not everybody knows what a preview is. The
+              word says where the press leads; the entry as it will look
+              comes up on the way, with a green Post? at its foot
+              (SessionPreview), rather than posting straight from here.
 
-              ── Doors at the foot, 2026-10-23 ─────────────────────────────
-              Three small words under the grip were easy to read past (Miyel:
-              "it's easy to miss. Can we redesign those as well?"). Her pick
-              of three: on a phone, in a sheet, a raised bar at the foot in
-              the Listen bar's own shape — the sheet came up out of it — with
-              a glyph over one word for each, the way her doors are drawn
-              elsewhere. It bends her pick of 2026-10-22 (the words at the
-              top, for being seen), and the reason that one gave, a longer
-              reach, is what this answers. A desk keeps its row; the glyphs
-              are drawn on the phone's bar only (session.css). */}
+              ── Doors at the foot ─────────────────────────────────────────
+              Three small words under the grip are easy to read past, and a
+              long reach for a thumb. On a phone they are a raised bar at the
+              foot in the Listen bar's own shape — the sheet came up out of
+              it — with a glyph over one word for each, the way doors are
+              drawn elsewhere. A desk keeps its row; the glyphs are drawn on
+              the phone's bar only (session.css). */}
           {step === 0 && (
             <div className="ln-editing-bar ses-bar">
               <button type="button" className={'ln-word ses-bar-discard' + (armed ? ' ses-bar-discard--armed' : '')} onClick={discard}>

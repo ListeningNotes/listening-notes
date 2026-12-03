@@ -9,7 +9,7 @@
 //
 // PATCH is not public, for the obvious reason.
 //
-// `hosted`, 2026-10-20: whether this journal lives on a deployment that hosts
+// `hosted`: whether this journal lives on a deployment that hosts
 // many (library/hosting_directory.js). There its address is the one the
 // hosting directory gives it, so Settings draws no field to change it and a
 // PATCH that names one leaves it as it is; and it is updated with each
@@ -34,7 +34,7 @@ export async function PATCH(request) {
     const body = await request.json();
     if (hosting()) delete body.site_address;
     const had = 'moved_to' in body || 'site_address' in body ? await pull_settings() : null;
-    // This journal moved, 2026-10-21: kept in the one spelling an address is
+    // This journal moved: kept in the one spelling an address is
     // kept in (tidyJournal), and never this journal's own — the address it
     // was asked at, or the one a copy keeps in its own field — which would
     // send its visitors round in a circle. Empty clears it.
@@ -47,7 +47,7 @@ export async function PATCH(request) {
     // The card's one pin leads the pinned albums (library/pinned_actions.js).
     if ('pinned_entry_id' in body) await follow_card_pin(settings?.pinned_entry_id ?? null);
     // A copy given a new address here keeps the one it had among those it
-    // lived at (2026-10-21), so its sends from there are known when they
+    // lived at, so its sends from there are known when they
     // come back. Never in the way of the save.
     if ('site_address' in body) await note_old_address(had?.site_address, settings?.site_address).catch(() => {});
     return Response.json({ settings });

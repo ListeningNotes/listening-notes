@@ -1,8 +1,7 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // app/api/prompt/route.js
-// The month's prompt, 2026-10-22 (the blog's first piece; library/
-// month_prompt.js has the whole of it).
+// The month's prompt (library/month_prompt.js has the whole of it).
 //
 //   GET                    the keeper's: this month's prompt while it is
 //                          open, and what this journal sent for it — null
@@ -10,14 +9,13 @@
 //   POST { prompt, seal }  Listening Notes pinning the month's prompt here,
 //                          sealed with the canonical keeper's key the way an
 //                          LN. Admin letter is (scripts/letterhead.mjs,
-//                          `prompt`); kept only when the seal is hers and it
-//                          names this journal. Nothing is said back but
+//                          `prompt`); kept only when the seal is that
+//                          key's and it names this journal. Nothing is said back but
 //                          whether it was kept.
 //   POST { slug }          the keeper's press: that entry's record and its
 //                          writing, as they stand, sent to the publication
-//                          for the prompt. Up to three a prompt (2026-11-12),
-//                          each once, and never written
-//                          to the entry.
+//                          for the prompt. Up to three a prompt, each
+//                          once, and never written to the entry.
 import { requireWristband } from '@/library/wristband';
 import { mayKnock, tooSoon, whoIsKnocking } from '@/library/doorman';
 import { read_prompt } from '@/library/letterhead';
@@ -83,7 +81,7 @@ export async function POST(request) {
     if (!kept || !stillOpen(kept)) {
       return Response.json({ ok: false, error: 'This month’s prompt has closed.' }, { status: 409 });
     }
-    // Up to three a prompt, and never the same one twice (2026-11-12).
+    // Up to three a prompt, and never the same one twice.
     const already = sentFor(kept);
     if (already.some(r => r.slug === slug)) {
       return Response.json({ ok: false, error: 'You’ve sent this one already.' }, { status: 409 });

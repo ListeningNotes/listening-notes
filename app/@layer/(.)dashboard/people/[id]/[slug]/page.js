@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // app/@layer/(.)dashboard/people/[id]/[slug]/page.js
 // A friend's entry, opened over the journal the way your own entries are —
-// from a record on Friends, on their page, or in Headlines (2026-10-28).
+// from a record on Friends, on their page, or in Headlines.
 // The page reads their entry; this is only the layer it arrives on.
 import { Suspense } from 'react';
 import LayerEntry from '@/components/main_components/LayerEntry';

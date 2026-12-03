@@ -32,9 +32,9 @@ import { every_table, pull_table, copy_begins, copy_failed } from '@/library/who
 // the password. A backup stays on its keeper's own machine; a download goes
 // wherever downloads go — an email, a shared folder, a friend asked for help —
 // and nothing in a journal lets its keeper change the key afterwards. So the
-// file is the writing and never the keys (Miyel, 2026-09-23). The file says
-// what it left out, and scripts/restore.mjs leaves that table as it finds it.
-// The keyring stays out beside it, 2026-10-20: a passkey opens only the
+// file is the writing and never the keys. The file says what it left out,
+// and scripts/restore.mjs leaves that table as it finds it. The keyring
+// stays out beside it: a passkey opens only the
 // address it was made at, so in a journal brought somewhere new it would be
 // a row that opens nothing. The ways in belong to the copy; the backup takes
 // both.
@@ -52,7 +52,7 @@ export async function GET(request) {
 
   const out = { taken_at: new Date().toISOString(), tables: {}, left_out: [] };
 
-  // A copy, so the journal stops asking for one, 2026-10-20: written down
+  // A copy, so the journal stops asking for one: written down
   // before the journal is read, so the file carries it, and put back if the
   // read fails (library/whole_journal.mjs).
   const was = await copy_begins(database.query);

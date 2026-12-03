@@ -3,12 +3,13 @@
 // app/entries/[slug]/TrackNotePage.js
 // A track note: a journal entry about one song rather than a record.
 //
-// ── What it is, 2026-09-24 ────────────────────────────────────────────────
+// ── What it is ────────────────────────────────────────────────────────────
 // Sometimes the song is the event — a single, something a friend sent, one
-// track played all week — and a beta tester wrote a long piece about one song
-// and had nowhere to put it (Miyel's track-notes brief). So a song gets an
-// entry of its own: its own date, address, stars and note, and the record it
-// belongs to (`album` and `artist`; the song is `song`, migration 025). It is not a shorter album entry and never a part of one, and it never
+// track played all week — and a long piece about one song needs somewhere to
+// live. So a song gets an entry of its own: its own date, address, stars and
+// note, and the record it belongs to (`album` and `artist`; the song is
+// `song`, migration 025). It is not a shorter album entry and never a part of
+// one, and it never
 // grows what belongs to a sitting with a whole record — a tracklist, a
 // horizon, an album rating, a Masterpiece. If a track note could do
 // everything an album entry does, there would be one confusing object instead
@@ -17,31 +18,25 @@
 // ── One card ──────────────────────────────────────────────────────────────
 // About a third the height of an album entry: the cover with its folded
 // corner, and beside it the song, `album · artist`, the stars and the date,
-// the pair on the middle of the page. The heart came off on 2026-09-26 (a
-// song you wrote a note about is already the one you cared about) and came
-// back on 2026-09-30 with Formative beside it, on Miyel's word after writing
-// about a song that shaped her: "we have to add formative and favorite to
-// single track posts, it just feels right… I do want to make this one
-// formative. I think it matters." Both are the album entry's own columns and
-// its own chips. Masterpiece stays the album's: it is a tracklist of fives.
+// the pair on the middle of the page. The heart stays, though a song you
+// wrote a note about is already one you cared about, and Formative sits
+// beside it: a single song can be the one that shaped you. Both are the
+// album entry's own columns and its own chips. Masterpiece stays the album's: it is a tracklist of fives.
 // Under it, the song's preview, and
 // two doors: Apple Music, and for the keeper only Full album, which starts
 // an ordinary listen of the album. A glyph over one word each, as the site's
-// doors are — they were a link and a line of underlined words until
-// 2026-10-29 (Miyel: "be buttons more like the rest of the site", the doors
-// picked over tiles from a mock-up of both); never a pill, which she does
-// not like. Then the note, read left to right
+// doors are — not a link and a line of underlined words, not tiles, and
+// never a pill. Then the note, read left to right
 // as an album's notes are, with the way to write to the keeper under it
 // (MessageForm.js). Send is not on the card —
 // it is behind the ···, with Edit, Credit and Delete. There is no Share: the
 // printer knows how to print a record and not a song.
 //
-// The date and the listen were at the foot until 2026-09-25, and Miyel moved
-// them up: a long note buried the way into the album, and in a folder the
-// date sat twice on the screen. It is said once now, at the top, where an
-// album entry says its own. And the head stands on the middle of the page,
-// the same day (Miyel): set against its left edge, with the right half of it
-// empty, it read as pushed aside. The note under it stays left to right —
+// The date and the listen are at the top, not the foot: at the foot a long
+// note buries the way into the album, and in a folder the date sits twice on
+// the screen. It is said once, at the top, where an album entry says its
+// own. And the head stands on the middle of the page: set against its left
+// edge, with the right half of it empty, it reads as pushed aside. The note under it stays left to right —
 // the card is centred, the writing is not, as on an album entry.
 //
 // ── Three ways it is drawn ────────────────────────────────────────────────
@@ -55,14 +50,13 @@
 // kept in the browser, per song, as it is typed — a sheet pulled down never
 // eats a note (TRACK_NOTE_WRITING).
 //
-// ── Written as a listen is written, 2026-09-30 ────────────────────────────
+// ── Written as a listen is written ────────────────────────────────────────
 // While it is being written or corrected the card takes the album listen's
 // shape (steps/AlbumNotes.js): the cover, the song and its record on the
 // centre line, the stars under them, Favorite and Formative as a glyph over
 // a word, and the note in the same box of hairlines — grown by layout, never
 // by script, which is what stops the page jumping under the keyboard as the
-// note gets longer. Miyel: "the single track doesn't follow the look of the
-// album listen. Let's bring it up to speed."
+// note gets longer.
 
 'use client';
 import { useEffect, useRef, useState } from 'react';
@@ -117,14 +111,14 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
   const headerSlot = useLayerHeaderSlot();
   const { site_address, keeper_name } = useBookplate();
   // A friend's entry read inside this journal asks their journal for its
-  // cover's code (2026-10-28).
+  // cover's code.
   const elsewhere = useVisiting() && site_address ? `https://${tidyAddress(site_address)}` : '';
   const { theme } = useTheme();
 
   // ── A new one: what has been written, kept per song ─────────────────────
   // Read once, as the sheet opens — the session page is what decides a song
   // is being written, and it has already read the tab's copy of which one.
-  // Keyed as the song's draft is keyed (lookup_key), 2026-09-26, so the
+  // Keyed as the song's draft is keyed (lookup_key), so the
   // picker can throw the two away together.
   //
   // This browser's copy first: it is written on every keystroke, so on the
@@ -158,9 +152,9 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
       localStorage.setItem(TRACK_NOTE_WRITING, JSON.stringify(all));
     } catch { /* a private window keeps it for as long as the sheet is up */ }
   }, [writing, songKey, written]);
-  // ── And on the server, as a draft, 2026-09-26 ───────────────────────────
+  // ── And on the server, as a draft ───────────────────────────────────────
   // So a note walked away from waits in the picker's drafts beside the album
-  // listens, on any device (Miyel). A beat after the typing stops, and once
+  // listens, on any device. A beat after the typing stops, and once
   // more on the way out if the last change had not gone yet. A note taken
   // back to nothing is taken off the list by the same call (save_draft).
   // Nothing is sent for the sheet merely opening: only a change is a draft.
@@ -193,21 +187,20 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
     }, 700);
     return () => clearTimeout(id);
   }, [writing, draftBody]);
-  // ── The beacon, while a note is being written, 2026-09-26 ───────────────
-  // Miyel: a track should "show up on and stay on the beacon the same way
-  // that album track listens do." So a note being written puts the needle
-  // down the way a listen does (hooks/useListeningSession.js, the write
+  // ── The beacon, while a note is being written ───────────────────────────
+  // A song shows up and stays on the beacon the way an album listen's tracks
+  // do: a note being written puts the needle down the way a listen does (hooks/useListeningSession.js, the write
   // effect there): the record, and the song as the track, two seconds after
   // the sheet opens — the same two that stand between a mis-tap and a
   // broadcast — and again as the words change, which is what keeps it from
-  // expiring under somebody who is still writing. The beacon says NOW
-  // LOGGING with the song over the cover; when the sheet goes, the needle
+  // expiring under somebody who is still writing. The beacon shows it as
+  // logging, with the song over the cover; when the sheet goes, the needle
   // ends and stands as the last listen, song and all, until the saved entry
   // takes over — which carries its song too (library/needle.js).
   //
   // `lit` is the same guard the listen keeps: React's development mode
-  // mounts, tears down and remounts, and without it the rehearsal put the
-  // beacon out before the write had landed.
+  // mounts, tears down and remounts, and without it the rehearsal puts the
+  // beacon out before the write has landed.
   const lit = useRef(false);
   useEffect(() => {
     if (!writing) return undefined;
@@ -232,9 +225,9 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
 
   // On the way out: the last change, if it had not gone yet, and then the
   // picker underneath is told, once the draft is on the server, to ask for its
-  // list again. It stays mounted under this sheet and had no other way to
-  // know — Miyel, 2026-09-26: the draft was saved and "didn't appear in draft
-  // list." The same word a listen says when it is put down.
+  // list again. It stays mounted under this sheet and has no other way to
+  // know, so a saved draft would not appear in its list. The same word a
+  // listen says when it is put down.
   useEffect(() => () => {
     if (finished.current) return;
     const last = unsent.current
@@ -265,7 +258,7 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
 
   // ── The cover as the code ───────────────────────────────────────────────
   // Every entry's art turns into the code for its address, for anyone, and
-  // the address goes on the clipboard (DECISIONS, 2026-09-12) — it is the one
+  // the address goes on the clipboard (DECISIONS) — it is the one
   // path to a link, and a track note needs one as much as a record does. The
   // fold comes off while the code shows: it would sit over a finder pattern.
   const host = tidyAddress(site_address);
@@ -285,13 +278,12 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
   const isFormative = writing ? written.formative === true : correcting ? edit.draft.formative === true : truthy(entry.formative);
   const setMark = (key, on) => (writing ? setWritten(w => ({ ...w, [key]: on })) : edit.set(key, on));
   const composing = writing || correcting;
-  // ── A song's post is the album card, 2026-11-19 ───────────────────────
-  // Miyel: "can you match song posts to album posts in style … the only
-  // thing different should be the album icon will have the dogtag." Read
-  // over the journal on a phone, it is the same white card: no row of its
-  // own (the ··· on the card), the marks as glyphs beside the stars, the
-  // date and the ways out in one small line, and the note under them. The
-  // folded corner is what says it is a song.
+  // ── A song's post is the album card ───────────────────────────────────
+  // Matched to the album card in style. Read over the journal on a phone,
+  // it is the same white card: no row of its own (the ··· on the card), the
+  // marks as glyphs beside the stars, the date and the ways out in one small
+  // line, and the note under them. The folded corner is the one difference,
+  // and what says it is a song.
   // Read on a phone, from the wall or from a link alike (the stylesheet
   // keeps a desk's page as it was); over the journal, the card is also the
   // sheet and carries the ···.
@@ -333,7 +325,7 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
     router.push('/session');
   };
 
-  // Edit, Credit, Send and Delete — Miyel, 2026-09-24. Relisten is the card's
+  // Edit, Credit, Send and Delete. Relisten is the card's
   // own Full album door, and there is no Share (above).
   const keeperTools = authed && !writing && !correcting && (
     <KeeperTools
@@ -381,7 +373,7 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
           genre: entry.genre || '',
           album_art: entry.album_art || '',
           // Submission when the inbox opened this note on a song
-          // somebody sent (DECISIONS, 2026-10-06: a song send is
+          // somebody sent (DECISIONS: a song send is
           // logged as a track note), with the credit written in the
           // listen's own words; blank fields write null.
           entry_type: entry.entry_type || 'Personal Library',
@@ -593,12 +585,11 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
             {composing ? (
               /* The listen's own box, grown by layout (.ses-grow): a copy of
                  the writing sits in the same cell and the field takes the
-                 cell's height. It was sized by script on every key — height
-                 to auto, then to what the text needed — and for the moment it
-                 was auto the page under it got shorter and the phone scrolled
-                 to find the cursor, then again when it grew back. Miyel,
-                 2026-09-30: "the keyboard doesn't really follow… it scrolls
-                 down really far and there's just weird gaps." */
+                 cell's height. Not sized by script on every key — height to
+                 auto, then to what the text needs: for the moment it is auto
+                 the page under it gets shorter and the phone scrolls to find
+                 the cursor, then again when it grows back, and the keyboard
+                 leaves gaps. */
               <div className="ses-note-box tn-box">
                 <div className="ses-grow" data-said={(note || '') + ' '}>
                   <textarea
@@ -616,8 +607,8 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
                 {note.trim() && <p className="tn-note">{note}</p>}
                 {editedOn && <p className="ln-edited">Edited {editedOn}</p>}
                 {/* The one way in, in words, under the note: what is written
-                    goes to the keeper and is never drawn here (the messages
-                    brief). Left out for the keeper on their own journal. */}
+                    goes to the keeper and is never drawn here. Left out for
+                    the keeper on their own journal. */}
                 {!authed && <MessageWayIn slug={entry.slug} keeper={(keeper_name || '').trim()} />}
               </>
             )}
@@ -625,12 +616,11 @@ export default function TrackNotePage({ entry, authed = false, layered = false, 
         </article>
       </div>
 
-      {/* ── The listen's own bar, 2026-11-08 ──────────────────────────────
-          A song being logged wore the correction bar's small words, Writing ·
-          Save · Cancel, while a record's listen had the raised bar of doors
-          (Miyel: "tracks have the old layout too"). It is drawn inside the
-          listen (app/session/page.js), so it takes the listen's bar: a glyph
-          over one word, Cancel and Post, Post being the listen's word. */}
+      {/* ── The listen's own bar ──────────────────────────────────────────
+          Not the correction bar's small words, Writing · Save · Cancel: a
+          song being logged is drawn inside the listen (app/session/page.js),
+          so it takes the listen's raised bar of doors — a glyph over one
+          word, Cancel and Post, Post being the listen's word. */}
       {writing && (
         <div className="ln-editing-bar ses-bar">
           <button type="button" className="ln-word" onClick={() => onLeave?.()} disabled={saving}>

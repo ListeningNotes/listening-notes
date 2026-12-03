@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // app/api/public/notes/[slug]/route.js
-// One entry's note, in the form another journal reads, 2026-10-24.
+// One entry's note, in the form another journal reads.
 //
 // For a friend's page about you (app/dashboard/people/[id] on their copy):
 // the record you both logged, with both of your notes on it. The feed

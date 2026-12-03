@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // app/api/pinned/route.js
-// The pinned albums, 2026-11-25 (library/pinned_actions.js).
+// The pinned albums (library/pinned_actions.js).
 //
 // GET is anybody's, the way the card is: the albums and their lines are what
 // the keeper's room shows every visitor, and another journal may draw them

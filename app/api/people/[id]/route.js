@@ -20,11 +20,10 @@ export async function GET(request, { params }) {
   }
 }
 
-// Pinning and unpinning, 2026-09-20. The body says which — `{ pinned: true }`
-// or `{ pinned: false }` — and nothing else about a person is editable here:
+// Pinning and unpinning. The body says which — `{ pinned: true }` or
+// `{ pinned: false }` — and nothing else about a person is editable here:
 // their name is read off their journal and their address is what they are.
-// Since
-// 2026-10-21 `{ moved: true }`: the Inbox's Update, taking the new address a
+// And `{ moved: true }`: the Inbox's Update, taking the new address a
 // friend's journal said it moved to (people_actions.js, take_move) — the one
 // way an address in the book changes, and only on the keeper's press.
 //

@@ -3,11 +3,9 @@
 // app/dashboard/people/[id]/[slug]/page.js
 // A friend's entry, read inside your own journal.
 //
-// Miyel, 2026-10-28: "can we have the actual entries open in app the same
-// way as profile. not a separate page overlay." A friend's record opened
-// their entry on their own site, which on a phone's home-screen app is a
-// browser sheet over the app. Now it opens here, as their page does: the
-// page is yours, the entry is theirs.
+// A friend's record opens here, as their page does, and not on their own
+// site, which on a phone's home-screen app is a browser sheet over the app:
+// the page is yours, the entry is theirs.
 //
 // ── What is read, and what is kept ────────────────────────────────────────
 // Their entry as their own entry page serves it to any visitor —
@@ -27,7 +25,7 @@
 // outbox to them, about this entry, and is kept for Words (Visiting).
 //
 // Where you have the record too, Compare in its top right sets your listen
-// beside theirs (ListenCompare.js, 2026-10-28): yours read from this
+// beside theirs (ListenCompare.js): yours read from this
 // journal, the latest listen of the same record.
 //
 // Only somebody in your book: the id is the book's row.

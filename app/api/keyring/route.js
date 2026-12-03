@@ -14,7 +14,7 @@
 //
 // Making a spare key, keeping a new key and taking one off are each a change
 // to the ways in, so each asks that the keeper proved it was them in the
-// last few minutes (requireRecentProof, library/wristband.js; 2026-10-20),
+// last few minutes (requireRecentProof, library/wristband.js),
 // and GET says how much of that proof is left, so the page can ask for Face
 // ID or the password before a press rather than after it. Asking the device
 // for its options, the first half of adding a key, changes nothing and asks

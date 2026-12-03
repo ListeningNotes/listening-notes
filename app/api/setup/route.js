@@ -14,8 +14,7 @@
 // while doing nothing is worse than one that says no.
 //
 // ── What it asks and what it works out ────────────────────────────────────
-// Asked: the name, and the password. Everything else the old form asked for
-// is derived here instead. The address is the host the request arrived on —
+// Asked: the name, and the password. Everything else is derived here. The address is the host the request arrived on —
 // nobody has bought a domain at install time, and the one they later buy is
 // edited in Settings. The founding date is today: an editable date anyone can
 // set to anything says nothing, and the only value it ever had was that it
@@ -42,10 +41,10 @@ const PASSWORD_FLOOR = 8;
 // environment. Public, and nothing in it is a secret — an unclaimed copy
 // already says so on its holding page.
 //
-// ── Who gave it, 2026-09-23 ─────────────────────────────────────────────────
+// ── Who gave it ─────────────────────────────────────────────────────────────
 // A copy deployed from a gift carries the giver's address in GIFT_FROM, set
-// by the deploy button (/get, when the link came from Give — Invite since
-// 2026-10-21). Only somebody holding this journal's wristband is told it —
+// by the deploy button (/get, when the link came from Give, Invite's older
+// form). Only somebody holding this journal's wristband is told it —
 // during setup that is the person claiming it — because who gave whom a
 // journal is not a public fact. A deployment that hosts journals speaks for
 // none of them, so it has none to tell: there, the front door names the
@@ -61,7 +60,7 @@ export async function GET(request) {
     // Whether the door is open with nothing typed — the half hour after a
     // build. The page knocks first when it is.
     const open = !claimed && !password && (await setupWindowOpen());
-    // `hosted`, 2026-10-20: a journal on a deployment that hosts many, whose
+    // `hosted`: a journal on a deployment that hosts many, whose
     // updates come with each release — setup draws no updater screen for it.
     const answer = { claimed, has_password: Boolean(password), open, hosted: hosting() };
     if (!(await requireWristband(request))) {
@@ -96,8 +95,8 @@ export async function POST(request) {
     // schema note says somebody may finish setup without naming themselves.
     const name = String(keeper_name || '').trim();
 
-    // A password, or a key, 2026-10-20 (Miyel's brief: a journal claimed
-    // with a passkey and no password). A password chosen here is required to
+    // A password, or a key: a journal may be claimed with a passkey and no
+    // password. A password chosen here is required to
     // be a real one even on a copy with SESSION_PASSWORD in its environment:
     // under this flow nobody typed one at deploy, so there is nothing to
     // keep, and the one chosen here takes over. Without one, the claim must

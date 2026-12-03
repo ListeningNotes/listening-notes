@@ -76,7 +76,7 @@ export async function POST(request) {
     // the keeper's press paying for one look, not a reader.
     try { await record_seen(address, await read_journal(address, { withName: true })); } catch { /* the job fills it */ }
     // And its records, so it is on the Board's record sections from the start
-    // rather than from the job's next slow round (2026-10-08).
+    // rather than from the job's next slow round.
     try { await refresh_records(address); } catch { /* the job fills it */ }
     return Response.json({ listed: true }, { status: 201 });
   } catch (error) {

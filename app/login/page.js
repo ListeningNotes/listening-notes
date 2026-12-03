@@ -28,8 +28,8 @@
 // here on purpose was already on their way somewhere, and the cross is one
 // swipe from everything. Unless the link said where: `?then=` names a page
 // on this journal to go on to, for a door that found no wristband and sent
-// somebody here to get one (2026-09-30, /updates/go from the home-screen
-// app's browser view). Only a path on this site is honoured — never another
+// somebody here to get one (/updates/go, from the home-screen app's browser
+// view). Only a path on this site is honoured — never another
 // address, so the page cannot be used to walk somebody off the journal.
 
 'use client';
@@ -44,7 +44,7 @@ import PasswordGate from '../../components/session_components/PasswordGate';
 //
 // Same site or nothing, judged by the browser's own parser rather than by
 // the first character: `//example.com` and `/\example.com` both begin with a
-// slash and both resolve to another host (Miyel, 2026-09-30).
+// slash and both resolve to another host.
 function goOn(router) {
   let to = null;
   try {

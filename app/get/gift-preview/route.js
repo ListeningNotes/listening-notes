@@ -2,24 +2,23 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // app/get/gift-preview/route.js
 // What an invite link looks like when it is pasted into a message. Named
-// when invites were gifts: Give became Invite on 2026-10-21 (Miyel's words,
-// INVITED BY and the ticket, over A GIFT FROM and the present).
+// when invites were gifts: Give is now Invite, INVITED BY and the ticket
+// where A GIFT FROM and the present were.
 //
 // Invite's code and link carry `?invite=<their journal>` to the front door
 // (and a gift link's `?gift=` to /get, read the same), which says who
 // invited them. This draws the card for the preview a message makes of the
 // link — the face, INVITED BY, the name, the ticket — so the link says who
-// it is from before anybody opens it (Miyel, 2026-09-23: make the texting
-// card look like the header). At the front door it is drawn with no journal
-// of its own, which is why the essay rule below stops short of it. The card
-// is the whole picture, edge to edge, so the preview reads as the card
-// itself: the first cut floated it small, under the mark and over GET YOUR
-// COPY, and in Messages it was a card inside a card (Miyel: much larger, the
-// text is the button itself). The message prints the title and the address
-// under it, so the picture needs neither — only the mark, small, in the
-// bottom right corner, so somebody who has never seen one knows what the gift
-// is (Miyel, same evening, after trying it over the words and at the top). /get's metadata points here only when the giver's journal
-// answered, so the picture and the page agree.
+// it is from before anybody opens it, in the look of the card at the head
+// of /get. At the front door it is drawn with no journal of its own, which
+// is why the essay rule below stops short of it. The card is the whole
+// picture, edge to edge, so the preview reads as the card itself — not
+// small under the mark and over GET YOUR COPY, which in Messages reads as a
+// card inside a card. The message prints the title and the address under
+// it, so the picture needs neither — only the mark, small, in the bottom
+// right corner, so somebody who has never seen one knows what the gift
+// is. /get's metadata points here only when the giver's journal answered, so
+// the picture and the page agree.
 //
 // A plain route and not the framework's opengraph-image file, because that
 // file is handed the route's params and never its query, and the gift is the

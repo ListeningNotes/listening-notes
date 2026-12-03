@@ -9,14 +9,12 @@
 // private — all of it is countable by scrolling the archive — so this answers
 // anyone.
 //
-// It counted the three marks once, for a swatch that came off the card, and
-// the counts were dropped with it — numbers nothing prints are numbers nobody
-// has to keep true. Two of them are back, 2026-09-15, because the card's
-// stamps print them: how many records somebody called a masterpiece and how
-// many were formative. The third, favourites, is not asked for and is not
-// counted. A fourth number joined them on 2026-10-01: how many songs, which
-// is how many track notes the journal holds — the other total, beside the
-// records, now that a note about one song is an entry of its own. Counted
+// It counts only what something prints — numbers nothing prints are
+// numbers nobody has to keep true: how many records somebody called a
+// masterpiece, how many were formative and how many favourites, for the
+// card's stamps and the profile's marks; and how many songs, which is how
+// many track notes the journal holds — the other total, beside the records,
+// now that a note about one song is an entry of its own. Counted
 // here rather than from the entries the cross already holds, for the reason
 // below: the card is public and a visitor's copy of the journal is not the
 // place to work out a number about its keeper.
@@ -29,7 +27,7 @@
 import database from '@/library/database_connection';
 import { answerNoJournal } from '@/library/hosting_directory';
 
-// Readable from another journal's pages too, 2026-10-29: a friend's card is
+// Readable from another journal's pages too: a friend's card is
 // drawn by the reader's copy (app/api/public/card), and these are its counts.
 // It answers anyone already; this lets a browser on another address read it.
 const HEADERS = {
@@ -39,14 +37,13 @@ const HEADERS = {
 
 export async function GET() {
   try {
-    // The album counts count albums, 2026-09-24: a track note is about one
-    // song and is none of these. A journal of nothing but songs has nothing in
-    // its albums count, and that is simply true rather than a penalty (the
-    // track-notes brief) — and since 2026-10-01 it has everything in its
-    // songs count, which is the track notes and nothing else. It is still
-    // kept since its first note, and its genres are still what it listens
-    // to, so those two count everything. Formative can be a song's too
-    // (2026-09-30) and is still counted on albums here; the window a count
+    // The album counts count albums: a track note is about one song and is
+    // none of these. A journal of nothing but songs has nothing in its albums
+    // count, and that is simply true rather than a penalty — and it has
+    // everything in its songs count, which is the track notes and nothing
+    // else. It is still kept since its first note, and its genres are still
+    // what it listens to, so those two count everything. Formative can be a
+    // song's too and is still counted on albums here; the window a count
     // opens lists the same rows (About.js) and the wall's filter reads them
     // the same way (Journal.js), so the number on the card is the number in
     // the window it opens.
@@ -84,8 +81,8 @@ export async function GET() {
       songs: row?.songs ?? 0,
       masterpieces: row?.masterpieces ?? 0,
       formative: row?.formative ?? 0,
-      // Favorites joined the three, 2026-11-27, for the profile's marks
-      // (Landing.js). A copy that predates it reads nothing here and shows none.
+      // Favorites, for the profile's marks (Landing.js). A copy too old to
+      // count them sends nothing here, and the profile shows none.
       favorites: row?.favorites ?? 0,
       first_listen: row?.first_listen ?? null,
       genres: genres.map(g => g.name),

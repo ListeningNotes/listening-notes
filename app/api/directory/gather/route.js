@@ -3,8 +3,7 @@
 // app/api/directory/gather/route.js
 // One round of the refresh on a schedule, for whoever wants one: the same
 // round a look at the Board sets off (app/api/directory/route.js), which is
-// how the registry stays current since 2026-10-17 (Miyel: "go with option
-// 1") with nothing to set up. This stays for an outside schedule that wants
+// how the registry stays current with nothing to set up. This stays for an outside schedule that wants
 // the Board fresh while nobody is looking, and for hosting. Each run asks
 // only the journals whose turn has come (library/directory_actions.js,
 // `gather`), 2.5 seconds each.

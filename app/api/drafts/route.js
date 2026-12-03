@@ -7,7 +7,7 @@ import { requireWristband } from '@/library/wristband';
 // half-written private note, not something the public archive has any business
 // reading, so unlike /api/entries even the GET is gated.
 //
-// ── Why the failures are printed, 2026-09-18 ──────────────────────────────
+// ── Why the failures are printed ──────────────────────────────────────────
 // The automatic save is deliberately silent: it does not raise an alert when
 // it fails, because the next keystroke will try again and the browser's copy
 // is still there (useSessionDraft). That is right, and it is also how an
