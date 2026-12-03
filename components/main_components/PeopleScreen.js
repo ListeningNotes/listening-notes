@@ -826,7 +826,37 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
         )}
       </button>
     );
-    if (!isOpen) return <div key={f.address} data-face-key={f.address} className="pl-one">{row}</div>;
+    // Closed, a friend is a cover (Miyel's pick of three, 2026-12-02,
+    // "Friends as covers"): the album they are logging, else their newest
+    // new one, else the last they logged, their face in its corner, a dot
+    // for something new, their name and line under it.
+    if (!isOpen) {
+      const shows = f.live && f.beacon?.art ? f.beacon.art : (fresh[0] || theirRecords(f.address)[0])?.album_art;
+      const something = fresh.length > 0 || f.isNew;
+      return (
+        <button
+          key={f.address}
+          type="button"
+          data-face-key={f.address}
+          className="pl-cover"
+          onClick={() => pressFace(f.address)}
+          aria-expanded="false"
+          aria-label={[f.name, f.live && 'logging', something && 'something new'].filter(Boolean).join(', ')}
+        >
+          <span className="pl-cover-art">
+            {/* Nothing logged yet, or their journal is not answering: their
+                face fills the square instead of an empty one. */}
+            {shows
+              ? <img src={sizedAlbumArt(shows, 300)} alt="" loading="lazy" draggable={false} />
+              : <span className="pl-cover-whole">{faceArt(f.address)}</span>}
+            {shows && <span className={'pl-cover-face' + (f.live ? ' pl-cover-face--live' : '')}>{faceArt(f.address)}</span>}
+            {something && <span className="pf-dot pl-cover-dot" aria-hidden="true" />}
+          </span>
+          <span className="pl-name">{f.name}</span>
+          {lineOf(f, fresh)}
+        </button>
+      );
+    }
 
     const records = theirRecords(f.address);
     const last = fresh.length === 0 ? records[0] : null;

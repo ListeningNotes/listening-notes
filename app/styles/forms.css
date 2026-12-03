@@ -4061,7 +4061,25 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
    square, the cover with its name on it and the writing under it on the
    dark of the + Listen square, both notes as bubbles where you logged it
    too. The glide is drawn by the component. */
-.pl { display: flex; flex-direction: column; gap: 2px; margin: 12px 14px 0; padding-bottom: 40px; }
+.pl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 14px 8px; margin: 12px 14px 0; padding-bottom: 40px; }
+.pl-one--open { grid-column: 1 / -1; }
+/* Friends as covers, 2026-12-02: a closed friend is the album they show. */
+.pl-cover {
+  min-width: 0; display: flex; flex-direction: column; gap: 4px;
+  padding: 0; border: 0; background: none; color: inherit; font: inherit;
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.pl-cover:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 3px; border-radius: 10px; }
+.pl-cover-art { position: relative; display: block; aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--panel); margin-bottom: 4px; }
+.pl-cover-art > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pl-cover-face { position: absolute; left: 6px; bottom: 6px; width: 30px; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); }
+.pl-cover-face .pf-face { width: 100%; }
+.pl-cover-whole { position: absolute; inset: 0; }
+.pl-cover-whole .pf-face { width: 100%; height: 100%; border-radius: 0; }
+.pl-cover-face--live { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--live-deep); }
+.pl-cover-dot { top: 6px; right: 6px; width: 11px; height: 11px; }
+.pl-cover .pl-name { font-size: 14px; }
+.pl-cover .pl-line { font-size: 9.5px; }
 .pl-one { border-radius: 22px; min-width: 0; }
 .pl-one--open { background: var(--panel-strong, var(--panel)); box-shadow: 0 0 0 1px var(--hairline, rgba(0,0,0,0.08)); padding-bottom: 14px; margin: 4px 0; }
 .pl-row {
