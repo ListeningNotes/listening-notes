@@ -826,31 +826,27 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
         )}
       </button>
     );
-    // Closed, a friend is a cover (Miyel's pick of three, 2026-12-02,
-    // "Friends as covers"): the album they are logging, else their newest
-    // new one, else the last they logged, their face in its corner, a dot
-    // for something new, their name and line under it.
+    // Closed, a friend is their face (Miyel, 2026-12-02: "the focus needs
+    // to be the actual profile picture, not the art … on the home screen,
+    // the art is the profile"): Friends is the people and home is the
+    // records, so the two never look alike. A round face, three across, the
+    // green ring while they log, a dot for something new, their name and
+    // line under it. Covers as the wall was tried the same day and went.
     if (!isOpen) {
-      const shows = f.live && f.beacon?.art ? f.beacon.art : (fresh[0] || theirRecords(f.address)[0])?.album_art;
       const something = fresh.length > 0 || f.isNew;
       return (
         <button
           key={f.address}
           type="button"
           data-face-key={f.address}
-          className="pl-cover"
+          className={'pl-person' + (f.live ? ' pl-person--live' : '')}
           onClick={() => pressFace(f.address)}
           aria-expanded="false"
           aria-label={[f.name, f.live && 'logging', something && 'something new'].filter(Boolean).join(', ')}
         >
-          <span className="pl-cover-art">
-            {/* Nothing logged yet, or their journal is not answering: their
-                face fills the square instead of an empty one. */}
-            {shows
-              ? <img src={sizedAlbumArt(shows, 300)} alt="" loading="lazy" draggable={false} />
-              : <span className="pl-cover-whole">{faceArt(f.address)}</span>}
-            {shows && <span className={'pl-cover-face' + (f.live ? ' pl-cover-face--live' : '')}>{faceArt(f.address)}</span>}
-            {something && <span className="pf-dot pl-cover-dot" aria-hidden="true" />}
+          <span className="pl-person-face">
+            {faceArt(f.address)}
+            {something && <span className="pf-dot" aria-hidden="true" />}
           </span>
           <span className="pl-name">{f.name}</span>
           {lineOf(f, fresh)}

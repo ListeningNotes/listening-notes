@@ -243,10 +243,12 @@ export async function see_records(list) {
 // Her Friends brief, step five, and her answers of 2026-10-26. Somebody not
 // in the book gets one thing at a time in the row, and once a thing of
 // theirs is let go, nothing more until they are added (closed_doors,
-// migrations/046). A friend gets one unanswered send at a time — "waves and
-// sends can't be farmed", kept here, in the database, by the sender's
-// address, never in a server's memory or the sender's browser. A wave was
-// one per address already (migrations/024).
+// migrations/046), kept here, in the database, by the sender's address,
+// never in a server's memory or the sender's browser. A wave was one per
+// address already (migrations/024). A friend sends as many as they like
+// (Miyel, 2026-12-02: "only one send … that's important" to undo); the
+// doorman's count of sends a journal may make in ten minutes is what keeps
+// it from being farmed. SEND_WAITS stays exported for nothing to break.
 //
 // Written loosely by a visitor's form, an address is read the way
 // tidyJournal reads it, in Postgres, as carryAlong reads it above.
@@ -273,7 +275,7 @@ export async function arrival_refused(address, kind) {
                 AND lower(split_part(regexp_replace(btrim(coalesce(from_journal, '')), '^https?://', '', 'i'), '/', 1)) = ${at}) AS words_out,
       EXISTS (SELECT 1 FROM waves WHERE address = ${at}) AS wave_out
   `;
-  if (row.friend) return kind === 'send' && row.send_out ? SEND_WAITS : null;
+  if (row.friend) return null;
   if (row.closed) return STRANGER_WAITS;
   // A second wave from one address is already kept as nothing, answered the
   // same as the first (migrations/024), so a wave is held only by the rest.
