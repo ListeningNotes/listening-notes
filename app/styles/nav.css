@@ -4129,6 +4129,44 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   .ld-door--round .ld-door-word { font-size: 8.5px; letter-spacing: 0.1em; }
 }
 
+/* ── Friends passing, 2026-12-03 ───────────────────────────────────────────
+   A friend logging right now crosses the profile's wallpaper behind the card,
+   left to right with a gentle rise and fall, one at a time and now and then:
+   each takes 12s to cross and comes round every 36s. They move in and out
+   from the edges; nothing fades. */
+.pl-drift { display: none; }
+@media (max-width: 768px) {
+  .pl-drift { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .pl-drifter {
+    position: absolute; left: 0; top: var(--drift-top);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 0; border: 0; background: none; color: var(--sv-ink);
+    pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transform: translateX(-120px);
+    animation: pl-cross 36s linear var(--drift-delay) infinite;
+  }
+  .pl-drifter-face {
+    position: relative; width: 52px; height: 52px; border-radius: 50%;
+    background: color-mix(in srgb, var(--sv-ink) 12%, transparent);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    animation: pl-bob 4s ease-in-out infinite alternate;
+  }
+  .pl-drifter-face img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .pl-drifter-live { position: absolute; right: 1px; top: 1px; width: 11px; height: 11px; border-radius: 50%; background: #7cff9b; box-shadow: 0 0 0 2px rgba(var(--sv-fade), 0.95); }
+  .pl-drifter-name { font-weight: 800; font-size: 12px; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-drifter-album { font-family: var(--font-label); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sv-ink-soft); max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-drifter-name, .pl-drifter-album { text-shadow: 0 1px 8px rgba(var(--sv-fade), 0.9); }
+  @keyframes pl-cross {
+    0% { transform: translateX(-120px); }
+    33% { transform: translateX(calc(100vw + 20px)); }
+    100% { transform: translateX(calc(100vw + 20px)); }
+  }
+  @keyframes pl-bob { from { translate: 0 -14px; } to { translate: 0 14px; } }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .pl-drift { display: none; }
+}
+
 /* ── One top row on every page ──────────────────────────────────────────────
    The big mark in the middle with a dot for each page under it; the sound
    at the left and Day/Night at the right (Header.js). Taller than the row

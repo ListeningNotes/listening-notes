@@ -96,6 +96,8 @@ import Dashboard, { heldNow, subscribeHeld } from './Dashboard';
 // without its own bar; People is one screen of its own, the band, the scope
 // and the wall.
 import PeopleScreen from './PeopleScreen';
+import { useFriendsBeacons } from '../../hooks/useFriendsBeacons';
+import { journalUrl } from '../../library/return_address';
 // The Board's first screen, read when People opens (below).
 import { Everyone, readEveryone, useEveryone } from '../../app/directory/Directory';
 import { COMMUNITY_OPEN, DIRECTORY_URL, PUBLICATION_URL, RELEASE_URL, SOURCE_URL, VERSION } from '../../library/version';
@@ -1542,6 +1544,18 @@ export default function HomeNav() {
   const lastOne = entries.find(e => e.album_art) || null;
   // The listen, opened from the profile over the whole screen.
   const [listening, setListening] = useState(false);
+  // Friends logging now, for the profile's wallpaper: asked once when the
+  // profile is on screen and again when the app comes back, never on a clock
+  // (hooks/useFriendsBeacons.js). Three at most, shuffled once per answer.
+  const { friends: beaconRows } = useFriendsBeacons(authed && pane === PROFILE);
+  const passing = useMemo(() => {
+    const live = beaconRows.filter(f => f.state === 'logging' && f.address);
+    for (let i = live.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [live[i], live[j]] = [live[j], live[i]];
+    }
+    return live.slice(0, 3);
+  }, [beaconRows]);
   const listenRef = useRef(null);
   useHoldStill(listenRef, listening);
   useEffect(() => {
@@ -2022,6 +2036,30 @@ export default function HomeNav() {
             onEnter={() => goTo(HOME)}
             live={isLive && onAir ? onAir : null}
           >
+            {/* Friends logging right now pass across the wallpaper behind
+                the card, one at a time, now and then (Miyel, 2026-12-03:
+                friends logging drift past). A face is a way to Friends. */}
+            {authed && passing.length > 0 && (
+              <div className="pl-drift" aria-hidden="true">
+                {passing.map((f, i) => (
+                  <button
+                    key={f.address}
+                    type="button"
+                    tabIndex={-1}
+                    className="pl-drifter"
+                    style={{ '--drift-delay': `${i * 12 + 4}s`, '--drift-top': `${[18, 66, 34][i]}%` }}
+                    onClick={() => goTo(BOOK)}
+                  >
+                    <span className="pl-drifter-face">
+                      <img src={`${journalUrl(f.address)}/api/portrait`} alt="" draggable={false} onError={ev => { ev.currentTarget.style.visibility = 'hidden'; }} />
+                      <i className="pl-drifter-live" />
+                    </span>
+                    <span className="pl-drifter-name">{f.name}</span>
+                    {f.album && <span className="pl-drifter-album">{f.album}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
             {/* The card in the middle (Landing.js): at its
                 foot the last listen and the keeper's Listen; while logging,
                 the record playing on top, with a round door back into it. */}
