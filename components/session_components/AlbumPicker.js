@@ -135,7 +135,7 @@ function sinceLabel(iso) {
 // `squared`, 2026-11-29: the picker inside the Mini session square on the
 // wall (MiniSession.js) — Search a page of its own beside Drafts and
 // Submissions, three pages to swipe under three dots (Miyel's living wall).
-export default function AlbumPicker({ onPick, onResume, onPickSong = null, inline = false, noDrafts = false, sheet = false, lead = null, squared = false }) {
+export default function AlbumPicker({ onPick, onResume, onPickSong = null, inline = false, noDrafts = false, sheet = false, lead = null, squared = false, onFind = null }) {
   const [typed, setTyped]       = useState('');
   const [results, setResults]   = useState([]);
   // The songs the same search found. Albums above songs, always, so the
@@ -593,7 +593,20 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
 
   // The search, the field and what it finds: above the shelf, or, squared,
   // the shelf's first page.
-  const searchBlock = (
+  // ── The square's search opens the whole screen, 2026-12-03 ──────────────
+  // With `onFind` the field here is only a way in: pressed, the search opens
+  // over the whole screen (MiniSession.js, FullSearch). Miyel: "it's too
+  // tight… I just need it to be like a full screen."
+  const searchBlock = onFind ? (
+    <button
+      type="button"
+      className="ses-search ses-search--door"
+      onClick={e => onFind(e.currentTarget.closest('.ms')?.getBoundingClientRect() || null)}
+    >
+      <MagnifyingGlass size={18} weight="regular" aria-hidden="true" />
+      <span className="ses-search-said">Search an artist, album, or song</span>
+    </button>
+  ) : (
     <>
           {/* The question is gone, 2026-11-28 (Miyel: "I don't want it to
               feel like it's talking, more just a look"). It was "What are you
