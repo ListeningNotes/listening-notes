@@ -7,11 +7,11 @@
 // mark. It is the opening screen while the journal loads and comes back after
 // a while untouched (HomeNav); a tap scatters it off the page.
 //
-// Rooms, a different one each time it comes up: the salon, the covers hung
-// frame to frame across the screen; and Echo's old screensavers brought back
-// (Miyel, 2026-12-02/03): DVD, Pong, Solitaire, Split screen, Rain, Fizzy, Gallery, Snake. The listening room (one album
-// turning like a record, the rest circling it) was dropped the same day; it
-// is in git.
+// Rooms, a different one each time it comes up: Echo's old screensavers
+// brought back (Miyel, 2026-12-02/03), the ones she kept — Fizzy, Pong,
+// Solitaire, Snake, Gallery. The salon grid, DVD, Split screen and Rain were
+// tried and taken out on 2026-12-03, Reel never brought back, and the
+// listening room dropped 2026-12-02; all are in git.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { sizedAlbumArt } from '../../library/music_data_api';
 
@@ -83,7 +83,7 @@ function Canvas({ draw, still }) {
 // awake and resting"; 2026-12-02: "your music is alive here and it just
 // resorts itself with whatever you click"). Every room is drawn the same
 // way: a list of covers, each where it is at a moment, so any room — the
-// salon, a bouncing DVD cover, a game — can turn into the wall. Tapped, each
+// bubbles, a game — can turn into the wall. Tapped, each
 // cover on the wall's screen is taken by the nearest cover in the room, which
 // glides into its place and settles there as it; a place with no cover near
 // enough to take it is poured out of the nearest one, so one bouncing cover
@@ -99,15 +99,6 @@ const smooth = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 const between = (a, b, k) => a + (b - a) * k;
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const luckOf = key => { let h = 0; for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(Math.sin(h)) % 1; };
-// Back and forth along a line `span` long, at `v` a second: where it is, and
-// how many times it has turned.
-const bounce = (dist, span) => {
-  const lap = Math.max(1, span);
-  const turns = Math.floor(dist / lap);
-  const along = dist - turns * lap;
-  return { at: turns % 2 ? lap - along : along, turns };
-};
-
 // The wall's covers on the screen just now: where each is, its picture and
 // its corners.
 function wallCovers(W, H) {
@@ -125,79 +116,16 @@ function wallCovers(W, H) {
 // covers as they stand: { key, img, x, y, s, round, glow }. `glow` is how far
 // a cover lifts off the ground.
 
-// The salon: the covers hung frame to frame across the whole screen, the wall
-// panning slowly past, one now and then breathing larger.
-function salon(covers, W, H, when, breathe = true) {
-  const cell = Math.round(W / 3.1), gap = 10, unit = cell + gap;
-  const n = covers.length;
-  const shift = when * 14, past = Math.floor(shift / unit), frac = shift - past * unit;
-  const beat = Math.floor(when / 3), swell = Math.sin(((when % 3) / 3) * Math.PI) * 0.12;
-  const out = [];
-  for (let r = -1; r * unit < H + unit; r++) {
-    const lean = r % 2 ? unit / 2 : 0;
-    for (let c = -1; c * unit - frac + lean < W + unit; c++) {
-      const k = c + past;
-      const near = breathe && ((r * 5 + k) % 9 + 9) % 9 === beat % 9;
-      const s = cell * (1 + (near ? swell : 0));
-      out.push({
-        key: `${r},${k}`, img: covers[((r * 7 + k * 3) % n + n) % n], s, round: 3, glow: near ? 30 : 16,
-        x: c * unit - frac + lean - (s - cell) / 2,
-        y: r * unit + 6 + Math.sin(when * 0.4 + k) * 2 - (s - cell) / 2,
-      });
-    }
-  }
-  return out;
-}
-
-// The DVD logo (Echo's, 2026-09): one cover drifting corner to corner,
-// turning into the next album each time it touches an edge.
-function dvd(covers, W, H, when) {
-  const s = Math.round(Math.min(W, H) * 0.56);
-  const across = bounce(when * 62 + W * 0.2, W - s), down = bounce(when * 47 + H * 0.15, H - s);
-  // Only the albums at the top of the wall, so the one it is showing when
-  // tapped is always on the wall's first screen and flies home to its place.
-  const n = Math.min(covers.length, 12);
-  return [{ key: 'dvd', img: covers[(across.turns + down.turns) % n], x: across.at, y: down.at, s, round: 14, glow: 34 }];
-}
-
-// Split screen (Echo's): two rows of covers sliding past each other, the
-// top one left and the bottom one right, never the same album in both.
-function split(covers, W, H, when) {
-  const n = covers.length, gap = 10, s = Math.round(Math.min((H - gap * 3) / 2, W * 0.56)), unit = s + gap;
-  const half = Math.max(1, Math.ceil(n / 2)), out = [];
-  const top = (H - s * 2 - gap) / 2;
-  [0, 1].forEach(row => {
-    const shift = when * 26 * (row ? -1 : 1), past = Math.floor(shift / unit), frac = shift - past * unit;
-    for (let c = -1; c * unit - frac < W + unit; c++) {
-      const k = c + past, pick = ((k % half) + half) % half;
-      out.push({ key: `${row},${k}`, img: covers[row ? Math.min(n - 1, half + pick) : pick], x: c * unit - frac, y: top + row * unit, s, round: 10, glow: 18 });
-    }
-  });
-  return out;
-}
-
-// Rain (Echo's): covers of every size falling down the screen, each one a
-// new album every time it comes round again.
-function rain(covers, W, H, when) {
-  const n = covers.length, out = [];
-  for (let i = 0; i < 9; i++) {
-    const l = luckOf(`rain${i}`), m = luckOf(`rainy${i}`);
-    const s = Math.round(W * (0.2 + l * 0.32)), fall = 40 + m * 50, span = H + s * 2;
-    const run = when * fall + m * span, lap = Math.floor(run / span);
-    out.push({ key: `rain${i}`, img: covers[(i * 5 + lap * 3) % n], x: ((i * 0.37 + l * 0.2) % 1) * (W - s * 0.6) - s * 0.2, y: run - lap * span - s, s, round: 8, glow: 12 + l * 24 });
-  }
-  return out.sort((a, b) => a.s - b.s);
-}
-
 // Fizzy (Echo's): covers rising like bubbles, the far ones small and slow,
-// the near ones large and quick, each swaying as it goes up.
+// the near ones large and quick, each swaying as it goes up. Square, as an
+// album is (Miyel, 2026-12-03).
 function fizzy(covers, W, H, when) {
   const n = covers.length, out = [];
   for (let i = 0; i < 14; i++) {
     const depth = luckOf(`fizz${i}`), m = luckOf(`fizzy${i}`);
     const s = Math.round(W * (0.08 + depth * 0.34)), rise = 18 + depth * 46, span = H + s * 2;
     const run = when * rise + m * span, lap = Math.floor(run / span);
-    out.push({ key: `fizz${i}`, img: covers[(i * 7 + lap * 5) % n], x: m * (W - s) + Math.sin(when * (0.4 + depth * 0.5) + i) * 18, y: H + s - (run - lap * span) - s, s, round: s / 2, glow: 8 + depth * 26 });
+    out.push({ key: `fizz${i}`, img: covers[(i * 7 + lap * 5) % n], x: m * (W - s) + Math.sin(when * (0.4 + depth * 0.5) + i) * 18, y: H + s - (run - lap * span) - s, s, round: Math.max(4, s * 0.06), glow: 8 + depth * 26 });
   }
   return out.sort((a, b) => a.s - b.s);
 }
@@ -216,7 +144,7 @@ const atTop = n => Math.max(1, Math.min(n, 12));
 // album turning into the next one at every hit.
 const pong = {
   init(W, H) {
-    const ball = Math.round(W * 0.4), ph = Math.round(H * 0.18), speed = 4.2;
+    const ball = Math.round(W * 0.22), ph = Math.round(H * 0.12), speed = 3.4;
     const paddle = (x, reaction, friction, most) => ({ x, y: H / 2 - ph / 2, vy: 0, reaction, friction, most, aim: 0, idle: H / 2 - ph / 2, wait: 0 });
     const s = { ball, pw: 10, ph, speed, idx: 0, run: 0 };
     s.serve = () => {
@@ -265,10 +193,6 @@ const pong = {
   },
   sprites(s, covers) {
     return [{ key: 'pong', img: covers[s.idx % atTop(covers.length)], x: s.b.x, y: s.b.y, s: s.ball, round: 14, glow: 30 }];
-  },
-  under(pen, s, W, H, night) {
-    pen.save(); pen.setLineDash([10, 14]); pen.strokeStyle = inkOf(night) + '0.1)'; pen.lineWidth = 3;
-    pen.beginPath(); pen.moveTo(W / 2, 0); pen.lineTo(W / 2, H); pen.stroke(); pen.restore();
   },
   over(pen, s, W, H, night) {
     pen.fillStyle = inkOf(night) + '0.75)';
@@ -372,7 +296,7 @@ function gallery(covers, W, H, when) {
 
 // Snake (Echo's): a snake steering itself round the screen after an album,
 // each one it eats joining its body; grown long, it starts again.
-const SNAKE_TICK = 0.24;
+const SNAKE_TICK = 0.5;
 const snake = {
   init(W, H) {
     const cell = Math.floor(W / 6), cols = Math.floor(W / cell), rows = Math.floor(H / cell);
@@ -476,7 +400,7 @@ const snake = {
   },
 };
 
-const ROOMS = { fizzy, dvd, pong, solitaire, snake, gallery, split, rain, salon };
+const ROOMS = { fizzy, pong, solitaire, snake, gallery };
 const TURN = Object.keys(ROOMS);
 const TURN_KEY = 'ln_saver_room';
 // On a released copy the rooms take turns, a different one each time the
@@ -529,7 +453,7 @@ function Living({ entries, still, scatter = false, arrive = false, room: chosen,
   // A room by name: its covers as they stand, each game room kept going in
   // its own box so a swipe away and back finds it where it was.
   const roomOf = (name, W, H, t, moveOn) => {
-    const def = ROOMS[name] || salon;
+    const def = ROOMS[name] || fizzy;
     if (typeof def !== 'object') return { def, box: {}, lay: def };
     const box = game.current[name] || (game.current[name] = {});
     if (!box.state || box.W !== W || box.H !== H) { box.state = def.init(W, H); box.W = W; box.H = H; box.last = t; }
@@ -664,7 +588,7 @@ function Living({ entries, still, scatter = false, arrive = false, room: chosen,
 }
 
 // ── The screensaver, 2026-11-25 (Miyel's blend of the place and her brief) ──
-// The salon, full screen and nothing else on it but the LN. mark: the loading
+// A room, full screen and nothing else on it but the LN. mark: the loading
 // screen while the journal opens (the sleeping database takes a few seconds to
 // wake, and a still page in that time "feels like it's actually broken"), and
 // after a while untouched it comes back over whatever was open. A tap — the
