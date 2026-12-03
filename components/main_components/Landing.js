@@ -34,7 +34,13 @@ function monthAndYear(value) {
   return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', timeZone: 'UTC' });
 }
 
-export default function Landing({ stamps = null, keeper = false, onEdit = null }) {
+// ── The card in the middle ─────────────────────────────────────────────────
+// The card sits in the middle of the profile, with a way into a listen in
+// plain sight: `foot` (the last listen and Listen, HomeNav) at its foot.
+// While the keeper is logging, `record` (the album playing) is the card's
+// top, like a record on the table, the face on its corner, and `door` the
+// round way back into the listen: the beacon, for anybody.
+export default function Landing({ stamps = null, keeper = false, onEdit = null, foot = null, record = null, door = null }) {
   const {
     portrait_url: portrait, portrait_position, cover_name, bioanswers,
     founded_at, rig, rig_icon, social_links, site_address, portrait_code_url,
@@ -77,7 +83,8 @@ export default function Landing({ stamps = null, keeper = false, onEdit = null }
     }, SAYS_MS);
     return () => { window.clearTimeout(first); window.clearInterval(tick); window.clearTimeout(down); };
   }, [said.length]);
-  const saying = said.length ? said[turn % said.length] : null;
+  // The record speaks for itself while it plays: no bubble over it.
+  const saying = said.length && !record ? said[turn % said.length] : null;
 
   // Photo at the left, everything else stacked tight at its right, so it
   // takes less of the screen and more of the background shows. The keeper's
@@ -115,7 +122,18 @@ export default function Landing({ stamps = null, keeper = false, onEdit = null }
   const editable = keeper && onEdit;
 
   return (
-    <section className="ld" aria-label={cover_name || 'This journal'} onClick={e => e.stopPropagation()}>
+    <section className={'ld' + (record ? ' ld--record' : '')} aria-label={cover_name || 'This journal'} onClick={e => e.stopPropagation()}>
+      {record && (
+        <div className="ld-record">
+          {record.art ? <img className="ld-record-art" src={record.art} alt="" /> : <span className="ld-record-art" />}
+          <span className="ld-record-tag">
+            <i className="ld-live-dot" aria-hidden="true" />
+            <span>{record.track || record.album}</span>
+            <span className="ld-record-by">{[record.track ? record.album : null, record.artist].filter(Boolean).join(' · ')}</span>
+          </span>
+        </div>
+      )}
+      {record && door}
       <div className="ld-row">
         {saying && (
           <p className={'ld-bubble' + (up ? ' ld-bubble--up' : '')} aria-live="off">
@@ -156,6 +174,7 @@ export default function Landing({ stamps = null, keeper = false, onEdit = null }
           )}
         </div>
       </div>
+      {!record && foot}
     </section>
   );
 }

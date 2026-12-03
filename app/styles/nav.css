@@ -4059,6 +4059,74 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   .hn[data-pane="0"] .lb { display: none; }
 }
 
+/* ── The card in the middle ────────────────────────────────────────────────
+   On the profile the card is a pane of glass in the middle of the wallpaper,
+   face over name, with the last listen and Listen at its foot (Landing,
+   HomeNav). While the keeper is logging, the album playing is the card's
+   top, the face on its corner and a round door on its edge: the beacon. */
+@media (max-width: 768px) {
+  .saver--pane .ld {
+    left: 22px; right: 22px; top: 50%; bottom: auto;
+    transform: translateY(-46%);
+    padding: 22px 20px 18px; gap: 16px;
+    border-radius: 26px;
+    background: rgba(var(--sv-fade), 0.62);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    transition: none; animation: none;
+  }
+  .saver--pane .ld-row { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+  .saver--pane .ld-right { align-items: center; }
+  .saver--pane .ld-right .ld-who { align-items: center; }
+  .saver--pane .ld-marks, .saver--pane .ld-rig, .saver--pane .ld-links { justify-content: center; }
+  .saver--pane .ld-bubble { left: 50%; transform: translateX(-50%) scale(0); transform-origin: 50% 100%; }
+  .saver--pane .ld-bubble--up { transform: translateX(-50%) scale(1); }
+
+  .ld-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--sv-ink) 12%, transparent);
+  }
+  .ld-last { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ld-last img, .ld-last > span:first-child { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: none; background: color-mix(in srgb, var(--sv-ink) 10%, transparent); }
+  .ld-last-said { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+  .ld-last-word { font-family: var(--font-label); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sv-ink-soft); }
+  .ld-last-album { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ld-door {
+    flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 2px 4px; border: 0; background: none; cursor: pointer; color: var(--sv-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ld-door-word { font-family: var(--font-label); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .ld-door-art { width: 26px; height: 26px; border-radius: 5px; object-fit: cover; display: block; }
+
+  /* While logging: the record on the table. */
+  .saver--pane .ld--record { padding: 0 0 18px; overflow: visible; }
+  .ld-record { position: relative; }
+  .ld-record-art { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 26px 26px 0 0; background: color-mix(in srgb, var(--sv-ink) 10%, transparent); }
+  .ld-record-tag {
+    position: absolute; left: 12px; top: 12px; max-width: calc(100% - 24px);
+    display: grid; grid-template-columns: auto 1fr; column-gap: 7px; align-items: center;
+    padding: 7px 12px; border-radius: 14px;
+    background: rgba(var(--sv-fade), 0.78);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    font-weight: 800; font-size: 13px; text-align: left;
+  }
+  .ld-record-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ld-record-by { grid-column: 2; font-weight: 600; font-size: 11.5px; color: var(--sv-ink-soft); }
+  .saver--pane .ld--record .ld-row { margin-top: -58px; padding: 0 20px; align-items: flex-start; text-align: left; }
+  .saver--pane .ld--record .ld-right, .saver--pane .ld--record .ld-right .ld-who { align-items: flex-start; }
+  .saver--pane .ld--record .ld-marks, .saver--pane .ld--record .ld-rig, .saver--pane .ld--record .ld-links { justify-content: flex-start; }
+  .ld--record .ld-face { width: 96px; height: 96px; }
+  .ld--record .ld-face { box-shadow: 0 0 0 4px rgba(var(--sv-fade), 0.9), 0 10px 26px rgba(0, 0, 0, 0.2); }
+  .ld-door--round {
+    position: absolute; right: 14px; z-index: 3;
+    top: calc((100vw - 44px) - 34px);
+    width: 68px; height: 68px; border-radius: 50%; justify-content: center; gap: 2px; padding: 0;
+    background: rgba(var(--sv-fade), 0.92); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ld-door--round .ld-door-word { font-size: 8.5px; letter-spacing: 0.1em; }
+}
+
 /* ── One top row on every page ──────────────────────────────────────────────
    The big mark in the middle with a dot for each page under it and the
    page's word under the dots; the sound at the left and Day/Night at the
@@ -4114,25 +4182,11 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
 }
 
 /* ── A listen from the profile ──────────────────────────────────────────────
-   The door in the middle of the profile, over the wallpaper (HomeNav): a
-   glyph over one word, Listen, or holding a listen its cover over
-   Listening. Pressed, the listen (MiniSession, full) slides up from the
-   foot over the whole screen, the top row and all; it moves in, it does not
-   fade. */
-.pl-door { display: none; }
+   The door at the foot of the profile's card (HomeNav): a glyph over one
+   word, Listen, or holding a listen its cover over Listening. Pressed, the
+   listen (MiniSession, full) slides up from the foot over the whole screen,
+   the top row and all; it moves in, it does not fade. */
 @media (max-width: 768px) {
-  .pl-door {
-    position: absolute; left: 50%; top: 46%; z-index: 2; transform: translate(-50%, -50%);
-    display: inline-flex; flex-direction: column; align-items: center; gap: 8px;
-    padding: 10px 14px; border: 0; background: none; cursor: pointer;
-    color: var(--sv-ink); filter: drop-shadow(0 1px 10px rgba(var(--sv-fade), 0.95));
-    -webkit-tap-highlight-color: transparent;
-  }
-  .pl-door-word {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-family: var(--font-label); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-  }
-  .pl-door-art { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; display: block; background: color-mix(in srgb, var(--ink) 12%, transparent); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25); }
   .pl-listen {
     position: fixed; inset: 0; z-index: 1200;
     background: var(--bg);
