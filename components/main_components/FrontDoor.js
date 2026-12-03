@@ -2,27 +2,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/FrontDoor.js
 // The front door's page (library/front_door.js): the mark and two doors,
-// Start a journal and Find a journal (Miyel's words, 2026-10-20 — Start
-// wears the open book Visit wears, with a plus on its corner; Find a journal
-// rather than Find my journal since 2026-10-22, "this can be used to find
-// others too"), each opening where it is, over a wall of records. Their
-// buttons say one word each, Create and Open (her words, the same day).
+// Start a journal and Find a journal — Start wears the open book Visit
+// wears, with a plus on its corner; Find a journal rather than Find my
+// journal, since it finds others too — each opening where it is, over a wall
+// of records. Their buttons say one word each, Create and Open.
 // `/get` is the same page with Start open. Drawn by the root layout in place
 // of a journal, because the front door has no journal of its own.
 //
 // The journals left are said while there are some, and "We're full for now.
-// Come back soon." once there are none (her pick: "a mix of both").
+// Come back soon." once there are none.
 //
-// By invitation while it is her and her friends (2026-10-22): Start a
-// journal makes one only for somebody holding a good ticket from a friend's
-// Invite (library/front_door.js); anybody else is told, in her words of
-// 2026-09-28, that Listening Notes is handed out by people who have one, and
-// a ticket already used or run out says so. OPEN_DOOR opens it to anybody.
+// By invitation for now: Start a journal makes one only for somebody holding
+// a good ticket from a friend's Invite (library/front_door.js); anybody else
+// is told that Listening Notes is handed out by people who have one, and a
+// ticket already used or run out says so. OPEN_DOOR opens it to anybody.
 // Somebody a ticket brought is told who invited them, over Choose your
-// address — "[Name] invited you", by their face (Miyel's words, 2026-10-21)
-// — and the inviter goes with the new journal to its setup, which offers to
-// add them and wave. An invite takes no place past the last: full is full
-// for everybody.
+// address — "[Name] invited you", by their face — and the inviter goes with
+// the new journal to its setup, which offers to add them and wave. An invite
+// takes no place past the last: full is full for everybody.
 
 'use client';
 
@@ -33,8 +30,7 @@ import { journalUrl } from '../../library/return_address';
 import { INSTAGRAM_URL } from '../../library/version';
 
 const FULL = 'We’re full for now. Come back soon.';
-// Direct, in Miyel's words (2026-10-20: "lets go more direct"), with a mark
-// each: a green circled check, and its match in red (her ask, the same day).
+// Direct, with a mark each: a green circled check, and its match in red.
 function Says({ state }) {
   if (state === 'free') {
     return <span className="fd-yes"><CheckCircle size={18} weight="regular" aria-hidden="true" />Available</span>;
@@ -61,15 +57,13 @@ function BookWithPlus() {
 }
 
 // An address, a name in front of the domain it lives under, read as one
-// line in the middle of its box (Miyel, 2026-10-20: "I need it to be
-// centered"). The name's own slot is as wide as what is in it — the
-// address font is monospaced, so a character is a `ch` — so the two halves
-// stay together as it is typed, and a long name scrolls inside its slot
-// rather than pushing the domain out of the box.
+// line in the middle of its box. The name's own slot is as wide as what is
+// in it — the address font is monospaced, so a character is a `ch` — so the
+// two halves stay together as it is typed, and a long name scrolls inside
+// its slot rather than pushing the domain out of the box.
 //
-// The faint word in the slot is "sitename" (Miyel's pick, 2026-10-20):
-// "name" read as a first name, and what is chosen here is the journal's web
-// address.
+// The faint word in the slot is "sitename": "name" reads as a first name,
+// and what is chosen here is the journal's web address.
 const NAME_SAYS = 'sitename';
 
 function AddressField({ value, onChange, domain, label, onEnter, disabled = false }) {
@@ -116,16 +110,14 @@ function InvitedBy({ invite }) {
   );
 }
 
-// ── The doors open where they are, 2026-10-22 ─────────────────────────────
-// Miyel: Start a journal should not "go to a whole nother page" but open on
-// this one, "in one animation, not just appearing". Then, the same evening:
-// "it highlights as if it's open, and it opens underneath ... But the two
-// options stay there", pressed again it closes, and "if you click between
-// them, it switches the screen". So both doors stay; the one open is lit on
-// the site's raised surface (--panel, a generous corner, no rule) and the
-// other goes quiet; what it opens unfolds under them the way the site's
-// other folds do (a grid row from 0fr to 1fr on the site's curve, About.js),
-// coming in from the door's own side, and the record wall gives way below.
+// ── The doors open where they are ─────────────────────────────────────────
+// Start a journal opens on this page, in one movement, not on a page of its
+// own. Both doors stay: the one open is lit on the site's raised surface
+// (--panel, a generous corner, no rule) and the other goes quiet; pressed
+// again a door closes, and pressing the other switches. What it opens
+// unfolds under them the way the site's other folds do (a grid row from 0fr
+// to 1fr on the site's curve, About.js), coming in from the door's own side,
+// and the record wall gives way below.
 // Shut, a fold is inert. The address bar follows the door, so a reload opens
 // the same one: `/get`, where every invite link points (InviteSheet.js), is
 // Start open.
@@ -212,7 +204,7 @@ function FindFold({ domain }) {
     setTrouble('');
     const said = await fetch(`/api/front-door?name=${encodeURIComponent(name)}`).then(r => r.json()).catch(() => null);
     // A kept word is never a door, even with a journal behind it: the
-    // studio is kept at one (2026-10-22).
+    // studio is kept at one.
     if (said?.state === 'taken' && !said?.kept) {
       window.location.href = addressUrl(said.name, domain);
       return;
@@ -221,11 +213,11 @@ function FindFold({ domain }) {
     setBusy(false);
   }
 
-  // The same shape as Choose your address (Miyel: the two buttons should not
-  // differ): the address, a line for what was found, and setup's black
-  // button — but no caption over the box; the box's own placeholder and the
-  // button that opened it say what it is for (her, 2026-11-07). The field
-  // keeps its label for a screen reader.
+  // The same shape as Choose your address, so the two doors lead to the same
+  // thing: the address, a line for what was found, and setup's black button
+  // — but no caption over the box; the box's own placeholder and the button
+  // that opened it say what it is for. The field keeps its label for a
+  // screen reader.
   return (
     <div className="fd-fold-body">
       <AddressField
@@ -243,9 +235,8 @@ function FindFold({ domain }) {
   );
 }
 
-// The steps a journal is made in, ticked off as the front door finishes each
-// (Miyel's pick, 2026-10-20: "steps that tick off, as each really
-// finishes"). The last is the page going to the journal's own address.
+// The steps a journal is made in, each ticked off as the front door really
+// finishes it. The last is the page going to the journal's own address.
 const STEPS = [
   { key: 'database', said: 'Making room for your journal' },
   { key: 'pages', said: 'Setting up your pages' },
@@ -291,8 +282,8 @@ async function eachLine(res, heard) {
 }
 
 // What Start a journal says to somebody with no good ticket while the door
-// is by invitation: her words of 2026-09-28 from the old /get (app/get), or,
-// for a ticket that was, that it was used or ran out, and whom to ask.
+// is by invitation: the words of the old /get (app/get), or, for a ticket
+// that was, that it was used or ran out, and whom to ask.
 function HandedOut({ ticket }) {
   const name = ticket?.inviter?.name;
   if (ticket?.state === 'used' || ticket?.state === 'run out') {
@@ -398,8 +389,8 @@ function StartFold({ domain, invite, ticket, left, setLeft, making, setMaking })
       ) : (
         <>
           <p className="fd-state" role="status">{name && state ? <Says state={state} /> : '\u00a0'}</p>
-          {/* Setup's own black button, full width (Miyel's pick): the next
-              screen they meet is setup, and its button looks like this. */}
+          {/* Setup's own black button, full width: the next screen they
+              meet is setup, and its button looks like this. */}
           <button type="button" className="su-go fd-go" onClick={make} disabled={state !== 'free'}>
             Create
           </button>
@@ -410,18 +401,17 @@ function StartFold({ domain, invite, ticket, left, setLeft, making, setMaking })
   );
 }
 
-// ── The record wall, 2026-10-22 ───────────────────────────────────────────
-// Miyel's pick of three looks: the mark and the doors at the top like a
-// masthead, and under them a wall of the covers keepers on the Board logged
-// lately — covers only, never who (library/front_door.js, frontDoorCovers) —
-// running edge to edge and off the bottom of the screen, fading in under the
-// doors. Each column drifts up at its own pace and every other one sits half
-// a cover higher, so it reads as a slow wall rather than a grid (her pick of
-// the refinements). The stylesheet shows three columns on a phone and more
-// on a wider screen; each column's covers are drawn three times over and it
-// moves by one of the three, so it never jumps. Still for anyone who asks
-// for less motion; with no covers the mark and the doors stand alone in the
-// middle, as before.
+// ── The record wall ───────────────────────────────────────────────────────
+// The mark and the doors at the top like a masthead, and under them a wall
+// of the covers keepers on the Board logged lately — covers only, never who
+// (library/front_door.js, frontDoorCovers) — running edge to edge and off
+// the bottom of the screen, fading in under the doors. Each column drifts up
+// at its own pace and every other one sits half a cover higher, so it reads
+// as a slow wall rather than a grid. The stylesheet shows three columns on a
+// phone and more on a wider screen; each column's covers are drawn three
+// times over and it moves by one of the three, so it never jumps. Still for
+// anyone who asks for less motion; with no covers the mark and the doors
+// stand alone in the middle.
 const WALL_COLUMNS = 10;
 const WALL_EACH = 8;
 function Wall({ covers }) {

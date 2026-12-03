@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/looks/tv.js
-// TV: a local TV ad from about 2003 (Miyel, 2026-11-06). A loud page in the
+// TV: a local TV ad from about 2003. A loud page in the
 // album's colour with CRT lines over all of it, the title in chunky type in its second
 // colour, or that colour's opposite, or plain greys on a colourless cover, the rating
 // spelled out like a price, the mark in an oval, the marks as starburst stickers and the

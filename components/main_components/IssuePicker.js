@@ -2,13 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use client';
 // components/main_components/IssuePicker.js
-// Add yours: one of your own records sent to this month's prompt
-// (Community, Issue.js), on the listen's own sheet, risen from the foot. The
-// question, your wall, the album, Submit — started simple on purpose (Miyel,
-// 2026-11-14): no doors, no new-entry link, nothing to switch. A keeper's
-// journal is Listening Notes to them, so nothing here says it goes "to"
-// Listening Notes. One record a press, "1 of 3 this month": the three are a
-// month's allowance to come back to.
+// Add yours: one of your own records sent to this month's prompt (Community,
+// Issue.js), on the listen's own sheet, risen from the foot. The question,
+// your wall, the album, Submit — simple on purpose: no doors, no new-entry
+// link, nothing to switch. A keeper's journal is Listening Notes to them, so
+// nothing here says it goes "to" Listening Notes. One record a press, "1 of 3
+// this month": the three are a month's allowance to come back to.
 //
 // Only from your wall, never a catalogue: everything in the issue was
 // really listened to. If the album is not on your wall yet, you listen the
@@ -80,8 +79,7 @@ export default function IssuePicker({ prompt, left, sent, onClose, onSent }) {
 
   // ── From the wall to the album ──────────────────────────────────────────
   // The cover pressed grows from where it sat on the wall into its place at
-  // the top, and what is under it rises in behind — one movement, not a cut
-  // (Miyel, 2026-11-14).
+  // the top, and what is under it rises in behind — one movement, not a cut.
   const grewFrom = useRef(null);
   const postRef = useRef(null);
   useLayoutEffect(() => {
@@ -170,9 +168,9 @@ export default function IssuePicker({ prompt, left, sent, onClose, onSent }) {
   // Down anywhere on the sheet once it is at its top, the way the listen's
   // sheet is pulled (LayerEntry): the sheet follows the finger, and let go
   // far enough or fast enough it goes — back to your wall when an album is
-  // chosen, put away when you are choosing (Miyel, 2026-11-14). Short of
-  // that it settles back. A finger is read from touches, so the page behind
-  // never takes the drag; a mouse pulls from the grip or the question.
+  // chosen, put away when you are choosing. Short of that it settles back. A
+  // finger is read from touches, so the page behind never takes the drag; a
+  // mouse pulls from the grip or the question.
   const thingRef = useRef(thing);
   useEffect(() => { thingRef.current = thing; }, [thing]);
   const busy = useRef(false);
@@ -284,8 +282,7 @@ export default function IssuePicker({ prompt, left, sent, onClose, onSent }) {
     <>
       {/* The listen's own sheet (.lay--sheet, entry.css): up from the foot
           in one movement to just under the top row, no box around it, a
-          grip that puts it down (Miyel, 2026-11-14: "exactly the same way
-          the session does"). */}
+          grip that puts it down. */}
         <section
             ref={popRef}
             className={'lay lay--sheet lay--rises ip-popup' + (landing ? ' ip-popup--landing' : '') + (sinking ? ' ip-popup--sinking' : '')}
@@ -300,9 +297,8 @@ export default function IssuePicker({ prompt, left, sent, onClose, onSent }) {
                 </button>
               )}
 
-            {/* The question and the album, nothing between them (Miyel,
-                2026-11-14: "there really doesn't even need to be a to and an
-                arrow… maybe it can simply be the album"). */}
+            {/* The question and the album, nothing between them: no "to",
+                no arrow. */}
             <div className="ip-pull" {...pull}>
               <p className="ip-tip">{prompt?.said}</p>
               <p className="ip-count">{which} of {most} this month</p>

@@ -30,8 +30,8 @@ import { BIO_LIMIT, readBioAnswers } from '../../library/bioprompt';
 // many records it has is a journal whose numbers mean nothing.
 export const HIDEABLE = ['since', 'albums', 'genres'];
 
-// How large a portrait is worth keeping — the side of the square, since
-// 2026-09-20. The card draws it at about 240px on the widest screen it has,
+// How large a portrait is worth keeping — the side of the square. The card
+// draws it at about 240px on the widest screen it has,
 // so 900 is already twice what any display needs and leaves room for a dense
 // one. Straight off a camera the same picture is several thousand pixels
 // across and a few megabytes; shrinking it here is what makes keeping the
@@ -61,17 +61,14 @@ export async function shrink(file) {
 
   // ── Square, and the square is the middle ────────────────────────────────
   // Every place this picture is ever drawn draws it square — the card, the
-  // faces in the book, the small one beside a record in the feed — and until
-  // 2026-09-20 the squareness was a `object-fit: cover` and nothing else. So
-  // the file kept the whole photograph and the page merely hid the edges of
-  // it, which is not hiding: long-press the face on a phone and iOS offers
-  // you the picture, all of it, and /api/portrait is public because a
-  // journal's face is.
+  // faces in the book, the small one beside a record in the feed. An
+  // `object-fit: cover` alone keeps the whole photograph in the file and
+  // merely hides its edges, which is not hiding: long-press the face on a
+  // phone and iOS offers you the picture, all of it, and /api/portrait is
+  // public because a journal's face is.
   //
-  // Miyel: "long pressing images of people shouldn't show the entire picture,
-  // the picture uploaded should be cropped to the size, just privacy wise."
-  // So the crop is the file now. Nothing on any screen changes — the middle
-  // square is exactly what `cover` was showing — and what leaves the
+  // So the crop is the file. Nothing on any screen changes — the middle
+  // square is exactly what `cover` would show — and what leaves the
   // database is what was on the page.
   const w0 = source.width || source.naturalWidth;
   const h0 = source.height || source.naturalHeight;

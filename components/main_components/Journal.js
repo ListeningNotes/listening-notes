@@ -3,14 +3,12 @@
 // components/main_components/Journal.js
 // The wall of covers, and everything for finding one on it.
 //
-// This was the whole of app/archive/page.js. It is a component now because two
-// places want it: home, under the beacon, and /archive
-// at its own address — and an archive that existed twice would be two archives
-// that drifted, which is the mistake the homepage already made once with its
-// desktop and mobile trees.
+// A component rather than the whole of app/archive/page.js, because two
+// places want it: home, under the beacon, and /archive at its own address —
+// and an archive that existed twice would be two archives that drifted.
 //
-// What stayed behind on the route is the page: the nav, the dot row and the
-// offset that clears them. What came here is the search, the filters, the sort,
+// What stays on the route is the page: the nav, the dot row and the offset
+// that clears them. What is here is the search, the filters, the sort,
 // the grid and the modal — everything that is about the records rather than
 // about being a page.
 //
@@ -42,9 +40,8 @@ import { DELETE_ENTRY } from '../../hooks/useEntryEditor';
 import { SAVED_EVENT } from '../../hooks/useListeningSession';
 
 // ── A record coming off the wall ───────────────────────────────────────────
-// Miyel, 2026-09-18: "I think it should do an animation to show it deletes.
-// Like take you back to the journal and the post goes away, the others file to
-// fill its spot."
+// A delete is seen: back on the journal, the post goes away and the others
+// file across to fill its spot.
 //
 // Three beats, and the order is the whole thing:
 //
@@ -66,9 +63,8 @@ const SHEET_OUT_MS = 420;   // the sheet getting out of the way
 const TILE_OUT_MS  = 520;   // the tile shrinking where it stands
 // The wall rearranging itself, whichever direction it is going: closing over a
 // record that has gone, or making room for one that has arrived. One number,
-// because they are one movement — Miyel, 2026-09-18: "match the file-in speed
-// of deleting." Slowed from 420 with the rest of the cutaway, which means the
-// delete slowed with it, which is the point of it being one number.
+// because they are one movement: the file-in and the delete keep one speed
+// whenever either changes.
 const FILE_MS      = 700;
 // How long the covers take to reach their new size after a pinch.
 const PINCH_MS     = 1100;
@@ -107,29 +103,24 @@ export const foldForSearch = value => String(value || '')
   .toLowerCase()
   .trim();
 
-// Type used to be a filter here — Library or Submission. The archive is the
-// library, so that split was a filter between "everything" and "everything",
-// and the only half worth naming is already written on the entries that are
-// submissions. Removed rather than hidden; nothing else read it.
+// No Type filter (Library or Submission): the archive is the library, so that
+// split would be a filter between "everything" and "everything", and the only
+// half worth naming is already written on the entries that are submissions.
 // The year column is free text ("2019", occasionally with more around it).
 const releaseYear = entry => {
   const m = String(entry.year || '').match(/\d{4}/);
   return m ? parseInt(m[0], 10) : null;
 };
 
-// ── Views, not sorting, 2026-10-22 ─────────────────────────────────────────
-// Miyel's call, from the home brief: a filter takes records away and a view
-// rearranges all of them, so the wall says what order it is in and that label
-// is how you change it. The views replaced Sort, which was a field and a
-// direction in the filter sheet; nothing leaves the wall when the view
-// changes, so a view is never something to clear. A–Z is hers, added to the
-// brief's list so a record can still be found by its name; so is By color,
-// which the brief had parked (below, Read off the covers).
+// ── Views, not sorting ─────────────────────────────────────────────────────
+// A filter takes records away and a view rearranges all of them, so the wall
+// says what order it is in and that label is how you change it. Not Sort, a
+// field and a direction in the filter sheet: nothing leaves the wall when the
+// view changes, so a view is never something to clear. A–Z is there so a
+// record can still be found by its name.
 //
 // Under a rule at the foot of the menu, the ones that are for fun rather than
-// for finding (Miyel, 2026-10-22: "maybe Shuffle and color need to go under
-// that line as fun things"): By time of day and By horizon joined them the same
-// evening, from the list of what the journal already knows.
+// for finding (`fun`).
 //
 // A grouped view draws a heading over each band. Inside a band the records
 // keep the wall's own order, newest arrival first — but for A–Z, which is
@@ -138,20 +129,16 @@ const releaseYear = entry => {
 // Remembered per browser, the way the album size is: a visitor opens in the
 // default and may rearrange for themselves, and nothing is written to anybody's
 // journal.
-// The words, 2026-11-27 (Miyel: "remove by and change in order to most
-// recent").
 export const VIEWS = [
   { value: 'order',   label: 'Most recent' },
   { value: 'az',      label: 'A–Z' },
   { value: 'month',   label: 'Month' },
   { value: 'era',     label: 'Era' },
-  // By genre and By time of day came off, 2026-11-27 (Miyel: "remove genre
-  // from sort and filter. remove time of day"). A browser that remembered
-  // either opens In order.
+  // By genre and By time of day are not offered; a browser that remembered
+  // either opens in the default (readStoredView).
   { value: 'rating',  label: 'Rating' },
-  // By horizon ('shape') is paused, 2026-11-27 (Miyel: "remove horizon from
-  // sort, it's not even on the album page… I do want it back"): its grouping
-  // below stays, stricter, for when it returns.
+  // By horizon ('shape') is paused while the horizon is not on the album
+  // page: its grouping below stays, for when it returns.
   { value: 'color',   label: 'Color',          fun: true },
   { value: 'shuffle', label: 'Shuffle',        fun: true },
 ];
@@ -183,9 +170,8 @@ function storeView(value, key = VIEW_KEY) {
   }
 }
 
-// By rating's headings are the stars themselves (Miyel, 2026-10-22: "don't do
-// words but show stars"), the row an entry draws; these words are what a
-// screen reader says for them.
+// By rating's headings are the stars themselves, not words — the row an entry
+// draws; these words are what a screen reader says for them.
 const STARS = {
   5: 'Five stars', 4.5: 'Four and a half', 4: 'Four stars', 3.5: 'Three and a half',
   3: 'Three stars', 2.5: 'Two and a half', 2: 'Two stars', 1.5: 'One and a half',
@@ -197,8 +183,7 @@ const newestArrival = (a, b) => arrived(b) - arrived(a);
 // The record's own score, its newest listen's, to the half star the stars are
 // given in. An old row may say Masterpiece where a number goes. A record known
 // only by its songs is placed by the stars its newest song was given — its
-// face — rather than as not rated (Miyel, 2026-10-22: "tracks show as not
-// rated"); a song note carries its track's stars.
+// face — rather than as not rated; a song note carries its track's stars.
 const scoreOf = album => {
   const said = album.face.rating === 'Masterpiece' ? 5 : parseRating(album.face.rating);
   return Math.round(said * 2) / 2;
@@ -245,10 +230,10 @@ const BANDS = {
   },
 };
 
-// ── By time of day, 2026-10-22 ─────────────────────────────────────────────
+// ── By time of day ─────────────────────────────────────────────────────────
 // When the record was logged, which is when it was listened to for every
-// listen written here — but not for the records brought over from Tumblr,
-// which all carry the minute they were brought over. The day starts at five
+// listen written here — but not for imported records, which all carry the
+// minute they were brought over. The day starts at five
 // in the morning, so late night is one band, nine at night round to five.
 const DAY_PARTS = [
   { key: 'night-early', label: 'Late night', glyph: MoonStars, rank: 3, until: 5 * 60 },
@@ -258,16 +243,15 @@ const DAY_PARTS = [
   { key: 'night',       label: 'Late night', glyph: MoonStars,  rank: 3, until: 24 * 60 },
 ];
 
-// ── By horizon (first called By shape), 2026-10-22 ─────────────────────────
+// ── By horizon ('shape') ───────────────────────────────────────────────────
 // The shape a record's track stars make, read off its horizon — the same row
 // of bars an entry draws. Its first third, middle and last third compared:
 // even when no two tracks are more than a star apart; otherwise best where
 // it is highest by half a star or more; up and down when no third stands out.
 // A record with fewer than three tracks starred has no shape to read. A record
 // known only by its songs is a song, not a record without a shape, and has
-// its band of its own, under one bar (Miyel, 2026-10-22: "songs are filed
-// under no shape" — No horizon now). Each heading draws its shape as bars, the
-// horizon's idea.
+// its band of its own, under one bar, rather than being filed under No
+// horizon. Each heading draws its shape as bars, the horizon's idea.
 const SHAPES = {
   even:   { key: 'even',   label: 'Even all the way',   bars: [4, 4, 4, 4, 4], rank: 0 },
   first:  { key: 'first',  label: 'Best first',         bars: [5, 4, 3, 2, 1], rank: 1 },
@@ -280,14 +264,13 @@ const SHAPES = {
 };
 const mean = list => list.reduce((sum, v) => sum + v, 0) / list.length;
 function shapeOf(horizon) {
-  // Stricter, 2026-11-27 (Miyel: "horizon needs to be much more strict… some
-  // of these simply aren't what it's saying"). A shape is named only when the
-  // record plainly has it: five starred tracks at least; Even only when every
-  // track is within half a star; Best first or last only when one end is a
-  // whole star above the other and the middle sits between them; Best in the
-  // middle only when the middle is a whole star above both ends; Up and down
-  // only when the stars swing by two or more, at least three times. Anything
-  // short of that is said to have no clear shape.
+  // Strict, so a heading never names a shape the record does not have. A shape
+  // is named only when the record plainly has it: five starred tracks at
+  // least; Even only when every track is within half a star; Best first or
+  // last only when one end is a whole star above the other and the middle sits
+  // between them; Best in the middle only when the middle is a whole star
+  // above both ends; Up and down only when the stars swing by two or more, at
+  // least three times. Anything short of that is said to have no clear shape.
   const stars = parseHorizon(horizon).map(v => v * 5);
   if (stars.length < 5) return 'none';
   const lo = Math.min(...stars), hi = Math.max(...stars);
@@ -306,28 +289,26 @@ function shapeOf(horizon) {
   return 'unclear';
 }
 
-// ── Read off the covers, 2026-10-22 ────────────────────────────────────────
-// By color, Miyel's ask: the wall as one gradient of hue, red round through
-// orange, yellow, green and blue to violet, and then the covers with hardly
-// any color, dark to light. It was seven named bands for an hour, and she
-// found the names guessing — "the orange section, I only consider two of
-// these orange" — so nothing is named now: a cover between orange and yellow
-// simply sits between them.
+// ── Read off the covers ────────────────────────────────────────────────────
+// By color: the wall as one gradient of hue, red round through orange,
+// yellow, green and blue to violet, and then the covers with hardly any
+// color, dark to light. No named bands: a name is a guess, and a cover
+// between orange and yellow is not clearly either, so it simply sits between
+// them.
 //
-// The brief parked it because it seemed to need a hue stored for every cover
-// and a pass over every record. It needs neither: Apple's covers let a page
-// read their pixels, so each one is read here, in the browser, from a 60px
-// copy, the first time By color is asked for in a visit — nothing stored,
-// nothing written. A cover kept somewhere else (Bandcamp, Discogs) refuses
-// to be read by a page, and is read by this journal's server instead (below,
-// askServerForColor); one that cannot be read at all goes with a record that
-// has none, at the very end.
+// It needs no hue stored for every cover and no pass over every record:
+// Apple's covers let a page read their pixels, so each one is read here, in
+// the browser, from a 60px copy, the first time By color is chosen in a visit
+// — nothing stored, nothing written. A cover kept somewhere else (Bandcamp,
+// Discogs) refuses to be read by a page, and is read by this journal's server
+// instead (below, askServerForColor); one that cannot be read at all goes with
+// a record that has none, at the very end.
 //
 // A cover's color is the hue it has most of, each pixel counted by how vivid
 // it is. Counting by the square of that, so a little bright color would win
-// over a lot of skin and brown, was tried the same hour and moved a green
-// cover with red figures on it in among the reds. Hues from 345 round to 15
-// are one red, so the gradient starts at 345.
+// over a lot of skin and brown, moves a green cover with red figures on it in
+// among the reds. Hues from 345 round to 15 are one red, so the gradient
+// starts at 345.
 const fromRed = hue => (hue + 15) % 360;
 
 // What has been read this visit, by the cover's address: { hue, light, plain },
@@ -339,7 +320,7 @@ const UNREAD = { hue: 0, light: 0, plain: true, unread: true };
 const WHITE_FROM = 0.6;
 
 // The reading itself is the library's (music_data_api.js, readArtColor),
-// shared with the home beacon's wash since 2026-10-23.
+// shared with the home beacon's wash.
 const readCoverColor = readArtColor;
 
 // A cover kept somewhere that will not let a page read it (Bandcamp, Discogs)
@@ -387,9 +368,8 @@ function shuffled(albums, seed) {
 function arrange(albums, view, seed) {
   if (view === 'shuffle') return shuffled(albums, seed).map(album => ({ album, band: null }));
   // One gradient: white first, then the colored covers by hue from red, then
-  // the plain ones from gray to black, and any that could not be read last
-  // (Miyel, 2026-10-22: "have color start with white, into roy g biv then
-  // grey to black"). No bands, so no names. Until every cover on the wall has
+  // the plain ones from gray to black, and any that could not be read last.
+  // No bands, so no names. Until every cover on the wall has
   // been read the wall stays as it is rather than rearranging once per cover.
   if (view === 'color') {
     if (!albums.every(colorKnown)) return [...albums].sort(newestArrival).map(album => ({ album, band: null }));
@@ -429,14 +409,13 @@ function arrange(albums, view, seed) {
     .sort((x, y) => (x.band.rank - y.band.rank) || within(x, y));
 }
 
-// ── One tile per record, 2026-09-24 ────────────────────────────────────────
+// ── One tile per record ────────────────────────────────────────────────────
 // The wall never shows a separate tile for a track note, and the tile says
-// what kind of thing is inside it (the track-notes brief): plain for a record
-// with a listen, dog-eared for a record known only by its songs (the folder,
-// fanned for more than one entry, went on 2026-10-13). So the wall draws
-// records, not entries, gathered on album_key and the year — the key two
-// journals already recognise one record by, with the year beside it since
-// 2026-10-13, and the pair the listens are numbered on.
+// what kind of thing is inside it: plain for a record with a listen,
+// dog-eared for a record known only by its songs. So the wall draws records,
+// not entries, gathered on album_key and the year — the key two journals
+// already recognise one record by, with the year beside it, and the pair the
+// listens are numbered on.
 //
 // Each record carries its listens and its notes newest first; `face`, the
 // entry the tile draws and hands over, which is its newest listen, or its
@@ -444,8 +423,7 @@ function arrange(albums, view, seed) {
 // the journal with, which is where it sits on the wall.
 //
 // ── And it stays there ────────────────────────────────────────────────────
-// A second listen or a song marked on it does not move a record (Miyel's
-// brief, the same day, reversing an afternoon of the opposite): the wall is a
+// A second listen or a song marked on it does not move a record: the wall is a
 // shelf, not a feed, and its worth is scrolling to the bottom and finding the
 // first listen where you left it. Recency lives where recency belongs — the
 // beacon's last logged, the recents under it, and friends' feeds, all of
@@ -457,7 +435,7 @@ function arrange(albums, view, seed) {
 export function gatherAlbums(entries) {
   const byKey = new Map();
   for (const e of entries) {
-    // The record's year beside its key, 2026-10-13: two records with one name
+    // The record's year beside its key: two records with one name
     // from different years are two tiles (DECISIONS, A record is its title,
     // its artist and its year). The same pair numbers the listens and fills
     // the tabs at the foot (database_actions.js, RECORD_YEAR).
@@ -481,19 +459,16 @@ export function gatherAlbums(entries) {
 // number as the sitewide mobile breakpoint in styles/base.css.
 const FLIP_BELOW = 768;
 
-// How many covers the wall draws at a time. It was a page, with arrows under
-// it, until 2026-10-23 (Miyel: "when you hit the bottom, it can load more so
-// that it turns into an infinite scroll, and then when you reset the page,
-// essentially it's back to the default"). The pages never saved a download —
-// the wall is handed every record's summary when it opens, and a cover's
-// picture loads only as it nears the screen — so all the arrows rationed was
-// drawing. Now the next fifty are drawn before you reach the foot, and a
-// reload is fifty again.
+// How many covers the wall draws at a time. Not pages with arrows under
+// them: pages save no download — the wall is handed every record's summary
+// when it opens, and a cover's picture loads only as it nears the screen — so
+// all they would ration is drawing. The next fifty are drawn before you reach
+// the foot, and a reload is fifty again.
 //
-// Fifty was chosen because past it you are scrolling rather than looking, and
-// the order stops meaning anything because you never reach its other end.
-// That still holds; what answers it now is the band heading that sticks and
-// moves you between bands, not a page.
+// Fifty because past it you are scrolling rather than looking, and the order
+// stops meaning anything because you never reach its other end. What answers
+// that is the band heading that sticks and moves you between bands, not a
+// page.
 const COVERS_AT_A_TIME = 50;
 
 // entries and loading are optional. The cross already asks /api/entries for its
@@ -501,8 +476,8 @@ const COVERS_AT_A_TIME = 50;
 // already arrived rather than fetching the same list a second time; at
 // /archive nothing has asked yet, so it asks.
 //
-// ── Somebody else's records, 2026-10-23 ───────────────────────────────────
-// People is home's anatomy pointed outward (Miyel's People brief), and its
+// ── Somebody else's records ───────────────────────────────────────────────
+// People is home's anatomy pointed outward, and its
 // wall is this one: the same line, the same views, the same bands and the
 // same endless drawing, so the two cannot drift. What People hands in
 // instead of entries:
@@ -513,8 +488,7 @@ const COVERS_AT_A_TIME = 50;
 //   tile      draws one record (the default is the journal's own AlbumTile);
 //             whatever it draws carries data-tile-key, which the glides read
 //   tail      on the line after the search, where home has its filters —
-//             People's scope (Miyel, 2026-10-23: "to the right after search
-//             similar to main screen")
+//             People's scope
 //   filters   false leaves the Filters button and its sheet off
 //   viewKey   where this wall's view is remembered, apart from home's
 //   empty     what stands where there are no records at all
@@ -528,8 +502,8 @@ const COVERS_AT_A_TIME = 50;
 //             remembered — Friends adds Feed and List (GridDensity.js); the
 //             size is handed to `tile` beside the record. Unsaid, the
 //             journal's own wall has List and somebody else's the grid alone
-// The wall's print stands down while the record's is tried through the whole process
-// (Miyel, 2026-11-07). Built and whole; this brings its door back.
+// The wall's print stands down while the record's is tried through the
+// whole process. Built and whole; this brings its door back.
 const WALL_PRINT_OFFERED = false;
 
 function Journal({
@@ -549,12 +523,10 @@ function Journal({
   const supplied = foreign || Array.isArray(given);
   const entries = foreign ? NO_ENTRIES : supplied ? given : ownEntries;
   const loading = supplied ? Boolean(givenLoading) : ownLoading;
-  // Neither a flipped tile nor an open modal is state this holds any more.
-  // A cover is a link to its entry, and the entry arrives as a layer over this
-  // grid — see app/@layer. What used to live here was two different answers to
-  // one question: on a phone the tile flipped to a metadata card, and on a
-  // desktop it opened EntryModal, a second copy of the entry's layout drawn
-  // over the top with the URL pushed in by hand.
+  // Neither a flipped tile nor an open modal is state this holds. A cover is
+  // a link to its entry, and the entry arrives as a layer over this grid —
+  // see app/@layer — one answer on a phone and a desk alike, rather than a
+  // second copy of the entry's layout drawn over the top.
 
   // An artist named in a review links here with ?q=their name — the archive
   // filtered to one artist is the artist page this site doesn't otherwise
@@ -563,7 +535,7 @@ function Journal({
   // useSyncExternalStore so the server renders no query and the browser
   // renders the real one without the two disagreeing — the same shape as
   // useJournalHost. Derived rather than synced: the field shows what the link
-  // asked for until someone types over it, and `typed` staying null is what
+  // names until someone types over it, and `typed` staying null is what
   // "untouched" means.
   const linkedQuery = useSyncExternalStore(
     () => () => {},
@@ -578,8 +550,8 @@ function Journal({
   // (People asks the Board).
   const onSeek = seek?.onChange;
   useEffect(() => { onSeek?.(search); }, [search, onSeek]);
-  // The field is a magnifier until it is pressed (Miyel, 2026-10-22: "an icon
-  // by the filter that then opens the search bar but not a constant field").
+  // The field is a magnifier by the filters until it is pressed, not a
+  // constant field.
   // The field is always there, folded to nothing behind the magnifier, so it
   // can be focused inside the press itself — a phone only raises its keyboard
   // for a field focused by the finger, not for one drawn a moment later — and
@@ -600,10 +572,10 @@ function Journal({
   // for the same reason as ?q= above: a link asks for a filter and the filter
   // holds until somebody changes it in the sheet, at which point what they
   // set wins. One parameter and not three, because the three are one question
-  // — "which mark" — and a link that asked for two of them would be a link
+  // — "which mark" — and a link that named two of them would be a link
   // nothing on this site can produce.
   //
-  // The counts on the ID card are what send people here (2026-09-15): 4
+  // The counts on the ID card are what send people here: 4
   // masterpieces is a number you want to be able to press.
   const [genre, setGenre] = useState('');
   // Albums, tracks, or both: '' | 'albums' | 'tracks' (JournalFilters).
@@ -651,7 +623,7 @@ function Journal({
   // long reach is simply a shorter wall, so nothing that filters touches it.
   const [drawn, setDrawn] = useState(COVERS_AT_A_TIME);
   // The view: remembered in this browser, read the way the density is below,
-  // and the reader's pick wins for the rest of the visit. The shuffle's seed
+  // and the reader's choice wins for the rest of the visit. The shuffle's seed
   // is made when Shuffle is pressed, so a remembered Shuffle opens shuffled.
   const storedView = useSyncExternalStore(() => () => {}, () => readStoredView(viewKey), () => DEFAULT_VIEW);
   const [pickedView, setView] = useState(null);
@@ -718,8 +690,7 @@ function Journal({
   // The full span the collection covers, which is what the year slider's
   // ends are pinned to. Recomputed from the entries rather than hardcoded so
   // it widens by itself as older or newer records get added.
-  // Somebody else's wall reads its records' own entries (2026-10-28, when
-  // the Friends wall took the filters).
+  // Somebody else's wall reads its records' own entries, for the filters.
   const filterRows = useMemo(() => (foreign ? records.flatMap(r => r.all || []) : entries), [foreign, records, entries]);
   const yearBounds = useMemo(() => {
     const years = filterRows.map(releaseYear).filter(y => y !== null);
@@ -789,23 +760,23 @@ function Journal({
 
   // Where every tile is, right now, by slug.
   //
-  // Offsets and not getBoundingClientRect, which is what this used until
-  // 2026-09-18. A rect is measured from the viewport, so anything that scrolls
-  // between the two measurements shows up as every tile having moved by the
-  // scroll — and a save puts the pane on the wall between the record being
-  // saved and the record arriving. Offsets do not care about a scroll. The
-  // delete path was always within one frame and is unaffected either way.
+  // Offsets and not getBoundingClientRect. A rect is measured from the
+  // viewport, so anything that scrolls between the two measurements shows up
+  // as every tile having moved by the scroll — and a save puts the pane on the
+  // wall between the record being saved and the record arriving. Offsets do
+  // not care about a scroll. The delete path is within one frame and is
+  // unaffected either way.
   //
-  // And from the grid's own corner, 2026-09-24. They were not, whatever this
-  // note said: a tile's offsets are counted from the first positioned thing
-  // above it, which on the cross is the whole cross (measured), so they
-  // carried the height of everything over the wall — the beacon's floor among
-  // it, which is still settling for most of a second after a listen is saved.
-  // Two readings either side of that are the whole wall sliding by the
-  // difference. The tiles and the grid are counted from the same thing, so
-  // taking the grid's own offsets off leaves only where a tile is in the grid.
+  // And from the grid's own corner: a tile's offsets are counted from the
+  // first positioned thing above it, which on the cross is the whole cross
+  // (measured), so they carry the height of everything over the wall — the
+  // beacon's floor among it, which is still settling for most of a second
+  // after a listen is saved. Two readings either side of that are the whole
+  // wall sliding by the difference. The tiles and the grid are counted from
+  // the same thing, so taking the grid's own offsets off leaves only where a
+  // tile is in the grid.
   //
-  // By record, 2026-09-24: a tile is a record now, and the entry it draws can
+  // By record: a tile is a record, and the entry it draws can
   // change under it — a new listen becomes its face — while it is still the
   // same tile. Its key cannot.
   const positions = () => {
@@ -894,10 +865,9 @@ function Journal({
   // tile is measured before the new list lands, put back where it was, and let
   // go. What you watch is the wall making room.
   //
-  // Miyel, 2026-09-18: "have the screen show the journal during the save
-  // process and just show the album file into the grid." The screen is
-  // HomeNav's half of it — since 2026-09-24 the sheet drops onto the wall and
-  // you stay. This half is what there is to see when the record arrives.
+  // During a save the screen shows the journal and the album files into the
+  // grid. The screen is HomeNav's half of it — the sheet drops onto the wall
+  // and you stay. This half is what there is to see when the record arrives.
   //
   // Keyed on the slug and not on a count, because the wall re-sorts, filters
   // and pages: "the list is one longer" is true of a page turn as well.
@@ -914,10 +884,10 @@ function Journal({
       // from a fetch a moment later — and only once the wall is on the page.
       // A listen saved from the picker is saved over a wall that is
       // display: none, because the picker is standing on its floor, and a
-      // tile that is not laid out measures 0, 0. Every cover was written down
-      // as sitting in the grid's top-left corner, and when the record landed
-      // the whole wall sprang out of that corner rather than stepping over by
-      // one (2026-09-24). The picker folds a frame or two after this, so the
+      // tile that is not laid out measures 0, 0. Every cover is written down
+      // as sitting in the grid's top-left corner, and when the record lands
+      // the whole wall springs out of that corner rather than stepping over by
+      // one. The picker folds a frame or two after this, so the
       // wall is asked again until it is there — and never once the new list
       // has landed, which is what `arriving` going back to null says.
       const measure = tries => {
@@ -965,7 +935,7 @@ function Journal({
     // as well, so a record is a Favorite when any entry of it says so. The
     // two album flags are a listen's: a record is a Masterpiece or Formative
     // when an album listen of it says so, and a song marked Formative
-    // (2026-09-30) does not bring its record under the filter. The card
+    // does not bring its record under the filter. The card
     // counts Formative on album listens only and its window lists the same
     // rows (/api/public/stamps, About.js); the wall reads it the same way so
     // the three agree about what counts.
@@ -973,17 +943,14 @@ function Journal({
     return albums
       .filter(album => {
         const e = album.face;
-        // Names only — the album and the artist, nothing else — and, since
-        // 2026-09-24, the songs a record has notes on: somebody looking for
-        // the song they marked finds the record it is behind.
+        // Names only — the album and the artist, nothing else — and the
+        // songs a record has notes on: somebody looking for the song they
+        // marked finds the record it is behind.
         //
-        // This used to search the writing as well, on the reasoning that
-        // finding a record by something you remember saying about it was what
-        // tags had been standing in for. In practice it answered a question
-        // nobody asked: searching Bjork returned MAGDALENE, because a review
-        // mentions her, and an archive that hands you a record by an artist
-        // it doesn't have reads as broken rather than clever. Genre came out
-        // with it — there is a genre filter for that, sitting right there.
+        // Not the writing: searching an artist would return somebody else's
+        // record because a review mentions them, and an archive that hands
+        // you a record by an artist it doesn't have reads as broken rather
+        // than clever. Not genre either — there is a genre filter for that.
         if (q && !(seek?.matches ? seek.matches(album, q) : (
           foldForSearch(e.album).includes(q) ||
           foldForSearch(e.artist).includes(q) ||
@@ -994,9 +961,8 @@ function Journal({
         if (genre && (e.genre || '') !== genre) return false;
         if (favoritesOnly && !marked(album.all, x => x.favorite === true || x.favorite === 'true')) return false;
         if (masterpiecesOnly && !marked(album.listens, x => x.rating === 'Masterpiece' || x.masterpiece === true)) return false;
-        // The flag, which is now the only place this is recorded — the nine
-        // rows that said so under the old relationship column were migrated
-        // onto it before that column was dropped.
+        // The flag is the only place this is recorded: the old relationship
+        // column's rows were migrated onto it.
         if (formativeOnly && !marked(album.listens, x => x.formative === true || x.formative === 'true')) return false;
         if (sentOnly && !marked(album.all, x => x.entry_type === 'Submission' && x.credit_by_hand !== true)) return false;
         if (sharedOnly && shared && !shared(album)) return false;
@@ -1049,10 +1015,9 @@ function Journal({
     kind === 'tracks' && 'Songs',
     yearActive && (yearRange[0] === yearRange[1] ? String(yearRange[0]) : `${yearRange[0]}–${yearRange[1]}`),
   ].filter(Boolean).join(' · ');
-  // How many records each band holds, all of it and not just what is drawn
-  // so far, for the number at the end of its heading (Miyel, 2026-10-22: "I
-  // want to know how many late night"). A count on a group of records, the
-  // way the card counts them — never one beside a person.
+  // How many records each band holds, all of it and not just what is drawn so
+  // far, for the number at the end of its heading. A count on a group of
+  // records, the way the card counts them — never one beside a person.
   //
   // And the bands in the wall's order, with where each one starts, for the
   // list a heading opens and the jump it makes.
@@ -1076,16 +1041,16 @@ function Journal({
   // What is on the wall right now, in this order, left where the layer can
   // read it — so a swipe on an entry goes to the record beside it here, not
   // the next one in the database. See library/handoff.js.
-  // The wall as one long run of pages (Miyel, 2026-09-25): every record's
-  // entries in a row, oldest first — a folder flips through itself — and
-  // then the next record's. So a swipe on an entry opened from here moves
-  // through its folder and carries on to the record beside it.
+  // The wall as one long run of pages: every record's entries in a row, oldest
+  // first — a folder flips through itself — and then the next record's. So a
+  // swipe on an entry opened from here moves through its folder and carries on
+  // to the record beside it.
   // Never for somebody else's records: those open on their own journals, and
   // the order left here is home's.
-  // Somebody else's records are told to whoever drew them instead
-  // (`onOrder`, 2026-10-28): a friend's wall hands its own order over when a
-  // record is pressed, so a swipe on their post goes to the record beside it
-  // here, and home's wall, mounted under it, cannot write over that order.
+  // Somebody else's records are told to whoever drew them instead (`onOrder`):
+  // a friend's wall hands its own order over when a record is pressed, so a
+  // swipe on their post goes to the record beside it here, and home's wall,
+  // mounted under it, cannot write over that order.
   useEffect(() => {
     if (!foreign) handOffOrder(arranged.flatMap(({ album }) => [...album.all].reverse()));
     else if (onOrder) onOrder(arranged.map(({ album }) => album));
@@ -1100,8 +1065,8 @@ function Journal({
   // a tall screen the foot can still be inside it once the fifty are down.
   // The foot is held in state, not a ref, so the watcher starts when the foot
   // is drawn: on home the records and the end of loading can land a render
-  // apart, and a watcher set up on the first found no foot and never looked
-  // again (on a phone, 2026-10-23).
+  // apart, and a watcher set up on the first finds no foot and never looks
+  // again.
   const [wallEnd, setWallEnd] = useState(null);
   useEffect(() => {
     if (!wallEnd || typeof IntersectionObserver === 'undefined') return;
@@ -1130,23 +1095,23 @@ function Journal({
     setDrawn(COVERS_AT_A_TIME);
     if (under > 1) (scroller?.current || document.scrollingElement)?.scrollBy({ top: -under });
     // The shelf stays open on a phone while the orders are tried one after
-    // another (Miyel, 2026-11-27); its own button folds it.
+    // another; its own button folds it.
     if (!isPhone) closeViews();
   }
 
-  // ── The band you are in, 2026-10-23 ───────────────────────────────────
-  // The home brief: "the heading at the top sticks as you scroll and lists
-  // the other bands when pressed — the thing that tells you where you are is
-  // the thing that moves you." Every heading sticks under the line, each
+  // ── The band you are in ───────────────────────────────────────────────
+  // The heading at the top sticks as you scroll and lists the other bands
+  // when pressed — the thing that tells you where you are is the thing that
+  // moves you. Every heading sticks under the line, each
   // sliding over the one before, so the one showing is the band at the top
   // of the screen. Pressed, a heading comes up to stand there if it was not
   // already, and drops the list of every band in this view, with how many
   // each holds; a band pressed in the list is brought up under the line —
   // drawn first, if the endless wall had not reached it yet.
   //
-  // It is the answer to the reason the wall was fifty to a page: past fifty
-  // you are scrolling rather than looking. Now a long wall is a set of
-  // bands to move between, and a reload is still fifty.
+  // It answers what fifty at a time answers (COVERS_AT_A_TIME): past fifty
+  // you are scrolling rather than looking, so a long wall is a set of bands
+  // to move between, and a reload is still fifty.
   const [bandsOpen, setBandsOpen] = useState(null);
   const [bandsLeaving, setBandsLeaving] = useState(false);
   const landing = useRef(null);
@@ -1175,12 +1140,10 @@ function Journal({
     if (focus) head.querySelector('button')?.focus({ preventScroll: true });
   }
 
-  // ── A band folded away, 2026-11-08 ─────────────────────────────────────
-  // Miyel: the caret "opens the list of sort categories. I would rather it
-  // collapse the albums under that category." So the heading is two presses:
-  // its name opens the list of bands, as it did, and its count and caret fold
-  // the band's records away and back. Folded for this view only — a new view
-  // is a new set of bands — and for this visit.
+  // ── A band folded away ─────────────────────────────────────────────────
+  // The heading is two presses: its name opens the list of bands, and its
+  // count and caret fold the band's records away and back. Folded for this
+  // view only — a new view is a new set of bands — and for this visit.
   const [folded, setFolded] = useState({ view, keys: new Set() });
   const foldedKeys = folded.view === view ? folded.keys : null;
   const isFolded = key => Boolean(foldedKeys?.has(key));
@@ -1224,14 +1187,13 @@ function Journal({
   // A new view is a new set of bands: a list left open belonged to the old.
   if (bandsOpen != null && !bandSizes.has(bandsOpen)) setBandsOpen(null);
 
-  // ── Room under the line, 2026-10-22 ────────────────────────────────────
+  // ── Room under the line ────────────────────────────────────────────────
   // With the page at its top the line sits low on the screen, and a panel
-  // dropped from it ran off the foot (Miyel: "the screen should scroll down to
-  // see the contents of opened fields"). So as a panel opens the page slides
-  // up by what it is short of — never past the point where the line sticks,
-  // which is as high as the line goes — to a little above the Listen bar,
-  // measured (JournalFilters, roomFloor) — and the panel rides up with the line:
-  // the views hang from it, and the filters follow it on every step
+  // dropped from it would run off the foot. So as a panel opens the page
+  // slides up by what it is short of — never past the point where the line
+  // sticks, which is as high as the line goes — to a little above the Listen
+  // bar, measured (JournalFilters, roomFloor) — and the panel rides up with
+  // the line: the views hang from it, and the filters follow it on every step
   // (JournalFilters).
   //
   // Measured once each is drawn, before it is painted: the views menu's own
@@ -1309,15 +1271,14 @@ function Journal({
     return () => window.removeEventListener('keydown', onKey);
   }, [viewsOpen]);
 
-  // ── The wall rearranging itself, 2026-10-22 ─────────────────────────────
-  // A new view moves the covers rather than redrawing them (Miyel: "more
-  // fluid, also everything fluid"): where every tile was is written down
-  // before the view changes, and once the new order is drawn — before it is
-  // painted — each one is put back where it was and let go, on the same
-  // curve and the same length the wall closes a gap with. A cover that was
-  // not on the wall before fades in where it lands. By color moves twice:
-  // when it is chosen, which leaves the wall as it is, and when the last
-  // cover has been read.
+  // ── The wall rearranging itself ─────────────────────────────────────────
+  // A new view moves the covers rather than redrawing them: where every tile
+  // was is written down before the view changes, and once the new order is
+  // drawn — before it is painted — each one is put back where it was and let
+  // go, on the same curve and the same length the wall closes a gap with. A
+  // cover that was not on the wall before fades in where it lands. By color
+  // moves twice: when it is chosen, which leaves the wall as it is, and when
+  // the last cover has been read.
   const glideFrom = useRef(null);
   useLayoutEffect(() => {
     const was = glideFrom.current;
@@ -1336,9 +1297,8 @@ function Journal({
     clocks.current.push(setTimeout(show, 120));
   }, [arranged, closeTheGap]);
 
-  // ── Pinch to change the size, 2026-11-27 ─────────────────────────────────
-  // Miyel: "can we have the wall adjust with a pinch to zoom mechanism" —
-  // stepped, the way the Photos grid steps. Two fingers spreading go one
+  // ── Pinch to change the size ─────────────────────────────────────────────
+  // Stepped, the way the Photos grid steps. Two fingers spreading go one
   // size bigger, pinching in one smaller, once per gesture, through the
   // sizes this wall offers (largest first). The album between the fingers
   // keeps its place on the screen, and the covers glide and grow or shrink
@@ -1365,7 +1325,7 @@ function Journal({
       const next = k > 1.22 ? at - 1 : k < 0.82 ? at + 1 : null;
       if (next == null || next < 0 || next >= densities.length) return;
       done = true;
-      // The page keeps its top (Miyel, 2026-11-27): the first album showing
+      // The page keeps its top: the first album showing
       // under the line stays where it is, whichever way the size goes.
       // The top row's foot: where the bar rests, which is where the wall
       // meets the top once the bar has stepped aside.
@@ -1422,20 +1382,20 @@ function Journal({
     }
     if (!moved.length) return;
     const go = () => {
-      // Slower and softer than a filter's glide (Miyel: "slower and more
-      // fluid"): a long ease-out, so the covers drift the last of the way.
+      // Slower and softer than a filter's glide: a long ease-out, so the
+      // covers drift the last of the way.
       for (const tile of moved) { tile.style.transition = `transform ${PINCH_MS}ms cubic-bezier(0.16, 1, 0.3, 1)`; tile.style.transform = ''; }
       clocks.current.push(setTimeout(() => { for (const tile of moved) { tile.style.transition = ''; tile.style.transformOrigin = ''; } }, PINCH_MS + 40));
     };
     requestAnimationFrame(() => requestAnimationFrame(go));
   }, [density, scroller]);
 
-  // ── A post opens where it is, 2026-11-28 ───────────────────────────────
-  // On a phone, on the journal's own wall, a press on a cover no longer
-  // lays a screen over the wall: the cover grows to the width of the wall
-  // and the post unfolds under it, and a press on it again folds it back
-  // (Miyel: "everything grows to the size it needs on your wall";
-  // DECISIONS, The wall is alive). One at a time. It goes to the start of the
+  // ── A post opens where it is ───────────────────────────────────────────
+  // On a phone, on the journal's own wall, a press on a cover does not lay a
+  // screen over the wall: the cover grows to the width of the wall and the
+  // post unfolds under it, and a press on it again folds it back —
+  // everything grows to the size it needs on the wall (DECISIONS, The wall
+  // is alive). One at a time. It goes to the start of the
   // row under its own, so its row stays whole and nothing leaves a hole; the
   // covers glide to where they land, the way a pinch moves them.
   const [openKey, setOpenKey] = useState(null);
@@ -1462,13 +1422,12 @@ function Journal({
     // The wall is put where the open post meets the top row before anything
     // is measured, so the glide from where every cover was carries the post
     // straight up under the header: one motion, not a grow and then a
-    // scroll (Miyel: "one fluid motion not one then the other").
+    // scroll.
     if (from.opening) {
       const opened = box.querySelector(`[data-tile-key="${CSS.escape(from.opening)}"]`);
       const port = scroller?.current || document.scrollingElement;
       const line = lineWrap.current ? parseFloat(getComputedStyle(lineWrap.current).top) || 0 : 0;
-      // Flush under the top row, a fresh screen (Miyel: "bumper to bumper
-      // on the top screen").
+      // Flush under the top row, a fresh screen.
       if (opened && port) port.scrollTop += opened.getBoundingClientRect().top - line;
     }
     const moved = [];
@@ -1500,12 +1459,11 @@ function Journal({
       for (const tile of moved) { tile.style.transition = ''; tile.style.transformOrigin = ''; tile.style.clipPath = ''; }
     }, OPEN_MS + 40));
   }, [openKey, scroller]);
-  // ── The tools step aside, 2026-11-28 ──────────────────────────────────
+  // ── The tools step aside ──────────────────────────────────────────────
   // On a phone the row of search, order and filters slides up out of the
   // way while the wall is scrolled down, or a post is opened, so the wall
   // meets the top row with one layer of tools over it rather than two; a
-  // scroll back up brings it again (Miyel: "when you scroll back up is when
-  // they show again"). Near the top it is always there.
+  // scroll back up brings it again. Near the top it is always there.
   const [barAway, setBarAway] = useState(false);
   useEffect(() => {
     if (!isPhone) { setBarAway(false); return undefined; }
@@ -1525,10 +1483,10 @@ function Journal({
     return () => target.removeEventListener('scroll', read);
   }, [isPhone, scroller]);
 
-  // While a post is open the home screen does not slide sideways to Friends
-  // (Miyel: "too much movement"). Set as the post opens and cleared as it
-  // folds, never in the middle of a scroll — changing the rail's overflow
-  // mid-scroll is what stopped scrolling dead once (nav.css, the rail lock).
+  // While a post is open the home screen does not slide sideways to Friends:
+  // too much movement. Set as the post opens and cleared as it folds, never
+  // in the middle of a scroll — changing the rail's overflow mid-scroll stops
+  // scrolling dead (nav.css, the rail lock).
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('ln-post-open', Boolean(openHere && openKey));
@@ -1537,15 +1495,13 @@ function Journal({
 
   const laid = openHere && openKey ? placeOpen(shown, openKey, openCols, Boolean(first) && density !== 'list' && density !== 'feed') : shown;
 
-  // ── A filter glides as a view does, 2026-10-28 ──────────────────────────
-  // Miyel: the wall "doesn't do moving animations that the sort does for
-  // filters". A view took where every cover stood before it changed
-  // (chooseView); a filter did not, so the covers that stayed jumped to
-  // their new places. Now a filter takes them too, and the effect above
-  // moves what stayed and fades in what came back. Not while the wall is
-  // scrolled under its line, where covers would fly in from far away — the
-  // same exception chooseView makes. Not the year's slider either, which
-  // changes with every step of a drag.
+  // ── A filter glides as a view does ──────────────────────────────────────
+  // A view takes where every cover stood before it changes (chooseView), and
+  // so does a filter, so the covers that stay glide rather than jump to their
+  // new places: the effect above moves what stayed and fades in what came
+  // back. Not while the wall is scrolled under its line, where covers would
+  // fly in from far away — the same exception chooseView makes. Not the year's
+  // slider either, which changes with every step of a drag.
   function glideNext() {
     const wall = grid.current;
     const wrap = lineWrap.current;
@@ -1563,21 +1519,19 @@ function Journal({
 
   // Whether the Filters button is underlined: something behind it is doing
   // the narrowing. Only what is tucked away counts — the search box is in
-  // plain sight — and never the view, which takes nothing away. It was a
-  // number in a filled badge until 2026-10-22 (the wall's filters brief): the
-  // underline already says something is on, and the badge was the shape that
-  // change took out.
+  // plain sight — and never the view, which takes nothing away. Not a number
+  // in a filled badge: the underline already says something is on.
   const narrowed = Boolean(kind) || Boolean(genre) || favoritesOnly || masterpiecesOnly || formativeOnly || sentOnly || sharedOnly || yearActive;
   const hasActiveFilters = Boolean(search) || narrowed;
 
   // The views, as a menu dropped from the line on a desk and, on a phone, as
-  // a shelf under the line that pushes the wall down (Miyel, 2026-11-27).
+  // a shelf under the line that pushes the wall down.
   const viewsMenu = (
               <span className={'arc-views' + (viewsLeaving ? ' arc-views--leaving' : '')} role="menu" aria-label="Views">
                 {VIEWS.map(v => (
                   <Fragment key={v.value}>
                     {/* No rule between the practical orders and the fun ones on a
-                        phone's shelf (Miyel, 2026-11-27); a desk's menu keeps it. */}
+                        phone's shelf; a desk's menu keeps it. */}
                     {!isPhone && v === VIEWS.find(w => w.fun) && <span className="arc-views-rule" aria-hidden="true" />}
                     <button
                       type="button"
@@ -1586,8 +1540,7 @@ function Journal({
                       className={'ln-word arc-views-word' + (v.value === view ? ' ln-word--on' : '')}
                       onClick={() => chooseView(v.value)}
                     >
-                      {/* A glyph over the word on a phone's shelf (Miyel,
-                          2026-11-27: "give them symbols above"). */}
+                      {/* A glyph over the word on a phone's shelf. */}
                       {isPhone && VIEW_GLYPHS[v.value] && (() => { const G = VIEW_GLYPHS[v.value]; return <G className="arc-views-glyph" size={20} weight="regular" aria-hidden="true" />; })()}
                       <span className="arc-views-label">{v.label}</span>
                     </button>
@@ -1597,8 +1550,7 @@ function Journal({
                     is shown, as the order is. The menu stays open for it, so
                     the sizes can be tried one after another. */}
                 {/* A pinch does this on a touch screen, so there the buttons
-                    are gone (Miyel, 2026-11-27: "then we can eliminate those
-                    buttons"); a mouse keeps them (journal.css, .arc-sizes). */}
+                    are gone; a mouse keeps them (journal.css, .arc-sizes). */}
                 <span className="arc-sizes">
                   <span className="arc-views-rule" aria-hidden="true" />
                   <GridDensity value={density} onChange={changeDensity} options={densities} />
@@ -1609,10 +1561,10 @@ function Journal({
   return (
     <>
 
-      {/* The floor clears the bar now that the bar is on it. 120px was the
-          old bottom margin and happens to be about right for a bar plus a row
-          of carets, so on a phone it is left alone and the top comes off
-          instead — the wall starts where the pane starts. */}
+      {/* The floor clears the bar, which is on it. 120px is about right
+          for a bar plus a row of carets, so on a phone it is left alone
+          and the top comes off instead — the wall starts where the pane
+          starts. */}
       <main className="arc-main" ref={wallMain} style={{ maxWidth: 1100, margin: '0 auto' }}>
         {before}
         {loading ? (
@@ -1720,7 +1672,7 @@ function Journal({
               bar's.
 
               Arrows, and the view's name beside them once the wall is in any
-              order but its own (Miyel, 2026-10-22): In order needs no saying,
+              order but its own: the default needs no saying,
               so the line is three quiet glyphs most of the time, and a wall a
               visitor finds By color or shuffled still says so. */}
           <span className="arc-view">
@@ -1730,7 +1682,7 @@ function Journal({
               onClick={() => {
                 if (viewsOpen) { closeViews(); return; }
                 // One shelf at a time, never one over the other: the other
-                // goes at once (Miyel, 2026-11-27).
+                // goes at once.
                 if (isPhone) { setFiltersOpen(false); setFiltersLeaving(false); }
                 setViewsOpen(true);
               }}
@@ -1808,7 +1760,7 @@ function Journal({
             <span className="arc-ctl-text">Filters</span>
           </button>
           )}
-          {/* The keeper's way to the printer, 2026-11-03: it prints what the
+          {/* The keeper's way to the printer: it prints what the
               wall is showing, so there is nothing to choose there
               (JournalPlate.js). */}
           {printable && WALL_PRINT_OFFERED && (
@@ -1836,9 +1788,9 @@ function Journal({
               : `${filtered.length} of ${albums.length}`}
           </span>
         </div>
-        {/* ── The shelf, on a phone, 2026-11-27 ───────────────────────────
-            Miyel: the sorts and the filters "a shelf that pushes albums
-            down", its options showing, the same press bringing it back up.
+        {/* ── The shelf, on a phone ───────────────────────────────────────
+            The sorts and the filters as a shelf that pushes the albums down,
+            its options showing, the same press bringing it back up.
             It opens under the line, in the page, so the wall moves down
             to make room, and folds up again as it goes. One at a time. */}
         {isPhone && (viewsOpen || filtersOpen) && (
@@ -1912,14 +1864,13 @@ function ShapeBars({ bars }) {
   );
 }
 
-// ── Why this is memoised, 2026-09-16 ───────────────────────────────────────
+// ── Why this is memoised ───────────────────────────────────────────────────
 // The cross subscribes to the beacon, for the dot on its mark, so every change
-// the beacon publishes re-renders HomeNav — and this wall is inside it. That
-// cost nothing while the beacon was Last.fm's, which changes when a record
-// changes. It costs something now that the beacon follows the listen being
-// written: turning to the next track is a beacon change, and a listen opens as
-// a layer *over* the cross rather than in place of it, so every track turn was
-// reconciling forty covers on a wall nobody was looking at.
+// the beacon publishes re-renders HomeNav — and this wall is inside it. The
+// beacon follows the listen being written: turning to the next track is a
+// beacon change, and a listen opens as a layer *over* the cross rather than in
+// place of it, so without this every track turn reconciles forty covers on a
+// wall nobody is looking at.
 //
 // The props are stable by construction — `entries` is state that changes when
 // the journal is refetched, `scroller` is a ref object made once — so this

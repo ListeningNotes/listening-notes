@@ -3,12 +3,12 @@
 // components/main_components/JournalPlate.js
 // The journal, cut as a printing plate — and the room it is printed in.
 //
-// The second thing the share printer prints (the record is EntryPlate.js).
-// It shows people at a glance what you listen to (Miyel, 2026-11-03): the mark
-// at the head, your records, and at the foot your face with a bit about you.
-// Nothing written about a record travels and no address is printed; Save puts
-// the journal's address on the clipboard. The portrait is a portrait: no code
-// on anything digital.
+// The second thing the share printer prints (the record is EntryPlate.js). It
+// shows people at a glance what you listen to: the mark at the head, your
+// records, and at the foot your face with a bit about you. Nothing written
+// about a record travels and no address is printed; Save puts the journal's
+// address on the clipboard. The portrait is a portrait: no code on anything
+// digital.
 //
 // ── The print is the view ────────────────────────────────────────────────
 // It opens from the wall's own line and prints what the wall is showing, in
@@ -17,12 +17,12 @@
 // by its address, it prints the whole journal, newest first.
 //
 // ── Styles ───────────────────────────────────────────────────────────────
-// How the records move, each a scene with its own clock: step it, draw it.
-// A scene is told the time rather than reading it, so Save can run one faster
+// How the records move, each a scene with its own clock: step it, draw it. A
+// scene is told the time rather than reading it, so Save can run one faster
 // than real time for the video (library/video_file.js). Snake is the parked
 // screensaver's own steering and food (session_components/backgrounds/
-// Snake.js), the album it eats joining at the tail, Miyel's one change. Rain
-// is that folder's numbers too. Bounce is a bar, a ball and the albums, nothing
+// Snake.js), but for the album it eats joining at the tail. Rain is that
+// folder's numbers too. Bounce is a bar, a ball and the albums, nothing
 // coming down to replace what is broken.
 //
 // The preview on screen IS the plate, drawn at the paper's full size and shown
@@ -47,7 +47,7 @@ const LOOKS = ['bottom', 'middle', 'top', 'minimal'];
 const COLS = { s: 7, m: 5, l: 3 };
 const SNAKE_COLS = { 7: 12, 5: 10, 3: 7 };   // by the album size's columns
 const MOST_COVERS = 120;               // more than any wall of these can show at once
-const SNAKE_HOP = 0.3;                 // a little slower than the screensaver's: Miyel, "too fast"
+const SNAKE_HOP = 0.3;                 // a little slower than the screensaver's, which is too fast here
 
 // ── Measurements, in units of a 340-wide column ────────────────────────────
 const COL = 340;
@@ -159,8 +159,8 @@ const scenes = {
   rain(covers, area, _across, random) {
     const k = (area.w / 1080) * 1.6;
     const tMin = 80 * k, tMax = 280 * k, gap = 24 * k;
-    // More to a lane and more lanes than the screensaver had (Miyel, 2026-11-03:
-    // "more albums falling"), spaced out down each lane so they do not clump.
+    // More to a lane and more lanes than the screensaver has, spaced out
+    // down each lane so they do not clump.
     const lanes = Math.max(4, Math.floor(area.w / (tMax + gap)));
     const step = area.w / lanes;
     const perLane = Math.max(4, Math.round(area.h / (200 * k)));
@@ -193,11 +193,11 @@ const scenes = {
     };
   },
 
-  // A departures board (Miyel, 2026-11-03: "more like a train station
-  // flipboard than passing around"): a row at a time, left to right, each
-  // cover flapping through a few albums and settling on a new one, so the wall
-  // works through the whole collection. The word is Flip; the stored key is
-  // still `swap`, so a browser that remembered it opens on it.
+  // A departures board, a station's flipboard rather than covers passing
+  // around: a row at a time, left to right, each cover flapping through a few
+  // albums and settling on a new one, so the wall works through the whole
+  // collection. The word is Flip; the stored key is still `swap`, so a
+  // browser that remembered it opens on it.
   swap(covers, area, across, random, _once, ink) {
     const { tiles, g } = gridTiles(covers, area, across);
     const FLAP = 0.15;

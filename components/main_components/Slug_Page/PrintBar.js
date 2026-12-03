@@ -7,12 +7,11 @@
 // it: words picking what is being changed, when there is more than one thing to
 // change, and one row of choices under them.
 // No pills: a word with a line under the one that is on, a glyph over a word.
-// Save is the one big black button, and the way back an X at the top left (Miyel, 2026-11-03).
+// Save is the one big black button, and the way back an X at the top left.
 //
 // `final` is the pop-up: the finished print over the page, with the button
-// that hands it over. The address went to the clipboard with Save. (A Copy
-// link button lived here for an afternoon; the cover on the entry page
-// already copies the address.)
+// that hands it over. The address went to the clipboard with Save. (No Copy
+// link button: the cover on the entry page already copies the address.)
 'use client';
 
 import { createPortal } from 'react-dom';
@@ -21,12 +20,12 @@ import { DownloadSimple, Export, X } from '@phosphor-icons/react';
 export default function PrintBar({ sections = [], tab = null, onTab, away = false, onSave, onDone, status, final = false, inBar = false, saving = false, picture = null, clip = null, canSend = false, onBack, onDeliver, canDeliver = false }) {
   // Portalled onto the body: the paper sets its own colours on the box it
   // sits in, and the bar is the page's, not the paper's — it keeps the
-  // site's theme whatever ground the card is on (Miyel, 2026-09-13).
+  // site's theme whatever ground the card is on.
   if (typeof document === 'undefined') return null;
   // A phone with no sheet holds the picture to save it, and the line says so:
   // no button then, only Close.
   // Made and ready: with somewhere to send it, the bar itself says so and offers it, over
-  // the same print, rather than a screen of its own (Miyel, 2026-11-07).
+  // the same print, rather than a screen of its own.
   if (final && inBar && canDeliver) {
     return createPortal(
       <div className="ln-print-bar ln-print-bar--ready" role="toolbar" aria-label="Your print is ready">
@@ -38,7 +37,7 @@ export default function PrintBar({ sections = [], tab = null, onTab, away = fals
           {canSend ? <Export size={19} aria-hidden="true" /> : <DownloadSimple size={19} aria-hidden="true" />}
           <span>{canSend ? 'Share' : 'Download'}</span>
         </button>
-        {/* Done, once it is shared: back to the post, the printer put away (Miyel, 2026-11-07). */}
+        {/* Done, once it is shared: back to the post, the printer put away. */}
         <div className="ln-print-after">
           <button type="button" className="ln-print-word" onClick={onBack}>Change something</button>
           <button type="button" className="ln-print-word" onClick={onDone}>Done</button>

@@ -10,9 +10,9 @@
 // Every copy except the ones made by the deploy button, which is all of
 // them: GitHub refuses to let any app write under .github/workflows without
 // a permission Vercel does not hold, so rather than have the whole clone
-// rejected, it leaves that one folder behind. Six copies ran for days on old
-// versions before anyone noticed (2026-09-21). The fix is one file,
-// added once, and this is the screen that asks for it.
+// rejected, it leaves that one folder behind, and a copy can run on an old
+// version for days before anyone notices. The fix is one file, added once,
+// and this is the screen that asks for it.
 //
 // ── Why there is no toggle ────────────────────────────────────────────────
 // A toggle says the journal is holding the switch. It is not: the file lives
@@ -33,7 +33,7 @@
 // knows it for certain. Never having updated is not a fault — it may simply
 // be current — which is why the unlit state offers rather than warns.
 //
-// ── Settings decides by the version, 2026-09-30 ───────────────────────────
+// ── Settings decides by the version ───────────────────────────────────────
 // Settings compares this copy's version with the latest release and shows
 // one of two things: matched, a tick and that the journal is up to date;
 // behind, that there is a newer version, and the same offer as setup. No
@@ -45,9 +45,9 @@
 //
 // ── The button points at this journal, not at GitHub ──────────────────────
 // A link to github.com tapped on a phone is swallowed by GitHub's app, which
-// cannot make files, so nobody who set up on a phone ever finished this step
-// (2026-09-30). iOS matches a universal link on the URL that was tapped, so
-// the button opens /updates/go on this journal and that page redirects —
+// cannot make files, so nobody setting up on a phone could finish this step
+// that way. iOS matches a universal link on the URL that was tapped, so the
+// button opens /updates/go on this journal and that page redirects —
 // github.com is never tapped, and Safari follows like any other page.
 
 'use client';
@@ -221,9 +221,8 @@ export default function UpdateSwitch({ centered = false, onDone = null, explain 
         <button type="button" className="usw-go" onClick={onDone}>Next</button>
       )}
 
-      {/* One line, in Settings only (Miyel, 2026-09-30: the desk is gone, so
-          nothing says when a big version waits; and "nothing about you is
-          sent anywhere" went with it). */}
+      {/* One line, in Settings only. Nothing on screen says when a big
+          version waits. */}
       {explain && (
         <div className="usw-told">
           <p>It checks for a new version every hour and updates by itself.</p>

@@ -7,69 +7,57 @@ import { createPortal } from 'react-dom';
 // The stars inside a listen: the album's score, and a track's.
 //
 // ── Drag, not aim ─────────────────────────────────────────────────────────
-// It was five stars each split down the middle, with a click handler on every
-// half. Reading that was fine; pressing it was aiming — the real target is
-// half a star wide, seven pixels at the size a tracklist uses, against the
-// forty-odd a fingertip covers. The halves grew invisible hit areas to cope,
-// which helped and left the underlying problem: picking three and a half
-// stars meant landing on a specific sliver.
+// Not five stars each split down the middle with a click handler on every
+// half. That reads fine and presses as aiming — the real target is half a
+// star wide, seven pixels at the size a tracklist uses, against the forty-odd
+// a fingertip covers, and invisible hit areas only help: picking three and a
+// half stars means landing on a specific sliver.
 //
-// So the row is one control now and you slide along it, which is the dial the
-// entry's editor got on 2026-09-17 and the thing Miyel asked for here —
-// "the same mechanics as the track editing we did before where you can drag
-// them if you need to. I liked that. I think it was clean."
+// So the row is one control and you slide along it — the dial the entry's
+// editor has (TrackDial.js).
 //
 // The maths is `valueAt` from that dial, deliberately identical: half steps,
 // and the sliver left of the first half reads as none, so the way to clear a
-// rating is to drag off the left end of it. That replaces the old press-the-
-// same-star-again, which nobody could have guessed at and which a drag makes
-// unnecessary.
+// rating is to drag off the left end of it — not pressing the same star
+// again, which nobody could guess at and which a drag makes unnecessary.
 //
 // ── Pointer events, and why ───────────────────────────────────────────────
 // One set of handlers covers a finger, a trackpad and a mouse, and
 // setPointerCapture keeps the drag alive once the finger leaves the row —
 // which it will, because a thumb overshoots.
 //
-// ── A finger going up and down is a scroll, 2026-09-29 ────────────────────
-// It was `touch-action: none`, and the row set its value the moment a finger
-// landed. With every track a row in one list (Miyel's brief, *the session
-// becomes one screen*) that made the list unscrollable by its right-hand
-// third: a thumb coming down to scroll landed on a star row, the row took it,
-// and the stars ran right while the page stood still — "the stars moving
-// right, right, right, while you scroll." Locking every row until pressed
-// answered it for an hour and was "super awkward" the other way.
+// ── A finger going up and down is a scroll ────────────────────────────────
+// Not `touch-action: none` with the value set the moment a finger lands:
+// with every track a row in one list, that makes the list unscrollable by
+// its right-hand third — a thumb coming down to scroll lands on a star row,
+// the row takes it, and the stars run right while the page stands still.
+// Nor every row locked until pressed, which is awkward the other way.
 //
-// So the row now waits to see what a finger means. `touch-action: pan-y`
+// So the row waits to see what a finger means. `touch-action: pan-y`
 // hands anything up-and-down to the browser as a scroll; a movement that is
 // plainly sideways becomes the drag, captured and followed as before; and a
 // press that goes nowhere is a tap, set where it lifted. Nothing is set on
-// the way down any more, which is the whole change.
+// the way down.
 //
-// ── The stars come up to meet the thumb, 2026-10-17 ───────────────────────
-// Miyel, and a tester before her: rating a track "is difficult… it's too
-// small. It's too hard to switch between half and full stars." A track's
-// stars are sixteen pixels and a half star is eleven pixels of thumb travel,
-// under the thumb that is doing the travelling. Her idea: "a magnifying
-// screen, almost like a pop-up that's big so that you can accurately choose
-// the stars… only there when your thumb is on the stars." So on a touch
+// ── The stars come up to meet the thumb ───────────────────────────────────
+// A track's stars are sixteen pixels and a half star is eleven pixels of
+// thumb travel, under the thumb that is doing the travelling — too small to
+// switch between half and full stars with any confidence. So on a touch
 // screen, once a finger has said it means the stars — sliding along them, or
-// resting on them a moment — the five stars stand up large over it, clear of
-// the thumb, and the big ones are the control: the star over the thumb is the
-// rating. They go the moment the finger lifts.
-// A mouse never sees them — a pointer is already precise, and has the hover.
+// resting on them a moment — the five stars stand up large over it, a
+// magnifier clear of the thumb, and the big ones are the control: the star
+// over the thumb is the rating. They go the moment the finger lifts. A mouse
+// never sees them — a pointer is already precise, and has the hover.
 //
-// ── The big ones, not the small, 2026-10-17 ──────────────────────────────
-// The first build only showed the rating large and still read it off how far
-// the thumb had travelled from where it landed on the small row. Miyel, on
-// her phone the same evening: "it is following my thumb on small stars not
-// the bigger view… the screen scrolls up and down while I try to assign
-// stars, I can't even get to 5 stars because my thumb hits the side of the
-// page" — a track's stars sit at the right edge, and counting from there ran
-// five stars off the screen. So the big stars stand centred, as wide as the
-// screen allows, and the thumb is read against them; the big star over the
-// thumb is filled to the half it is on. And while they are up the page holds
-// still: the gesture is the rating's until the finger lifts. A thumb that
-// rested by mistake leaves by moving well up or down, and sets nothing.
+// ── The big ones, not the small ──────────────────────────────────────────
+// The rating is not read off how far the thumb has travelled from where it
+// landed on the small row: a track's stars sit at the right edge, and
+// counting from there runs five stars off the screen. So the big stars stand
+// centred, as wide as the screen allows, and the thumb is read against them;
+// the big star over the thumb is filled to the half it is on. And while they
+// are up the page holds still: the gesture is the rating's until the finger
+// lifts. A thumb that rested by mistake leaves by moving well up or down, and
+// sets nothing.
 
 // The stars at the size they stand up at — as big as the screen's width
 // allows, up to this — and the room between and round them.
@@ -81,13 +69,12 @@ const EDGE = 12;
 // Long enough that a thumb landing on a row on its way to scrolling the list
 // does not raise them; short enough to feel like a response.
 //
-// ── Up at the press, 2026-10-23 ──────────────────────────────────────────
-// Miyel: "can stars magnify right when pressed? I think there's a bit of a
-// delay." They stand up the moment a finger lands now, and this is how long
-// they stay only a picture: a thumb that goes up or down in that time was
-// scrolling the list, and they sit down and let it; one that lifts was a tap
-// and sets the small star it tapped, as a tap always has. Past it, a rest:
-// the big stars are the control and the page holds still.
+// ── Up at the press ──────────────────────────────────────────────────────
+// They stand up the moment a finger lands, with no delay, and this is how
+// long they stay only a picture: a thumb that goes up or down in that time
+// was scrolling the list, and they sit down and let it; one that lifts was a
+// tap and sets the small star it tapped, as a tap always has. Past it, a
+// rest: the big stars are the control and the page holds still.
 const REST_MS = 220;
 // How far up or down a rested thumb moves to put the big stars away unset.
 const LEAVE_PX = 40;
@@ -114,30 +101,30 @@ function valueOn(clientX, span) {
 // comes from padding with a matching negative margin, so the row still
 // occupies what it did and the stars stay the size they were.
 // `ghost` is the average of the track ratings, drawn into the row rather than
-// written out as a line of type above it (Miyel, 2026-09-18). Two things, and
-// they are two because one of them is easy to read and the other is exact:
+// written out as a line of type above it. Two things, and they are two
+// because one of them is easy to read and the other is exact:
 //
 //   the fill — pale gold up to the average, on an empty row. What it is at a
 //   glance.
 //   the tick — a hairline under the row at the average's own position. Where
 //   it is precisely, and the only thing left once a score is set over it.
 //
-// **The fill is not rounded to half stars.** It was, for an hour, and Miyel
-// caught what that costs: an average of 4.89 drew as four and a half, which
-// is the one reading that would have changed her mind about giving it a five.
+// **The fill is not rounded to half stars.** Rounded, an average of 4.89
+// draws as four and a half, which is the one reading that could change
+// somebody's mind about giving it a five.
 // A score snaps to halves because it is being *chosen*; an average does not,
 // because it is being *read* — so 4.89 draws as very nearly five and says so
 // without a decimal point.
 //
 // The tick stays after a rating because the reveal has to keep meaning
-// something. It did not, for an hour: the fill only ever showed on an empty
-// row, so pressing reveal with a score already given did nothing at all, and
-// Miyel found it. Rating blind and then checking whether it matched is the
-// whole reason this is behind a press.
+// something: the fill only ever shows on an empty row, so without the tick
+// pressing reveal with a score already given would do nothing at all. Rating
+// blind and then checking whether it matched is the whole reason this is
+// behind a press.
 // `locked`: the stars are said, not set — a Masterpiece's five (AlbumNotes).
-// `tone`, 2026-12-03: { on, off } colours for the stars, where the row sits
-// on a cover's colour (the square's listen, MiniSession.js) and gold is not
-// wanted (Miyel: "lets not do gold stars"). Without it, gold as ever.
+// `tone`: { on, off } colours for the stars, where the row sits on a
+// cover's colour (the square's listen, MiniSession.js) and gold is not
+// wanted. Without it, gold as ever.
 export default function StarRating({ value, onChange, size = 18, roomy = false, ghost = 0, locked = false, tone = null }) {
   const onInk = tone?.on || '#E8B84B';
   const offInk = tone?.off || '#d0ccc5';
@@ -210,12 +197,12 @@ export default function StarRating({ value, onChange, size = 18, roomy = false, 
 
   // ── The page holds still while the stars are being set ──────────────────
   // `touch-action: pan-y` gives the browser every vertical movement, and a
-  // thumb sliding along five stars is never perfectly level — the page
-  // scrolled under the rating (Miyel, 2026-10-17). So a touch on the row that
-  // starts sideways, or one the big stars are up for, is the rating's: its
-  // moves are refused to the page until it lifts. A touch that starts up or
-  // down is still a scroll. Listened for here and not through React, whose
-  // touch listeners cannot refuse anything.
+  // thumb sliding along five stars is never perfectly level, so the page
+  // would scroll under the rating. So a touch on the row that starts
+  // sideways, or one the big stars are up for, is the rating's: its moves are
+  // refused to the page until it lifts. A touch that starts up or down is
+  // still a scroll. Listened for here and not through React, whose touch
+  // listeners cannot refuse anything.
   useEffect(() => {
     const el = row.current;
     if (!el) return undefined;
@@ -291,10 +278,10 @@ export default function StarRating({ value, onChange, size = 18, roomy = false, 
     let p = press.current;
     // A press that was let go somewhere else never told this row: the row
     // only hears a pointerup that lands on it. Left standing, the next mouse
-    // that merely crossed the row read as that press still travelling, and
-    // set the rating by passing over it — Miyel, 2026-09-30: "other tracks
-    // went down in rating when I didn't even click near them." A mouse with
-    // no button down is not pressing, whatever was remembered.
+    // that merely crosses the row reads as that press still travelling, and
+    // sets the rating by passing over it — a track's rating changes without
+    // a click anywhere near it. A mouse with no button down is not pressing,
+    // whatever was remembered.
     if (p && e.pointerType === 'mouse' && e.buttons === 0) { press.current = null; p = null; }
     if (p) {
       const dx = e.clientX - p.x;
@@ -401,9 +388,9 @@ export default function StarRating({ value, onChange, size = 18, roomy = false, 
             )}
             {/* The hint, in the same gold at half weight — the same colour so
                 it is plainly the same measure, and plainly lighter than a
-                score that has been given. It was 0.28 for an hour and Miyel
-                could barely see it; the thing that keeps a hint from reading
-                as an answer is that you asked for it and that it leaves the
+                score that has been given. Not fainter — at 0.28 it can
+                barely be seen; the thing that keeps a hint from reading as an
+                answer is that you asked for it and that it leaves the
                 moment you rate, not that it is hard to make out. */}
             {!filled && !half && showing > n - 1 && (
               <span style={{

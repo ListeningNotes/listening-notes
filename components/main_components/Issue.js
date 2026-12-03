@@ -2,18 +2,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use client';
 // components/main_components/Issue.js
-// Community: the current issue (Miyel, 2026-11-11: it replaces the Board).
+// Community: the current issue, in the Board's place.
 // One prompt, and the records keepers sent to it, ringed round it in the
 // order they arrived — never ranked (library/the_issue.js).
 //
 // ── The ring ──────────────────────────────────────────────────────────────
-// On a desk; a phone has the globe (below). A cover per record sent, on a circle round the prompt, turning once in two
+// A cover per record sent, on a circle round the prompt, turning once in two
 // and a half minutes. The ring has places for at least thirty-six, so it
 // fills over the month and its shape is how far through the issue you are;
 // past that it takes as many as there are (SLOTS). That is on a desk; on a
 // phone the same records are a globe under the prompt (Globe, below). It
 // never becomes a grid: a grid of covers is what every other music app
-// already is (the brief).
+// already is.
 //
 // A finger turns it like a dial. Let go, and the nearest cover comes to the
 // top and its card slides up from the foot: the album, and a voice for each
@@ -60,8 +60,8 @@ function useIssue() {
 
 // ── Add yours, at the foot ──────────────────────────────────────────────────
 // With no listen going, Community's Add yours is the Listen bar's place
-// (ListenBar.js, Miyel 2026-11-14), so the bar has to know whether there is
-// one to offer and how to open it. Community says so here.
+// (ListenBar.js), so the bar has to know whether there is one to offer and
+// how to open it. Community says so here.
 let addable = false;
 const addHeard = new Set();
 let opener = null;
@@ -99,7 +99,7 @@ function closes(endsAt) {
 // One album and everybody who sent it to this issue: the album once at the
 // top, then a voice each — their face and name, their stars and marks, the
 // writing they sent, and Read more, their post on their own journal. The
-// writing is what they sent, nothing more (the brief).
+// writing is what they sent, nothing more.
 function Voice({ record }) {
   const home = record.journal ? journalUrl(record.journal) : '';
   const post = home && record.slug ? `${home}/entries/${encodeURIComponent(record.slug)}` : home;
@@ -248,11 +248,11 @@ function Ring({ records, picked, onPick }) {
 }
 
 // ── The globe ───────────────────────────────────────────────────────────────
-// On a phone (Miyel, 2026-11-13: "an ode to" the first Echo dashboard): the
-// records on the surface of a ball under the prompt, turning slowly. A finger
-// rolls it any way and lets it coast; a tap turns that cover to face you and
-// opens its card. Each cover is placed by hand a frame at a time — a point on
-// the ball, turned, then drawn smaller and shaded the further back it is.
+// On a phone, after the first Echo dashboard: the records on the surface of a
+// ball under the prompt, turning slowly. A finger rolls it any way and lets
+// it coast; a tap turns that cover to face you and opens its card. Each cover
+// is placed by hand a frame at a time — a point on the ball, turned, then
+// drawn smaller and shaded the further back it is.
 const GLOBE_BOX = 120;
 // How long a sent cover takes to fly into the globe, and how often Community
 // asks for the issue while it is on screen.
@@ -407,10 +407,10 @@ function Globe({ records, picked, onPick, turnTo = null }) {
   );
 }
 
-// Who sent it, small in the cover's bottom corner, inside the art (Miyel,
-// 2026-11-14; hanging off the corner was tried the same day and refused):
-// the faces of the first two keepers who sent the album, overlapping. A face
-// that will not load leaves its ring empty rather than a broken picture.
+// Who sent it, small in the cover's bottom corner, inside the art rather than
+// hanging off the corner: the faces of the first two keepers who sent the
+// album, overlapping. A face that will not load leaves its ring empty rather
+// than a broken picture.
 function Faces({ voices = [] }) {
   const homes = [...new Set(voices.map(v => v.journal).filter(Boolean))].slice(0, 2);
   if (!homes.length) return null;
@@ -429,8 +429,8 @@ function Faces({ voices = [] }) {
 
 // ── Into the globe ──────────────────────────────────────────────────────────
 // A sent album's cover, from where the popup closed in around it to the
-// middle of the globe, shrinking to a cover's size on the way (Miyel,
-// 2026-11-14: "it kind of makes its way into the globe"). Moves, never fades.
+// middle of the globe, shrinking to a cover's size on the way. Moves, never
+// fades.
 function Flyer({ from, art, to, onDone }) {
   const [go, setGo] = useState(null);
   const done = useRef(onDone);
@@ -494,8 +494,7 @@ export default function Issue({ keeper = false }) {
 
   // Read again every half minute while Community is on screen, so somebody
   // watching sees an album arrive without a reload — nobody approves one
-  // first (Miyel, 2026-11-14). Off the screen, or the tab hidden, nothing
-  // is asked.
+  // first. Off the screen, or the tab hidden, nothing is asked.
   useEffect(() => {
     if (!root) return undefined;
     let seen = false;
@@ -526,7 +525,7 @@ export default function Issue({ keeper = false }) {
   const left = prompt ? Math.max(0, (prompt.most || 1) - mine.length) : 0;
   const count = albums.length === 1 ? '1 album' : `${albums.length} albums`;
   // The month, not "Issue 01": the word waits for the magazine and its back
-  // issues (Miyel, 2026-11-13). The number is still worked out for then.
+  // issues. The number is still worked out for then.
   const month = issue.prompt.month || (Date.parse(issue.prompt.ends_at || '') ? new Date(issue.prompt.ends_at).toLocaleDateString('en-US', { month: 'long' }) : '');
   const meta = [month, count, closes(issue.prompt.ends_at)].filter(Boolean).join(' · ');
 

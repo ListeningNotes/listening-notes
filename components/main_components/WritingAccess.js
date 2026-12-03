@@ -1,25 +1,23 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/WritingAccess.js
-// The lock at the foot of the card (the About pane's foot until 2026-09-28,
-// when that pane went): a small lock, shut until pressed
-// and open while the password field is up under it, opened in place. It was
-// drawn as a key until 2026-09-28; the reasoning below is unchanged by that.
+// The lock at the foot of the card: a small lock, shut until pressed and
+// open while the password field is up under it, opened in place.
 //
 // ── What is behind this door ──────────────────────────────────────────────
 // Not an identity. There is one owner, nobody else has an account, and there
 // is nothing to sign up for. Logging in on somebody else's copy does nothing
 // whatsoever: every copy has exactly one password and it is its keeper's.
 //
-// ── Why a lock and not a page, 2026-09-10 ─────────────────────────────────
-// The line here used to say "Sign in" and go to Settings, which — signed out —
-// is a whole screen: the keeper's name, SIGN IN, the journal's address, a
-// password box. On somebody else's journal that reads as being asked to log
-// into something. A diary with a lock on it reads differently: if you have
-// the key you can write, and if you do not, nothing happened. So the control
-// is the lock, and pressing it opens the field under it with the pane still
-// behind — no page, no heading, no address over the box. That is the rule in
-// DECISIONS about a control opening where it belongs, applied to the lock.
+// ── Why a lock and not a page ─────────────────────────────────────────────
+// Not a "Sign in" line going to Settings, which — signed out — is a whole
+// screen: the keeper's name, SIGN IN, the journal's address, a password box.
+// On somebody else's journal that reads as being asked to log into something.
+// A diary with a lock on it reads differently: if you have the key you can
+// write, and if you do not, nothing happened. So the control is the lock, and
+// pressing it opens the field under it with the pane still behind — no page,
+// no heading, no address over the box. That is the rule in DECISIONS about a
+// control opening where it belongs, applied to the lock.
 //
 // Two things the field still has to be, and PasswordGate is where they live:
 // a real form with a real submit and autocomplete="current-password", and a
@@ -32,12 +30,11 @@
 // a control on a pane cannot be linked, bookmarked, or reached when it breaks
 // on a device nobody tested.
 //
-// ── What this used to be ──────────────────────────────────────────────────
-// Three taps on the mark, turning it into a password panel in place on the
-// cross; then, for an afternoon, three taps that went to Settings; then the
-// Sign in line, 2026-09-02, on the keeper's call — a login form does not
-// belong on the beacon page, and a mark that is secretly a door is a mark
-// somebody opens by accident. The way in is the colophon and nothing else.
+// ── What it is not ────────────────────────────────────────────────────────
+// Not taps on the mark, opening a password panel in place on the cross or
+// going to Settings: a login form does not belong on the beacon page, and a
+// mark that is secretly a door is a mark somebody opens by accident. The way
+// in is the colophon and nothing else.
 
 'use client';
 
@@ -46,22 +43,21 @@ import { LockSimple, LockSimpleOpen } from '@phosphor-icons/react';
 import PasswordGate, { askTheLock, unlockWith } from '../session_components/PasswordGate';
 import { keyHere, canHoldKeys, keepFresh } from './Keyring';
 
-// ── One tap, 2026-10-20 ───────────────────────────────────────────────────
+// ── One tap ───────────────────────────────────────────────────────────────
 // On a device that has opened this journal with a passkey before, the lock
-// goes straight to Face ID (Miyel's pick): no panel, no line, the door just
-// opens. Its challenge is fetched as the lock is drawn and again every four
-// minutes while the page is on screen, because Safari asks for Face ID only
-// straight from a press. Told
-// no, or not recognised, the lock opens as it does everywhere else — the
-// line, Unlock, and the password (PasswordGate). Anywhere that has never
-// unlocked with a key, nothing is fetched and the lock works as it did.
+// goes straight to Face ID: no panel, no line, the door just opens. Its
+// challenge is fetched as the lock is drawn and again once it is four minutes
+// old (keepFresh, Keyring.js), because Safari asks for Face ID only straight
+// from a press. Told no, or not recognised, the lock opens as it does
+// everywhere else — the line, Unlock, and the password (PasswordGate).
+// Anywhere that has never unlocked with a key, nothing is fetched and the
+// lock works as it did.
 //
-// ── Unlock under it, 2026-10-20 ───────────────────────────────────────────
-// The lock alone read as possibly anything (Miyel: "is it too ambiguous?"),
-// so it is a door now, like the book's: the glyph over one word, Unlock, her
-// pick over Keeper and over the sentence beside it. The word says what the
-// press does on her own phone; to anybody else the press says the rest —
-// *Only [keeper] can write here.*
+// ── Unlock under it ───────────────────────────────────────────────────────
+// The lock alone reads as possibly anything, so it is a door, like the
+// book's: the glyph over one word, Unlock, rather than Keeper or a sentence
+// beside it. The word says what the press does on the keeper's own phone;
+// to anybody else the press says the rest — *Only [keeper] can write here.*
 
 export default function WritingAccess({ onSignedIn }) {
   const [open, setOpen] = useState(false);
@@ -104,11 +100,10 @@ export default function WritingAccess({ onSignedIn }) {
         onClick={press}
         aria-expanded={open}
       >
-        {/* A lock, shut at rest and open while the field is up (Miyel,
-            2026-09-28: "lock turning to locksimpleopen"). It was a key until
-            then; the hosting tile above took the key on 2026-09-27, and two
-            keys on one pane read as one thing. The plain lock rather than
-            the one with a keyhole, so the body is the same in both states
+        {/* A lock, shut at rest and open while the field is up. Not a key:
+            the hosting tile above wears the key, and two keys on one pane
+            read as one thing. The plain lock rather than the one with a
+            keyhole, so the body is the same in both states
             and only the shackle moves. */}
         <span className="pt-key-ring">
           {open

@@ -6,7 +6,7 @@
 // about. At /dashboard/people/[id]/words, from their page's All words, and
 // from Words on something they wrote, which opens at that record.
 //
-// Miyel's Friends brief, step four. A conversation you can see whole:
+// A conversation you can see whole:
 //
 //   - The record pinned at the top — cover, title, artist, and About · N
 //     notes. A conversation is always about something; that is what stops
@@ -15,8 +15,8 @@
 //     so it survives dark mode and never looks like a messaging product.
 //   - A hairline spine down the middle behind them, seen in the gaps, so
 //     the thread reads as one piece.
-//   - When, in the label face at 9px (her answers: 6.5 was wrong for a
-//     phone), under each.
+//   - When, in the label face at 9px (6.5 is too small on a phone), under
+//     each.
 //   - Write back at the foot.
 //
 // One conversation per record, never per person and never a list of all of
@@ -26,14 +26,13 @@
 //
 // Your side is what this copy has kept since it began keeping it (said_back,
 // migrations/045); earlier replies landed on their journal and left nothing
-// here, which the foot of the page says (her answers, 2026-10-26).
+// here, which the foot of the page says.
 //
 // What they wrote is opened by reading it here: it stops saying New on
 // their face, and nothing is told to anybody.
 //
 // The conversations themselves are drawn by `Conversation`, which Messages
-// on a friend's face draws too (Friend_panel.js, 2026-10-29: Miyel, "They
-// should look like conversations under the album that was sent").
+// on a friend's face draws too (Friend_panel.js).
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';

@@ -3,10 +3,8 @@
 'use client';
 // components/main_components/InviteSheet.js
 // Inviting somebody to make a journal of their own: a code to the front
-// door, for a friend standing right there. Give until 2026-10-21, when
-// anyone could start a journal at the front door and a gift became an
-// invitation (Miyel: "it doesn't feel like a gift anymore"; her words,
-// Invite and the ticket).
+// door, for a friend standing right there. An invitation, not a gift:
+// anyone can start a journal at the front door.
 //
 // ── Two audiences, two routes ─────────────────────────────────────────────
 // A stranger finds the front door by themselves. A keeper already has the
@@ -14,21 +12,21 @@
 // way to hand the front door to somebody who is looking at it. So this is a
 // sheet, not a tab and not a pane, and the band stays four for keepers. It
 // opens from the ticket at the left of the book's header, opposite Add, and
-// only there (Miyel, 2026-09-22): Add and Invite are the same errand,
+// only there: Add and Invite are the same errand,
 // putting somebody in touch, and they face each other across the book's
 // name.
 //
 // ── What the code carries ─────────────────────────────────────────────────
 // The front door's Choose your address, because there is exactly one place
-// the software comes from, and a ticket (2026-10-22, app/api/tickets): each
-// time the sheet opens this journal asks for a new one, good for one
-// journal, once — the front door is by invitation while it is Miyel and her
-// friends, and a ticket names who invited them, so a link with an address
+// the software comes from, and a ticket (app/api/tickets): each time the
+// sheet opens this journal asks for a new one, good for one journal, once —
+// the front door is by invitation for now, and a ticket names who invited
+// them, so a link with an address
 // written into it names nobody. The front door says who invited them and
 // hands the inviter on to the new journal's setup, which offers to add them
 // and wave. A journal on a copy of its own has no ticket to give yet, and
 // hands out its address as before (`?invite=`, never `?from=`, which every
-// page reads as the *reader's* own journal; DECISIONS, 2026-09-22), which
+// page reads as the *reader's* own journal; DECISIONS), which
 // the front door takes once its door is open.
 //
 // ── What it never shows ───────────────────────────────────────────────────
@@ -83,7 +81,7 @@ export default function InviteSheet({ open, onClose }) {
   const link = made.link;
 
   // A tick and "Link copied" in place of the glyph and the words for a
-  // moment (Miyel, 2026-09-22) — a silent clipboard write reads as a button
+  // moment — a silent clipboard write reads as a button
   // that did nothing (DECISIONS). Back after two seconds, for a second copy.
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -135,9 +133,9 @@ export default function InviteSheet({ open, onClose }) {
 
   // ── The band steps down while this is up ────────────────────────────────
   // One row at the foot of the screen at a time, as for the send sheet: on a
-  // phone the band was standing over Copy link (Miyel, 2026-09-22). An
-  // attribute and not a class, because the cross's class list is React's and
-  // is rewritten whole on every render (SendSheet.js has the history).
+  // phone the band would stand over Copy link. An attribute and not a
+  // class, because the cross's class list is React's and is rewritten whole
+  // on every render (see SendSheet.js).
   useEffect(() => {
     if (!open) return undefined;
     const cross = document.querySelector('.hn');
@@ -171,9 +169,9 @@ export default function InviteSheet({ open, onClose }) {
 
   if (!open) return null;
 
-  // One button, 2026-09-23: the phone's own share sheet, which already holds
-  // Copy and Messages and the rest, so a Copy link beside it said the same
-  // thing twice (Miyel). Where there is no share sheet — a laptop, mostly —
+  // One button: the phone's own share sheet, which already holds Copy and
+  // Messages and the rest, so a Copy link beside it would say the same thing
+  // twice. Where there is no share sheet — a laptop, mostly —
   // Copy link stands in, rather than a button that does nothing.
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
@@ -198,13 +196,10 @@ export default function InviteSheet({ open, onClose }) {
         />
         {/* The classes are the sheet's from when it was Give's (gv-). */}
         <Ticket size={30} weight="regular" className="gv-glyph" aria-hidden="true" />
-        {/* Miyel, 2026-10-21: "Invite someone", over "Gift someone a
-            journal" (2026-09-22), over the brief's "Give someone their own". */}
         <h2 className="gv-head">Invite someone</h2>
         {/* The code carries the inviter to the front door, the front door
             hands them on to the new journal's setup, and setup offers to add
-            them, ticked. "Address book" and not the brief's "book" (Miyel,
-            2026-09-23). */}
+            them, ticked. "Address book" in full, not "book". */}
         <p className="gv-line">Point their camera here. When they set it up, you&rsquo;ll be the first person in their address book.</p>
 
         {/* Large and on white, whatever the theme: a camera looks for dark on

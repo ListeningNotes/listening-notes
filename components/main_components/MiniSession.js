@@ -3,24 +3,21 @@
 // components/main_components/MiniSession.js
 // The Mini session: the square + Listen opens where it is on the wall.
 //
-// ── The living wall, 2026-11-29 ────────────────────────────────────────────
-// Miyel's direction of 2026-11-28 ("everything grows to the size it needs on
-// your wall"; DECISIONS, The wall is alive): + Listen no longer lays a screen
-// over the wall. It opens here, a square as wide as the wall, with three
-// pages to swipe under three dots — Search, Drafts, Submissions — the
-// session's own picker (AlbumPicker, `squared`). Her name for it, the same
-// day: "Mini session".
+// ── The living wall ────────────────────────────────────────────────────────
+// Everything grows to the size it needs on the wall (DECISIONS, The wall is
+// alive): + Listen does not lay a screen over the wall. It opens here, a
+// square as wide as the wall, holding the session's own picker (AlbumPicker,
+// `squared`; below, Choosing).
 //
-// ── The listen, in the square, 2026-11-29 ─────────────────────────────────
-// The second piece (her Living Wall prototype): a record chosen, its cover
-// fills the square and the listen happens on it — Listening at the top
-// left, End at the top right, and along the foot the record's horizon over
-// a strip of pages to swipe: one per song (its stars, a heart, a pencil for
-// its note) and the album last (its stars, Favorite and Formative — her pick
-// the same day: "on the album page" — a pencil and Post). Post shows the
-// print, as the session's Preview always has, and saving puts it on the
-// wall (her pick). The listen is the session's own (useListeningSession),
-// so drafts, the beacon and the save are exactly the session's.
+// ── The listen, in the square ─────────────────────────────────────────────
+// A record chosen, its cover fills the square and the listen happens on it —
+// Listening at the top left, End at the top right, and along the foot the
+// record's horizon over a strip of pages to swipe: one per song (its stars,
+// a heart, a pencil for its note) and the album last (its stars, Favorite
+// and Formative, a pencil and Post). Post shows the print, as the session's
+// Preview does, and saving puts it on the wall. The listen is the session's
+// own (useListeningSession), so drafts, the beacon and the save are exactly
+// the session's.
 //
 // A song picked (a track note) still opens today's listen page, through
 // this tab's storage (MINI_PICK); `takeMiniPick` is its half of that.
@@ -65,12 +62,11 @@ const fromDraft = draft => ({
   draft,
 });
 
-// ── The cover's colour, 2026-12-03 ──────────────────────────────────────────
-// Miyel: "we are choosing a color like the same way when you open an album
-// entry looks. lets follow that." So the box is coloured as an opened post
-// is (AlbumTile, OpenPost; .ft-widget): one hue read from the cover, the
-// ground light by day and deep by night, the words the same hue run dark
-// (or light); a cover with hardly any colour, the plain grey.
+// ── The cover's colour ──────────────────────────────────────────────────────
+// The box is coloured as an opened post is (AlbumTile, OpenPost; .ft-widget):
+// one hue read from the cover, the ground light by day and deep by night, the
+// words the same hue run dark (or light); a cover with hardly any colour, the
+// plain grey.
 function useCoverHue(art) {
   const [hue, setHue] = useState(null);
   useEffect(() => {
@@ -81,7 +77,7 @@ function useCoverHue(art) {
   }, [art]);
   return art ? hue : null;
 }
-// The stars in that colour rather than gold (Miyel, the same day). Concrete
+// The stars in that colour rather than gold. Concrete
 // colours, since the loupe is drawn on the page's body, outside the box.
 function starTone(hue) {
   const night = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'dark';
@@ -94,10 +90,10 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
   // The record in hand, if there is one: a listen put down and come back to
   // opens straight onto its cover.
   const [record, setRecord] = useState(held?.album ? held : null);
-  // ── Back out of a listen, 2026-12-03 ───────────────────────────────────
-  // Miyel: "is there no way to get back once you've started the listen?"
-  // Back puts the listen down (kept in Recents if anything was written) and
-  // opens its album again in the box, where another album is a search away.
+  // ── Back out of a listen ───────────────────────────────────────────────
+  // A way back once a listen has started. Back puts the listen down (kept in
+  // Recents if anything was written) and opens its album again in the box,
+  // where another album is a search away.
   const [reopen, setReopen] = useState(null);
   const backFrom = useCallback(was => {
     setReopen({
@@ -118,10 +114,10 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
     saidSoAboutTheDesk();
     setRecord(next);
   }, []);
-  // ── The wall's square, choosing too, 2026-11-29 ──────────────────────────
-  // Grown to the page on screen, the square was "way too big" choosing an
-  // album (Miyel, the same day). It stays the wall's square throughout, and
-  // Search, Drafts and Submissions each scroll inside it.
+  // ── The wall's square ────────────────────────────────────────────────────
+  // Not grown to the page on screen, which is far too big for choosing an
+  // album: the box is the wall's square, taller while choosing (below), and
+  // what it holds scrolls inside it.
   const own = useRef(null);
   const holdBox = el => {
     own.current = el;
@@ -143,9 +139,9 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
     try { sessionStorage.setItem(MINI_PICK, JSON.stringify({ kind: 'song', song: picked })); } catch { /* the listen page opens on its picker */ }
     router.push('/session');
   };
-  // ── Choosing, the box grows down the page, 2026-12-03 ─────────────────
-  // Miyel: not a screen of its own ("I'm in a whole different place") and
-  // not the wall's square either ("too tight"): choosing, the box grows
+  // ── Choosing, the box grows down the page ─────────────────────────────
+  // Not a screen of its own, which feels like a whole different place, and
+  // not the wall's square either, which is too tight: choosing, the box grows
   // taller where it stands and pushes the wall down, its top coming up under
   // the header; a listen begun, it goes back to the square.
   useLayoutEffect(() => {
@@ -287,8 +283,8 @@ function SquareListen({ record, onDone, onBack }) {
   // ── A note ───────────────────────────────────────────────────────────────
   // Written straight into the listen as it is typed, and always to what is
   // on screen: the song the pager is on, or the album on its last page. There
-  // is no other number to fall out of step with it (Miyel, 2026-11-29: "the
-  // note on the incorrect song"): swipe while writing and the field moves to
+  // is no other number to fall out of step with it and put the note on the
+  // wrong song: swipe while writing and the field moves to
   // that song's own note.
   const [writing, setWriting] = useState(false);
   const noting = !writing ? null : here === T ? 'album' : here;
@@ -323,9 +319,8 @@ function SquareListen({ record, onDone, onBack }) {
   };
 
   // The songs' average, behind the eye on the album's page and drawn into
-  // its stars once asked, as the listen page has it (AlbumNotes.js): she
-  // rates blind on purpose, so nothing shows until pressed (Miyel,
-  // 2026-11-29: "Viewing average should come back").
+  // its stars once asked, as the listen page has it (AlbumNotes.js): a
+  // keeper may rate blind on purpose, so nothing shows until pressed.
   const [avgShown, setAvgShown] = useState(false);
   const ratedSoFar = Object.values(s.trackRatings || {}).filter(v => v > 0);
   const avg = ratedSoFar.length ? (ratedSoFar.reduce((a, b) => a + b, 0) / ratedSoFar.length).toFixed(2) : null;
@@ -337,12 +332,11 @@ function SquareListen({ record, onDone, onBack }) {
   return (
     <>
       <div className="msl" ref={player} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-        {/* ── Like a player, 2026-12-03 ──────────────────────────────────
-            Miyel's reference: the album's colour as the ground (read as an
-            opened post reads it, MiniSession's .ms-tint), the cover at the
-            left with what is on beside it, the horizon, the stars, and the
-            buttons along the foot — "it technically is a player", and may
-            one day play. */}
+        {/* ── Like a player ──────────────────────────────────────────────
+            The album's colour as the ground (read as an opened post reads
+            it, MiniSession's .ms-tint), the cover at the left with what is
+            on beside it, the horizon, the stars, and the buttons along the
+            foot — technically it is a player, and may one day play. */}
         <div className="msl-top">
           <button type="button" className={'msl-end' + (asking ? ' msl-end--asking' : '')} onClick={end} disabled={ending}>
             <Eject size={20} weight="regular" aria-hidden="true" />
@@ -427,9 +421,9 @@ function SquareListen({ record, onDone, onBack }) {
             </div>
           </div>
 
-          {/* ── The buttons along the foot, 2026-12-03 ────────────────────
-              Miyel: back, favorite a song and writing at the bottom, as the
-              reference's bar; the horizon is how you get to the next song.
+          {/* ── The buttons along the foot ────────────────────────────────
+              Back, favorite a song and writing at the bottom, as a player's
+              bar; the horizon is how you get to the next song.
               A glyph over one word each. On a song: Back, Favorite, Note; on
               the album: Back, the average (when there is one), Note, Post. */}
           <div className="msl-bar-row">
@@ -515,13 +509,12 @@ function SquareListen({ record, onDone, onBack }) {
 }
 
 // ── The note, one piece with the player ─────────────────────────────────────
-// Miyel, 2026-11-29: "connected to the player. It can be big. No gap", then
-// "Why can't it be the whole thing as one widget?" So the note is the lower
-// part of the square itself: writing, the square grows taller, the cover a
-// square at its top and the field under it, one box, one dark, one set of
-// corners. Then, of the keyboard handling stacked on it: "too many rules
-// stacked, making it unnatural." So there is none: an ordinary field, focused
-// as it appears, and the phone brings it into view the way it does any other.
+// Connected to the player, big, no gap — one widget. So the note is the
+// lower part of the square itself: writing, the square grows taller, the
+// cover a square at its top and the field under it, one box, one dark, one
+// set of corners. No keyboard handling stacked on it, which makes it feel
+// unnatural: an ordinary field, focused as it appears, and the phone brings
+// it into view the way it does any other.
 function NoteSheet({ open, player, title, under, value, onChange, onDone }) {
   useLayoutEffect(() => {
     const square = player?.current?.closest('.ms');
@@ -533,8 +526,7 @@ function NoteSheet({ open, player, title, under, value, onChange, onDone }) {
   return (
     // Every touch that starts in here is the field's: selecting, the
     // magnifier, copy and paste. Nothing on the wall or the page above it
-    // (a swipe, a pull, a pinch) hears it (Miyel, 2026-11-29: "Selecting
-    // text isn't working when editing").
+    // (a swipe, a pull, a pinch) hears it, or selecting text breaks.
     <div
       className="msl-sheet"
       onPointerDown={e => e.stopPropagation()}
@@ -561,17 +553,16 @@ function NoteSheet({ open, player, title, under, value, onChange, onDone }) {
 }
 
 // ── Choosing: one field, and under it what you started ────────────────────
-// Miyel, 2026-12-03, logging on her phone: one search, not Albums over
-// Tracks ("shuffling through two layers"); under the field, the listens you
-// began, always kept and waiting, and what was sent, swiped sideways as
-// before; an album pressed opens in the box (OpenAlbum). A song's name finds
-// the album it is on too, after the albums the words named, and that song is
-// lit when the album opens.
+// One search, not Albums over Tracks, which is shuffling through two layers;
+// under the field, the listens you began, always kept and waiting, and what
+// was sent, swiped sideways; an album pressed opens in the box (OpenAlbum). A
+// song's name finds the album it is on too, after the albums the words named,
+// and that song is lit when the album opens.
 const SETTLE_MS = 420;
 const RECENT_KEY = 'ln_recent_searches';   // AlbumPicker keeps the same list
 const RECENT_KEPT = 6;
 const fold = x => (x || '').trim().toLowerCase();
-// The words over the two pages under the field (Miyel, 2026-12-03: Recents).
+// The words over the two pages under the field.
 const SHELF_NAMES = { drafts: 'Recents', sent: 'Submissions' };
 
 function readRecent() {
@@ -744,7 +735,7 @@ function SquareChoose({ reopen = null, onClose, onPick, onResume, onPickSong }) 
         )}
 
         {/* What you started and what was sent, swiped sideways: kept drawn
-            under a search so nothing is asked for twice. */}
+            under a search so nothing is fetched twice. */}
         <div className="msc-shelf" hidden={searching || showRecent}>
           <AlbumPicker
             squared
@@ -773,9 +764,9 @@ function SquareChoose({ reopen = null, onClose, onPick, onResume, onPickSong }) 
   );
 }
 
-// ── An album, opened in the box, 2026-12-03 ────────────────────────────────
-// Miyel's reference: a widget. The album's own colour fills the box (read as
-// an opened post reads it, .ms-tint), the cover at the left with its name, artist and year
+// ── An album, opened in the box ────────────────────────────────────────────
+// A widget. The album's own colour fills the box (read as an opened post
+// reads it, .ms-tint), the cover at the left with its name, artist and year
 // beside it, a round play button for the whole album, and the songs under
 // it, any one a note on just that song. It grows out of the square that
 // was pressed and folds back into it; nothing fades.

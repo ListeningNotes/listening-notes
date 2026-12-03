@@ -6,26 +6,24 @@
 // the wall's views replaced it (Journal.js, Views, not sorting): this sheet
 // only takes records away now, and the view on the line rearranges them.
 //
-// ── In the site's own language, 2026-10-22 ────────────────────────────────
-// Miyel's brief, the wall's filters: this was the last screen still built of
-// pills and boxes. Every choice is a word now, faint off and inked and
+// ── In the site's own language ────────────────────────────────────────────
+// No pills and no boxes. Every choice is a word, faint off and inked and
 // underlined on (`.ln-word`); the highlights are the session's own marks, a
 // glyph over a word in its colour; and the way out is the same word,
-// heavier. Same filters, same results — only how they are said changed.
+// heavier.
 //
 // Journal owns every filter value — it is the one doing the filtering — and
 // this owns only how the sheet behaves: where the popover hangs, the pull
 // down that dismisses it on a phone, the scroll lock underneath, Escape.
 // It is mounted only while open, so opening it fresh is a fresh sheet.
 //
-// ── It drops from the line, 2026-10-22 ────────────────────────────────────
-// On a phone it was a sheet rising from the foot of the screen, pulled down
-// to dismiss. The foot is the Listen bar's now, and the views drop from the
-// line, so Miyel asked for the filters to match ("I like the dropdown"): on a
-// phone the panel hangs under the whole line, the width of the screen less
-// its gutters, the same shape as the views menu; on a desk it still hangs
-// under its button. Either way it closes on a press anywhere else, on
-// Escape, or on Show, and folds away as it goes (`leaving`).
+// ── It drops from the line ────────────────────────────────────────────────
+// Not a sheet rising from the foot of the screen: the views drop from the
+// line, and the filters match them. On a phone the panel hangs under the
+// whole line, the width of the screen less its gutters, the same shape as the
+// views menu; on a desk it still hangs under its button. Either way it closes
+// on a press anywhere else, on Escape, or on Show, and folds away as it goes
+// (`leaving`).
 'use client';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CaretDown, Envelope, Fingerprint, Heart, SketchLogo, UserCircle } from '@phosphor-icons/react';
@@ -33,12 +31,10 @@ import { useHoldStill } from '../../hooks/useHoldStill';
 
 // The lowest a panel dropped from the wall's line may reach: a little above
 // the Listen bar where the bar is up under the line, and above the window's
-// foot where it is not. Measured, not assumed: it was the window less 80 on
-// a phone, and the bar stands taller than that on a phone with a home
-// indicator, so the views' last row ran under it (Miyel, 2026-10-23: "it's
-// cut off by the start a listen button"). Read by this panel for its most
-// height and by the wall for how far to slide the page (Journal.js,
-// makeRoom).
+// foot where it is not. Measured, not assumed: the window less 80 is too
+// little on a phone with a home indicator, where the bar stands taller and
+// the views' last row runs under it. Read by this panel for its most height
+// and by the wall for how far to slide the page (Journal.js, makeRoom).
 const GENRE_SHOWN = false;
 
 export function roomFloor(line) {
@@ -126,21 +122,19 @@ export default function JournalFilters({
             role="dialog"
             aria-label="Filters"
           >
-            {/* The views menu's own shape, a list, at its size (Miyel,
-                2026-10-22: "i prefered the size of the sort view"), but drawn
+            {/* The views menu's own shape, a list, at its size, but drawn
                 in glyphs where it is drawn in words, so the two read as two
                 places: a glyph beside each word, hairlines between the parts.
 
-                First what a record is (her "track vs album"): a cover's
+                First what a record is, track or album: a cover's
                 square, and the same square with its corner turned down, the
                 way a record known by its tracks sits on the wall. Neither
                 pressed is both; pressing the one that is on lets it go.
                 Album is every record with a listen; Track every record with
                 a track note, whether or not it also has a listen. */}
-            {/* Shared, on somebody else's wall (2026-10-28, Miyel: "so I can
-                see on my friends view very quickly which ones I have in
-                common"): the records on your wall too, under the face a
-                shared record already wears in its corner. */}
+            {/* Shared, on somebody else's wall, so the records in common
+                show at a glance: the records on your wall too, under the
+                face a shared record already wears in its corner. */}
             {canShare && (
               <>
                 <div className="arc-picks">
@@ -161,7 +155,7 @@ export default function JournalFilters({
             {/* The marks, the session's glyphs in the session's colours and
                 order, each keeping the wall to the records that wear it — and
                 the fourth the wall's tiles wear, the envelope on a record
-                somebody sent (her ask, "maybe submissions joins"), in ink. A
+                somebody sent, in ink. A
                 submission here is what the feed calls one: sent, not credited
                 by hand. Formative is the session's glyph, whatever that is at
                 the time; bold, not fill, as the session has it. */}
@@ -180,8 +174,8 @@ export default function JournalFilters({
             {/* Only worth a group once there's more than one genre to choose
                 between — on a young archive it would be a row with a single
                 option and nothing to compare it against. */}
-            {/* Genre came off the filters, 2026-11-27 (Miyel: "remove genre from
-                sort and filter"); GENRE_SHOWN brings it back. */}
+            {/* Genre is off the filters and the sort; GENRE_SHOWN brings it
+                back. */}
             {GENRE_SHOWN && genres.length > 1 && (
               <div className="arc-sheet-group">
                 {/* Folded to one line, which says the genre the wall is kept
@@ -239,7 +233,7 @@ export default function JournalFilters({
                 submit button. The album size went to the views menu: it says
                 how the wall is shown, not what is on it. */}
             {/* Clear all at the box's left edge, under the glyphs and the
-                labels (Miyel, 2026-10-22); Show at its right. */}
+                labels; Show at its right. */}
             <div className="arc-sheet-foot">
               {hasActiveFilters && <button type="button" className="ln-word arc-sheet-clear" onClick={clearFilters}>Clear all</button>}
               <button type="button" className="ln-word ln-word--on arc-sheet-done" onClick={onClose}>

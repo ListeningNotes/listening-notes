@@ -2,29 +2,28 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use client';
 // components/main_components/MonthPrompt.js
-// The month's prompt, as the keeper sees it (2026-10-22, the blog's first
-// piece; library/month_prompt.js has the rest). Three things:
+// The month's prompt, as the keeper sees it (library/month_prompt.js has
+// the rest). Three things:
 //
 //   MonthPrompt (default)  over the beacon while the prompt is open, said
-//                          by the LN. mark as a chat bubble (Miyel,
-//                          2026-11-13): what it asks, how long is left,
-//                          and — once a record was sent — which. Never in a listen, and
-//                          never on a page a visitor reads (the brief: the
-//                          prompt is pinned to the journal, never to the
-//                          session).
+//                          by the LN. mark as a chat bubble: what it asks,
+//                          how long is left, and — once a record was
+//                          sent — which. Never in a listen, and never on a
+//                          page a visitor reads: the prompt is pinned to
+//                          the journal, never to the session.
 //   PromptSheet            opened from an entry's ··· (KeeperTools, Submit):
 //                          the record, the entry's own writing as it stands
 //                          and the keeper's name — what will be published —
 //                          with nothing to type into, and Send to Listening
-//                          Notes (Miyel's words). An entry with no writing
-//                          sends the record alone.
+//                          Notes. An entry with no writing sends the record
+//                          alone.
 //   useMonthPrompt         one copy of the prompt for the page, asked of the
 //                          journal once the keeper is known, so the wall and
 //                          an entry agree the moment a record is sent.
 //
 // What is sent is a record the keeper has already written about, from their
-// own wall (Miyel: "the answer is a record not a real answer"), so the
-// words say record and prompt, never answer and question.
+// own wall — a record, not an answer — so the words say record and prompt,
+// never answer and question.
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
@@ -71,8 +70,8 @@ function timeLeft(endsAt, now = Date.now()) {
 // The record as the prompt's note names it: the song for a track note.
 const titleOf = sent => sent?.song || sent?.album || '';
 
-// What this journal sent for the prompt, oldest first: up to three since
-// 2026-11-12, and one before (`sent`).
+// What this journal sent for the prompt, oldest first: up to three
+// (`sents`), or the one a prompt kept by an older version holds (`sent`).
 export const sentRecords = prompt => (Array.isArray(prompt?.sents) ? prompt.sents : prompt?.sent ? [prompt.sent] : []);
 // Whether this entry may still be sent: the prompt is open, fewer than three
 // have gone, and not this one.

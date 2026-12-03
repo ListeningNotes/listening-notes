@@ -5,24 +5,20 @@
 // One track, full screen, while you decide what it is worth.
 //
 // ── It unfolds in the row, it does not float over it ──────────────────────
-// This was a centred sheet over a dimmed page for about an hour on 2026-09-17,
-// and DECISIONS had already ruled that out twice: "a control opens where it
-// belongs, not floating in the middle of a darkened screen — twice in a week a
-// popup was built and taken back out, so it is a rule". The replacement was
-// written down too, and written about this exact place: "pushing content down
-// is not the problem to avoid. A form unfolding in the tracklist shoves
-// everything below it down. That is what leaving room for something looks
-// like; the page grows and you scroll."
+// Not a centred sheet over a dimmed page: a control opens where it belongs,
+// not floating in the middle of a darkened screen (DECISIONS). Pushing
+// content down is not the problem to avoid — a form unfolding in the
+// tracklist shoves everything below it down, which is what leaving room for
+// something looks like; the page grows and you scroll.
 //
 // So the row opens into it. Nothing is covered, there is no scrim to dismiss,
 // and the track you are rating stays where it was in the list with its
-// neighbours still around it — which is most of what "seamless" meant.
+// neighbours still around it.
 //
 // ── Why a screen for one number ───────────────────────────────────────────
-// A track's stars were a 14px row split into halves, so the real target was
-// seven pixels across. Growing the hit areas fixed the *missing* (2026-09-17)
-// and left the other half of the problem, which Miyel named: "it's still
-// really easy to mis-click a half star and not really see it." A target you
+// A track's stars are a 14px row split into halves, so the real target is
+// seven pixels across. Bigger hit areas fix the *missing* and leave the other
+// half of the problem: a half star mis-clicked and not noticed. A target you
 // can hit is not the same as a value you can see — at that size three and a
 // half stars and four look identical at arm's length, and the only way to
 // check your own answer is to lean in.
@@ -64,10 +60,8 @@ function valueAt(clientX, row) {
 
 // ── Nothing changes until it is accepted ──────────────────────────────────
 // The row above keeps the rating it had while this is open, and the dial holds
-// the new one to itself until the tick (Miyel, 2026-09-17). Dragging used to
-// rewrite the row live, which meant opening a track to *look* at it was
-// already editing it — "I'm not actually trying to edit these, I'm trying to
-// make sure I don't change anything."
+// the new one to itself until the tick. A row rewritten live as you drag
+// would mean opening a track to *look* at it is already editing it.
 //
 // So there are two values on screen at once: what the track is, still up in
 // its row, and what it would become, down here at four times the size. The
@@ -122,9 +116,8 @@ export default function TrackDial({ track, rating = 0, favorite = false, onField
   return (
     <div className="td-open" aria-label={`Rate ${track?.name || 'this track'}`}>
       {/* One line: the heart, the stars, and the two that settle it, in the
-          order the row upstairs has them. Nothing is a pill (Miyel,
-          2026-09-17) — a mark you press should look like the mark, not like a
-          mark in a container. */}
+          order the row upstairs has them. Nothing is a pill — a mark you
+          press should look like the mark, not like a mark in a container. */}
       <div className="td-controls">
         <button
           type="button"
@@ -150,9 +143,8 @@ export default function TrackDial({ track, rating = 0, favorite = false, onField
           aria-valuemin={0}
           aria-valuemax={5}
           aria-valuenow={stars}
-          /* The words only for a screen reader now: the stars say it on
-             screen and printing it underneath was the same answer twice
-             (Miyel, 2026-09-17). */
+          /* The words only for a screen reader: the stars say it on
+             screen, and printing it underneath is the same answer twice. */
           aria-valuetext={said}
         >
           {STARS.map(n => {

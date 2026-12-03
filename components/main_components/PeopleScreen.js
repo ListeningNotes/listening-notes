@@ -5,61 +5,24 @@
 // components/main_components/PeopleScreen.js
 // People, one screen: Home's anatomy pointed outward.
 //
-// Miyel's People brief, 2026-10-23. Home is a beacon, a shelf line and a
-// wall; People is other people's beacons, a shelf line, and a wall of their
-// records. One screen, three bands, no second floor and no tabs. It replaced
-// a grid of every face in the book with the feed a floor below it, and the
-// Board as a second word in the bar: the grid had nothing to do with you at
-// the moment you looked at it, and the feed handed you other people's
+// Home is the keeper's beacon and a wall of their records; People is the
+// faces of their friends and what those friends log. One screen, no second
+// floor and no tabs. No feed a floor below: a feed hands you other people's
 // writing to get through.
 //
-// ── The three bands ───────────────────────────────────────────────────────
-// People is your friends and nothing else (Miyel, 2026-10-24: "should this
-// page stay strictly for friends"); finding people is the Board's. It
-// stands on the address book alone, never on the Board's list.
+// ── Your friends, and the wall of faces ───────────────────────────────────
+// People is your friends and nothing else; finding people is the Board's.
+// It stands on the address book alone, never on the Board's list.
 //
-// The top, as home's top is the keeper's beacon (her calls, 2026-10-24):
-// Add and See all in small capitals at the right; every face in the book,
-// whoever is logging first; and one short line — a small cover, a name,
-// what they are logging or logged, and when — for whoever is logging, or
-// else whoever logged last. A face pressed dims the rest, the line becomes
-// theirs, and their doors open under it, the address book's own (Visit,
-// their journal page on this copy, Send, and Keep private and Remove on
-// the quiet line; Compare moved into that page and Pin went, 2026-10-26);
-// pressed again, it closes. Add turns the line into the way in: one field
-// that finds a name on the Board or takes an address, the camera for a
-// code, Invite, and the way to the Board itself. See all opens the whole
-// book under it, searchable, pushing the wall down (Friends.js, `inPeople`).
-// A hairline, then the wall. It replaced, in a day of her calls, a band of
-// the live faces (TopBand, which the address book still draws), then a
-// friend's beacon drawn large, then on its side with Add and See all as
-// bubbles — "it's weird three friends", and the beacon was too much.
-//
-// ── Your friends, 2026-10-27 ──────────────────────────────────────────────
-// Miyel's Friends brief, step two of her build order. The line moved up,
-// to where Headlines will stand (step three), and under it *Your friends*
-// at the left and three glyphs over their words at the right: Add, Find
-// once the book is past twenty ("a small book never shows a search field it
-// doesn't need"), and Ticket, which hands out the invitation as Invite did
-// until the ticket's own brief. The row is the closed drawer: five faces
-// that fit, never scrolling sideways; pulled down, or opened by See all
-// under it, the rows under them follow in place, and Close puts them back —
-// See all's book under the line went.
-// Whoever has something waiting comes first and wears New under the chin,
-// then whoever is logging, then everybody else shuffled, never by name.
-//
-// The shelf line is the wall's own (Journal.js): the views at its left and
-// the search, as on home. Whose records — Your friends, Your records,
-// Everyone's — stood after the search for a day and went with the Board:
-// Your records was the Board's keepers on the keeper's own records, which
-// the Board shows itself (Also on your records).
-//
-// The wall is covers, with the faces of whoever logged each one in the
-// corner — the keeper's own first, when it is on their wall too. That was a
-// gold dot for an afternoon, and Miyel asked why a record showed only her
-// friend and "not me and" them (2026-10-23): one mark, the face, says both.
-// A cover opens the entry on the journal of whoever logged it last. Nothing
-// is written on anybody's record here and nothing opens a thread.
+// At the top, *Your friends* at the left and three glyphs over their words
+// at the right: Add, Find once the book is past FIND_PAST (a small book
+// never shows a search field it doesn't need), and Ticket, which hands out
+// the invitation. Add unrolls the way in under them: one field that finds a
+// name on the Board or takes an address, the camera for a code, and the
+// way to the Board itself. Then the wall of faces (below, Friends as one
+// list): whoever has something waiting comes first, then whoever is
+// logging, then everybody else shuffled, never by name. Nothing is written
+// on anybody's record here and nothing opens a thread.
 //
 // ── Where the wall comes from ─────────────────────────────────────────────
 // Nothing new crosses between copies: each journal in the book's public
@@ -67,9 +30,8 @@
 // the Board's own search.
 //
 // ── Never ─────────────────────────────────────────────────────────────────
-// No count beside a person: the count on the line is of records. Nothing is
-// ordered by how much anybody logs: a record is placed by when it was last
-// logged, and the faces on it are newest first.
+// No count beside a person: a face or its line says New, never how many.
+// Nothing is ordered by how much anybody logs.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -137,8 +99,8 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   // drawn once a visit for each address, so the row is shuffled and then
   // holds still while it is read.
   const [shuffle, setShuffle] = useState({});
-  // The friends' records already seen, as `journal/slug` (2026-10-27): what
-  // stops a record on the wall saying New.
+  // The friends' records already seen, as `journal/slug`: what stops a
+  // record saying New.
   const [seen, setSeen] = useState(() => new Set());
   const asked = useRef(new Set());
   const readBook = useCallback(() => {
@@ -182,15 +144,13 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
     if (wasPath.current === '/dashboard/people' && path !== '/dashboard/people') readBook();
     wasPath.current = path;
   }, [path, readBook]);
-  // ── What waits on a face, 2026-10-27 ────────────────────────────────────
-  // Miyel's Friends brief: anything from a person waits on that person's
-  // face, and the face says New, never how many. Read from the inbox's own
-  // routes, which the inbox goes on reading until it retires (the last step
-  // of her build order). New is what this journal has not opened yet —
-  // each row's seen_at, kept here and never sent anywhere ("New means I
-  // haven't seen it") — and a friend's journal that moved, until Update.
-  // Asked again each time the screen comes on show, since the inbox may
-  // have opened something meanwhile.
+  // ── What waits on a face ────────────────────────────────────────────────
+  // Anything from a person waits on that person's face, and the face says
+  // New, never how many. Read from the inbox's own routes. New is what this
+  // journal has not opened yet — each row's seen_at, kept here and never
+  // sent anywhere — and a friend's journal that moved, until Update. Asked
+  // again each time the screen comes on show, since the inbox may have
+  // opened something meanwhile.
   const [arrivals, setArrivals] = useState(null);
   const readArrivals = useCallback(() => {
     const list = (url, key) => fetch(url, { cache: 'no-store' })
@@ -257,15 +217,15 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   }, [people, journals]);
   const stillAsking = Boolean(people?.some(p => !journals[p.address]));
 
-  // ── What came back, 2026-09-22, from the feed ───────────────────────────
+  // ── What came back ──────────────────────────────────────────────────────
   // Their Submission entries whose credit names this journal — by address
   // when the credit carries one, by the name the send carried when it does
   // not (an entry from before the address travelled). Once every journal in
   // the book has answered, the match goes to this copy's own server, which
   // writes down what it has not seen before as an arrival in the inbox
-  // (library/came_back_actions.js). The feed did this until People became
-  // one screen; it reads the same journals, so it is done here now. Once per
-  // set — a screen that draws again does not post the same rows again.
+  // (library/came_back_actions.js). Done here because this screen reads the
+  // same journals. Once per set — a screen that draws again does not post
+  // the same rows again.
   const myAddresses = useMemo(
     () => new Set([tidyJournal(site_address), ...own.map(tidyJournal)].filter(Boolean)),
     [site_address, own],
@@ -318,14 +278,11 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   ), [me, inBook]);
   const idOf = useMemo(() => new Map((people || []).map(p => [p.address, p.id])), [people]);
 
-  // ── New on a record, 2026-10-27 ─────────────────────────────────────────
-  // Her Friends answers: a record says New until it has been seen, and it
-  // is seen when it scrolls past — not when it is pressed. A record that has
-  // been on screen whole and then leaves over the top of the scroller is
-  // marked; so is every one that was on screen whole when Friends is left,
-  // or a wall too short to scroll would say New for a fortnight. Marked here
-  // at once, so scrolling back up finds it plain, and on the server a
-  // moment later in one go (PATCH /api/people).
+  // ── New on a record ─────────────────────────────────────────────────────
+  // A friend's record says New until it has been seen: once their face,
+  // opened with it on show, folds or gives way to another (pressFace).
+  // Marked here at once, and on the server a moment later in one go
+  // (PATCH /api/people).
   const looked = useRef(new Map());
   const pending = useRef(new Map());
   const sendSeen = useRef(null);
@@ -350,8 +307,8 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
 
   // ── The top: the faces, one line, and their doors ───────────────────────
   // The row is the book: whoever has something waiting first, then whoever
-  // is logging, then everybody else shuffled (her brief, 2026-10-27: "Never
-  // alphabetical") — never by how much anybody logs.
+  // is logging, then everybody else shuffled, never alphabetical — never by
+  // how much anybody logs.
   const lineup = useMemo(() => {
     const byBeacon = new Map((beacons || []).map(b => [b.address, b]));
     const all = (people || []).map(p => {
@@ -373,7 +330,7 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
         at: Date.parse(b?.at || '') || Date.parse(newest?.posted_at || '') || 0,
       };
     });
-    // Strangers first (step five): somebody not in your friends who sent
+    // Strangers first: somebody not in your friends who sent
     // something stands at the front of the row, marked New.
     const book = new Set((people || []).map(p => tidyJournal(p.address)));
     const strangers = people ? strangersIn(arrivals, book).map(one => ({
@@ -396,11 +353,11 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   // A face pressed opens where it stands on the wall; pressed again, it folds.
   const [open, setOpen] = useState(null);
   // The one record opened from a tile (You both logged, or their last), as
-  // `address/slug`; the new ones are open as their friend is (2026-11-30).
+  // `address/slug`; the new ones are open as their friend is.
   const [unfolded, setUnfolded] = useState(null);
 
-  // New, when something of theirs waits: the app's one mark (the brief, "the
-  // word New on a pill"), tucked under the chin and never across the face.
+  // New, when something of theirs waits: the app's one mark (the word New,
+  // .ln-new), tucked under the chin and never across the face.
   // Somebody with no journal (a stranger's `nobody-` key) has the plain face.
   const faceOf = (address, size, waiting = false) => (
     <span className="fr-ring" aria-hidden="true">
@@ -420,18 +377,14 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   );
 
   // ── What opens under a face ─────────────────────────────────────────────
-  // What waits from them, with its answers (Friend_panel.js) — and nothing
-  // else. Her review of the first version, 2026-10-27: what they sent and
-  // Visit / Keep private / Remove were "two functions that don't overlap
-  // well", so the person's own doors live on their journal page now, which
-  // the panel's head goes to, and a face with nothing waiting goes straight
-  // there.
+  // Not the person's own doors (Keep private, Remove): those and what they
+  // sent do not overlap well, so the doors live on their journal page, which
+  // Visit goes to. What does open is below (Friends as one list).
 
   // ── Adding, in place ────────────────────────────────────────────────────
-  // Add turns the line into the way in (Miyel, 2026-10-24): a name found on
-  // the Board, an address typed, or a code to the camera, and the Board
-  // itself. It does not open the keyboard — most people scan (the book's own
-  // rule, 2026-09-19).
+  // Add turns the top into the way in: a name found on the Board, an address
+  // typed, or a code to the camera, and the Board itself. It does not open
+  // the keyboard — most people scan (the address book's own rule).
   const [adding, setAdding] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [inviting, setInviting] = useState(false);
@@ -492,7 +445,7 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   const namedNow = named.term === typedNow ? named.journals : [];
   const stillNaming = Boolean(DIRECTORY_URL) && typedNow.length >= 2 && !looksLikeAddress && named.term !== typedNow;
 
-  // ── Find, and the glide, 2026-11-29 ─────────────────────────────────────
+  // ── Find, and the glide ─────────────────────────────────────────────────
   // Find, past FIND_PAST: a name field over the wall of faces, narrowing it.
   const [finding, setFinding] = useState(false);
   const [sought, setSought] = useState('');
@@ -550,8 +503,7 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
     setUnfolded(null);
     if (open === address) { setOpen(null); return; }
     const f = lineup.find(x => x.address === address);
-    // Every face opens its three doors now, waiting or not (Friend_panel.js,
-    // 2026-10-29); Visit is the way to their page.
+    // Every face opens, waiting or not; Visit is the way to their page.
     setOpen(address);
     const fresh = (f?.items || []).filter(i => i.unseen && i.kind !== 'moved');
     if (fresh.length === 0) return;
@@ -562,7 +514,7 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   // ── Your friends, and three glyphs ──────────────────────────────────────
   // Each a glyph over its word, as the top row's stops are; underlined while
   // what it opens is open. Find only past FIND_PAST, and Ticket hands out
-  // the invitation until the ticket's own brief says what it unrolls.
+  // the invitation (InviteSheet).
   const canFind = (people?.length || 0) > FIND_PAST;
   const head = (
     <div className="ps-head">
@@ -629,24 +581,21 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   ) : null;
   const nobodyFound = finding && soughtNow && shown.length === 0;
 
-  // ── Friends as one list, 2026-11-30 ─────────────────────────────────────
-  // Miyel, after she and a friend logged the same album and could not find
-  // each other's words: "I really just want it to be like two speech
-  // bubbles." So Friends is a list, a face and a name and one line each —
-  // what they are logging, else what is new, else what they logged last —
-  // and whoever has new records wears those covers at the end of the row.
-  // A row pressed opens where it stands, the rest gliding down, and shows
-  // only what is new: each record a square, the cover with its name on it
-  // and the writing underneath, as the + Listen square is. Where you logged
-  // the record too, both notes sit under it as bubbles, theirs and yours.
-  // Under them, You both logged: the other records you have in common,
-  // each opening the same way. Notes are read live from each journal when a
+  // ── Friends as one list ─────────────────────────────────────────────────
+  // Two friends who logged the same album find each other's words here, side
+  // by side like two speech bubbles. Closed, a friend is a face (below);
+  // pressed, they open where they stand, the rest gliding down, into a row —
+  // a face, a name and one line: what they are logging, else what is new,
+  // else what they logged last — with Visit at its right, and under it only
+  // what is new: each record a square, the cover with its name on it and
+  // the writing underneath, as the + Listen square is. Where you logged the
+  // record too, both notes sit under it as bubbles, theirs and yours. Under
+  // them, You both logged: the other records you have in common, each
+  // opening the same way. Notes are read live from each journal when a
   // square is on screen and kept nowhere (AGENTS, Never: your page about
   // somebody may show their note on a record you both logged). No number
-  // beside anybody: the line says New, never how many. It replaced the wall
-  // of faces (2026-11-29), whose doors and grid of covers she found
-  // disjointed; the doors stay only while something they sent is waiting.
-  // Visit stands at the right of an open friend's row (Miyel, 2026-12-02).
+  // beside anybody: the line says New, never how many. What they sent
+  // (Friend_panel.js) shows only while something is waiting.
   const faceArt = (address, big = false) => (
     <span className={'pf-face pl-face' + (big ? ' pl-face--big' : '')} aria-hidden="true">
       <User size={big ? 24 : 20} weight="regular" />
@@ -826,12 +775,10 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
         )}
       </button>
     );
-    // Closed, a friend is their face (Miyel, 2026-12-02: "the focus needs
-    // to be the actual profile picture, not the art … on the home screen,
-    // the art is the profile"): Friends is the people and home is the
-    // records, so the two never look alike. A round face, three across, the
-    // green ring while they log, a dot for something new, their name and
-    // line under it. Covers as the wall was tried the same day and went.
+    // Closed, a friend is their face, not their art: Friends is the people
+    // and home is the records, so the two never look alike. A round face,
+    // three across, the green ring while they log, a dot for something new,
+    // their name and line under it. Not a wall of covers: that is home's.
     if (!isOpen) {
       const something = fresh.length > 0 || f.isNew;
       return (

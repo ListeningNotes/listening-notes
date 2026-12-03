@@ -24,36 +24,36 @@ import { canHoldKeys, keepFresh, readyToOffer, KeyOffer, askTheLock, unlockWith 
 // `autoFocus` puts the cursor in the field as it appears — for the lock on
 // the pitch pane, where the field only exists because a key was just pressed.
 //
-// ── A key first, 2026-10-20 ───────────────────────────────────────────────
+// ── A key first ───────────────────────────────────────────────────────────
 // Where the journal has a passkey on its ring (library/keyring.js), the door
 // opens to one line, *Only [keeper] can write here.*, an Unlock that asks the
-// device for Face ID or its like, and *use your password* under it (Miyel's
-// words, 2026-10-17: the line names the person and what the lock guards, so
-// it reads the same to somebody who calls this a journal or a blog). Where
-// it has none, the password field is the door, as it always was. The claim
-// code is untouched. After the password opens it, on a device that could
-// use Face ID instead, the door asks *Use Face ID next time?* before letting
-// the keeper through (KeyOffer, in Keyring.js; Miyel's words).
+// device for Face ID or its like, and *use your password* under it (the line
+// names the person and what the lock guards, so it reads the same to somebody
+// who calls this a journal or a blog). Where it has none, the password field
+// is the door, as it always was. The claim code is untouched. After the
+// password opens it, on a device that could use Face ID instead, the door
+// asks *Use Face ID next time?* before letting the keeper through (KeyOffer,
+// in Keyring.js).
 //
-// ── A soft field, 2026-10-20 ──────────────────────────────────────────────
-// Miyel's pick over a boxed field and a faint Enter: the password sits in a
-// soft well with an arrow at its end, and the journal's address — the name
-// a password manager files it under — is a small line under it. Under it to
-// the eye only: in the markup it still comes first, because a manager takes
-// the field before a password for its username.
+// ── A soft field ──────────────────────────────────────────────────────────
+// Not a boxed field and a faint Enter: the password sits in a soft well with
+// an arrow at its end, and the journal's address — the name a password
+// manager files it under — is a small line under it. Under it to the eye
+// only: in the markup it still comes first, because a manager takes the field
+// before a password for its username.
 //
-// ── The spare key, 2026-10-20 ─────────────────────────────────────────────
-// Where one is waiting, *use your spare key* sits beside *use your password*
-// (Miyel's words, 2026-10-17), and under the field where the field is the
-// door. It asks for the sixteen characters in the same well, through the
-// same route, and opens once: the sign-in spends it (library/secrets.js).
-// The field it uses is no password, so it carries no username for a manager
-// to file it under, and is never offered to be saved over the password.
+// ── The spare key ─────────────────────────────────────────────────────────
+// Where one is waiting, *use your spare key* sits beside *use your password*,
+// and under the field where the field is the door. It asks for the sixteen
+// characters in the same well, through the same route, and opens once: the
+// sign-in spends it (library/secrets.js). The field it uses is no password,
+// so it carries no username for a manager to file it under, and is never
+// offered to be saved over the password.
 
-// The lock's two halves — asking it for its options, and opening it with
-// this device's key — live with the rest of the browser's keys since
-// 2026-10-20 (Keyring.js), where Confirm it's you asks through them too;
-// they are still reached from here, as WritingAccess does.
+// The lock's two halves — asking it for its options, and opening it with this
+// device's key — live with the rest of the browser's keys (Keyring.js), where
+// Confirm it's you asks through them too; they are still reached from here,
+// as WritingAccess does.
 export { askTheLock, unlockWith };
 
 export default function PasswordGate({ onAuth, bare = false, asking = 'password', initial = '', autoFocus = false }) {
@@ -160,19 +160,18 @@ export default function PasswordGate({ onAuth, bare = false, asking = 'password'
   }
 
   // ── Why this is a real form ───────────────────────────────────────────
-  // Safari never offered to save or fill this, and the reason was the markup
-  // rather than anything about the password. A password manager needs three
-  // things and this had none of them: a real <form> with a real submit button,
-  // autocomplete="current-password" on the field, and a username to file the
-  // entry under.
+  // Whether Safari offers to save or fill this is down to the markup, not
+  // anything about the password. A password manager needs three things: a
+  // real <form> with a real submit button, autocomplete="current-password"
+  // on the field, and a username to file the entry under.
   //
   // The username is the one that looks wrong and is not. Managers store a
   // pair; with no username there is nothing to name the entry, so Safari has
   // nowhere to put it and stays quiet. There is only ever one owner here, so
   // the field is hidden and filled with the keeper's name — the same value the
   // setup screen filed the password under, which is what makes the saved entry
-  // the one offered here. The journal's address from 2026-09 until 2026-10-21
-  // (usePasswordName, hooks/useJournalHost.js), and still where no name is set.
+  // the one offered here; the journal's address where no name is set
+  // (usePasswordName, hooks/useJournalHost.js).
   const fields = (
         <form onSubmit={handleAuth} className="pg-form">
           {!spareWay && (

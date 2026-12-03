@@ -55,12 +55,11 @@ const SETTLE_MS = 420;
 const MOST_SHOWN = 24;
 
 // `wants` asks for the cursor as soon as the field is on screen. The send
-// sheet opens straight onto this — Miyel, 2026-09-19: "it should already have
-// the keyboard open on search an artist, because you're already searching for
-// it; you're going to have to open it anyway." iOS does not always grant a
-// focus that did not come directly from a tap, so this is a request rather
-// than a promise: where it is refused the field is still the first thing and
-// still one tap away.
+// sheet opens straight onto this with the keyboard up, because searching is
+// the first thing anybody does there. iOS does not always grant a focus that
+// did not come directly from a tap, so this is a request rather than a
+// promise: where it is refused the field is still the first thing and still
+// one tap away.
 export default function AlbumFinder({ picked, onPick, onClear, wants = false }) {
   const [typed, setTyped]       = useState('');
   const [results, setResults]   = useState([]);
@@ -277,14 +276,10 @@ export default function AlbumFinder({ picked, onPick, onClear, wants = false }) 
     <div className="af">
 
       {/* ── No empty sleeve ────────────────────────────────────────────
-          There was one here: a square the size of a record, holding a ♪,
-          standing where the cover was going to stand. The argument was that
-          the shape of the thing being asked for is better than a spinner,
-          and on its own that is true — but it made a 400px placeholder the
-          largest thing on the screen before you had done anything, above a
-          form it pushed off the bottom. Miyel, 2026-09-19: "lose the empty
-          square. Let the search be the first thing, and let the record
-          appear only once it exists."
+          Not a record-sized square holding a ♪ where the cover will stand:
+          a 400px placeholder is the largest thing on the screen before you
+          have done anything, and pushes the form off the bottom. The record
+          appears only once it exists.
 
           So the field is the first thing, and there are two states rather
           than one form with a hole in it: searching, which is a field and a
@@ -301,21 +296,13 @@ export default function AlbumFinder({ picked, onPick, onClear, wants = false }) 
       />
 
       {/* ── The results, here, under the field ─────────────────────────────
-          They used to open a panel over the whole screen: fixed, inset 0, a
-          second copy of the field at its head and a back arrow. The reason
-          was real at the time — the wall pushed the message, the name and
-          the Send button off the bottom of a phone, because the sheet also
-          carried a 400px empty square above it. That square is gone and the
-          fields are hairlines, so the room exists.
-
-          Miyel, 2026-09-19: "the submit form becomes oddly full screen when
-          you go to search an album." It did, and a full-screen takeover for
-          one field is a second surface to get out of — its own field, its
-          own back arrow, its own idea of where you are.
+          Not a panel over the whole screen: a full-screen takeover for one
+          field is a second surface to get out of — its own field, its own
+          back arrow, its own idea of where you are.
 
           A box of its own height instead, scrolling inside itself, so a
-          hundred covers cannot push anything off the bottom. That was the
-          whole job the takeover was doing. */}
+          hundred covers cannot push the message, the name and Send off the
+          bottom of a phone. */}
       {(looking || results.length > 0 || nothing) && (
         <div className="af-results">
           {results.length > 0 && (

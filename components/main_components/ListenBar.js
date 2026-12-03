@@ -4,47 +4,42 @@
 // The way into a listen: a bar at the foot of home. It is the session, closed.
 //
 // ── The one thing on the site that looks like a button ────────────────────
-// Because it is the one thing that *starts* something (Miyel's brief, home and
-// the session, 2026-10-21). That is a deliberate exception to "a control is
-// the mark, not a mark in a container" (DECISIONS, 2026-09-17), and it
-// licenses no second one anywhere else. A raised panel on the page colour,
-// and a grip at the top, because the session rises out of it and is lowered
-// back into it.
+// Because it is the one thing that *starts* something. That is a deliberate
+// exception to "a control is the mark, not a mark in a container" (DECISIONS),
+// and it licenses no second one anywhere else. A raised panel on the page
+// colour, and a grip at the top, because the session rises out of it and is
+// lowered back into it.
 //
 // ── Two states, one object ────────────────────────────────────────────────
-// At rest it says Start a listen, and pressing it raises the session as a
-// sheet over home, opening on the picker. It said Listen, the brief's word,
-// until Miyel tried it on her phone, 2026-10-22: "Listen feels so odd" — her
-// pick of four, over the beacon's glyph beside it and over the ring's Log a
-// listen; the same words the desk's way in already says. With a listen put down — the sheet lowered
-// rather than ended (Discard, Save draft and Post end it) — it carries that
-// listen: the record's cover, the track that was lit, and the live dot while
-// the beacon is saying so. Pressing it raises the listen again, words and
-// all. Both are the same address, /session, so the route is the one way in
-// and the sheet is the way it is shown over home.
+// At rest it says Start a listen — not Listen alone, which reads oddly as a
+// bar, and the same words the desk's way in says — and pressing it raises the
+// session as a sheet over home, opening on the picker. With a listen put down
+// — the sheet lowered rather than ended (Discard, Save draft and Post end it)
+// — it carries that listen: the record's cover, the track that was lit, and
+// the live dot while the beacon is saying so. Pressing it raises the listen
+// again, words and all. Both are the same address, /session, so the route is
+// the one way in and the sheet is the way it is shown over home.
 //
-// It replaced the ring on the beacon's rule and the chevron under it (Miyel,
-// 2026-10-21: "everything leaves in exchange for this").
+// It stands in place of the ring on the beacon's rule and the chevron under
+// it; neither comes back beside it.
 //
 // Owner only, and drawn only once the lock has said so: a visitor has no
 // listen to start, and the writing routes check the wristband for themselves
 // whatever is drawn.
 //
-// ── The foot of every page, 2026-10-22 ────────────────────────────────────
-// Part of the frame rather than of home (Miyel: "follow each page"): it
-// stays at the foot of the screen on every pane and over an entry opened on
-// the journal. And it steps down — one row at the foot at a time, her rule
-// of 2026-09-20 — whenever something else owns the foot: a correction's
-// Save and Cancel, a folder's tabs, the print bar, a sheet, the session it
-// raises, or a keyboard.
+// ── The foot of every page ────────────────────────────────────────────────
+// Part of the frame rather than of home: it stays at the foot of the screen on
+// every pane and over an entry opened on the journal. And it steps down — one
+// row at the foot at a time (DECISIONS) — whenever something else owns the
+// foot: a correction's Save and Cancel, a folder's tabs, the print bar, a
+// sheet, the session it raises, or a keyboard.
 //
-// ── Not on a friend's page, 2026-10-26 ────────────────────────────────────
+// ── Not on a friend's page ────────────────────────────────────────────────
 // A friend's page is laid out as their home (app/dashboard/people/[id]), so
-// the bar under it read as starting a listen on their journal (Miyel: "why
-// do i see start a listen on her page?"). And on their post read inside
-// this journal, for the same reason (.pn-post, 2026-10-28). It steps down
-// while one is open,
-// the way it does for a sheet; the back arrow is the way home to it.
+// the bar under it reads as starting a listen on their journal. The same
+// goes for their post read inside this journal (.pn-post). It steps down
+// while one is open, the way it does for a sheet; the back arrow is the way
+// home to it.
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -58,8 +53,7 @@ import MiniSession from './MiniSession';
 
 // What owns the foot when it is on screen. A folder's tabs that have stepped
 // aside for a keyboard (ff--away) do not. A friend's page (.pn-screen) owns
-// the whole screen, and so does the card opened from the face (.hn--card,
-// 2026-10-29).
+// the whole screen, and so does the card opened from the face (.hn--card).
 const FOOT_ROWS = '.ln-editing-bar, .ff:not(.ff--away), .ln-print-bar, .sn-room, .sn-sheet, .lay--sheet, .lay.ses-preview, .pn-screen, .pn-post, .hn--card';
 
 // Whether the foot is taken. Asked of the page whenever anything is added,
@@ -94,19 +88,19 @@ function useFootTaken() {
   return taken;
 }
 
-// ── Which page has it, 2026-11-14 ─────────────────────────────────────────
-// Miyel: the bar is worth its place when it holds something, and "Start a
-// listen" covering a friend's wall is not. So a listen in hand keeps the bar
-// on every page, as before — always one press from going back to it — and
-// with none: Home says Start a listen, Community says Add yours (the issue's
-// one control, moved down from over the globe), and Friends has no bar.
+// ── Which page has it ─────────────────────────────────────────────────────
+// The bar is worth its place when it holds something, and "Start a listen"
+// covering a friend's wall is not. So a listen in hand keeps the bar on
+// every page — always one press from going back to it — and with none:
+// Home says Start a listen, Community says Add yours (the issue's one
+// control, kept off the globe), and Friends has no bar.
 // `on` is the pane: 'home', 'community' or anything else.
-// ── No floating bar on a phone, 2026-11-20 ─────────────────────────────────
-// Miyel, of the bar: it floats over the wall, takes the foot, and reads as a
-// button from another app — all three. On a phone a listen starts from the
-// first tile on the wall (ListenTile, below) and is gone back into by the
-// live dot in the top row's mark (Header.js); only Community's Add yours
-// keeps the bar. A desk keeps it as it was.
+// ── No floating bar on a phone ─────────────────────────────────────────────
+// On a phone the bar floats over the wall, takes the foot, and reads as a
+// button from another app. There a listen starts from the first tile on the
+// wall (ListenTile, below) and is gone back into by the live dot in the top
+// row's mark (Header.js); only Community's Add yours keeps the bar. A desk
+// keeps the bar.
 function usePhone() {
   const [phone, setPhone] = useState(false);
   useEffect(() => {
@@ -194,20 +188,18 @@ export default function ListenBar({ held, live = false, on = 'home' }) {
   );
 }
 
-// ── The Listen tile, 2026-11-20 ─────────────────────────────────────────────
+// ── The Listen tile ─────────────────────────────────────────────────────────
 // The wall's first tile on a phone, the keeper's alone: the album not logged
-// yet. Pressed, it raises the listen, as the bar did. While a listen is in
+// yet. Pressed, it opens the listen where it stands, a square across the
+// wall (MiniSession.js), rather than a screen over it. While a listen is in
 // hand it is that album, its cover, with the live dot while the beacon says
-// so, and pressed it brings the listen back up (Miyel's pick of three,
-// 2026-11-20: "the tile, and the live dot").
-// Since 2026-11-29 pressing it opens the Mini session where it stands, a
-// square across the wall (MiniSession.js), rather than a screen over it.
+// so (HeldScreen, below), and pressed it brings the listen back up.
 //
-// It grows and folds the way a post does (Miyel, 2026-11-29: "grows and
-// condenses slowly and smooth… moves the albums and everything similar to
-// when an entry opens"): every cover on the wall, and the tile itself, is
-// measured before the change and glides from where it was, one scale from
-// the corner, over the post's own time and curve (Journal.js, toggleOpen).
+// It grows and folds the way a post does, slowly and smoothly, moving the
+// albums as an entry opening does: every cover on the wall, and the tile
+// itself, is measured before the change and glides from where it was, one
+// scale from the corner, over the post's own time and curve (Journal.js,
+// toggleOpen).
 const GROW_MS = 700;
 const GROW_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 export function ListenTile({ held, live = false }) {
@@ -270,11 +262,11 @@ export function ListenTile({ held, live = false }) {
   return <HeldScreen held={held} live={live} boxRef={self} onOpen={() => change(true)} />;
 }
 
-// ── A listen in hand, as a screen, 2026-11-28 ─────────────────────────────
-// Miyel: while a listen is going, the Listen tile "becomes like a screen"
-// across the whole top row of the wall; a press on it goes back into the
-// listen, and End puts it down as a draft. End asks twice — the first press
-// says End?, the second ends — "so people know". Ending keeps everything:
+// ── A listen in hand, as a screen ─────────────────────────────────────────
+// While a listen is going, the Listen tile becomes a screen across the whole
+// top row of the wall; a press on it goes back into the listen, and End puts
+// it down as a draft. End asks twice — the first press says End?, the second
+// ends — so nobody ends one unawares. Ending keeps everything:
 // the draft row was written when the listen was lowered, and one is made
 // for the record here only if none is there, so nothing written is ever
 // overwritten (AGENTS, Never: nothing a person typed is lost). Then the
@@ -324,11 +316,11 @@ function HeldScreen({ held, live, boxRef, onOpen }) {
     if (!done) setTrouble(true);
   }
   // One big square of the album, the width of the wall, and a fade at its
-  // foot with the track playing (Miyel, 2026-11-28).
+  // foot with the track playing.
   return (
     <div className="lt lt--held lt--screen" ref={boxRef}>
       {/* Pressed, the listen opens again in the square, on its cover
-          (MiniSession.js, 2026-11-29); it went to the listen page until then. */}
+          (MiniSession.js). */}
       <button type="button" className="lt-screen-in" onClick={onOpen} aria-label={`Back to ${held.album}`}>
         {held.artUrl ? <img className="lt-screen-art" src={held.artUrl} alt="" aria-hidden="true" /> : <span className="lt-screen-art" />}
         <span className="lt-screen-said">

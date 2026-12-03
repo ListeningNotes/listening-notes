@@ -5,27 +5,23 @@
 // right on the pages that have one.
 //
 // The right, because that is where the card keeps its ··· and one site has one
-// place for a thing (Miyel, 2026-09-15). It was on the left for a day, which
-// was the turn's corner on the cross rather than anything this row had a
-// reason for.
+// place for a thing.
 //
-// The left-hand side is empty now, and so was the right until this evening: it
-// held a sun and a moon on every page of the site, which made light-or-dark
-// something you could hit by accident while reaching for the mark. That lives
-// in one place, the top right of the beacon. Both empty columns stay, because
+// Otherwise both sides are empty. No sun and moon on every page: that makes
+// light-or-dark something you can hit by accident while reaching for the
+// mark. It lives in one place, the top right of the beacon. Both empty columns stay, because
 // a three-column row with two columns in it does not hold the mark in the
 // middle.
 //
 // That shape is the whole point of this file. It is the arrangement the About
-// card uses, scaled down, and until now it was not what this row did — the
-// mark sat left, a compact beacon sat centre, and the row read differently
-// from every pane of the cross. One header everywhere means one header
-// everywhere.
+// card uses, scaled down, so the row reads like every pane of the cross —
+// not the mark on the left and a compact beacon in the centre. One header
+// everywhere means one header everywhere.
 //
-// ── The beacon is gone from here ──────────────────────────────────────────
-// It was a persistent status bar for something the visitor had already been
-// told, sitting a few pixels above somebody's writing and moving while they
-// read it. What is playing lives on the beacon pane, which is one swipe from
+// ── No beacon here ────────────────────────────────────────────────────────
+// It would be a persistent status bar for something the visitor has already
+// been told, sitting a few pixels above somebody's writing and moving while
+// they read it. What is playing lives on the beacon pane, which is one swipe from
 // anywhere, and that is enough.
 //
 // Not for the polling, which was the other argument and is a wrong one:
@@ -33,9 +29,8 @@
 // this row never cost a request of its own. The mark's live dot still reads
 // isLive, and still costs nothing.
 //
-// The mark goes home, which is the cross, which opens on the beacon. It
-// used to need a sessionStorage flag to steer between two screens; there is
-// one home now, so there is nothing to steer.
+// The mark goes home, which is the cross, which opens on the beacon. There
+// is one home, so no sessionStorage flag is needed to steer between two.
 //
 // This row does not render on the homepage at all: the cross carries its own
 // bar (see HomeNav.js), because a fixed row belonging to no pane cannot be one
@@ -79,37 +74,31 @@ export default function SiteNav({ tools = null, mark = null, lede = true }) {
   const { isLive } = useListeningBeacon();
   const here = usePathname();
   // A friend's post read inside this journal is an entry too, and wears the
-  // header an entry does (Miyel, 2026-10-28: "It should still have the
-  // listening notes logo header"), with whose journal it is on the left and
-  // Compare on the right while you have the record as well.
+  // header an entry does, logo and all, with whose journal it is on the left
+  // and Compare on the right while you have the record as well.
   const visiting = useVisiting();
   const onAnEntry = Boolean(here && here.startsWith('/entries/')) || Boolean(visiting);
-  // And on /get, 2026-09-22. It is the page about the software, like the
-  // About pane, and keeps the mark for the reason that pane does: a
-  // colophon without it is a paragraph (Miyel's brief, About, /get and Give).
+  // And on /get. It is the page about the software, like the About pane,
+  // and keeps the mark for the reason that pane does: a colophon without it
+  // is a paragraph.
   const onGet = here === '/get' || Boolean(here && here.startsWith('/get/'));
-  // And on the directory, 2026-10-07: the page about everybody's journals,
-  // with the mark over it as the mock-up draws it — a list of strangers'
-  // names under no mark is a list, not a page.
+  // And on the directory: the page about everybody's journals, with the
+  // mark over it — a list of strangers' names under no mark is a list, not a
+  // page.
   const onDirectory = here === '/directory';
-  // ── What is in the middle, 2026-09-20 ─────────────────────────────────
-  // Whatever the page puts there, and on most pages nothing. It was the LN
-  // mark, drawn on entries and nowhere else, until the entry asked for the
-  // middle for itself: on a phone the album art collapses up into this row
-  // and becomes the header, so a logo standing in the same slot is a second
-  // thing in a place that holds one (Miyel: "we don't need the Listening
-  // Notes logo up there, it could just be the album").
+  // ── What is in the middle ─────────────────────────────────────────────
+  // Whatever the page puts there, and on most pages nothing. An entry asks
+  // for the middle for itself: on a phone the album art collapses up into
+  // this row and becomes the header, and one slot holds one thing.
   //
   // A slot rather than a flag, the same way `tools` is one: this row holds
   // the middle open and the page decides what belongs in it. The empty
   // column is still what keeps the tools on the right.
   //
-  // ── And the mark is back on an entry, over the top of it ───────────────
-  // It came off for an evening, on the reasoning that the album says more
-  // about where you are than a logo does. Miyel put it back with the reason
-  // it was always there: "it should have the Listening Notes header, because
-  // this is like the publication — it's the colophon that we're having."
-  // An entry is a page of a journal, and the journal's name belongs over it.
+  // ── And the mark on an entry, over the top of it ──────────────────────
+  // Not the album alone, though it says more about where you are than a logo
+  // does: an entry is a page of a journal, the mark is its colophon, and the
+  // journal's name belongs over it.
   //
   // So both are drawn, and they are never both on. The mark is what you see
   // while the record is still down on the page being the record; the entry
@@ -117,9 +106,10 @@ export default function SiteNav({ tools = null, mark = null, lede = true }) {
   // place. FullPostPage writes the opacity, because it is the one that knows
   // how far through the collapse is.
   // This row and the dot-nav beneath it are fixed with no background of their
-  // own, so page text scrolled straight through the logo and the dot labels. The backdrop that hides it (.sitenav-row::before) only fades
-  // in once the page has actually moved, so each page's hero art still runs
-  // to the top of the screen while you're sitting at the top of it.
+  // own, so page text would scroll straight through the logo and the dot
+  // labels. The backdrop that hides it (.sitenav-row::before) only fades in
+  // once the page has actually moved, so each page's hero art still runs to
+  // the top of the screen while you're sitting at the top of it.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -130,9 +120,8 @@ export default function SiteNav({ tools = null, mark = null, lede = true }) {
 
   return (
     // A tap on the row's own ground, between what is on it, back to the top of
-    // the page under it (2026-11-08, Miyel: "can tapping top of the screen
-    // bring you back to top"): an entry scrolls in its own box, which a
-    // phone's status-bar tap never reaches.
+    // the page under it: an entry scrolls in its own box, which a phone's
+    // status-bar tap never reaches.
     <div
       className={'sitenav-row' + (scrolled ? ' sitenav-row--scrolled' : '')}
       onClick={e => {
@@ -146,23 +135,22 @@ export default function SiteNav({ tools = null, mark = null, lede = true }) {
     >
       {/* The left slot. A spacer that holds the mark on the middle of the
           row — and, on a page opened on its own with a mouse in hand, the way
-          back (2026-09-29). Opened over the journal a page is on a sheet and
+          back. Opened over the journal a page is on a sheet and
           the sheet has its own caret, so this one stands down there; on a
           phone it is never drawn. Opened cold — a reload, a link, the
-          installed app, which has no browser bar — there was nothing on the
-          page that led anywhere. It leads to the journal rather than "back",
+          installed app, which has no browser bar — nothing else on the
+          page leads anywhere. It leads to the journal rather than "back",
           because a page opened cold has nothing behind it to go back to. See
           .lay-back in entry.css, whose look this is. */}
       <div className="sitenav-side sitenav-side--left">
         <Link href="/" className="sitenav-back" data-layer-back aria-label="Back to the journal" title="Back to the journal">
           <CaretLeft size={18} weight="bold" aria-hidden="true" />
         </Link>
-        {/* Whose post this is: their face, to their page here (2026-10-28,
-            her ask: "it needs the person on the left"). */}
+        {/* Whose post this is: their face, on the left, to their page
+            here. */}
         {/* And whose journal a visitor is reading, on this journal's own
-            post (2026-11-08, Miyel: a post followed from Instagram needs "the
-            user's profile picture" and "an easier way to get out of the post
-            into the person's actual page"): their face, to their journal.
+            post — a post followed from Instagram needs the keeper's face and
+            an easy way out into their page: their face, to their journal.
             Not for the keeper, whose ··· is on the right. */}
         {!visiting && onAnEntry && !tools && portrait_url && (
           <Link href="/" className="sitenav-who" aria-label={`${cover_name || 'This'} journal`} title={cover_name || ''}>

@@ -4,53 +4,42 @@
 // components/main_components/Friend_panel.js
 // What waits on a friend's face, opened under the row on Friends.
 //
-// ── Three doors, 2026-10-29 ───────────────────────────────────────────────
-// Miyel: "when you click on a friend, you still get options: visit,
-// messages, sends … Because it's all just hodgepodge together." So every
-// face opens the same three doors, a glyph over each word, whether or not
-// anything waits — Visit, their page here; Messages; Sends — and Messages
-// and Sends unroll under the row, what waits first with its answers, the
-// door wearing New while something behind it has not been seen. The door
-// with something waiting is open as the face opens. A wave is not a door:
-// it is a hand after Sends, and pressing it lets it go (her answer, the same
-// day: "Visit message sends then a wave just shows up as a dismissible
-// icon").
+// ── Three doors ───────────────────────────────────────────────────────────
+// Every face opens the same three doors, a glyph over each word, whether or
+// not anything waits — Visit, their page here; Messages; Sends — rather than
+// everything waiting heaped together. Messages and Sends unroll under the
+// row, what waits first with its answers, the door wearing New while
+// something behind it has not been seen. The door with something waiting is
+// open as the face opens. A wave is not a door: it is a hand after Sends,
+// and pressing it lets it go.
 //
-// No head, and centred (her review, the same day: "this needs to be centered
-// and we don't need a repeat of the person's profile photo and name because
-// we already know who we're opening"). The face pressed is lit in the row
-// above it; that says whose this is. A stranger keeps the one line that says
-// what the row cannot — Not one of your friends — and Add stands where
-// Visit would.
+// No head, and centred: the face pressed is lit in the row above it, and
+// that says whose this is, so their photo and name are not repeated here. A
+// stranger keeps the one line that says what the row cannot — Not one of
+// your friends — and Add stands where Visit would.
 //
 //   Messages   everything said between you, old as well as waiting, each
 //              conversation under the record it is about, as Words draws
-//              it (her review, the same day: "Why do the messages say no
-//              messages between us … They should look like conversations
-//              under the album that was sent"). The three that moved last;
+//              it, never "no messages" beside a conversation that exists.
+//              The three that moved last;
 //              All messages for the rest. Write back · Keep on one with
 //              something unanswered (a message never has Dismiss: nothing
 //              a person typed is destroyed; Keep closes it without a reply,
 //              migrations/043). A stranger has no conversation to read, so
 //              what they wrote stands alone: Reply · Dismiss
 //   Sends      what they sent you, its cover and words on the left and
-//              Listen · Dismiss on the right (her call, 2026-10-27; the
-//              sides, 2026-10-29); and a record of yours they logged, which
-//              passes once seen
+//              Listen · Dismiss on the right; and a record of yours they
+//              logged, which passes once seen
 //   Moved      over the doors, with Update — it is about them, not a
 //              message; no Dismiss, since their journal goes on saying it
 //              moved and the friends round would only write it back
-//
-// It was a list of whatever was waiting from 2026-10-27, each thing naming
-// itself — Wrote, Sent you, Waved, Arrived, Moved — and a face with nothing
-// waiting went straight to their page.
 //
 // Every answer is the inbox's own route, and does what the inbox does with
 // it — Listen keeps a listen already open with writing in it, as the
 // inbox's Listen does.
 //
-// The faces hold what was sent you; what friends did is Headlines'. The
-// brief's rule, and what stops this page becoming an inbox again.
+// The faces hold what was sent you; what friends did is Headlines'. That
+// rule is what stops this page becoming an inbox again.
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -112,14 +101,14 @@ export function waitingFrom(person, arrivals, held = null) {
   return items.sort((a, b) => new Date(b.at || 0) - new Date(a.at || 0));
 }
 
-// ── Strangers, 2026-10-27 ─────────────────────────────────────────────────
-// Her Friends brief, step five: somebody not in your friends who sends you
-// something stands in the row like anyone else, at the front, marked New —
-// no requests folder, no holding pen. What they sent, wrote, or their wave,
-// while it is unanswered and younger than thirty days ("Unhandled, it
-// leaves on its own"); the doors keep them to one thing at a time
-// (library/people_actions.js). Somebody with no journal still has a name:
-// each thing of theirs is a stranger of its own, with a plain face.
+// ── Strangers ─────────────────────────────────────────────────────────────
+// Somebody not in your friends who sends you something stands in the row
+// like anyone else, at the front, marked New — no requests folder, no
+// holding pen. What they sent, wrote, or their wave, while it is unanswered
+// and younger than thirty days (unhandled, it leaves on its own); the doors
+// keep them to one thing at a time (library/people_actions.js). Somebody
+// with no journal still has a name: each thing of theirs is a stranger of
+// its own, with a plain face.
 export const STRANGER_DAYS = 30;
 export function strangersIn(arrivals, book) {
   const from = Date.now() - STRANGER_DAYS * 24 * 60 * 60 * 1000;
@@ -255,11 +244,10 @@ function Door({ icon: Icon, word, onClick, href, disabled = false, open, label, 
 // journal; `onAnswered(kind, row, change)` tells the screen what to change
 // in its lists, and `onMoved` that the book needs reading again.
 //
-// A stranger (step five) has no page and no book row: `person` is null,
-// `journal` their address when they keep one, and `onAdd` files it. A line
-// says so — Not one of your friends — Add is a door, and their answers are
-// the closed doors' (the brief): read what they said without letting them
-// into anything. Dismiss is Let it go, and the server closes the door
+// A stranger has no page and no book row: `person` is null, `journal`
+// their address when they keep one, and `onAdd` files it. A line says so —
+// Not one of your friends — Add is a door, and their answers are the closed
+// doors': read what they said without letting them into anything. Dismiss is Let it go, and the server closes the door
 // behind it; a message let go is kept, never deleted.
 export default function FriendPanel({
   person, name, items, newHere, there, onAnswered, onMoved,
@@ -502,7 +490,7 @@ export default function FriendPanel({
     const isNew = item.unseen || newHere?.has(key);
     const doing = busy === key;
     const art = kind === 'sent' || kind === 'arrived' ? row.album_art : kind === 'wrote' ? row.about_art : '';
-    // Their entry, read inside this journal (2026-10-28).
+    // Their entry, read inside this journal.
     const link = kind === 'arrived' && row.slug && person ? `/dashboard/people/${person.id}/${encodeURIComponent(row.slug)}` : '';
     const cover = (
       <span className={'fp-art' + (kind === 'moved' ? ' fp-art--round' : '')} aria-hidden="true">
@@ -584,7 +572,7 @@ export default function FriendPanel({
           {trouble[key] && <p className="fp-trouble" role="status">{trouble[key]}</p>}
         </div>
         {/* A send's answers stand on the right of it, the record and its
-            words on the left (her ask, 2026-10-29). */}
+            words on the left. */}
         {kind === 'sent' && (
           <div className="fp-doors fp-doors--side">
             <Door icon={Headphones} word="Listen" onClick={() => startLog(item)} disabled={doing} label={`Listen to ${title}`} />

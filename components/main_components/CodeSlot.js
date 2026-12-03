@@ -5,11 +5,10 @@
 //
 // The card's portrait and an entry's cover do the same thing when pressed:
 // the picture cross-fades to a code for an address, the address goes on the
-// clipboard, a pill says so for a moment, and a small mark in the corner
-// says the square turns. It was written twice — three times, counting the
-// entry's desk-sized hero — and the copies had already started to differ,
-// which is how the pill ended up with two hold times. This is the one
-// definition, 2026-09-12, on Miyel's call.
+// clipboard, a pill says so for a moment, and a small mark in the corner says
+// the square turns. One definition for all of them — the card, the cover, the
+// entry's desk-sized hero — because copies drift apart, and the pill ends up
+// with two hold times.
 //
 // ── What the caller owns ──────────────────────────────────────────────────
 // The box: its size, frame and radius come in on `className` (and `style`),
@@ -27,7 +26,7 @@
 // frame coming off while a code shows; and the wait. A pressed picture
 // arrives from the server (`codeSrc`), and until it does the picture
 // breathes, so the tap is seen to have landed without anything else on
-// screen changing — Miyel's call over a plain code drawn at once. If the
+// screen changing, rather than a plain code drawn at once. If the
 // picture cannot be had, or there is none, a plain code stands in: drawn on
 // the press's own grid, bare, in the page's ink, so something scannable
 // always ships (AddressCode).
@@ -45,9 +44,8 @@ import QRCode from 'qrcode';
 import AddressCode from './AddressCode';
 import { CODE_QUIET, LEAST_VERSION } from '../../library/code_shape';
 
-// How long the pill stays. 2.6s until 2026-09-12; a bit shorter on Miyel's
-// call — long enough to read five words, short enough not to sit over the
-// code while a phone is being pointed at it.
+// How long the pill stays: long enough to read five words, short enough not
+// to sit over the code while a phone is being pointed at it.
 const COPIED_MS = 1800;
 
 const DEFAULT_LABELS = { toCode: 'Show the code for this address', toPicture: 'Show the picture' };
@@ -168,20 +166,13 @@ export default function CodeSlot({
       )}
       {turnable && (
         <span className="ln-turn-badge" aria-hidden="true">
-          {/* ── A viewfinder, not a code, 2026-09-20 ────────────────────
-              It was Phosphor's QrCode, and at twelve pixels a QR code is a
-              rounded square with some noise in it — Miyel: "it doesn't even
-              look like a Phosphor icon." It was a share glyph for an hour
-              after that and came straight off: the toolbar's own Share is
-              one of those, and two different things wearing one mark is
-              worse than a mark nobody can read. "We can keep it to a QR
-              idea."
-
-              A viewfinder's corners were the next answer and a barcode is
-              the one that stuck — Miyel: "use the Barcode Phosphor icon, it's
-              recognisable." It is: a row of bars is a thing that gets
-              scanned, at any size, with nothing else on this site wearing
-              it. */}
+          {/* ── A barcode, not a QR code ──────────────────────────────────
+              At twelve pixels Phosphor's QrCode is a rounded square with
+              some noise in it. Not a share glyph either: the toolbar's own
+              Share is one, and two different things wearing one mark is
+              worse than a mark nobody can read. A row of bars is a thing
+              that gets scanned, at any size, with nothing else on this site
+              wearing it. */}
           {turned ? backGlyph : <Barcode size={14} weight="bold" />}
         </span>
       )}

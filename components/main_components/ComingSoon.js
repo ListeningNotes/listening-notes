@@ -44,14 +44,13 @@
 // says what to set. That one is addressed to the owner alone, because nobody
 // else can be looking at it yet.
 //
-// A third, 'nobody', 2026-10-20: on a deployment that hosts journals, an
-// address with no journal at it. One sentence, and no hint of whose journal
-// it might have been. Since 2026-10-22 a second line and one door, for
-// whoever left a setup unfinished: a journal nobody set up is let go after an
-// hour and its address is free again (library/front_door.js), so the door
-// goes back to the front door's Start a journal (Miyel: "give a message about
-// the set up timing out and to restart"). `home` is that page; without it,
-// the one sentence.
+// A third, 'nobody': on a deployment that hosts journals, an address with no
+// journal at it. One sentence, and no hint of whose journal it might have
+// been. Then a second line and one door, for whoever left a setup
+// unfinished: a journal nobody set up is let go after an hour and its
+// address is free again (library/front_door.js), so the line says the setup
+// timed out and the door goes back to the front door's Start a journal.
+// `home` is that page; without it, the one sentence.
 
 // The mark, drawn rather than spelled. Third copy of this path data — SiteNav
 // and HomeNav carry the other two — and consistent with how the site already
@@ -94,10 +93,9 @@ export default function ComingSoon({ reason = 'setup', said = '', home = '' }) {
         }
         /* The way in, as setup's own button (.su-go in forms.css): the pill,
            black, the mono caps — so the first press of setup looks like
-           every press after it. It was the smallest type on the page, a
-           link a visitor would read past; but the one person who reaches a
-           copy this new is its owner, and the install's step says to press
-           it (Miyel, 2026-09-23: bolder and bigger, like the others). */
+           every press after it. Not the smallest type on the page, a link
+           a visitor would read past: the one person who reaches a copy this
+           new is its owner, and the install's step says to press it. */
         .cs-door {
           display: inline-flex; align-items: center; justify-content: center;
           width: 100%; max-width: 320px; box-sizing: border-box;

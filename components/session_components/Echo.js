@@ -5,13 +5,12 @@
 // covers that were on the wall drifting up into a round dot of covers.
 //
 // ── Why it is called Echo ─────────────────────────────────────────────────
-// It is the first version of this site come back (Miyel, 2026-11-28). Echo
-// was a cloud of album covers that floated, joined by faint lines, swapping
-// covers at random — "the world of music" — and when a record was chosen
-// its pieces gathered into that record's cover, like a puzzle. It went with
-// the old flow on 2026-09-01 (EchoNetwork, EchoPuzzle). She asked for it
-// back, as the way into a listen: "it kind of ties back to the original
-// concept, which was always art first", and its shape is a circle because
+// It is the first version of this site come back. Echo was a cloud of album
+// covers that floated, joined by faint lines, swapping covers at random —
+// "the world of music" — and when a record was chosen its pieces gathered
+// into that record's cover, like a puzzle (EchoNetwork, EchoPuzzle). Here it
+// is the way into a listen, tied back to the first idea, which was always
+// art first, and its shape is a circle because
 // the dot is part of the site's design — the LN. mark's dot, the one that
 // lights when you are listening.
 //
@@ -24,10 +23,9 @@
 // the rest of the wall, and the catalogue's covers fill what the wall
 // cannot.
 //
-// Slowly, and without a bounce (her words: "very slowly build into these
-// scenes", the prototype "a little bit bouncy"): every piece eases toward
-// where it is going and never past it. No fades anywhere (her rule): pieces
-// move and change size, and none changes once it has arrived.
+// Slowly, and without a bounce: every piece eases toward where it is going
+// and never past it. No fades anywhere: pieces move and change size, and
+// none changes once it has arrived.
 //
 // The canvas is fixed over the sheet and draws nothing but the pieces; the
 // slot is what the page lays out, so the dot scrolls with the picker. Phone
@@ -38,14 +36,12 @@
 import { useEffect, useRef } from 'react';
 import { sizedAlbumArt } from '../../library/music_data_api';
 
-// The sphere: how many covers, how big, how wide. Far fewer than the first
-// disc's hundred and sixty (Miyel, 2026-11-28: "many less nodes, it reads a
-// bit a lot"), then more than fifty-four ("let me see more nodes").
+// The sphere: how many covers, how big, how wide. Far fewer than a hundred
+// and sixty, which reads as a lot, and more than fifty-four.
 const COUNT = 88;
 const RADIUS_MOST = 112;
 const PIECE = 26;
-// It breathes: the whole sphere swells and settles, slowly (Miyel, the same
-// day: lines tried and taken off, "more like a breathing thing").
+// It breathes: the whole sphere swells and settles, slowly.
 const BREATH_S = 6.5;
 const BREATH = 0.07;
 // A slow turn, slightly tipped toward you, so the front faces you.
@@ -61,9 +57,7 @@ const FORM_S = 1.6;
 const FORM_SPREAD_S = 1.1;
 // Over how long the pieces set off, so the wall lets go a few at a time.
 const LEAVING_S = 1.4;
-// No cover changes once it is on the sphere: turning one over into another
-// was tried and taken off the same day (Miyel: "I don't like the turning of
-// the album into a new one").
+// No cover changes once it is on the sphere: none turns over into another.
 
 // Points spread evenly over a sphere (the golden-angle spiral).
 function sphereOf(count) {
@@ -202,9 +196,9 @@ export default function Echo({ album = null, onFormed = null }) {
     // The world of music, the way Echo was: a few searches of Apple's
     // catalogue across genres picked at random, straight from this browser
     // (the same free catalogue the search uses; nothing of the journal goes
-    // with it). Pieces still without a cover take these — so a journal with nothing logged yet has a sphere
-    // too (Miyel: "this is more random music"). Kept for the visit, so
-    // opening listen after listen asks once.
+    // with it). Pieces still without a cover take these — so a journal with
+    // nothing logged yet has a sphere too. Kept for the visit, so opening
+    // listen after listen asks once.
     let alive = true;
     const take = list => {
       for (const src of list) {

@@ -8,7 +8,7 @@
 // this file's business: whoever opens the form hands it `send`, which takes
 // what was written and answers `{ ok }` or `{ ok: false, error }`. The inbox
 // hands it a reply, which leaves through this copy's own outbox; an entry
-// hands it a message to this journal's keeper (the messages brief). Those
+// hands it a message to this journal's keeper. Those
 // are the two places a message is written, and there is no third. It
 // unfolds where it was asked for and covers nothing (DECISIONS: a control
 // opens where it belongs).
@@ -61,7 +61,7 @@ export default function MessageForm({
   // plain effect runs after the paint, which is past it (SendSheet.js). The
   // cursor is placed before the focus, not after: a cursor the page moves
   // once the keyboard has started is one iOS's corrections can lose track of
-  // (TrackRow.js, 2026-10-17).
+  // (TrackRow.js).
   useLayoutEffect(() => {
     const box = field.current;
     if (!box) return;
@@ -127,12 +127,10 @@ export default function MessageForm({
 
 // ── The way in, on an entry ────────────────────────────────────────────────
 // "Message" and the keeper's name, under the album note and nowhere else on
-// the page: one way in to an entry, in words. Miyel, 2026-09-29, on what
-// mark it should wear — not the comment's bubble, and not the envelope,
-// which on an entry means a record somebody sent: "maybe it's just text",
-// and then "keep the words Message (user) in the album note section". The
-// name says who the words go to, which is the one thing a stranger reading
-// somebody's journal cannot take for granted.
+// the page: one way in to an entry, in words — no mark: not the comment's
+// bubble, and not the envelope, which on an entry means a record somebody
+// sent. The name says who the words go to, which is the one thing a stranger
+// reading somebody's journal cannot take for granted.
 //
 // Pressed, the form unfolds where the word stood. What is written goes to
 // this journal's keeper and is never drawn on the page; once it has gone the
@@ -140,22 +138,22 @@ export default function MessageForm({
 //
 // ── Who is writing ────────────────────────────────────────────────────────
 // Two shapes, by how somebody got here, the way the send form has them
-// (DECISIONS, 2026-09-14). A keeper who arrived through their own copy's
-// link is known already — a face and a name, and *Not you* to disagree. Any
-// one else is asked for a name and nothing more: somebody without a journal
-// has nothing to put in a field that asks for one. Both are kept in the
-// browser under the one key the send form uses (library/return_address.js),
-// and read when the form opens, never before.
+// (DECISIONS). A keeper who arrived through their own copy's link is known
+// already — a face and a name, and *Not you* to disagree. Any one else is
+// asked for a name and nothing more: somebody without a journal has nothing
+// to put in a field that asks for one. Both are kept in the browser under the
+// one key the send form uses (library/return_address.js), and read when the
+// form opens, never before.
 //
 // Left out of the page altogether for the keeper on their own journal, by
 // whoever draws it: there is nobody for them to write to.
 //
-// ── A friend's entry, read inside your own journal, 2026-10-28 ───────────
-// Miyel: a friend's entries open in the app, the way their page does, not
-// on their site. Drawn there, this page is theirs and the reader is you, a
-// keeper writing from your own copy: nobody to ask a name of, and the words
-// go through your outbox to them, about this entry (app/api/outbox), so
-// your side is kept for Words. The page says so (Visiting, Bookplate.js).
+// ── A friend's entry, read inside your own journal ───────────────────────
+// A friend's entries open in the app, the way their page does, not on their
+// site. Drawn there, this page is theirs and the reader is you, a keeper
+// writing from your own copy: nobody to ask a name of, and the words go
+// through your outbox to them, about this entry (app/api/outbox), so your
+// side is kept for Words. The page says so (Visiting, Bookplate.js).
 export function MessageWayIn({ slug, keeper = '' }) {
   const writingTo = useVisiting();
   const [writing, setWriting] = useState(false);

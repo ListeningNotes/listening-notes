@@ -5,7 +5,7 @@ import { ArrowSquareOut, Play, Pause } from '@phosphor-icons/react';
 import { toggleSnippet, useSnippetState } from '../../../hooks/useSnippet';
 
 // The round button that plays a song — a thirty-second preview, today
-// (hooks/useSnippet.js, Miyel's previews brief). A hairline ring and a play mark while idle; filled
+// (hooks/useSnippet.js). A hairline ring and a play mark while idle; filled
 // in the page's ink with a pause mark while it plays. `large` is the track
 // note's: the one song the page is about gets the room.
 //
@@ -62,8 +62,7 @@ export function SnippetMeter({ snippetKey, duration = 0, always = false }) {
 // Apple Music: the way out to the record or the song (hooks/useSnippet.js,
 // the link out), in a new tab, for visitors and the keeper alike. A door —
 // a glyph over one word, in a row of `.ln-doors` — on the record page and
-// the song page alike (Miyel, 2026-10-29: "be buttons more like the rest of
-// the site", and the record's to match the song's).
+// the song page alike, like the rest of the site's buttons.
 export function SnippetLink({ href, children }) {
   if (!href) return null;
   return (

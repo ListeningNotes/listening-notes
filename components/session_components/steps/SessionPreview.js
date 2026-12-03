@@ -44,14 +44,13 @@ export default function SessionPreview({
   // listen, which takes you up to them (app/session/page.js, askForStars).
   unrated = false, onUnrated,
 }) {
-  // ── An album is saved with its stars, 2026-10-17 ────────────────────────
-  // Miyel: "since it's at the top and I finish my notes at the bottom, I
-  // forget to, I post the entry without it even having any rating… it can
-  // shake the screen and maybe bring you up to the rating area so that you
-  // know why you're not able to post." The word stays pressable — a dim one
-  // would say there is a condition without saying which — and the press is
-  // answered: the sheet shakes where the press was, then gives way to the
-  // listen, at its stars. Reduced motion skips the shake and goes straight.
+  // ── An album is saved with its stars ────────────────────────────────────
+  // The stars are at the top and the notes finish at the bottom, so an entry
+  // is easily posted with no rating at all. The word stays pressable — a dim
+  // one would say there is a condition without saying which — and the press
+  // is answered: the sheet shakes where the press was, then gives way to the
+  // listen, at its stars, so it is plain why it cannot post. Reduced motion
+  // skips the shake and goes straight.
   const [refused, setRefused] = useState(false);
   const refusing = useRef(null);
   useEffect(() => () => clearTimeout(refusing.current), []);
@@ -133,11 +132,11 @@ export default function SessionPreview({
   return createPortal(
     /* The preview is not the listen's layer, and has to say so. An entry page
        portals its nav row into whatever header slot it can find; from in here
-       that is the listen's, one layer out, so the mark went off the bottom of
-       the screen and the preview had no logo on it at all. Handing it null
-       puts the nav back in the flow of this sheet, at the top of the page it
-       is previewing — which is what Miyel asked for, and what the entry will
-       actually look like (2026-09-18).
+       that is the listen's, one layer out, so the mark would go off the
+       bottom of the screen and the preview would have no logo on it at all.
+       Handing it null puts the nav back in the flow of this sheet, at the
+       top of the page it is previewing — which is what the entry will
+       actually look like.
 
        The ··· is already absent: the tools are drawn on a wristband and the
        preview passes none, because there is nothing here to correct, print or
@@ -162,41 +161,27 @@ export default function SessionPreview({
           entry, the two things you can do with it sit on a solid band at the
           bottom of the page with a hairline over them — Save and Cancel, as
           .ln-word buttons. This is the same moment wearing different words,
-          so on 2026-09-18 it became the same bar: "maybe we can mimick the
-          edit screen for preview… unlike edit being cancel and save it will
-          be go back and save to journal."
+          so it is the same bar.
 
-          It was two quiet underlined links over a gradient before that. The
-          gradient is the thing worth naming: it faded the writing out under
-          the buttons, which is right over album art and wrong over prose —
-          the last line of an album note read *through* the controls. A line
-          and the page's own colour is how the entry solved that, and there
-          was no reason for this screen to solve it twice.
+          Not quiet underlined links over a gradient: a gradient fades the
+          writing out under the buttons, which is right over album art and
+          wrong over prose — the last line of an album note reads *through*
+          the controls. A line and the page's own colour is how the entry
+          solves that, and there is no reason for this screen to solve it
+          twice.
 
           Why "Go back" is not Cancel: cancelling an edit throws the change
           away, and going back to the session throws nothing away at all. The
-          words have to differ because the acts do.
-
-          No glyphs. This bar led on that and the borrowed one followed: the
-          argument for taking them off here was that you meet this screen at
-          the end of a listen, having read a whole entry to get to it, and a
-          glyph beside two words is one more thing on a screen already full of
-          somebody's writing. Miyel took them off one at a time, 2026-09-18.
-          The editing bar kept its tick and cross for two more days on the
-          grounds that a correction is a thing you can be in the middle of and
-          stop, so two shapes learned once read faster than words. On
-          2026-09-20 the pills went and the glyphs went with them, and the
-          bars are once again identical. See .ln-word in entry.css. */}
+          words have to differ because the acts do. See .ln-word in
+          entry.css. */}
       <div className={'ses-preview-bar' + (saved ? ' ses-preview-bar--done' : '')}>
         {!saved ? (
           <>
-            {/* "Previewing" stood here, in the slot the bar keeps for the word
-                for what you are in the middle of (Miyel, 2026-09-18), and
-                went on 2026-10-17 with the word it was made of: testers did
-                not know what a preview was. Two words now, the way back and
-                the way on, as she drew it. */}
+            {/* No "Previewing" in the slot the bar keeps for the word for
+                what you are in the middle of: not everybody knows what a
+                preview is. Two words, the way back and the way on. */}
             {/* A glyph over each word, as the listen's own bar draws them on
-                a phone (session.css, every bar of a listen, 2026-11-07). */}
+                a phone (session.css, every bar of a listen). */}
             <button type="button" className="ln-word" onClick={onBack} disabled={saving}>
               <ArrowUUpLeft className="ses-bar-glyph" size={21} weight="regular" aria-hidden="true" />
               <span>Go back</span>
@@ -205,21 +190,20 @@ export default function SessionPreview({
                 button that vanishes leaves you looking for it; one that is
                 there and dim tells you there is a condition, and the line
                 above the bar says what it is.
-                The condition was an album note until 2026-09-18 and is now
-                simply *anything* — a star, a mark, a heart, a word on one
+                The condition is not an album note but simply *anything* —
+                a star, a mark, a heart, a word on one
                 track. It is `hasWriting`, the same test that decides whether
                 a listen is worth keeping as a draft, so the two can never
                 disagree about whether you have done something. What is left
                 is not a rule about what to write; it is what stops a press on
                 a record you opened and never touched becoming an entry.
-                And from 2026-10-17 the album's stars as well — see `save`
-                above, which answers the press rather than greying it.
+                And the album's stars as well — see `save` above, which
+                answers the press rather than greying it.
 
-                Post?, in green, 2026-10-17: the session's foot says Post,
-                and this is the press that asks whether you are sure — the
-                Discard? of the other end, in the colour this site keeps for
-                live, and asked by being here at all, so one press posts.
-                Save to journal was the word until then. */}
+                Post?, in green: the session's foot says Post, and this is the
+                press that asks whether you are sure — the Discard? of the
+                other end, in the colour this site keeps for live, and asked
+                by being here at all, so one press posts. */}
             <button
               type="button"
               className="ln-word ln-word--on ses-post"

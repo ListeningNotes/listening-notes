@@ -1,16 +1,15 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/looks/poster.js
-// Poster: always the album's real cover, in a layout of its own: the cover edge to
-// edge at the head, the title printed over the bars (Miyel, 2026-11-05: "it's always
-// the album art, not any different version of it"). It comes in quickly and smoothly,
+// Poster: always the album's real cover, never a different version of it, in a layout
+// of its own: the cover edge to edge at the head, the title printed over the bars. It
+// comes in quickly and smoothly,
 // since most people tap through stories, but it does come in: the cover glides down from
-// the top of the sheet and everything else comes up from the bottom to meet it. Dots,
-// colour layers, sliding sheets and a puzzle of flat shapes were all tried and let go
-// (Miyel, 2026-11-06). Nothing bounces.
+// the top of the sheet and everything else comes up from the bottom to meet it. Not
+// dots, colour layers, sliding sheets or a puzzle of flat shapes. Nothing bounces.
 // The words, stars, marks and bars are all one colour, the album's strongest, deepened
 // by day and lifted at night so it reads; a black-and-white cover prints in black or
-// white (Miyel, 2026-11-06). The title sits clear of the bars, since it would vanish on them.
+// white. The title sits clear of the bars, since it would vanish on them.
 //
 // Reading the colours is by the pixel. A cover that will not be read throws here, and
 // the print falls back to Day.
@@ -70,7 +69,7 @@ export const hueOf = art => huesOf(art).first;
 export const isStory = frame => frame.w / frame.h < 0.6;
 
 // The one colour on a plain page: deepened by day and lifted at night so it reads. A
-// black-and-white cover prints in black by day and white at night (Miyel, 2026-11-06).
+// black-and-white cover prints in black by day and white at night.
 export function inkOf(hue, night) {
   if (hue === null) {
     return night
@@ -90,7 +89,7 @@ export function coverOf(art, size) {
 }
 
 // Whose journal it is: the keeper's face in a circle and their name, and no other words,
-// to be set wherever suits the look (Miyel, 2026-11-06). Null with no name.
+// to be set wherever suits the look. Null with no name.
 export function signatureOf({ art, record, mono, height, colour, faceOnly = false }) {
   const name = (record.keeper || '').toUpperCase();
   if (!name) return null;
@@ -268,7 +267,7 @@ export const posterScene = night => (record, frame, { art, families, still = fal
   const floorH = bars.length ? H * (story ? 0.11 : 0.14) : 0;
   const margin = 5 * u;
   const roomTop = size + 3 * u;
-  // A favourite's heart stands on its own bar, as on the card (Miyel, 2026-11-06).
+  // A favourite's heart stands on its own bar, as on the card.
   const hasHearts = favs.some(Boolean) && bars.length > 0;
   const heartBox = Math.min(4.2 * u, (bars.length ? W / bars.length : 0) * 0.8);
   const heartLift = 1 * u;

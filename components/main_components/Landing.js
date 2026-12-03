@@ -1,15 +1,14 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use client';
-// The landing, 2026-11-27: the profile (Miyel's direction the same day, "the
-// profile becomes the screensaver"; prototype WPHWjQAB3sYSbtLAjEiFRb). It is
-// what anybody opens a journal to on a phone, the keeper as well as a visitor:
-// the screensaver's covers moving over the whole screen (Place.js), and the
-// keeper low and light at its foot — the face, the name, since when and how
-// many, the marks with their counts, the rig and the links each one quiet
-// line — and their answers to the card's openings coming up one at a time as
-// a speech bubble from the face, always above the face and name, never over
-// them (her ask). A tap on the covers goes in: they settle into the wall.
+// The landing: the profile, as the screensaver. It is what anybody opens a
+// journal to on a phone, the keeper as well as a visitor: the screensaver's
+// covers moving over the whole screen (Place.js), and the keeper low and
+// light at its foot — the face, the name, since when and how many, the marks
+// with their counts, the rig and the links each one quiet line — and their
+// answers to the card's openings coming up one at a time as a speech bubble
+// from the face, always above the face and name, never over them. A tap on
+// the covers goes in: they settle into the wall.
 //
 // The same for everybody. The keeper's face and name open the card to edit
 // it (onEdit); a visitor's do nothing more than show them.
@@ -63,7 +62,7 @@ export default function Landing({ stamps = null, keeper = false, onEdit = null }
   // asked for less motion — the first answer simply stays.
   // While the keeper is logging, the covers behind all become the album
   // playing (Place.js, Screensaver) and the LN. mark's dot is lit; nothing
-  // else says so, no ring on the face (Miyel, 2026-11-27).
+  // else says so, no ring on the face.
   const [turn, setTurn] = useState(0);
   const [up, setUp] = useState(false);
   useEffect(() => {
@@ -80,13 +79,11 @@ export default function Landing({ stamps = null, keeper = false, onEdit = null }
   }, [said.length]);
   const saying = said.length ? said[turn % said.length] : null;
 
-  // Photo at the left, everything else stacked tight at its right (Miyel,
-  // 2026-11-27: "photo left, other stuff right… takes up less screen space",
-  // "allows more space to see background"). The keeper's photo and name
-  // open the card to edit it.
+  // Photo at the left, everything else stacked tight at its right, so it
+  // takes less of the screen and more of the background shows. The keeper's
+  // photo and name open the card to edit it.
   // The photo turns into the journal's code and copies its address, as the
-  // card's did (Miyel, 2026-11-27: "clicking that pfp should still bring up
-  // your link, QR copyable"); square, since a code is (her yes).
+  // card's does; square, since a code is.
   const address = site_address ? `https://${String(site_address).replace(/^https?:\/\//, '')}` : '';
   const face = (
     <CodeSlot
@@ -163,14 +160,13 @@ export default function Landing({ stamps = null, keeper = false, onEdit = null }
   );
 }
 
-// ── A visitor's doors, 2026-11-27 ───────────────────────────────────────
-// What visiting is for, Compare and Add (Miyel: "when you visit someone all
-// you can do is add them and compare with them"), at the top right of the
-// row where the keeper's own stops stand (Header.js, doors). Both happen on
-// the visitor's own journal — this one cannot write to theirs (AGENTS,
-// Never) — so both open their page about this keeper there, where Add is in
-// its top row. A visitor whose browser does not know their journal is asked
-// for it once, in a field at the top of the wall (AskJournal).
+// ── A visitor's doors ───────────────────────────────────────────────────
+// What visiting is for, Compare and Add, at the top right of the row where
+// the keeper's own stops stand (Header.js, doors). Both happen on the
+// visitor's own journal — this one cannot write to theirs (AGENTS, Never) —
+// so both open their page about this keeper there, where Add is in its top
+// row. A visitor whose browser does not know their journal is asked for it
+// once, in a field at the top of the wall (AskJournal).
 const pageAboutThem = home => `${journalUrl(home)}/dashboard/people/${encodeURIComponent(window.location.host)}`;
 export const VISITOR_DOORS = [
   { key: 'compare', word: 'Compare', Icon: Shuffle },
@@ -207,7 +203,7 @@ export function AskJournal() {
   );
 }
 
-// ── Pin this line, 2026-11-25 ─────────────────────────────────────────────
+// ── Pin this line ─────────────────────────────────────────────────────────
 // On the keeper's own post: select words in the album note and "Pin this
 // line" comes up at the foot of the screen. The words are sent as selected
 // and kept only if the note says them (library/pinned_actions.js). With three
@@ -270,13 +266,13 @@ export function PinThisLine({ chosen = null, onPinned = null }) {
   );
 }
 
-// ── Choosing a pin, 2026-11-25 ────────────────────────────────────────────
+// ── Choosing a pin ────────────────────────────────────────────────────────
 // On a phone a selection can barely be made — a word at most, and dragging
-// its handles turns the page (Miyel: "on my phone I can't highlight"). So an
-// empty place on the keeper's landing opens the wall as a screen of its own,
-// "Choose an album" (HomeNav, pinning), and the album opened from it shows
-// its note as sentences to tap (LineChooser). Pinning closes the album and
-// goes back to the landing with the new pin on it.
+// its handles turns the page. So an empty place on the keeper's landing opens
+// the wall as a screen of its own, "Choose an album" (HomeNav, pinning), and
+// the album opened from it shows its note as sentences to tap (LineChooser).
+// Pinning closes the album and goes back to the landing with the new pin on
+// it.
 let pinningNow = false;
 const pinningHeard = new Set();
 export function setPinning(on) {

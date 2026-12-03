@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/looks/index.js
 // The looks: a record's print, each one its own object rather than a filter
-// over one poster (Miyel, 2026-11-04). The card says "I logged this"; Poster says
-// "I love this one". Each comes in day or night (2026-11-06), so a look is a layout
+// over one poster. The card says "I logged this"; Poster says
+// "I love this one". Each comes in day or night, so a look is a layout
 // and a mode. It is always the album's real cover, in a different layout. Game, Mosaic, CRT, Paper, a two-ink Riso and a dotted Halftone were tried
 // and cut (they are in git): a look has to earn its door.
 //
@@ -55,9 +55,9 @@ export const MODES = [
   { night: true, label: 'Night', Icon: Moon },
 ];
 
-// The doors for now: the card by day, by night, or on its own blurred cover (Miyel,
-// 2026-11-07). The other layouts stay built, one word from coming back. A choice remembered
-// from one of them falls back to the card.
+// The doors for now: the card by day, by night, or on its own blurred cover. The other
+// layouts stay built, one word from coming back. A choice remembered from one of them falls
+// back to the card.
 export const GROUNDS = [
   { key: 'day', label: 'Day', Icon: Sun },
   { key: 'night', label: 'Night', Icon: Moon },

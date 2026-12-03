@@ -59,16 +59,14 @@ export default function LayerWaiting({ slug, authed = false }) {
   // This screen exists so a swipe has something to look at while the record
   // it went to is fetched, and what it draws is that record's first screen —
   // the album, large. Which is right when you swiped from the album and
-  // exactly wrong when you did not: Miyel, "full card still loads in when
-  // swiping from a mini card state; it should load in mini instantly with no
-  // view of the full card."
+  // exactly wrong when you did not: a swipe from the notes would flash the
+  // full card before the small one it is going to.
   //
   // So when the swipe came from the notes, the wait is the header the record
   // is about to draw and nothing else. Asked without spending the answer —
-  // this draws first and the record is the one that needs it.
-  // Looked at once and without spending it — the record is the one that
-  // needs the answer. The mark's strength is said at the same moment, so the
-  // row this draws is already wearing it on its first frame.
+  // this draws first and the record is the one that needs it. The mark's
+  // strength is said at the same moment, so the row this draws is already
+  // wearing it on its first frame.
   const [onward] = useState(stillReadingOn);
   useLayoutEffect(() => {
     if (!headerSlot) return;
@@ -81,11 +79,10 @@ export default function LayerWaiting({ slug, authed = false }) {
     // the swipe that may leave from it.
     if (onward) document.documentElement.style.setProperty('--ln-turn', '1');
   }, [headerSlot, onward, known]);
-  // A page of a folder, turned to from the page beside it, carries the
-  // folder with it, so the tabs stay at the foot of the screen while it
-  // loads, already on the page they are turning to, rather than blinking out
-  // for the length of the fetch (2026-09-25). Drawn still: the page itself
-  // makes them pressable.
+  // A page of a folder, turned to from the page beside it, carries the folder
+  // with it, so the tabs stay at the foot of the screen while it loads,
+  // already on the page they are turning to, rather than blinking out for the
+  // length of the fetch. Drawn still: the page itself makes them pressable.
   const tabs = known?.folder?.length > 1 ? <FolderFooter folder={known.folder} slug={slug} /> : null;
   const header = headerSlot
     ? createPortal(
@@ -143,15 +140,14 @@ export default function LayerWaiting({ slug, authed = false }) {
             headerSlot,
           )
         : null}
-      {/* And nothing under it. Three ruled lines stood in for the notes here
-          for an hour and read as exactly what they were — Miyel: "it swipes
-          off the screen with these weird glyphs." A blank page for the length
-          of a prefetched fetch is the quieter wrong answer. */}
+      {/* And nothing under it. Not ruled lines standing in for the notes:
+          they swipe off the screen as strange glyphs. A blank page for the
+          length of a prefetched fetch is the quieter wrong answer. */}
       <div className="ln-screens" aria-hidden="true" />
     </>);
   }
 
-  // A track note is a small card, not a record's first screen, 2026-09-24:
+  // A track note is a small card, not a record's first screen:
   // drawing the album large while it loads would be a page that shrinks into
   // a different page when it lands. The header holds still and the card
   // arrives into an empty sheet.
@@ -175,11 +171,10 @@ export default function LayerWaiting({ slug, authed = false }) {
 }
 
 // ── The record's first screen, drawn from what the wall knew ─────────────────
-// The wait's own screen, and since 2026-11-12 the neighbour's too: the layer
-// keeps the records either side drawn beside the one you are reading, so a
-// swipe pulls the next one into view rather than a blank page (Miyel: "it's
-// still white when we scroll … maybe the whole animation needs to be
-// rethought"). One drawing for both, so the two cannot disagree.
+// The wait's own screen, and the neighbour's too: the layer keeps the
+// records either side drawn beside the one you are reading, so a swipe pulls
+// the next one into view rather than a blank page. One drawing for both, so
+// the two cannot disagree.
 export function RecordScreen({ known }) {
   // The same expression FullPostPage uses for the title's size.
   const titleSize = `clamp(1.25rem, ${(300 / ((known.album || '').length || 1)).toFixed(2)}vw, 2.1rem)`;
@@ -196,9 +191,8 @@ export function RecordScreen({ known }) {
     <div className="ln-screens ln-carded">
     {/* On a phone the post is one card (FullPostPage), so what stands in
         for it while it loads is that card's top: the cover beside its
-        facts. Miyel, 2026-11-18, of the big cover that stood here: "it's
-        almost like big photo, and then it's like the old page I see for a
-        snap, and then it turns into the smaller card." */}
+        facts. Not the big cover: a big photo that turns into the smaller
+        card as it lands is two pages where there should be one. */}
     <article className="ln-card">
       <div className="ln-card-album">
         {known.album_art && <div className="ln-card-cover"><img src={known.album_art} alt="" /></div>}
@@ -221,8 +215,7 @@ export function RecordScreen({ known }) {
     <section className="ln-screen-one">
       {/* The print card's two wrappers, as the post has them, so the new
           look's rules lay this out exactly as the post will be — the cover
-          at the post's width, not a smaller one that grew when it landed
-          (Miyel, 2026-11-12: "the art resizes … it isn't seamless"). */}
+          at the post's width, not a smaller one that grows when it lands. */}
       <div className="ln-print-stack">
       <div className="ln-print-card">
       {known.album_art && (
@@ -251,7 +244,7 @@ export function RecordScreen({ known }) {
         {/* The chip only where the line below cannot be drawn, which is the
             rule the entry itself follows — both ask creditOn, so the two
             can never disagree and the row cannot change shape when the
-            entry lands (SentBy.js, 2026-09-15). */}
+            entry lands (SentBy.js). */}
         {known.entry_type === 'Submission' && known.credit_by_hand !== true && !creditOn(known) && <Chip>Submission</Chip>}
         {known.favorite && <Chip tone="fav">Favorite</Chip>}
         {isMasterpiece && <Chip tone="mp">Masterpiece</Chip>}

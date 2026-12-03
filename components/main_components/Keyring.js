@@ -1,17 +1,16 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/Keyring.js
-// Your keys, in Settings: the passkeys that open this journal (Miyel's
-// names, 2026-10-17 — the keyring, and the section Your keys).
+// Your keys, in Settings: the passkeys that open this journal.
 //
 // Each key is a device — "iPhone · added Oct 20" — and Add this device makes
 // one here, with Face ID or its like (library/keyring.js). A key comes off
 // the ring with two presses, the × and then the word, so a stray tap takes
-// nothing; the last way into a journal with no password does not come off
-// at all (app/api/keyring). The device's options are fetched before the
-// press and again every four minutes while the page is on screen
-// (keepFresh, below), for the reason the lock's are: Safari asks for Face ID
-// only straight from a press (PasswordGate.js).
+// nothing; the last way into a journal with no password does not come off at
+// all (app/api/keyring). The device's options are fetched before the press
+// and again once four minutes old (keepFresh, below), for the reason the
+// lock's are: Safari asks for Face ID only straight from a press
+// (PasswordGate.js).
 //
 // A browser that cannot hold a key — the dev server on a phone, over plain
 // http — is told where it can, rather than shown a button that fails.
@@ -30,7 +29,7 @@ import { usePasswordName } from '../../hooks/useJournalHost';
 import { useBookplate } from './Bookplate';
 
 // The browser's note that it has unlocked this journal with a key before,
-// so the lock can go straight to Face ID next time — one tap (Miyel's pick).
+// so the lock can go straight to Face ID next time — one tap.
 // Only a yes is kept: the key itself never leaves the device.
 export const KEY_HERE = 'ln-key-here';
 
@@ -59,22 +58,22 @@ export function canHoldKeys() {
 // Every Unlock and Use Face ID holds options fetched before the press,
 // because Safari asks for Face ID only straight from one, and the challenge
 // in them lasts five minutes (library/keyring.js), so they are asked for
-// again once four minutes old (on no clock since 2026-11-25, below). Only
-// while the page is on screen, 2026-10-20: each ask
-// reads the database, and four minutes is under the five Neon waits before
-// it sleeps, so one sign-in tab left behind another window kept the
-// journal's database awake all day. Hidden, nothing is asked; back on
-// screen with options four minutes old, they are asked for at once.
+// again once four minutes old (on no clock, below). Only while the page is
+// on screen: each ask reads the database, and four minutes is under the
+// five Neon waits before it sleeps, so a sign-in tab left behind another
+// window would keep the journal's database awake all day. Hidden, nothing is
+// asked; back on screen with options four minutes old, they are asked for
+// at once.
 //
 // `ask` has just been called by the caller; this keeps it fresh from there.
 // Returns the stop, for the effect's cleanup.
 const FRESH_MS = 4 * 60 * 1000;
 
 export function keepFresh(ask) {
-  // ── No clock, 2026-11-25 (her brief, the wall as home) ───────────────────
-  // It asked every four minutes while on screen. Now it asks only when the
-  // options it holds are four minutes old and somebody comes back to the
-  // page or touches it — a page left open asks nothing. A press on options
+  // ── No clock ─────────────────────────────────────────────────────────────
+  // Not every four minutes while on screen: it asks only when the options it
+  // holds are four minutes old and somebody comes back to the page or
+  // touches it — a page left open asks nothing. A press on options
   // gone stale in the moment between is answered by the lock's own error,
   // and the next press holds fresh ones.
   let at = Date.now();
@@ -122,16 +121,15 @@ export function wayIn() {
 }
 
 // ── The lock's two halves ─────────────────────────────────────────────────
-// Moved here from PasswordGate.js on 2026-10-20, with the rest of the
-// browser's keys, when Confirm it's you (below) came to ask through them too.
+// Here with the rest of the browser's keys, because Confirm it's you
+// (below) asks through them too.
 //
-// The lock's options, fetched before anything is pressed: Safari lets Face
-// ID be asked for only straight from a press, and a press that waited on the
+// The lock's options, fetched before anything is pressed: Safari lets Face ID
+// be asked for only straight from a press, and a press that waited on the
 // network first would be refused. The challenge lasts five minutes, so a
-// caller asks again every four, while the page is on screen (keepFresh, in
-// Keyring.js). Returns { options, any, spare, password },
-// or null: `spare` is whether a spare key is waiting, `password` whether the
-// journal has one at all.
+// caller asks again once they are four minutes old (keepFresh, above).
+// Returns { options, any, spare, password }, or null: `spare` is whether a
+// spare key is waiting, `password` whether the journal has one at all.
 export async function askTheLock() {
   try {
     const r = await fetch('/api/auth/passkey', { cache: 'no-store' });
@@ -180,16 +178,15 @@ export async function unlockWith(asked) {
   }
 }
 
-// ── Confirm it's you, 2026-10-20 ──────────────────────────────────────────
+// ── Confirm it's you ──────────────────────────────────────────────────────
 // Changing a way in — the password, the spare key, a key made or taken off —
 // asks that the keeper proved it was them in the last five minutes
-// (library/wristband.js), so a phone left signed in, in somebody else's
-// hand, cannot make itself a way in (Miyel: "it's so easy to change the
-// password"). Where it has been longer, the press opens this under it
-// instead: Use Face ID, where the journal has a key and this device can hold
-// one, with *use your password* under it — the lock's own door, in the lock's
-// own pieces — and the password's soft field where there is no key. Never the
-// spare key, which would be spent. Her words and her five minutes.
+// (library/wristband.js), so a phone left signed in, in somebody else's hand,
+// cannot make itself a way in. Where it has been longer, the press opens this
+// under it instead: Use Face ID, where the journal has a key and this device
+// can hold one, with *use your password* under it — the lock's own door, in
+// the lock's own pieces — and the password's soft field where there is no
+// key. Never the spare key, which would be spent.
 //
 // A page knows how much of its proof is left from what the server says with
 // the keys and their options (noteProof), so it asks before a press rather
@@ -324,14 +321,14 @@ export function ConfirmItsYou({ onConfirmed }) {
   );
 }
 
-// ── Use Face ID next time? 2026-10-20 ─────────────────────────────────────
+// ── Use Face ID next time? ────────────────────────────────────────────────
 // The offer to make this device a key, made where the keeper is rather than
-// only in Settings (Miyel's picks, 2026-10-20): straight after the password
-// opens the door, and — for a keeper already signed in, who may not see the
-// lock for months — once at the foot of the card. The same offer in both:
-// the question, the device's way in as a glyph over its name, and not now.
-// Not now is kept on this device and the offer is not made here again; Your
-// keys in Settings makes a key whenever it is wanted.
+// only in Settings: straight after the password opens the door, and — for a
+// keeper already signed in, who may not see the lock for months — once at the
+// foot of the card. The same offer in both: the question, the device's way in
+// as a glyph over its name, and not now. Not now is kept on this device and
+// the offer is not made here again; Your keys in Settings makes a key
+// whenever it is wanted.
 //
 // Offered only where it can work: a page that can hold keys, on a device
 // with Face ID or its like, that has not unlocked this journal with a key
@@ -468,10 +465,10 @@ export function KeyOffer({ ready = null, onDone = null, onNothing = null, place 
   );
 }
 
-// ── The spare key, shown, 2026-10-20 ──────────────────────────────────────
-// The one time it is ever seen — library/secrets.js keeps only its hash — in
-// Miyel's words: the key, what it is for, Copy drawn as a button (her ask)
-// and I've saved it, which puts it away for good.
+// ── The spare key, shown ──────────────────────────────────────────────────
+// The one time it is ever seen — library/secrets.js keeps only its hash:
+// the key, what it is for, Copy drawn as a button, and I've saved it, which
+// puts it away for good.
 // `heading` is false where the page over it already says what it is (setup);
 // `withPassword` false on a journal that has none, which is told so.
 export function SpareKeyShown({ code, replaced = false, onSaved, heading = true, withPassword = true }) {
@@ -512,11 +509,11 @@ async function makeSpare() {
   return d;
 }
 
-// ── Make a spare key? at the card's foot, 2026-10-20 ──────────────────────
-// Miyel's pick: the foot brings the spare key up when there is none, and
-// again when the one there was has been used, once Face ID has nothing to
-// ask — one question a visit. Not now is kept on this device with the time
-// it was said, so a key used after it brings the question back.
+// ── Make a spare key? at the card's foot ──────────────────────────────────
+// The foot brings the spare key up when there is none, and again when the one
+// there was has been used, once Face ID has nothing to ask — one question a
+// visit. Not now is kept on this device with the time it was said, so a key
+// used after it brings the question back.
 const SPARE_NOT_NOW = 'ln-spare-not-now';
 
 function SpareOffer() {
@@ -626,9 +623,9 @@ export default function Keyring() {
   const { keeper_name } = useBookplate();
   const filedUnder = usePasswordName(keeper_name);
   const [keys, setKeys] = useState(null);
-  // The other ways in, folded into Your keys (2026-10-20): where the password
-  // comes from ('journal', 'environment', or null for none), the spare key's
-  // state, the one shown just now, and the password being changed in place.
+  // The other ways in, folded into Your keys: where the password comes from
+  // ('journal', 'environment', or null for none), the spare key's state, the
+  // one shown just now, and the password being changed in place.
   const [password, setPassword] = useState(undefined);
   const [spare, setSpare] = useState(null);
   const [shown, setShown] = useState(null);

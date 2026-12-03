@@ -2,16 +2,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use client';
 
-// Something in a listen went wrong. Miyel named this on 2026-09-18, after a
-// draft save failed on her phone and the browser answered in its own voice:
+// Something in a listen went wrong, said in the site's own voice. Not the
+// browser's — a window.alert() answers
 //
 //   Saving the draft failed: invalid input syntax for type integer: "4.5"
 //
 // in a black rounded box with a blue Close, over a screen that looks nothing
-// like that. "It doesn't match our site, so we can add some kind of error
-// dialogue." Three window.alert() calls inside a listen came out for this
-// one — the draft failing to save, the preview failing to build, and the
-// entry failing to save, which is the one that matters.
+// like that. This stands in for all three inside a listen: the draft failing
+// to save, the preview failing to build, and the entry failing to save,
+// which is the one that matters.
 //
 // ── Two sentences, in that order ──────────────────────────────────────────
 // `says` is what it means for the person reading it, and it is the only thing
@@ -19,14 +18,13 @@
 // That second half is the whole job — the frightening part of a failed save
 // is never the failure, it is not knowing what it took with it.
 //
-// Two sentences at most, and short ones. The first draft of this explained
-// itself — "your writing is safe on this phone, and it is what a finished
-// listen is built from" — and Miyel's answer was "cut the writing, I don't
-// think even I understand it." A sentence about how the software works is a
-// sentence somebody has to parse at the one moment they are least able to.
+// Two sentences at most, and short ones, and none explaining the software
+// ("…and it is what a finished listen is built from"): a sentence about how
+// the software works is a sentence somebody has to parse at the one moment
+// they are least able to.
 // Whatever is left over goes in `because`, or it goes nowhere.
 //
-// "This device" rather than "this phone", 2026-09-18. A copy runs wherever
+// "This device" rather than "this phone". A copy runs wherever
 // its keeper opens it, and telling somebody on a laptop that their writing is
 // safe on their phone is telling them it is somewhere else.
 //

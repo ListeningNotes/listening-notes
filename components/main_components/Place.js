@@ -1,17 +1,14 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use client';
-// The screensaver (2026-11-25), drawn from the place that was the keeper's
-// home on a phone for four days, 2026-11-21 to 25 (DECISIONS-ARCHIVE): album
-// art that never stops moving, full screen, with nothing on it but the LN.
-// mark. It is the opening screen while the journal loads and comes back after
-// a while untouched (HomeNav); a tap scatters it off the page.
+// The screensaver: album art that never stops moving, full screen, with
+// nothing on it but the LN. mark. It is the opening screen while the journal
+// loads and comes back after a while untouched (HomeNav); a tap scatters it
+// off the page.
 //
 // Rooms, a different one each time it comes up: the salon, the covers hung
-// frame to frame across the screen; and Echo's old screensavers brought back
-// (Miyel, 2026-12-02/03): DVD, Pong, Solitaire, Split screen, Rain, Fizzy, Gallery, Snake. The listening room (one album
-// turning like a record, the rest circling it) was dropped the same day; it
-// is in git.
+// frame to frame across the screen; and Echo's old screensavers: DVD, Pong,
+// Solitaire, Split screen, Rain, Fizzy, Gallery, Snake.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { sizedAlbumArt } from '../../library/music_data_api';
 
@@ -77,21 +74,17 @@ function Canvas({ draw, still }) {
   return <canvas className="pl-art" ref={ref} aria-hidden="true" />;
 }
 
-// The screensaver and the wall are one set of albums (Miyel, 2026-11-25: "the
-// albums on the screensaver [are] the same live entity as the wall behind
-// it… they should move into place, or get into formation, like it's coming
-// awake and resting"; 2026-12-02: "your music is alive here and it just
-// resorts itself with whatever you click"). Every room is drawn the same
-// way: a list of covers, each where it is at a moment, so any room — the
-// salon, a bouncing DVD cover, a game — can turn into the wall. Tapped, each
-// cover on the wall's screen is taken by the nearest cover in the room, which
-// glides into its place and settles there as it; a place with no cover near
-// enough to take it is poured out of the nearest one, so one bouncing cover
-// becomes the whole wall; the covers with no place drift off past the nearest
-// edge. Coming back, the covers lift off the wall into the room the same way
-// in reverse. The ground is the page's own colour, Day or Night, so nothing
-// changes colour on the way in (Miyel, 2026-12-02: "even the background is
-// black… then my screen is white. Like that needs to match").
+// The screensaver and the wall are one set of albums, one live thing that
+// moves into place, or into formation, like something coming awake and
+// resting. Every room is drawn the same way: a list of covers, each where it
+// is at a moment, so any room — the salon, a bouncing DVD cover, a game — can
+// turn into the wall. Tapped, each cover on the wall's screen is taken by the
+// nearest cover in the room, which glides into its place and settles there as
+// it; a place with no cover near enough to take it is poured out of the
+// nearest one, so one bouncing cover becomes the whole wall; the covers with
+// no place drift off past the nearest edge. Coming back, the covers lift off
+// the wall into the room the same way in reverse. The ground is the page's
+// own colour, Day or Night, so nothing changes colour on the way in.
 export const SCATTER_MS = 1250;
 const MOVE_S = 1.2;
 
@@ -276,10 +269,10 @@ const pong = {
   },
 };
 
-// Solitaire (Echo's, 2026-09): an album now and then thrown off the deck,
+// Solitaire (Echo's): an album now and then thrown off the deck,
 // bouncing to the floor and leaving the trail of itself the game's win
 // screen leaves. Nothing fades: once the trails cover the screen, the
-// oldest album's trail goes, one at a time (Miyel, 2026-12-03).
+// oldest album's trail goes, one at a time.
 const GRID = 16;
 const solitaire = {
   init(W, H) {
@@ -490,10 +483,9 @@ function nextRoom() {
   picked = TURN[i]; pickedAt = performance.now();
   return picked;
 }
-// On the dev server only, a viewer for the keeper building them: swiped
+// On the dev server only, a viewer for whoever is building them: swiped
 // sideways from one room to the next, round and round, with a dot for each,
-// and the one left showing comes up again (Miyel, 2026-12-03: "make them
-// clickable i can scroll through… not for everyone just for me to see them").
+// and the one left showing comes up again.
 const VIEWER = process.env.NODE_ENV !== 'production';
 const roomListeners = new Set();
 function savedRoom() {
@@ -663,13 +655,13 @@ function Living({ entries, still, scatter = false, arrive = false, room: chosen,
   return <Canvas draw={draw} still={still} />;
 }
 
-// ── The screensaver, 2026-11-25 (Miyel's blend of the place and her brief) ──
+// ── The screensaver ─────────────────────────────────────────────────────────
 // The salon, full screen and nothing else on it but the LN. mark: the loading
-// screen while the journal opens (the sleeping database takes a few seconds to
-// wake, and a still page in that time "feels like it's actually broken"), and
-// after a while untouched it comes back over whatever was open. A tap — the
-// mark, or anywhere — lifts it away onto exactly where you were. Never during
-// a listen (HomeNav). The keeper's phone only.
+// screen while the journal opens (the sleeping database takes a few seconds
+// to wake, and a still page in that time looks broken), and after a while
+// untouched it comes back over whatever was open. A tap — the mark, or
+// anywhere — lifts it away onto exactly where you were. Never during a listen
+// (HomeNav). The keeper's phone only.
 //
 // It cannot wait for the albums, which are the slow part, so it draws the
 // covers this browser remembers from the last time the journal was open.
@@ -698,13 +690,11 @@ export function useRemembered() {
   return useSyncExternalStore(() => () => {}, rememberedNow, () => NONE);
 }
 
-// Since 2026-11-27 it is also the profile (Landing.js), handed in as
-// children and set at its foot, with the mark moved to the top: one screen
-// that anybody opens a journal to, the keeper and a visitor alike (Miyel:
-// "should it just be the same whether it's your profile or not").
+// It is also the profile (Landing.js), handed in as children and set at its
+// foot, with the mark moved to the top: one screen that anybody opens a
+// journal to, the keeper and a visitor alike.
 // While the keeper is logging, every cover in it is the album playing, moving
-// as the covers always do (Miyel, 2026-11-27: "they all become that one
-// album") — the screensaver broadcasting the listen until a saver of its own
+// as the covers always do — the screensaver broadcasting the listen until a saver of its own
 // is thought of. `live` is that album's art.
 export function Screensaver({ entries, arriving, leaving, logo, onEnter, children = null, live = null }) {
   const remembered = useRemembered();

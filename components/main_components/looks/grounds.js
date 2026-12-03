@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/looks/grounds.js
 // What can move behind the card (day.js): the same card with its lights, over something
-// lovely and calm to watch (Miyel, 2026-11-07: "a moment of beauty"), swiped through like a
+// lovely and calm to watch, a moment of beauty, swiped through like a
 // story's filters. Nothing bumps to a beat. Each is `ground(record, frame, { art, night })`,
 // returning `paint(c, t)`, with `fog` when the card's words want a soft bank of the page's
 // colour behind them, so the background itself stays clear. Each is only ever the album's
@@ -122,9 +122,9 @@ export function levelsGround(record, frame, { art, night }) {
 }
 
 // The cover blurred across the whole page, bright and full of its colour. Only the lower
-// part dims, gently, for the words and lights to read on (Miyel, 2026-11-07: "still seems so
-// dark"). Lifted once more with a screen of itself, since a phone's blur, made by stretching a
-// tiny copy, comes out duller than a computer's.
+// part dims, gently, for the words and lights to read on. Lifted once more with a screen of
+// itself, since a phone's blur, made by stretching a tiny copy, comes out duller than a
+// computer's.
 export function reflectGround(record, frame, { art, night }) {
   const W = frame.w, H = frame.h;
   const blur = reflectionOf(art, W, H, night);

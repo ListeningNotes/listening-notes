@@ -9,9 +9,8 @@ import { fonts } from '../../../library/sitewide_visuals';
 // FullPostPage), and only inside the phone layout; on desktop it is inert.
 //
 // `aside` is what the section holds, said at the far end of the same line —
-// "5 of 5 rated", "2 notes" (2026-09-24, the track-notes brief). Fainter than
-// the name, because the name is what the heading is; and a count of what is
-// there, never of what is missing.
+// "5 of 5 rated", "2 notes". Fainter than the name, because the name is what
+// the heading is; and a count of what is there, never of what is missing.
 export default function MetadataLabel({ children, sticky = false, aside = null }) {
   // Tapping the heading you're reading under takes you back to the top of that
   // section — the thing your thumb reaches for once the header is the only

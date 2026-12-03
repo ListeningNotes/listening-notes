@@ -5,17 +5,16 @@
 // components/main_components/IdentityCard.js
 // The back of the cover.
 //
-// The landing page used to be one-sided, and everything a visitor might want
-// to know about whose journal this is lived on a separate /about page nobody
-// went to. This is that page, turned into an object: the card you'd be handed
-// at the door.
+// Everything a visitor might want to know about whose journal this is, as an
+// object rather than a separate /about page nobody goes to: the card you'd be
+// handed at the door.
 //
-// It is a column, not a form. An earlier version laid it out like a real ID —
-// photo left, filled-in fields right, a swatch, a serial, fine print — and it
-// was too much: eight dashed rules and a dozen small facts competing on one
-// screen, and unreadable on a phone, where a card has to be tall rather than
-// wide. What survived is the short list of things somebody actually wants:
-// whose journal, how long, how many, why, and where else to find them.
+// It is a column, not a form. Not laid out like a real ID — photo left,
+// filled-in fields right, a swatch, a serial, fine print — which is too much:
+// eight dashed rules and a dozen small facts competing on one screen, and
+// unreadable on a phone, where a card has to be tall rather than wide. It is
+// the short list of things somebody actually wants: whose journal, how long,
+// how many, why, and where else to find them.
 //
 // It carries no background of its own. The front of the cover is the beacon on
 // the page's own colour, and turning something over should not change the
@@ -35,8 +34,8 @@ import KeeperTools from './KeeperTools';
 
 // ── The Ln. mark ──────────────────────────────────────────────────────────
 // It sits at the top of the column, and it is the only mark on this side of the
-// cover. It was knocked into the middle of the code for a while as well, which
-// is a nice object and one mark too many for one card.
+// cover. Not in the middle of the code as well: a nice object, and one mark
+// too many for one card.
 const MARK_BOX = { x: 76, y: 96, w: 241, h: 140 };
 const MARK_GLYPHS = [
   { d: 'M 44.65625 0 C 37.46875 0 31.160156 -1.601562 25.734375 -4.8125 C 20.304688 -8.019531 16.097656 -12.28125 13.109375 -17.59375 C 10.128906 -22.90625 8.640625 -28.773438 8.640625 -35.203125 L 8.640625 -116.21875 L 36.53125 -116.21875 L 36.53125 -33.203125 C 36.53125 -30.546875 37.46875 -28.222656 39.34375 -26.234375 C 41.226562 -24.242188 43.550781 -23.25 46.3125 -23.25 L 77.03125 -23.25 L 77.03125 0 Z M 44.65625 0 ', transform: 'translate(73.734177, 220.794814)' },
@@ -118,22 +117,22 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
     { word: 'masterpieces', n: stamps?.masterpieces ?? 0 },
     { word: 'formative', n: stamps?.formative ?? 0 },
   ].filter(m => m.n > 0);
-  // Songs, 2026-10-01: how many track notes the journal holds — the other
-  // total, beside the albums, now that a note about one song is an entry of
-  // its own (migration 025). It stands between Albums and the two flags, in
+  // Songs: how many track notes the journal holds — the other total, beside
+  // the albums, since a note about one song is an entry of its own
+  // (migration 025). It stands between Albums and the two flags, in
   // the ink the albums are in, and like the flags it is left off at zero: most
   // journals have written no song yet, and "0 songs" on every one of them is
-  // the boast in reverse again. This reversed *no fourth metric on the card*
+  // the boast in reverse again. This overrides *no fourth metric on the card*
   // (DECISIONS, Structure; the argument it replaced is in the archive).
   const songs = stamps?.songs ?? 0;
-  // The two flags open a window of covers; the two totals do not (Miyel's
-  // brief, 2026-09-15). Albums is the total, and a window of every record
-  // would be the wall with its controls taken off — the wall is one swipe
-  // away — and the same goes for the songs. Only the flag counts open
-  // anything, which also says which of the numbers mean something.
+  // The two flags open a window of covers; the two totals do not. Albums is
+  // the total, and a window of every record would be the wall with its
+  // controls taken off — the wall is one swipe away — and the same goes for
+  // the songs. Only the flag counts open anything, which also says which of
+  // the numbers mean something.
   //
-  // They used to link to /archive with a filter in the address. That is
-  // browsing, and nothing on this pane browses: the window is a glance, and
+  // Not a link to /archive with a filter in the address. That is browsing,
+  // and nothing on this pane browses: the window is a glance, and
   // anybody who wants to browse masterpieces has the archive's own filter.
   const counts = [
     ...(records !== null ? [{ word: 'albums', n: records, opens: false }] : []),
@@ -156,10 +155,10 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
 
 
 
-  // What the pinned row says, and the picture it holds, 2026-10-01. A song
+  // What the pinned row says, and the picture it holds. A song
   // is read the way the feed and the wall read one: the song as the large
   // line, `album · artist` under it, and the cover's corner folded over
-  // (.ln-fold, base.css). A record is its album over its artist, as before.
+  // (.ln-fold, base.css). A record is its album over its artist.
   // One pair of helpers, because the row is drawn twice — as a door while a
   // correction is open and as a link otherwise — and the two drawings must
   // never disagree about what a song looks like.
@@ -186,20 +185,11 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
 
   const address = site_address ? site_address.replace(/^https?:\/\//, '') : null;
 
-  // ── Send and Add are not here any more ─────────────────────────────────
-  // They were beside the name from the day the card was built: a filled Send
-  // and an outlined Add, the two things a visitor can do about whose journal
-  // this is. They moved to the foot of the beacon on 2026-09-19, where a
-  // visitor lands, and Miyel's call the same hour was that keeping them here
-  // as well is the same two controls one swipe apart — which is the argument
-  // this project has already made twice, about the desk's copy of Start a
-  // listen and about the row of pills that used to sit under the pinned
-  // record. So the line is the name alone now, for everybody, which is the
-  // shape the owner always saw. The pair went from the beacon too on
-  // 2026-09-27, with the face beside them: a page served by another copy
-  // cannot write to a reader's book or post a send, so no control implying
-  // it ships. A visitor reads; an address travels by copy and paste from the
-  // code below (DECISIONS, The network).
+  // ── No Send or Add on the card ─────────────────────────────────────────
+  // The line is the name alone, for everybody. No Send or Add beside it: a
+  // page served by another copy cannot write to a reader's book or post a
+  // send, so no control implying it ships. A visitor reads; an address
+  // travels by copy and paste from the code below (DECISIONS, The network).
   // The square is a CodeSlot — the same one an entry's cover turns in. It
   // owns the turn, the copy and its pill, the corner mark and the wait; the
   // card owns which face is up. A card with no photograph starts on its
@@ -331,9 +321,8 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
       </CodeSlot>
     );
   } else if (!portrait_url && !address) {
-    // Nothing to show on either face. The box used to print anyway — an
-    // empty square with two corner marks, the first thing on a new copy's
-    // card and the thing that made it look broken. Absent instead; the
+    // Nothing to show on either face, so no box: an empty square with two
+    // corner marks, the first thing on a new copy's card, looks broken. The
     // editor still draws it, because there it is the way to choose a photo.
     slot = null;
   } else if (!canTurnSlot) {
@@ -361,10 +350,10 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
   const off = key => (editing && edit.hidden.has(key) ? ' idc-off' : '');
 
   // ── The tools stay in the header when the header goes ───────────────────
-  // Miyel, 2026-09-20: "the toolbar needs to stay in the header on scroll."
-  // This row is the first thing on a pane that scrolls, so a screen into the
-  // card the only door it has — Edit, Share, Settings — was above the window,
-  // and the way back to it was to scroll the whole card up again.
+  // The toolbar stays in the header on scroll. This row is the first thing on
+  // a pane that scrolls, so a screen into the card the only door it has —
+  // Edit, Settings — would be above the window, and the way back to it would
+  // be to scroll the whole card up again.
   //
   // Sticky was the obvious answer and cannot work here: a sticky element is
   // held by its own containing block, which is the card object, and the card
@@ -410,20 +399,18 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
     };
   }, [visiting]);
 
-  // ── And always there on a phone, 2026-10-29 ───────────────────────────
-  // It moved into the bar only once this row had scrolled under it, so the
-  // card opened with two headers, the top row and this one. Miyel: "not two
-  // headers. the three dots replace nav bar. header logo stays." So on a
-  // phone the ··· is in the top row from the start, where Home · Friends ·
-  // Community stand while the card is shut (nav.css), and this row is not
-  // drawn there. A desk keeps its row; it has no slot.
+  // ── And always there on a phone ───────────────────────────────────────
+  // Not moved into the bar only once this row has scrolled under it: the card
+  // would open with two headers, the top row and this one. On a phone the ···
+  // is in the top row from the start, in place of Home · Friends · Community,
+  // which stand there while the card is shut (nav.css), and the logo stays;
+  // this row is not drawn there. A desk keeps its row; it has no slot.
   const inBar = Boolean(barSlot);
 
-  // Nothing up here while a correction is open. Save and Cancel were a tick
-  // and a cross in this corner until 2026-09-20; they are at the foot now, in
-  // the bar an entry raises, which is the shape Miyel asked for — "edit ID
-  // page should take same look as edit mode in entry with same footer to end
-  // editing". An entry's ··· goes the same way while it is being corrected.
+  // Nothing up here while a correction is open. Save and Cancel are at the
+  // foot, in the bar an entry raises, not a tick and a cross in this corner:
+  // editing the card looks like editing an entry, with the same footer to end
+  // it. An entry's ··· goes the same way while it is being corrected.
   // See About.js, which owns the editor and raises the bar.
   const toolsRow = authed && !editing && <KeeperTools what="card" printable={false} onEdit={edit.begin} />;
 
@@ -431,23 +418,18 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
   // keeper's own answer and is always true while editing, so the eye that
   // turns a line off is still reachable on the line it turned off.
   //
-  // These were computed and then not asked, 2026-09-20: the counts drew on
-  // "is there anything to count" alone and the genres drew on nothing at all,
-  // so the eyes saved a preference that no reader's card ever read. Miyel:
-  // "albums masterpieces and formative hiding option doesn't work... I think
-  // genres should be hideable."
+  // Both have to be asked: counts drawn on "is there anything to count" alone,
+  // and genres drawn on nothing at all, leave the eyes saving a preference
+  // that no reader's card ever reads.
   const showCounts = (records !== null || marks.length > 0) && showing('albums');
   const showGenres = genres.length > 0 && showing('genres');
   const showSince = Boolean(since) && showing('since');
 
-  // The photograph used to be lifted down the column by a measured spacer, to
-  // land on exactly the same line as the beacon's album art on the other face
-  // of the cover. There is no other face — the flip is gone — and the two
-  // squares line up now by construction rather than by arithmetic: every pane
-  // of the cross opens with the same mark at the same height, and the square
-  // is the first thing under it. So the measurement, its ResizeObserver and
-  // the spacer it fed all came out. See HomeNav.js for the crown that replaced
-  // them.
+  // No measured spacer lifts the photograph down the column to meet the
+  // beacon's album art: the squares line up by construction rather than by
+  // arithmetic. Every pane of the cross opens with the same mark at the same
+  // height, and the square is the first thing under it. See HomeNav.js for
+  // the crown.
 
   // Whether the soft bottom edge is telling the truth — see the note by the
   // measurement below.
@@ -480,8 +462,8 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
             in a header still holds — a pencil and a printer sitting in the
             corner are what made this read as a toolbar — but a single mark
             that opens is not a row of tools, it is a door, and the entry next
-            door already has exactly this one (Miyel, 2026-09-15). The same
-            component draws both: KeeperTools.js.
+            door already has exactly this one. The same component draws
+            both: KeeperTools.js.
 
             A visitor still sees a header with nothing in it but the mark. The
             ··· is the keeper's, and so is everything behind it.
@@ -518,23 +500,20 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
         {/* ── The object ───────────────────────────────────────────────────
             The portrait, full width and square, which makes it the same
             object an entry's album art is in the pane next door — a record
-            there, a person here, measured the same (Miyel's brief,
-            2026-09-15). The panes read as disjointed while the beacon and the
-            entry had a square and this had a column of facts.
+            there, a person here, measured the same. The panes read as
+            disjointed when the beacon and the entry have a square and this
+            has a column of facts.
 
-            Both 4:3 crops were tried against the real photograph and both
-            lose: the clouds around the shoulders are doing real work and a
-            shallower crop takes them. The photograph is the point and the
-            writing starting below the fold is the trade, taken on purpose.
+            Not 4:3: a shallower crop takes what is around the shoulders of a
+            portrait. The photograph is the point and the writing starting
+            below the fold is the trade, taken on purpose.
 
-            The code stays in its corner, a little larger now that there is a
-            photograph to carry it. */}
+            The code stays in its corner, a little larger, with a photograph
+            to carry it. */}
         <div className="idc-photo">{slot}</div>
 
-        {/* The name, and under it how long. It shared this line with Send and
-            Add until 2026-09-19; both are at the foot of the beacon now, where
-            a visitor lands, and the note above pressAdd's old home says why
-            they are not in two places. */}
+        {/* The name, and under it how long. No Send or Add beside it (No
+            Send or Add on the card, above). */}
         <div className="idc-ident">
           <div className="idc-ident-said">
             {(editing || cover_name) && (
@@ -566,12 +545,11 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
             each in its own colour, which is the first job those tokens have
             had outside a mark on a record. Counts say how somebody listens in
             a way a genre list never does; the genres are still here, one line
-            of them, below the fold. Three counts until 2026-10-01, when the
-            songs joined them (see `counts` above).
+            of them, below the fold. The songs are left off at zero (see
+            `counts` above).
 
-            Typeset, not stamped. Stamps were tried the hour before and the
-            answer is that with a photograph that size above them the photo is
-            already the flourish. */}
+            Typeset, not stamped: with a photograph that size above them the
+            photo is already the flourish. */}
         {showCounts && (
           <div className={'idc-counts' + off('albums')}>
             {counts.map(c => (
@@ -598,12 +576,11 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
           </div>
         )}
 
-        {/* Top genres: one line, under the counts and over the pinned record
-            (Miyel, 2026-09-15). It is the last of the counted things — the
-            numbers say how somebody listens and this says to what — so it
-            belongs with them rather than down in the writing, which is where
-            it sat for an hour. Computed, never chosen: what this journal
-            listens to, not what its keeper would claim. */}
+        {/* Top genres: one line, under the counts and over the pinned record.
+            It is the last of the counted things — the numbers say how
+            somebody listens and this says to what — so it belongs with them
+            rather than down in the writing. Computed, never chosen: what this
+            journal listens to, not what its keeper would claim. */}
         {showGenres && (
           <p className={'idc-genres' + off('genres')}>
             <span className="idc-genres-label">Top genres</span>
@@ -614,12 +591,11 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
 
         {/* ── The pinned record, or song ───────────────────────────────────
             One entry from the journal, as art, with its name beside it — the
-            only image here besides the photograph (DECISIONS). An album since
-            the card was built; a track note as well since 2026-10-01, with the
-            folded corner it wears everywhere else, because a song can be the
-            thing somebody is pointing at as readily as a record. On the same
-            left edge as everything above it: it was the one centred row on
-            the pane.
+            only image here besides the photograph (DECISIONS). An album, or
+            a track note with the folded corner it wears everywhere else,
+            because a song can be the thing somebody is pointing at as readily
+            as a record. On the same left edge as everything above it, never
+            the one centred row on the pane.
 
             While a correction is open it is a button rather than a link: the
             same art and the same two lines, but pressing it opens the search
@@ -642,15 +618,11 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
                   </span>
                 </>
               ) : (
-                /* ── Empty, 2026-09-20 ──────────────────────────────────────
-                   The blank square a record would sit in, and three words
-                   beside it. It held four things — a pin, the square,
-                   `Choose a record` and `Nothing pinned` under it — and two
-                   of them were instructions: "just center nothing pinned, we
-                   don't need choose record." The square stayed on its own
-                   merits ("I liked the stand-in blank album that was there
-                   though"), which are that an empty slot the shape of a
-                   record says what is missing better than a sentence does. */
+                /* ── Empty ──────────────────────────────────────────────────
+                   The blank square a record would sit in, and Nothing pinned
+                   beside it. No pin, and no instruction like Choose a record:
+                   an empty slot the shape of a record says what is missing
+                   better than a sentence does. */
                 <>
                   <span className="idc-pinned-art">
                     <span className="idc-pinned-none" aria-hidden="true">♪</span>
@@ -658,31 +630,20 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
                   <span className="idc-pinned-empty">Nothing pinned</span>
                 </>
               )}
-              {/* ── It has to say it can be changed, 2026-09-20 ────────────
-                  Miyel: "editing pinned album should be more obvious you can
-                  swap that out." The row looked in a correction exactly as it
-                  looks printed — a pin, a cover, a title — so the one thing
-                  about it that had changed, that it is now a door, was
-                  invisible.
-
-                  Four goes, and the last is nothing at all here. A CHANGE
-                  pill borrowed from the photograph above — "I don't even like
-                  the pill for change". A Swap mark in the eyes' own box — "I
-                  don't like icon either". Then the row inside a dashed rule
-                  with UPDATE PIN under it, and then the words came off too:
-                  "we can even remove update pin, I think it's able to
-                  understand without it." She is right. A dashed box round the
-                  one object on the page that is not writing says place
-                  something here on its own, and the word under it was the
-                  picture explained. The rule is in .idc-pinned--pick. */}
+              {/* ── It has to say it can be changed ────────────────────────
+                  In a correction the row is a door, and if it looks exactly
+                  as it looks printed — a cover, a title — that is invisible.
+                  Nothing here says so: not a CHANGE pill, not a Swap mark,
+                  not a word under it. A dashed box round the one object on
+                  the page that is not writing says place something here on
+                  its own, and a word under it would be the picture explained.
+                  The rule is in .idc-pinned--pick. */}
             </button>
           ) : (
-            /* ── No pin glyph, 2026-09-20 ─────────────────────────────────
-               A filled pin sat beside the cover in both states from
-               2026-09-15, standing in for the word PINNED. Miyel took it off:
-               "let's remove pin icon from ID card entirely — the edit mode
-               makes it noticeable." It was a mark explaining a thing that
-               needs no explaining. One record on somebody's card, above their
+            /* ── No pin glyph ─────────────────────────────────────────────
+               No filled pin beside the cover standing in for the word PINNED,
+               in either state: it is a mark explaining a thing that needs no
+               explaining. One record on somebody's card, above their
                writing and below their face, is plainly the one they chose;
                nothing else on the page is a record at all. The word survives
                where it is actually needed, in the row's own label, for
@@ -704,26 +665,22 @@ export default function IdentityCard({ stamps, authed = false, edit, pinned = nu
           )
         )}
 
-        {/* The link rows and the rig rows used to be here, under the button,
-            while the card was the only surface an owner could edit. They are
-            edited on the pane below now, inside the sections they actually
-            print in — a field for something you cannot see while you type into
-            it is a field you fill in blind. See About.js. */}
-        {/* A quiet *Edit your card* used to sit here, because the header held
-            nothing and the only other way in was a row on the desk. The ···
-            at the top of the card is that way in now, in the corner every
-            other surface keeps its tools in, and a second door a screen below
-            it was one more line of writing on a page that is mostly writing
-            (Miyel, 2026-09-15). The desk row stays: that is the one you use
-            when you are not already here. */}
+        {/* The link rows and the rig rows are not edited here but on the pane
+            below, inside the sections they print in — a field for something
+            you cannot see while you type into it is a field you fill in
+            blind. See About.js. */}
+        {/* No quiet *Edit your card* here: the ··· at the top of the card is
+            the way in, in the corner every other surface keeps its tools in,
+            and a second door a screen below it is one more line of writing on
+            a page that is mostly writing. The desk row stays: that is the one
+            you use when you are not already here. */}
 
         {edit.trouble && <p className="idc-trouble">{edit.trouble}</p>}
       </div>
 
-      {/* The rig used to come up from the bottom over this card, and does not
-          any more: it is a section of the About pane a screen below, under its
-          own heading, in the reading. A drawer over a card is what you build
-          when the only surface you have is the card. */}
+      {/* The rig is a section of the About pane a screen below, under its own
+          heading, in the reading — not a drawer up over this card, which is
+          what you build when the only surface you have is the card. */}
     </section>
   );
 }
