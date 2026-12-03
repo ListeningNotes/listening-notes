@@ -477,8 +477,8 @@ const SETTLE_MS = 420;
 const RECENT_KEY = 'ln_recent_searches';   // AlbumPicker keeps the same list
 const RECENT_KEPT = 6;
 const fold = x => (x || '').trim().toLowerCase();
-// The words over the two pages under the field. Placeholders: hers to pick.
-const SHELF_NAMES = { drafts: 'Picked up', sent: 'Submissions' };
+// The words over the two pages under the field (Miyel, 2026-12-03: Recents).
+const SHELF_NAMES = { drafts: 'Recents', sent: 'Submissions' };
 
 function readRecent() {
   try {
