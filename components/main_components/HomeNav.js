@@ -1608,6 +1608,8 @@ export default function HomeNav() {
   // A visitor pressed Compare or Add and this browser does not know their
   // journal (Landing.js, AskJournal).
   const [askingHome, setAskingHome] = useState(false);
+  // The album logged last, at the foot of the profile's card.
+  const lastOne = entries.find(e => e.album_art) || null;
   // The listen, opened from the profile over the whole screen (2026-12-03).
   const [listening, setListening] = useState(false);
   useEffect(() => {
@@ -2111,20 +2113,42 @@ export default function HomeNav() {
             onEnter={() => goTo(HOME)}
             live={isLive && onAir ? onAir : null}
           >
-            {/* The keeper's way into a listen, in the middle of the profile
-                (Miyel, 2026-12-03: "more central"). */}
-            {authed && (
-                <button type="button" className={'pl-door' + (inHand ? ' pl-door--held' : '')} onClick={() => setListening(true)} aria-label={inHand ? `Back to ${inHand.album}` : 'Start a listen'}>
-                  {inHand
-                    ? (inHand.artUrl ? <img className="pl-door-art" src={inHand.artUrl} alt="" /> : <span className="pl-door-art" />)
-                    : <Plus size={30} weight="regular" aria-hidden="true" />}
-                  <span className="pl-door-word">
-                    {inHand && isLive && <i className="lt-live" aria-hidden="true" />}
-                    {inHand ? 'Listening' : 'Listen'}
-                  </span>
+            {/* The card in the middle (Landing.js, 2026-12-03): at its
+                foot the last listen and the keeper's Listen; while logging,
+                the record playing on top, with a round door back into it. */}
+            <Landing
+              stamps={stamps}
+              keeper={authed}
+              onEdit={() => setCardOpen(true)}
+              record={isLive && onAir ? { art: onAir, album: onAirAlbum, artist: onAirArtist, track: onAirTrack } : null}
+              door={authed ? (
+                <button type="button" className="ld-door ld-door--round" onClick={() => setListening(true)} aria-label={inHand ? `Back to ${inHand.album}` : 'Start a listen'}>
+                  <Plus size={22} weight="regular" aria-hidden="true" />
+                  <span className="ld-door-word">{inHand ? 'Listening' : 'Listen'}</span>
                 </button>
-            )}
-            <Landing stamps={stamps} keeper={authed} onEdit={() => setCardOpen(true)} />
+              ) : null}
+              foot={(lastOne || authed) ? (
+                <div className="ld-foot">
+                  {lastOne ? (
+                    <div className="ld-last">
+                      {lastOne.album_art ? <img src={lastOne.album_art} alt="" /> : <span />}
+                      <span className="ld-last-said">
+                        <span className="ld-last-word">Last</span>
+                        <span className="ld-last-album">{lastOne.album}</span>
+                      </span>
+                    </div>
+                  ) : <span />}
+                  {authed && (
+                    <button type="button" className="ld-door" onClick={() => setListening(true)} aria-label={inHand ? `Back to ${inHand.album}` : 'Start a listen'}>
+                      {inHand
+                        ? (inHand.artUrl ? <img className="ld-door-art" src={inHand.artUrl} alt="" /> : <Plus size={24} weight="regular" aria-hidden="true" />)
+                        : <Plus size={24} weight="regular" aria-hidden="true" />}
+                      <span className="ld-door-word">{inHand ? 'Listening' : 'Listen'}</span>
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            />
           </Screensaver>
         </section>
         {/* The listen, over the whole screen, slid up from the foot. */}
