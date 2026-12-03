@@ -4111,7 +4111,8 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .pl-bub-who { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(244,241,234,0.55); }
 .pl-bub-says p { margin: 0; font-size: 15.5px; line-height: 1.45; text-wrap: pretty; white-space: pre-wrap; overflow-wrap: anywhere; }
 .pl-bub-says .pl-bub-wait { color: rgba(244,241,234,0.5); }
-.pl-foot { display: flex; justify-content: center; padding-top: 2px; }
-.pl-visit { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--ink-faint); text-decoration: none; }
+.pl-head { display: flex; align-items: center; }
+.pl-head .pl-row { flex: 1; min-width: 0; }
+.pl-visit { flex: none; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0 16px 0 6px; color: var(--ink-faint); text-decoration: none; }
 .pl-visit span { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; }
 .pl-one--open .fp { margin-top: 2px; }

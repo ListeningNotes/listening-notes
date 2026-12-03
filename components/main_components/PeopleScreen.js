@@ -646,6 +646,7 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
   // beside anybody: the line says New, never how many. It replaced the wall
   // of faces (2026-11-29), whose doors and grid of covers she found
   // disjointed; the doors stay only while something they sent is waiting.
+  // Visit stands at the right of an open friend's row (Miyel, 2026-12-02).
   const faceArt = (address, big = false) => (
     <span className={'pf-face pl-face' + (big ? ' pl-face--big' : '')} aria-hidden="true">
       <User size={big ? 24 : 20} weight="regular" />
@@ -835,7 +836,15 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
     const waiting = f.stranger || f.items.length > 0;
     return (
       <div key={f.address} data-face-key={f.address} className="pl-one pl-one--open">
-        {row}
+        <div className="pl-head">
+          {row}
+          {id && (
+            <Link className="pl-visit" href={`/dashboard/people/${id}`} aria-label={`${f.name || 'Their'}’s journal`}>
+              <House size={22} weight="regular" aria-hidden="true" />
+              <span>Visit</span>
+            </Link>
+          )}
+        </div>
         <div className="pl-inside">
           {fresh.map(e => square(f, e))}
           {fresh.length === 0 && !f.stranger && (
@@ -870,14 +879,6 @@ export default function PeopleScreen({ scroller, onScreen = true, pullMark = nul
               onAdd={file}
               adding={filing}
             />
-          )}
-          {!waiting && id && (
-            <div className="pl-foot">
-              <Link className="pl-visit" href={`/dashboard/people/${id}`} aria-label={`${f.name || 'Their'}’s journal`}>
-                <House size={22} weight="regular" aria-hidden="true" />
-                <span>Visit</span>
-              </Link>
-            </div>
           )}
         </div>
       </div>
