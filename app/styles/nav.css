@@ -4236,9 +4236,7 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
     color: var(--sv-mark); filter: drop-shadow(0 1px 8px rgba(var(--sv-fade), 0.9));
     -webkit-tap-highlight-color: transparent;
   }
-  /* The dev server's viewer (Place.js): a finger carries the rooms sideways,
-     and a dot for each says which is showing. */
-  .saver--viewer { touch-action: pan-y; }
+  /* A dot for each page, under the mark on the profile (HomeNav). */
   .saver-dots {
     position: absolute; left: 0; right: 0; z-index: 3;
     top: calc(18px + env(safe-area-inset-top, 0px));
@@ -4279,3 +4277,22 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   .ld-rig { flex-wrap: nowrap; min-width: 0; }
   .ld-rig span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* ── The profile, a page of the row, 2026-12-03 ─────────────────────────────
+   The first page on a phone, swiped from to the archive (HomeNav, PROFILE):
+   the screensaver drawn in the page rather than over everything, a whole
+   screen of it. The top row and the Listen bar stand aside while it shows;
+   the page has its own mark and dots. A desk never draws it. */
+.hn-pane--profile { display: none; }
+@media (max-width: 768px) {
+  .hn-pane--profile {
+    display: block; position: relative; order: 0;
+    flex: 0 0 100%; width: 100%; height: var(--hn-h);
+    scroll-snap-align: start; scroll-snap-stop: always;
+    overflow: hidden;
+  }
+  .saver.saver--pane { position: absolute; inset: 0; z-index: auto; cursor: default; }
+  .hn[data-pane="0"] .hn-bar { visibility: hidden; }
+  .hn[data-pane="0"] .lb { display: none; }
+}
+

@@ -80,7 +80,7 @@ import { useBookplate } from './Bookplate';
 import ListeningBeacon from './ListeningBeacon';
 import Landing from './Landing';
 import ListenBar, { ListenTile } from './ListenBar';
-import { SCATTER_MS, Screensaver, rememberCovers, useRemembered } from './Place';
+import { Screensaver, rememberCovers } from './Place';
 import { AskJournal, PINNED_EVENT, VISITOR_DOORS, setPinning, usePinning, visitTheirs } from './Landing';
 import Journal from './Journal';
 import Header from './Header';
@@ -129,6 +129,15 @@ const INBOX = 3;
 // so a place on the rail is a pane less one. A desk's rail is a grid and is
 // never scrolled sideways.
 const RAIL_FROM = HOME;
+// ── The profile comes back onto the rail, 2026-12-03 ──────────────────────
+// The wallpaper and the keeper's card at its foot, a page of its own and the
+// first one on a phone, swiped from to the archive (Miyel: "it's a swipe left
+// and right to see between profile and your old posts"; reversing 2026-10-22's
+// "not be a swipe left", above). It lands there. It is pane 0, where the card
+// sat, whose sheet still opens over any page from the face; on a desk nothing
+// changes.
+const PROFILE = 0;
+const railFrom = () => (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches ? PROFILE : RAIL_FROM);
 // How long untouched before the screensaver comes back (HomeNav, the screensaver).
 const IDLE_MS = 90 * 1000;
 
@@ -648,7 +657,7 @@ export default function HomeNav() {
     const wall = floorRef.current;
     const rail = railRef.current;
     const onTheRail = window.matchMedia('(max-width: 768px)').matches && rail;
-    const underTheSheet = !onTheRail || Math.round(rail.scrollLeft / (rail.clientWidth || 1)) + RAIL_FROM === HOME;
+    const underTheSheet = !onTheRail || Math.round(rail.scrollLeft / (rail.clientWidth || 1)) + railFrom() === HOME;
     if (underTheSheet) {
       if (wall && getComputedStyle(wall).overflowY === 'auto') wall.scrollTop = 0;
       if (pane) pane.scrollTop = floorTwo(pane);
@@ -1217,7 +1226,9 @@ export default function HomeNav() {
     const params = new URLSearchParams(window.location.search);
     // At home: the rail's first place since the card left it (RAIL_FROM).
     // /?edit=card opens the card over it instead of scrolling to a pane.
-    el.scrollLeft = 0;
+    // On a phone that is the profile; a search lands on the archive.
+    el.scrollLeft = railFrom() === PROFILE && params.get('q') ? el.clientWidth : 0;
+    if (railFrom() === PROFILE && !params.get('q')) setPane(PROFILE);
     if (params.get('edit') === 'card') setCardOpen(true);
     if (params.get('q')) {
       const home = paneRefs[HOME].current;
@@ -1235,7 +1246,7 @@ export default function HomeNav() {
     if (!el) return;
     const onScroll = () => {
       const width = el.clientWidth || 1;
-      const here = Math.round(el.scrollLeft / width) + RAIL_FROM;
+      const here = Math.round(el.scrollLeft / width) + railFrom();
       setPane(here);
       stir();
     };
@@ -1593,30 +1604,26 @@ export default function HomeNav() {
   // a while untouched — never while a listen is in hand, a post or a listen
   // is open, or something is being typed. A tap lifts it off exactly where
   // you were (Place.js, Screensaver).
-  const remembered = useRemembered();
-  const [saver, setSaver] = useState('loading');
   // A visitor pressed Compare or Add and this browser does not know their
   // journal (Landing.js, AskJournal).
   const [askingHome, setAskingHome] = useState(false);
-  const [saverLeaving, setSaverLeaving] = useState(false);
-  const liftSaver = useCallback(() => {
-    if (saverLeaving) return;
-    setSaverLeaving(true);
-    const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.setTimeout(() => { setSaver(null); setSaverLeaving(false); }, quiet ? 0 : SCATTER_MS);
-  }, [saverLeaving]);
   useEffect(() => {
     if (authed && entries.length) rememberCovers(entries);
   }, [authed, entries]);
+  // A while untouched, the row goes back to the profile, the screensaver it
+  // is — never while a listen is in hand, a post is open or something is
+  // being typed.
+  const paneNow = useRef(pane);
+  paneNow.current = pane;
   useEffect(() => {
-    if (!authed || saver || path !== '/' || inHand || pinning) return undefined;
+    if (!authed || path !== '/' || inHand || pinning) return undefined;
     let t = 0;
     const later = () => {
       window.clearTimeout(t);
       t = window.setTimeout(() => {
         const el = document.activeElement;
         if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || el.isContentEditable)) { later(); return; }
-        if (document.visibilityState === 'visible') setSaver('idle');
+        if (document.visibilityState === 'visible' && railFrom() === PROFILE && paneNow.current !== PROFILE) { setCardOpen(false); railRef.current?.scrollTo({ left: 0, behavior: 'smooth' }); }
       }, IDLE_MS);
     };
     later();
@@ -1628,11 +1635,7 @@ export default function HomeNav() {
       kinds.forEach(k => document.removeEventListener(k, later, { capture: true }));
       document.removeEventListener('scroll', later, { capture: true });
     };
-  }, [authed, saver, path, inHand, pinning]);
-  // Since 2026-11-27 the screensaver is the profile too (Landing.js), what
-  // anybody opens a journal to on a phone, so it shows from the first paint
-  // whether or not this browser remembers any covers.
-  const saverShows = Boolean(saver);
+  }, [authed, path, inHand, pinning]);
 
 
   function goTo(index) {
@@ -1640,7 +1643,7 @@ export default function HomeNav() {
     if (!el) return;
     // A room pressed puts the card away on the way there.
     setCardOpen(false);
-    el.scrollTo({ left: (index - RAIL_FROM) * el.clientWidth, behavior: ease() });
+    el.scrollTo({ left: (index - railFrom()) * el.clientWidth, behavior: ease() });
   }
 
   // Back to the top of whichever pane you are in. The band across the top of a
@@ -1808,7 +1811,7 @@ export default function HomeNav() {
         onTop={() => { if (putEntryAway()) return; if (!cardOpen) goUp(pane); }}
         // A visitor is already standing in the card (Landing.js): the face
         // takes them back to the top of it.
-        onFace={() => { putEntryAway(); setCardOpen(false); setSaver('idle'); }}
+        onFace={() => { putEntryAway(); goTo(PROFILE); }}
         news={{ people: waiting?.friends === true }}
         lights={lights}
         mark={mark('hdr-mark-svg')}
@@ -2046,18 +2049,6 @@ export default function HomeNav() {
   ) : null;
 
   return (<>
-    {saverShows && (
-      <Screensaver
-        entries={entries}
-        arriving={saver === 'idle'}
-        leaving={saverLeaving}
-        logo={mark('saver-mark-svg')}
-        onEnter={liftSaver}
-        live={isLive && onAir ? onAir : null}
-      >
-        <Landing stamps={stamps} keeper={authed} onEdit={() => { setSaver(null); setCardOpen(true); }} />
-      </Screensaver>
-    )}
     <div
       className={
         /* A visitor's leaf has one face, whatever this browser remembered
@@ -2103,6 +2094,28 @@ export default function HomeNav() {
       )}
 
       <div className="hn-rail" ref={railRef}>
+        {/* The profile, the first page on a phone (PROFILE, above): the
+            day's wallpaper with the keeper's card at its foot, and a dot for
+            each page under the mark. Its mark goes to the archive. While a
+            listen is on, the wallpaper is the album playing. */}
+        <section className="hn-pane hn-pane--profile" aria-label="Profile">
+          <Screensaver
+            entries={entries}
+            inPane
+            logo={mark('saver-mark-svg')}
+            onEnter={() => goTo(HOME)}
+            live={isLive && onAir ? onAir : null}
+            dots={(
+              <div className="saver-dots" role="tablist" aria-label="Pages">
+                {[PROFILE, ...paneRefs.slice(1).map((_, i) => i + 1)].map(at => (
+                  <button key={at} type="button" role="tab" aria-selected={pane === at} className={'saver-dot' + (pane === at ? ' is-on' : '')} onClick={() => goTo(at)} aria-label={['Profile', 'Archive', 'Friends', 'Community'][at]} />
+                ))}
+              </div>
+            )}
+          >
+            <Landing stamps={stamps} keeper={authed} onEdit={() => setCardOpen(true)} />
+          </Screensaver>
+        </section>
         {/* ── The ID and the desk ──────────────────────────────────────
             Two panes on a phone, with the beacon between them on the rail; the
             spine's two pages on a desk, where one is shown at a time and the

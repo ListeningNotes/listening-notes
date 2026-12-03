@@ -402,56 +402,25 @@ const snake = {
 
 const ROOMS = { fizzy, pong, solitaire, snake, gallery };
 const TURN = Object.keys(ROOMS);
-const TURN_KEY = 'ln_saver_room';
-// On a released copy the rooms take turns, a different one each time the
-// screensaver comes up, in this order.
-// Asked twice for one opening (React does in development), it answers once.
-let picked = null, pickedAt = -1e9;
-function nextRoom() {
-  if (picked && performance.now() - pickedAt < 1000) return picked;
-  let i = 0;
-  try { const was = TURN.indexOf(localStorage.getItem(TURN_KEY)); i = (was + 1) % TURN.length; localStorage.setItem(TURN_KEY, TURN[i]); } catch { /* storage off: the first room */ }
-  picked = TURN[i]; pickedAt = performance.now();
-  return picked;
+// One wallpaper a day, the same all day, the next one tomorrow (Miyel,
+// 2026-12-03: "it changes by day… the way that it presents your gallery
+// wall"). Counted in this phone's own days, so it turns at midnight.
+function todaysRoom() {
+  const now = new Date();
+  const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
+  return TURN[day % TURN.length];
 }
-// On the dev server only, a viewer for the keeper building them: swiped
-// sideways from one room to the next, round and round, with a dot for each,
-// and the one left showing comes up again (Miyel, 2026-12-03: "make them
-// clickable i can scroll through… not for everyone just for me to see them").
-const VIEWER = process.env.NODE_ENV !== 'production';
-const roomListeners = new Set();
-function savedRoom() {
-  let was = null;
-  try { was = localStorage.getItem(TURN_KEY); } catch { /* storage off: the first room */ }
-  return TURN.includes(was) ? was : TURN[0];
-}
-function keepRoom(name) {
-  try { localStorage.setItem(TURN_KEY, name); } catch { /* storage off: not remembered */ }
-  roomListeners.forEach(f => f());
-}
-// What the viewer's canvas reads every frame: the room, and how far a
-// finger has carried it. One screensaver is up at a time.
-const viewer = { room: null, dx: 0, slide: null };
-function pickRoom(name) { viewer.room = name; viewer.dx = 0; viewer.slide = null; keepRoom(name); }
-function useViewerRoom() {
-  return useSyncExternalStore(f => { roomListeners.add(f); return () => roomListeners.delete(f); }, savedRoom, () => TURN[0]);
-}
-const roomBeside = (name, step) => TURN[(TURN.indexOf(name) + step + TURN.length) % TURN.length];
 
 // The page's own ground, Day or Night.
 const groundNow = () => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#16140f';
 
-// How long a swiped room takes to slide the rest of the way.
-const SLIDE_MS = 320;
-
-function Living({ entries, still, scatter = false, arrive = false, room: chosen, swiped = false }) {
+function Living({ entries, still, scatter = false, arrive = false }) {
   const covers = useCovers(entries, HUNG, 360);
-  const [turn] = useState(() => (swiped ? null : nextRoom()));
   const plan = useRef(null);
   const game = useRef({});
   useEffect(() => () => document.documentElement.removeAttribute('data-settling'), []);
   // A room by name: its covers as they stand, each game room kept going in
-  // its own box so a swipe away and back finds it where it was.
+  // its own box.
   const roomOf = (name, W, H, t, moveOn) => {
     const def = ROOMS[name] || fizzy;
     if (typeof def !== 'object') return { def, box: {}, lay: def };
@@ -463,18 +432,7 @@ function Living({ entries, still, scatter = false, arrive = false, room: chosen,
   };
   const draw = (pen, W, H, t) => {
     const n = covers.length;
-    const v = swiped ? viewer : null;
-    if (v && !v.room) v.room = savedRoom();
-    // Where the swipe stands: under a finger, or sliding home after it.
-    if (v?.slide) {
-      const k = smooth(clamp01((performance.now() - v.slide.from) / SLIDE_MS));
-      v.dx = between(v.slide.start, v.slide.to, k);
-      if (k >= 1) {
-        if (v.slide.to) { v.room = roomBeside(v.room, v.slide.to < 0 ? 1 : -1); keepRoom(v.room); }
-        v.dx = 0; v.slide = null;
-      }
-    }
-    const name = v?.room || chosen || turn;
+    const name = todaysRoom();
     // Held where it was the moment it was tapped.
     const { def, box, lay } = roomOf(name, W, H, t, !scatter && n > 0);
     const moving = scatter ? 'settle' : arrive ? 'arrive' : null;
@@ -540,20 +498,9 @@ function Living({ entries, still, scatter = false, arrive = false, room: chosen,
       drawCover(pen, img, x, y, s, round);
     };
     if (!kind || landed) {
-      const dx = v?.dx || 0;
-      const room = (d, b, list, off) => {
-        pen.save(); pen.translate(off, 0);
-        if (off) { pen.beginPath(); pen.rect(0, 0, W, H); pen.clip(); }
-        d.under?.(pen, b.state, W, H, night);
-        for (const c of list) paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
-        d.over?.(pen, b.state, W, H, night);
-        pen.restore();
-      };
-      room(def, box, live, dx);
-      if (dx) {
-        const other = roomOf(roomBeside(name, dx < 0 ? 1 : -1), W, H, t, true);
-        room(other.def, other.box, other.lay(covers, W, H, t, true), dx < 0 ? dx + W : dx - W);
-      }
+      def.under?.(pen, box.state, W, H, night);
+      for (const c of live) paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
+      def.over?.(pen, box.state, W, H, night);
       return;
     }
     const { pairs, born, free } = plan.current;
@@ -630,56 +577,25 @@ export function useRemembered() {
 // as the covers always do (Miyel, 2026-11-27: "they all become that one
 // album") — the screensaver broadcasting the listen until a saver of its own
 // is thought of. `live` is that album's art.
-export function Screensaver({ entries, arriving, leaving, logo, onEnter, children = null, live = null }) {
+// Since 2026-12-03 it is a page of its own, the first on a phone's row of
+// pages (HomeNav): the profile, swiped from to the archive (Miyel: "it's a
+// swipe left and right to see between profile and your old posts"). `inPane`
+// draws it there; the mark then goes to the archive, and a tap on the
+// wallpaper does nothing.
+export function Screensaver({ entries, arriving, leaving, logo, onEnter, children = null, live = null, inPane = false, dots = null }) {
   const remembered = useRemembered();
   const own = entries.some(e => e.album_art) ? entries : remembered;
   const shown = live ? [{ album_art: live }] : own;
-  const room = useViewerRoom();
-  const finger = useRef(null);
-  // The viewer's finger: a sideways drag carries the room with it, and let
-  // go past a fifth of the screen it slides on to the next; a drag is never
-  // a tap, so it does not open the journal.
-  const swipe = VIEWER && !leaving && !arriving ? {
-    onPointerDown: e => { finger.current = { x: e.clientX, y: e.clientY, at: performance.now(), sideways: false, moved: false }; },
-    onPointerMove: e => {
-      const f = finger.current, v = viewer;
-      if (!f || v.slide) return;
-      const dx = e.clientX - f.x, dy = e.clientY - f.y;
-      if (!f.sideways && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) f.sideways = true;
-      if (Math.hypot(dx, dy) > 8) f.moved = true;
-      if (f.sideways) v.dx = dx;
-    },
-    onPointerUp: e => {
-      const f = finger.current, v = viewer;
-      if (!f?.sideways) return;
-      const W = window.innerWidth, dx = e.clientX - f.x, quick = Math.abs(dx) / Math.max(1, performance.now() - f.at) > 0.5;
-      const go = Math.abs(dx) > W / 5 || (quick && Math.abs(dx) > 30);
-      v.slide = { start: v.dx, to: go ? Math.sign(dx) * W : 0, from: performance.now() };
-    },
-    onPointerCancel: () => { const v = viewer; finger.current = null; if (v.dx) v.slide = { start: v.dx, to: 0, from: performance.now() }; },
-  } : {};
-  const enter = () => {
-    const f = finger.current; finger.current = null;
-    if (f?.moved) return;
-    onEnter();
-  };
-  const showing = room;
   return (
-    <div className={'saver' + (arriving ? ' saver--arriving' : '') + (leaving ? ' saver--leaving' : '') + (children ? ' saver--profile' : '') + (VIEWER ? ' saver--viewer' : '')} onClick={enter} role="presentation" {...swipe}>
-      <Living entries={shown} still={false} scatter={leaving} arrive={arriving} room={VIEWER ? showing : null} swiped={VIEWER} />
+    <div className={'saver' + (inPane ? ' saver--pane' : '') + (arriving ? ' saver--arriving' : '') + (leaving ? ' saver--leaving' : '') + (children ? ' saver--profile' : '')} onClick={inPane ? undefined : onEnter} role="presentation">
+      <Living entries={shown} still={false} scatter={leaving} arrive={arriving} />
       {children}
-      {VIEWER && !leaving && (
-        <div className="saver-dots" onClick={e => e.stopPropagation()} role="presentation">
-          {TURN.map(name => (
-            <button key={name} type="button" className={'saver-dot' + (name === showing ? ' is-on' : '')} onClick={() => pickRoom(name)} aria-label={name} />
-          ))}
-        </div>
-      )}
+      {dots}
       <button
         type="button"
         className="saver-mark"
         onClick={e => { e.stopPropagation(); onEnter(); }}
-        aria-label="Open your journal"
+        aria-label={inPane ? 'Your archive' : 'Open your journal'}
       >
         {logo}
       </button>
