@@ -1771,7 +1771,7 @@ export default function HomeNav() {
   // opens; off, it keeps quiet (hooks/useSnippet.js, Quiet). The same
   // classes as the moon, so it stands and stands down where the moon does.
   const quiet = useQuiet();
-  const lights = (<>
+  const themeSwitch = (
     <button className="hp-icon-btn hn-lights" onClick={toggleTheme} aria-label="Toggle theme">
       {theme === 'dark' ? (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -1779,10 +1779,12 @@ export default function HomeNav() {
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.79A9 9 0 1111.21 3a7 7 0 109.79 9.79z"/></svg>
       )}
     </button>
+  );
+  const soundSwitch = (
     <button className="hp-icon-btn hn-lights hn-sound" onClick={toggleQuiet} aria-label={quiet ? 'Sound off: songs open quietly' : 'Sound on: songs play as they open'} aria-pressed={!quiet}>
       {quiet ? <SpeakerSlash size={18} weight="regular" aria-hidden="true" /> : <SpeakerHigh size={18} weight="regular" aria-hidden="true" />}
     </button>
-  </>);
+  );
 
   // ── The top row's stops, 2026-10-22 ─────────────────────────────────────
   // The keeper's three rooms, at the panes they are on the rail; a visitor
@@ -1790,11 +1792,15 @@ export default function HomeNav() {
   // is Friends since 2026-10-27 (her Friends brief); the key stays. Inbox
   // retired the same day, and its pane is Community — the Board for now,
   // until Community's own brief — on a copy that has a Board at all.
-  const stops = authed ? [
-    { key: 'home', word: 'Home', at: HOME },
-    { key: 'people', word: 'Friends', at: BOOK },
-    ...(PUBLICATION_URL ? [{ key: 'community', word: 'Community', at: INBOX }] : []),
-  ] : [];
+  // The pages, a dot each in the top row, in the order the row swipes:
+  // the profile and the archive for everybody, Friends and Community the
+  // keeper's (2026-12-03).
+  const pages = [
+    { key: 'profile', word: 'Profile', at: PROFILE },
+    { key: 'home', word: 'Archive', at: HOME },
+    ...(authed ? [{ key: 'people', word: 'Friends', at: BOOK }] : []),
+    ...(authed && PUBLICATION_URL ? [{ key: 'community', word: 'Community', at: INBOX }] : []),
+  ];
 
   const header = (
     <div className={'hn-bar' + (down[cardOpen ? 0 : pane] ? ' hn-bar--scrolled' : '')}>
@@ -1804,16 +1810,12 @@ export default function HomeNav() {
           the three is lit, because none of them is what you are looking at. */}
       <Header
         pane={cardOpen ? -1 : pane}
-        cardOpen={cardOpen}
-        stops={stops}
-        goTo={i => { putEntryAway(); goTo(i); }}
-        onHere={i => { if (putEntryAway()) return; goBack(i); }}
+        pages={pages}
+        goTo={i => { putEntryAway(); if (i === pane) goBack(i); else goTo(i); }}
         onTop={() => { if (putEntryAway()) return; if (!cardOpen) goUp(pane); }}
-        // A visitor is already standing in the card (Landing.js): the face
-        // takes them back to the top of it.
-        onFace={() => { putEntryAway(); goTo(PROFILE); }}
         news={{ people: waiting?.friends === true }}
-        lights={lights}
+        sound={soundSwitch}
+        theme={themeSwitch}
         mark={mark('hdr-mark-svg')}
         backToListen={authed && isLive && inHand ? `Back to ${inHand.album}` : null}
         doors={checked && !authed ? VISITOR_DOORS.map(d => ({ ...d, onPress: () => { if (!visitTheirs()) { setAskingHome(true); goTo(HOME); goUp(HOME); } } })) : null}
@@ -1869,7 +1871,7 @@ export default function HomeNav() {
       <button type="button" className="hn-bar-mark" onClick={() => goUp(pane)} aria-label="Back to the top">
         {mark('hn-bar-svg')}
       </button>
-      {lights}
+      {themeSwitch}{soundSwitch}
     </div>
   );
 
@@ -2105,13 +2107,6 @@ export default function HomeNav() {
             logo={mark('saver-mark-svg')}
             onEnter={() => goTo(HOME)}
             live={isLive && onAir ? onAir : null}
-            dots={(
-              <div className="saver-dots" role="tablist" aria-label="Pages">
-                {[PROFILE, ...paneRefs.slice(1).map((_, i) => i + 1)].map(at => (
-                  <button key={at} type="button" role="tab" aria-selected={pane === at} className={'saver-dot' + (pane === at ? ' is-on' : '')} onClick={() => goTo(at)} aria-label={['Profile', 'Archive', 'Friends', 'Community'][at]} />
-                ))}
-              </div>
-            )}
           >
             <Landing stamps={stamps} keeper={authed} onEdit={() => setCardOpen(true)} />
           </Screensaver>

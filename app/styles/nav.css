@@ -2833,7 +2833,6 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
      either of the other two it would be a control sitting over somebody's
      reading — and the bar it lives in belongs to the pane under it, not to
      the cross. Keyed on the cross's own data-pane. */
-  .hn:not([data-pane="1"]) .hn-lights { display: none; }
 }
 
 /* ── The record, its past beside it ───────────────────────────────────────
@@ -4236,19 +4235,6 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
     color: var(--sv-mark); filter: drop-shadow(0 1px 8px rgba(var(--sv-fade), 0.9));
     -webkit-tap-highlight-color: transparent;
   }
-  /* A dot for each page, under the mark on the profile (HomeNav). */
-  .saver-dots {
-    position: absolute; left: 0; right: 0; z-index: 3;
-    top: calc(18px + env(safe-area-inset-top, 0px));
-    display: flex; justify-content: center; gap: 2px;
-  }
-  .saver--profile .saver-dots { top: calc(96px + env(safe-area-inset-top, 0px)); }
-  .saver-dot { width: 18px; height: 22px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
-  .saver-dot::after {
-    content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
-    border-radius: 50%; background: var(--sv-mark); opacity: 0.3;
-  }
-  .saver-dot.is-on::after { opacity: 1; }
   .saver-mark-svg { display: block; height: 30px; width: auto; fill: currentColor; }
   .saver-mark-svg .hn-mark-dot { fill: currentColor; }
   /* Lit while the journal is live, as the mark is everywhere else (Miyel, 2026-11-27). */
@@ -4292,7 +4278,44 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
     overflow: hidden;
   }
   .saver.saver--pane { position: absolute; inset: 0; z-index: auto; cursor: default; }
-  .hn[data-pane="0"] .hn-bar { visibility: hidden; }
+  .saver--pane .saver-mark { display: none; }
   .hn[data-pane="0"] .lb { display: none; }
+}
+
+/* ── One top row on every page, 2026-12-03 ──────────────────────────────────
+   The big mark in the middle with a dot for each page under it and the
+   page's word under the dots; the sound at the left and Day/Night at the
+   right (Header.js). Taller than the row it replaced, so the bar is too. */
+@media (max-width: 768px) {
+  .hn { --hn-bar-h: calc(122px + var(--safe-top)); }
+  .hdr { height: 100px; top: calc(14px + var(--safe-top)); align-items: flex-start; justify-content: space-between; }
+  .hdr-side { display: flex; align-items: center; gap: 6px; height: 44px; }
+  .hdr-side--right { justify-content: flex-end; }
+  .hdr .hn-lights { display: inline-flex; }
+  .hdr-middle {
+    position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .hdr-middle .hdr-mark { margin: 0; color: var(--ink); }
+  .hdr-middle .hdr-mark-svg { height: 44px; }
+  .hdr-dots { display: flex; gap: 0; }
+  .hdr-dot {
+    width: 16px; height: 14px; padding: 0; border: 0; background: none;
+    position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .hdr-dot::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+    border-radius: 50%; background: var(--ink); opacity: 0.25;
+  }
+  .hdr-dot.is-on::after { opacity: 1; }
+  /* Something waiting on Friends: its dot is ringed. Never a number. */
+  .hdr-dot.is-new::after { box-shadow: 0 0 0 2px var(--fav); opacity: 1; }
+  .hdr-here {
+    font-family: var(--font-label); font-size: 9px; line-height: 1;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
+    min-height: 9px;
+  }
+  /* On the profile the row stands over the wallpaper, in the wallpaper's ink. */
+  .hn[data-pane="0"] .hdr-middle .hdr-mark, .hn[data-pane="0"] .hdr .hn-lights { color: var(--ink); }
 }
 

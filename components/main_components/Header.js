@@ -1,8 +1,12 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/Header.js
-// The top row of the phone's cross: the keeper's face, the light switch, and
-// Home · Friends · Community, with only the one you are on wearing its word.
+// The top row of the phone's cross, the same on every page since 2026-12-03:
+// the mark in the middle with a dot for each page under it and the page's
+// word under the dots, the sound at the left and Day/Night at the right
+// (Miyel: "the header would stay the same on each page… just putting a word
+// on the center of those dots… no need for the other nav buttons"). The face
+// and the three glyphs below went with it; the history is kept for why.
 //
 // ── It replaced the band at the foot, 2026-10-22 ──────────────────────────
 // Miyel's answers to the frame questions (the home-and-session brief, stage
@@ -45,91 +49,49 @@
 
 import Link from 'next/link';
 
-import { Globe, House, User, Users, X } from '@phosphor-icons/react';
-import { useBookplate } from './Bookplate';
-
 export default function Header({
-  pane, stops, goTo, onHere = null, onFace, cardOpen = false, news = {}, lights = null, mark = null,
-  // While a listen is live, the mark's green dot is the way back into it
-  // (the home brief, 2026-11-20: the floating bar went, and the dot already
-  // says live on every screen). Null when nothing is live.
-  backToListen = null,
-  // A tap on the row's own ground — between its buttons, on the mark, or the
-  // strip above it under the clock — back to the top (2026-11-08, Miyel: "can
-  // tapping top of the screen bring you back to top"). A phone's own status-bar
-  // tap only scrolls the page itself, and every pane here scrolls in a box.
-  onTop = null,
-  // A visitor's doors, where the keeper's stops stand (Miyel, 2026-11-27:
-  // "those can go top right where the user tools would've been"): each a
-  // glyph over its word, [{ key, word, Icon, onPress }] (Landing.js).
-  doors = null,
+  pane, pages = [], goTo, onTop = null, mark = null, sound = null, theme = null,
+  backToListen = null, doors = null, news = {},
 }) {
-  const { portrait_url: portrait, keeper_name, cover_name } = useBookplate();
-  const whose = keeper_name || cover_name;
+  const here = pages.find(p => p.at === pane);
   return (
     <div className="hdr" onClick={e => { if (onTop && (e.target === e.currentTarget || e.target.closest?.('.hdr-mark'))) onTop(); }}>
-      {/* The way in to the person: it opens the card over the page, and
-          closes it again (HomeNav). While the card is open it is an X, the
-          window's close, in the place the window grew from (2026-10-29). */}
-      <button
-        type="button"
-        className={'hdr-face' + (cardOpen ? ' hdr-face--open' : '')}
-        onClick={onFace}
-        aria-expanded={cardOpen}
-        aria-label={cardOpen ? 'Close' : `About ${whose}`}
-        title={cardOpen ? 'Close' : whose}
-      >
-        <User size={16} weight="regular" aria-hidden="true" />
-        {portrait && <img src={portrait} alt="" />}
-        <span className="hdr-face-x" aria-hidden="true"><X size={16} weight="bold" /></span>
-      </button>
-      {lights}
-      {/* In the middle for everybody: a visitor's row, with no stops to its
-          right, had it at the far end until 2026-11-27 (Miyel: "center the
-          LN logo for visitors"). */}
-      {backToListen
-        ? <Link href="/session" className="hdr-mark hdr-mark--middle hdr-mark--back" aria-label={backToListen}>{mark}</Link>
-        : <span className="hdr-mark hdr-mark--middle" aria-hidden="true">{mark}</span>}
-      {stops.length > 0 ? (
-        <nav className="hdr-stops" aria-label="The journal">
-          {stops.map(stop => {
-            const here = pane === stop.at;
-            const Icon = GLYPHS[stop.key];
-            const lit = news[stop.key] === true;
-            return (
+      <div className="hdr-side">{sound}{doors ? theme : null}</div>
+      <div className="hdr-middle">
+        {backToListen
+          ? <Link href="/session" className="hdr-mark hdr-mark--back" aria-label={backToListen}>{mark}</Link>
+          : <span className="hdr-mark" aria-hidden="true">{mark}</span>}
+        {pages.length > 1 && (
+          <nav className="hdr-dots" aria-label="Pages">
+            {pages.map(p => (
               <button
-                key={stop.key}
+                key={p.at}
                 type="button"
-                className={'hdr-stop' + (here ? ' hdr-stop--here' : '')}
-                onClick={() => (here && onHere ? onHere(stop.at) : goTo(stop.at))}
-                aria-current={here ? 'true' : undefined}
-                aria-label={lit ? `${stop.word}, something new` : stop.word}
-              >
-                <span className="hdr-glyph">
-                  <Icon size={19} weight="regular" aria-hidden="true" />
-                  {lit && <span className="ln-new ln-new--stop" aria-hidden="true">New</span>}
-                </span>
-                {here && <span className="hdr-word" aria-hidden="true">{stop.word}</span>}
+                className={'hdr-dot' + (p.at === pane ? ' is-on' : '') + (news[p.key] === true ? ' is-new' : '')}
+                onClick={() => goTo(p.at)}
+                aria-current={p.at === pane ? 'page' : undefined}
+                aria-label={news[p.key] === true ? `${p.word}, something new` : p.word}
+              />
+            ))}
+          </nav>
+        )}
+        <span className="hdr-here" aria-hidden="true">{here ? here.word : ''}</span>
+      </div>
+      <div className="hdr-side hdr-side--right">
+        {doors?.length ? (
+          <nav className="hdr-stops hdr-stops--doors" aria-label="Visiting">
+            {doors.map(door => (
+              <button key={door.key} type="button" className="hdr-stop" onClick={door.onPress}>
+                <span className="hdr-glyph"><door.Icon size={19} weight="regular" aria-hidden="true" /></span>
+                <span className="hdr-word">{door.word}</span>
               </button>
-            );
-          })}
-        </nav>
-      ) : doors?.length ? (
-        <nav className="hdr-stops hdr-stops--doors" aria-label="Visiting">
-          {doors.map(door => (
-            <button key={door.key} type="button" className="hdr-stop" onClick={door.onPress}>
-              <span className="hdr-glyph"><door.Icon size={19} weight="regular" aria-hidden="true" /></span>
-              <span className="hdr-word">{door.word}</span>
-            </button>
-          ))}
-        </nav>
-      ) : null}
-      {/* While a post is open on the wall, its tools stand here and the
-          three stops step aside (Miyel's pick, 2026-11-28): AlbumTile's
-          OpenPost draws them into this slot (KeeperRow). */}
-      {stops.length > 0 && <div className="hdr-post-tools" id="hdr-post-tools" />}
+            ))}
+          </nav>
+        ) : theme}
+        {/* While a post is open on the wall, its tools stand here (Miyel's
+            pick, 2026-11-28): AlbumTile's OpenPost draws them into this slot. */}
+        {!doors && <div className="hdr-post-tools" id="hdr-post-tools" />}
+      </div>
     </div>
   );
 }
-
-const GLYPHS = { home: House, people: Users, community: Globe };
