@@ -1349,8 +1349,9 @@ haven't seen it").
 Held on the receiving journal's doors, in its database, by the sender's
 address (`arrival_refused`) — never the sender's client, never memory. Let go
 closes the door (`closed_doors`) until they are added; removing is not
-blocking. A friend gets one unanswered send at a time. A refusal says so in
-words, and the sender's copy keeps what they wrote.
+blocking. A refusal says so in words, and the sender's copy keeps what they
+wrote. A friend sends as many as they like (Miyel, 2026-12-02, undoing one
+unanswered send at a time); the doorman's ten-minute count still holds.
 
 **Words: one conversation per record, never a list of them all,
 2026-10-27.** One friend's page holds theirs, record by record. Your side is
@@ -2431,6 +2432,11 @@ browser. Not built. **The journal should get better as it fills
 up** — a cost that grows with the archive is backwards.
 
 ---
+
+**Nothing reads the database on a clock, 2026-11-25: a light in a window,
+not a broadcast.** The beacon, the friends' beacons and the sign-in page ask
+when a page opens, on coming back to it and on a pull down; the clocks kept
+the database awake. A visitor sees a listen start when they look again.
 
 ## The session
 

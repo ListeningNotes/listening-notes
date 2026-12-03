@@ -112,10 +112,10 @@ export async function POST(request) {
       return Response.json({ error: 'A name is required.' }, { status: 400 });
     }
 
-    // One at a time, 2026-10-27 (her Friends brief and answers): a friend
-    // has one unanswered send here at once; somebody not in the book, one
-    // thing of any kind, and nothing after it was let go until they are
-    // added. Kept in this database, by the address the send names. Not the
+    // One at a time, 2026-10-27 (her Friends brief and answers): somebody
+    // not in the book, one thing of any kind, and nothing after it was let
+    // go until they are added. A friend, since 2026-12-02, as many as they
+    // like (library/people_actions.js). Kept in this database, by the address the send names. Not the
     // month's prompt, which the publication's journal takes from anyone.
     if (!forPrompt) {
       const refused = await arrival_refused(sender_url, 'send');
