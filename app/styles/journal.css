@@ -5,15 +5,12 @@
    wall's own bar with its search, sort, filters and phone sheet. */
 
 /* ── AlbumTile — the journal wall's album ──────────────────────────────────
-   A cover and a link to the record it is of. It used to be FlipTile, which
-   turned over on a phone to show a metadata card and opened a modal on a
-   desktop; both were ways of finding out more about a record without leaving
-   the wall, and the layer does that better than either — see app/@layer.
+   A cover and a link to the record it is of. Finding out more about a
+   record without leaving the wall is the layer's job — see app/@layer.
 
-   The `perspective` that made the turn possible is gone with it, and that is
-   worth a line of its own: perspective promotes every tile it is set on into
-   its own compositing layer, and those layers painted straight over the fixed
-   nav's backdrop. Album art scrolling through the logo was this property. */
+   No `perspective` on a tile: it promotes every tile it is set on into its
+   own compositing layer, and those layers paint straight over the fixed
+   nav's backdrop — album art scrolling through the logo. */
 .ft {
   position: relative;
   display: block;
@@ -67,15 +64,12 @@
 
 .ft-art { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* ── The folder is gone, 2026-10-13 ─────────────────────────────────────────
-   From 2026-09-24 a record with more than one thing behind it went in a
-   folder, the way files do: the cover lowered and a tab standing up at the
-   top left in the album's own colour (.ft--folder and .ft-tab, both gone).
-   Miyel took it off: a record with a listen is the full card however many
-   entries it holds, and a record known only by its songs is a page (.ln-fold,
-   base.css) however many. The tabs at the foot of an entry still say what
-   else is in a record (FolderFooter). The three-shape argument is in
-   docs/DECISIONS-ARCHIVE.md. */
+/* ── No folders ─────────────────────────────────────────────────────────────
+   A record with a listen is the full card however many entries it holds,
+   and a record known only by its songs is a page (.ln-fold, base.css)
+   however many — never a folder with a tab. The tabs at the foot of an
+   entry say what else is in a record (FolderFooter). The three-shape
+   argument is in docs/DECISIONS-ARCHIVE.md. */
 /* Smaller tiles, smaller flaps, and a blur to match (base.css). */
 .arc-grid[data-density="small"] { --fold-blur: 5px; }
 
@@ -139,7 +133,7 @@
 .ln-mark--formative { color: var(--formative); }
 /* The fourth mark, for a record that was sent: an envelope, in faint ink
    rather than a colour of its own, since it says where a record came from
-   and not what the keeper thought of it (2026-09-13). */
+   and not what the keeper thought of it. */
 .ln-mark--sent { color: var(--ink-faint); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -153,9 +147,8 @@
   gap: 2px;
   flex-shrink: 0;
 }
-/* Three glyphs and no box, since the wall's filters brief, 2026-10-22: the
-   one you are on in ink with the words' underline under it, the others
-   faint. It was a boxed group with the chosen one filled black. */
+/* Three glyphs and no box: the one you are on in ink with the words'
+   underline under it, the others faint. */
 .gd-btn {
   position: relative;
   display: flex;
@@ -180,13 +173,11 @@
 .gd-btn:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 1px; }
 
 /* ── from components/main_components/Journal.js ─────────────────────────────────────────── */
-/* The fixed nav ends at 80px on every breakpoint — it was 136 while a
-   labelled dot row hung under it. The page starts just below, and
-   the filter bar parks there once you scroll — there's no separate
-   page title anymore, so the grid is the first thing you see. */
-/* 80, not 136. That number covered the nav row and the dot row under
-   it; the dots are gone, so the rest was a band of nothing at the top
-   of every page. */
+/* The fixed nav ends at 80px on every breakpoint. The page starts just
+   below, and the filter bar parks there once you scroll — there's no
+   separate page title, so the grid is the first thing you see. */
+/* 80: the nav row. Anything more is a band of nothing at the top of
+   every page. */
 .arc-page {
   --arc-nav-bottom: calc(80px + var(--safe-top));
   padding-top: calc(var(--arc-nav-bottom) + 16px);
@@ -225,28 +216,24 @@
        wall. Inside the cross the floor is the top of the band, because
        the band is the site's navigation and a wall parked on top of it
        leaves somebody in the journal with no way to the card or the
-       desk — which is what happened, the bar being z-index 101 against
-       the band's 96, so the band was not overlapped so much as covered.
+       desk — the bar is z-index 101 against the band's 96, so the band
+       is not overlapped so much as covered.
        --hn-foot-h is declared on .hn for exactly this ("every scroller
        inside has to end above the band rather than under it") and is
        the one number both sides have to agree on. The fallback is what
        keeps the standalone wall right for free: no cross, no band, no
-       offset. It sat 68px up once, to clear a row of carets that faded
-       while you scrolled; the band never fades, so this is not that
-       rule coming back — it is the band being a permanent object where
-       the carets were a hint. */
+       offset. */
     bottom: var(--hn-foot-h, 0px);
   }
-  /* Except while a field in the cross has the focus, 2026-09-21. The band
-     steps out of the way of the keyboard then (.hn--typing in nav.css), and
-     this bar was still standing on top of where it had been — fifty-four
-     pixels of nothing between the search field and the keys. Miyel: "now
-     there's a gap." The offset is for the band, so when there is no band
-     there is no offset, which is the same sentence the fallback above makes
-     for a wall with no cross around it. */
+  /* Except while a field in the cross has the focus. The band steps out of the
+     way of the keyboard then (.hn--typing in nav.css), and without this the
+     bar stands on top of where it was — fifty-four pixels of nothing between
+     the search field and the keys. The offset is for the band, so when there
+     is no band there is no offset, which is the same sentence the fallback
+     above makes for a wall with no cross around it. */
   .hn--typing .arc-bar-wrap { bottom: 0; }
-  /* And the wall's own floor with it (Miyel: "take it to zero while the
-     keyboard is up"). That padding is the home indicator's room — and the home
+  /* And the wall's own floor with it, to zero while the keyboard is up.
+     That padding is the home indicator's room — and the home
      indicator is not at the bottom of what you can see while a keyboard is
      over it, so reserving a strip for it there is reserving a strip for
      something that is not there. Phone only, and only while a field has the
@@ -263,10 +250,10 @@
   /* Wraps when it has to. On the open book the wall lives on the right page,
      which at a small laptop's width is 520px — the least the layout will ever
      give it — and everything in this row at once does not fit that. Left on
-     one line the search field was the thing that gave way, shrinking to the
-     magnifier and nothing, which is the one control here that has to stay
-     usable. A second row is the honest answer, and it costs nothing at any
-     width where the row already fitted. */
+     one line the search field is the thing that gives way, shrinking to the
+     magnifier and nothing, and it is the one control here that has to stay
+     usable. A second row costs nothing at any width where the row already
+     fits. */
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
   padding: 8px 10px;
   background: var(--panel);
@@ -278,8 +265,7 @@
 /* Search: a magnifier at the right of the line, beside the filters, the view
    having the left. Pressed, it grows into a small rounded field reaching about
    half way along the line, and the magnifier draws itself into the × at its
-   end; the × folds it all back (Miyel, 2026-10-22: "way more subtle", then
-   "more fluid"). It was a standing field until that morning.
+   end; the × folds it all back.
 
    The field is always there, folded to nothing, so it grows rather than
    appearing. The glyph is one drawing in both states: the diagonal stroke is
@@ -331,11 +317,10 @@
 }
 
 .arc-ctl {
-  /* The mark, not a mark in a container (DECISIONS, 2026-09-17): these were
-     bordered boxes on a panel until the wall's filters brief, 2026-10-22,
-     and say what .ln-word says now — faint until something is on, inked and
-     underlined while it is. The underline is the whole of "on"; the number
-     in a filled badge that sat beside it is gone. */
+  /* The mark, not a mark in a container (DECISIONS): these say what
+     .ln-word says — faint until something is on, inked and underlined while
+     it is. The underline is the whole of "on"; no number in a badge beside
+     it. */
   position: relative;
   display: flex; align-items: center; gap: 6px; flex-shrink: 0;
   background: transparent; color: var(--ink-faint);
@@ -357,9 +342,7 @@
    order (Journal.js, Views, not sorting). The menu drops from it on a phone
    as on a desk — the floor is the Listen bar's — and closes on a press
    anywhere else, on Escape, or on a choice. */
-/* The views menu and the filters are one size, this one's (Miyel,
-   2026-10-22: "I don't like how the sort and the filter are different
-   sizes", then "i prefered the size of the sort view"): 200px, on a phone
+/* The views menu and the filters are one size, this one's: 200px, on a phone
    as on a desk, this one hung from the line's left end and the filters from
    its right, both dropping to the same line. */
 .arc-bar { position: relative; --panel-w: 200px; }
@@ -381,8 +364,7 @@
 .arc-views-word { padding: 6px 10px; text-align: left; }
 .arc-views-rule { align-self: stretch; height: 1px; margin: 5px 10px; background: var(--border); }
 /* And under a last hairline, how big the covers are: the views say how the
-   wall is shown, the filters what is on it, so the size is the views'
-   (Miyel, 2026-10-22: "is there a better place for wall view buttons?"). */
+   wall is shown, the filters what is on it, so the size is the views'. */
 .arc-views .gd { margin: 2px 4px 0; }
 
 .arc-count {
@@ -406,8 +388,7 @@
   top: calc(var(--arc-nav-bottom) + 78px); left: max(24px, calc(50vw - 550px)); width: 200px;
   box-sizing: border-box;
   /* The views menu's own panel, solid, so the two that drop from the line
-     are one thing (Miyel, 2026-10-22: "make filters match sort"). It was
-     frosted glass, which let the covers show through it. */
+     are one thing. Not frosted glass, which lets the covers show through. */
   background: var(--panel-solid);
   border: 1px solid var(--panel-border);
   border-radius: 14px; box-shadow: var(--shadow-lift);
@@ -426,10 +407,9 @@
 .arc-sheet-value { color: var(--ink); letter-spacing: 0.08em; }
 /* The words: .ln-word (base.css), set closer than on a bar so a group says
    its few choices in a line, with the first word's padding paid back so it
-   lines up under its label. They were pills until 2026-10-22, filled black
-   when on. In their own capitals, as the brief's mockup draws them, rather
-   than .ln-word's: a genre is a name, and a sheet of capitals left the
-   labels nothing to stand apart by. */
+   lines up under its label. In their own capitals rather than .ln-word's:
+   a genre is a name, and a sheet of capitals leaves the labels nothing to
+   stand apart by. */
 .arc-sheet-opts { display: flex; flex-wrap: wrap; gap: 0; margin: 0 -6px; }
 .arc-word {
   display: inline-flex; align-items: center; gap: 5px;
@@ -508,9 +488,8 @@
   font-family: var(--font-label); font-size: 9px; color: var(--ink-faint);
 }
 /* The way out at the right, where the session keeps its Post. Show is the
-   list's own word, heavier: it was the title face, large, until the panel
-   came down to the views menu's size, and there it read as a thing apart
-   (Miyel, 2026-10-22: "show and the number feels disjointed"). */
+   list's own word, heavier — not the title face, large, which at the views
+   menu's size reads as a thing apart from its number. */
 .arc-sheet-foot {
   display: flex; align-items: center; gap: 8px; justify-content: flex-end;
   border-top: 1px solid var(--border); padding-top: 12px;
@@ -525,12 +504,12 @@
 /* A band's heading in a grouped view: the label face, faint, and a hairline
    running out to the edge, across every column of the grid it sits in.
 
-   It sticks under the line (2026-10-23), each heading sliding over the one
+   It sticks under the line, each heading sliding over the one
    before, so the band you are in stays named as you scroll: --arc-band-top
    is measured off the line (Journal.js). Its own ground, so the covers pass
    under it rather than through it — reaching up behind the line's clear edge
    on a desk (--arc-band-lift) — and six pixels of it above and below the
-   words; the margins give those back, so the wall lies where it did. */
+   words; the margins give those back, so the wall does not move. */
 .arc-band {
   grid-column: 1 / -1;
   position: sticky; top: var(--arc-band-top, 0px); z-index: 3;
@@ -665,11 +644,11 @@
   .arc-grid[data-density="medium"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
   .arc-grid[data-density="small"]  { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 
-  /* The panel drops from the line on a phone too (2026-10-22): under the
-     whole line, the screen's width less its gutters, its top and its most
-     height set from the line when it opens (JournalFilters). It was a sheet
-     rising from the foot, which is the Listen bar's now. No dimming, as the
-     views menu has none. */
+  /* The panel drops from the line on a phone too: under the whole line,
+     the screen's width less its gutters, its top and its most height set
+     from the line when it opens (JournalFilters). Not a sheet rising from
+     the foot: that is the Listen bar's. No dimming, as the views menu has
+     none. */
   .arc-views { left: 12px; }
   .arc-sheet {
     bottom: auto;
@@ -681,15 +660,13 @@
   .arc-views .gd-btn--on::after { left: 10px; right: 10px; bottom: 2px; }
 }
 
-/* ── The month's prompt over the wall, 2026-10-22 ─────────────────────────────
+/* ── The month's prompt ───────────────────────────────────────────────────────
    components/main_components/MonthPrompt.js, the keeper's only: what
    Listening Notes asks this month, how long is left, and which record was
-   sent, between two hairlines over the covers (the blog brief's third
-   frame). On a desk the wall's bar moves above the grid (order: -1), and the
-   prompt goes with it, first in the source, so it stays on top. */
-/* Since 2026-11-13 it sits over the beacon instead, said by the LN. mark as
-   a chat bubble (Miyel): the mark in its circle, as on a letter, and the
-   bubble beside it, its corner nearest the mark squared off like a tail. */
+   sent. */
+/* Said by the LN. mark as a chat bubble over the beacon: the mark in its
+   circle, as on a letter, and the bubble beside it, its corner nearest the
+   mark squared off like a tail. */
 .mp-bubble {
   position: relative; z-index: 1;
   display: flex; align-items: flex-end; gap: 8px;
@@ -709,8 +686,8 @@
   background: var(--card, var(--panel)); box-shadow: var(--lift-1, 0 1px 3px rgba(0,0,0,0.08));
 }
 .mp-speech .mp-said { margin: 6px 0 8px; font-size: 18px; }
-/* An LN. Admin letter pinned over the wall beside it (PinnedLetter.js,
-   2026-10-27), at the prompt's own inset; its card is the inbox's. */
+/* An LN. Admin letter pinned over the wall beside it (PinnedLetter.js),
+   at the prompt's own inset; its card is the inbox's. */
 .ib-letter-room.pl-room { margin: 6px 16px 14px; }
 .ib-letter-room.pl-room.ib-letter-room--up { margin: 0 16px; }
 @media (min-width: 769px) { .ib-letter-room.pl-room { order: -1; margin-top: 12px; } }
@@ -727,8 +704,8 @@
 }
 .mp-sent { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
-/* ── The wall in the new look, 2026-11-12 ──────────────────────────────────
-   The design pivot (Miyel's brief): covers on the near-white canvas, each
+/* ── The wall in the new look ──────────────────────────────────────────────
+   Covers on the near-white canvas, each
    lifted a little off it, the tile radius the panels' family uses. The
    cross takes the canvas as its page colour, so the wall, People and the
    beacon's wash (which fades to the page's colour) all stand on it. Still
@@ -736,7 +713,7 @@
 .hn { --bg: var(--canvas); }
 .ft-face { border-radius: var(--tile-r); box-shadow: var(--lift-2); }
 .arc-skel { border-radius: var(--tile-r); }
-/* The record's marks, small, in the cover's top right corner (2026-11-12):
+/* The record's marks, small, in the cover's top right corner:
    on a white chip of their own so they read on any art. */
 .ft-marks {
   position: absolute; top: 6px; right: 6px; z-index: 1;
@@ -751,7 +728,7 @@
 .arc-sizes { display: contents; }
 @media (pointer: coarse) { .arc-sizes { display: none; } }
 
-/* ── The shelf, on a phone, 2026-11-27 ─────────────────────────────────────
+/* ── The shelf, on a phone ─────────────────────────────────────────────────
    The views and the filters open under the line in the page (Journal.js),
    pushing the wall down, their options laid out across the width; the same
    press folds the shelf back up. It grows and shrinks, never fades. */
@@ -785,15 +762,13 @@
   /* The order the wall is in, in full ink among the quiet others. */
   .arc-shelf .arc-views-word { color: var(--ink-faint); text-decoration: none; }
   .arc-shelf .arc-views-word.ln-word--on { color: var(--ink); text-decoration: none; font-weight: inherit; }
-  /* Underlined as a chosen filter is (Miyel, 2026-11-27). */
+  /* Underlined as a chosen filter is. */
   .arc-shelf .arc-views-word.ln-word--on .arc-views-label { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 }
 @media (max-width: 768px) {
   /* Each order a glyph over its word, spread across the shelf in one or two
-     even rows (Miyel, 2026-11-27). */
-  /* Small, beside the word, the way the filters draw theirs (Miyel,
-     2026-11-27: "small like they are on filter side… on the side the same
-     way"). */
+     even rows. */
+  /* Small, beside the word, the way the filters draw theirs. */
   .arc-shelf .arc-views { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; padding: 6px 0 12px; margin: 0 -6px; }
   .arc-shelf .arc-views-word {
     display: inline-flex; flex-direction: row; align-items: center; gap: 10px;
@@ -804,22 +779,21 @@
 }
 @media (max-width: 768px) {
   /* The search at the left, opening to the right; the order and the filters
-     together at the right (Miyel, 2026-11-27: "try moving sort and filter
-     both to the right and search bar on left"). */
+     together at the right. */
   .arc-bar .arc-seek { order: -1; margin-left: 0; margin-right: auto; flex-direction: row-reverse; justify-content: flex-end; }
   .arc-bar .arc-seek-field { padding: 0 13px 0 2px; }
   .arc-bar .arc-view { order: 1; }
   .arc-bar > .arc-ctl { order: 2; }
 }
 
-/* ── A post open where it is, 2026-11-28 ───────────────────────────────────
+/* ── A post open where it is ───────────────────────────────────────────────
    On a phone's own wall (AlbumTile, Journal's toggleOpen): across the wall,
    the cover as wide as the wall, told as a story (.ft-story, below). */
 .ft-open { grid-column: 1 / -1; min-width: 0; }
 .ft-open .ft-face { border-radius: calc(var(--tile-r) + 2px); }
 .ft-entry--tools, .ln-entry--tools { display: inline-flex; background: none; min-height: 0; }
 
-/* ── The tools step aside while you read, 2026-11-28 ───────────────────────
+/* ── The tools step aside while you read ───────────────────────────────────
    On a phone the bar slides up behind the top row while the wall is
    scrolled down or a post is open, and comes back on the way up (Journal,
    barAway). It moves; it does not fade. Under the top row while it is away,
@@ -830,7 +804,7 @@
 }
 
 
-/* ── The post as a story, 2026-11-28 ───────────────────────────────────────
+/* ── The post as a story ───────────────────────────────────────────────────
    (AlbumTile, OpenPost.) A box the cover's colour, the art, the horizon as
    the timeline under it, then only the moment: the name at the left and the
    marks at the right, the artist and year with the ··· on the album, the
@@ -909,8 +883,8 @@
   font-family: var(--font-label); font-size: 10px; letter-spacing: 0.06em; color: var(--ink-soft);
   font-variant-numeric: tabular-nums;
 }
-/* ── The post as one widget, 2026-11-29 ────────────────────────────────────
-   (AlbumTile, OpenPost; Miyel's "Widget, whole".) One ground in the cover's
+/* ── The post as one widget ────────────────────────────────────────────────
+   (AlbumTile, OpenPost.) One ground in the cover's
    colour (--w-hue, read from the art) holds everything: light and soft by
    day, deep by night, the words in the same hue run dark (or light). The
    art is whole on the album, fading into the ground at its foot; on a song
@@ -928,10 +902,9 @@
 .ft-widget--plain { --w-ground: color-mix(in srgb, var(--ink) 7%, var(--bg)); --w-deep: var(--ink); }
 [data-theme='dark'] .ft-widget--plain { --w-ground: color-mix(in srgb, var(--ink) 9%, var(--bg)); --w-deep: var(--ink); }
 .ft-w-hero { position: relative; width: 100%; }
-/* The art framed in the card, 2026-11-29 (Miyel's pick of five edges:
-   "Framed art"): a rounded square with the ground showing round it and a
-   soft shadow under it, nothing faded or cut. 12px is WIDGET_FRAME in
-   AlbumTile.js. */
+/* The art framed in the card: a rounded square with the ground showing
+   round it and a soft shadow under it, nothing faded or cut. 12px is
+   WIDGET_FRAME in AlbumTile.js. */
 .ft-w-art {
   position: relative; margin: 12px 12px 0; aspect-ratio: 1;
   border-radius: 14px; overflow: hidden;
@@ -947,8 +920,7 @@
 .ft-widget--song .ft-w-by { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ft-widget .ft-story-title { flex: none; color: var(--w-deep); font-size: 22px; }
 .ft-widget--album .ft-story-title { font-size: 25px; }
-/* A long song name runs as a marquee on one line rather than stacking
-   (Miyel, 2026-11-29). */
+/* A long song name runs as a marquee on one line rather than stacking. */
 .ft-widget--song .ft-story-title { line-height: 1.2; min-width: 0; }
 .ft-w-song .ft-w-run { padding: 12px 16px 0; }
 /* A song's name sits at the left like the album's, scrolling only when long. */
@@ -976,11 +948,9 @@
 .ft-widget .ft-tl b { background: color-mix(in srgb, var(--w-deep) 20%, transparent); }
 .ft-widget .ft-tl em, .ft-widget .ft-tl-dot { background: var(--w-deep); }
 .ft-w-meta { display: flex; align-items: center; gap: 10px; }
-/* Centred, stars over the tags (Miyel, 2026-11-29: "maybe stars and
-   pills can be centered"). */
+/* Centred, stars over the tags. */
 .ft-w-meta--album { flex-direction: column; align-items: center; gap: 10px; padding: 14px 0 4px; }
-/* The marks as word tags (Miyel's "mood tags" look): the tag a tap named
-   them in, kept. */
+/* The marks as word tags: the tag a tap named them in, kept. */
 .ft-w-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .ft-w-tag {
   padding: 6px 9px 5px 8px; border-radius: 8px; white-space: nowrap;

@@ -42,10 +42,10 @@
   color: var(--ink-soft);
 }
 
-/* Top, not centre. Centring looked right on the chosen state only
+/* Top, not centre. Centring looks right on the chosen state only
    because that state happens to fill the screen — with nothing picked
-   the form is short, and centring it opened a band of empty page above
-   the first field that read as something missing. Aligned to the top,
+   the form is short, and centring it opens a band of empty page above
+   the first field that reads as something missing. Aligned to the top,
    the empty form sits up under the mark and the page grows downward as
    a record and its title arrive. */
 .sb-main {
@@ -58,7 +58,7 @@
    window, so the Send button stays on screen instead of the page
    quietly becoming two. Same idea as the square's clamp in
    AlbumFinder, and the ceilings are the numbers the design was drawn
-   at — nothing is smaller than it was on a normal window. */
+   at — nothing is smaller than that on a normal window. */
 .sb-fields { display: flex; flex-direction: column; gap: clamp(11px, 2.1dvh, 18px); }
 
 .sb-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -121,10 +121,9 @@ textarea.sb-field {
 
 .sb-error { font-size: 13px; color: #e05555; }
 
-/* `.sb-send` was here: a filled black lozenge, 40px of padding either side.
-   The send is a tag now — the same Chip an entry's marks are drawn with — so
-   what is left is the row that centres it, and the widened press that keeps a
-   24px tag a thumb's target. See app/submit/page.js. */
+/* The send is a tag — the same Chip an entry's marks are drawn with — so
+   all this sheet draws is the row that centres it, and the widened press that
+   keeps a 24px tag a thumb's target. See app/submit/page.js. */
 .sb-go { display: flex; justify-content: center; }
 .sb-go button { position: relative; }
 .sb-go button::after { content: ''; position: absolute; inset: -12px -16px; }
@@ -173,7 +172,7 @@ textarea.sb-field {
   transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1), fill 0.6s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .su-dot { fill: var(--ink); transition: fill 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-/* ── The mark as the app icon, 2026-09-23 ── on the home-screen step. The
+/* ── The mark as the app icon ── on the home-screen step. The
    colours are the icon's own, read off public/icon-192.png, and not the
    theme's: the icon does not change with the page. The logo takes the same
    share of the square it does in the icon (64% across). The hairline is for
@@ -192,9 +191,8 @@ textarea.sb-field {
 }
 .su-count { display: block; margin-bottom: 6px; }
 /* The lights. Seven dots, spaced by the row rather than strung on a
-   line — the hairline between them was a progress bar, and a progress bar
-   says how far through you are when what matters is which screen you are
-   on. Miyel's call, 2026-09-22, off a mockup with the line taken out. */
+   line — a line between them is a progress bar, and a progress bar says
+   how far through you are when what matters is which screen you are on. */
 .su-lights {
   display: flex; justify-content: center; align-items: center;
   gap: 7px; margin: 0 auto 22px;
@@ -211,8 +209,8 @@ textarea.sb-field {
   .su-mark, .su-logo, .su-dot { transition: none; }
 }
 .su-fields { display: flex; flex-direction: column; gap: 22px; }
-/* Face ID first on the password screen, 2026-10-20 (Miyel's pick): the
-   card's own offer door, a size up, with or choose a password under it. */
+/* Face ID first on the password screen: the card's own offer door, a size up,
+   with or choose a password under it. */
 .su-face { align-items: center; gap: 20px; padding: 6px 0 2px; }
 .su-face-use { font-size: 12px; gap: 10px; }
 .su-fields .pg-or { align-self: center; }
@@ -225,7 +223,7 @@ textarea.sb-field {
   font-family: var(--font-label); font-size: 10px;
   color: var(--ink-faint); margin-top: 6px; line-height: 1.5;
 }
-/* The one sentence a screen carries, in the reading face. It replaced a
+/* The one sentence a screen carries, in the reading face, rather than a
    small-caps label and a why-line sitting as a pair. */
 .su-ask {
   margin: 26px 0 22px; text-align: center; text-wrap: balance;
@@ -252,7 +250,7 @@ textarea.sb-field {
   outline: none; transition: border-color 0.15s;
 }
 .su-field:focus { border-color: var(--ink-faint); }
-/* The name, centred like the question over it (Miyel, 2026-10-20). */
+/* The name, centred like the question over it. */
 .su-name { text-align: center; }
 /* Checking device…, on the way-in screen while the device answers: the
    front door's turning circle (.fd-spin, get.css) beside the words. */
@@ -264,10 +262,10 @@ textarea.sb-field {
 /* The journal's address, which is a fact rather than a field: no box, no
    border, centred under the sentence. It stays a real, visible, writable
    input all the same — a password manager files a password under a
-   username and skips a field it considers hidden or read-only, and that
-   cost an afternoon to learn (DECISIONS, Setting a copy up). It is writable in markup
-   and inert in practice: the change handler does nothing, so nothing a
-   person types into it survives a keystroke. Changing it for real is a
+   username and skips a field it considers hidden or read-only (DECISIONS,
+   Setting a copy up). It is writable in markup and inert in practice: the
+   change handler does nothing, so nothing a person types into it survives
+   a keystroke. Changing it for real is a
    Settings job. */
 .su-who {
   width: 100%; box-sizing: border-box; text-align: center;
@@ -276,8 +274,8 @@ textarea.sb-field {
   color: var(--ink-faint); cursor: default;
 }
 textarea.su-field { resize: vertical; min-height: 64px; }
-/* The eye on the password field, 2026-09-13: the switch sits inside the
-   field's right edge and the field leaves room for it. */
+/* The eye on the password field: the switch sits inside the field's right edge
+   and the field leaves room for it. */
 .su-peek { position: relative; }
 .su-peek .su-field { padding-right: 46px; }
 .su-eye {
@@ -314,9 +312,9 @@ textarea.su-field { resize: vertical; min-height: 64px; }
   font-family: var(--font-mono); font-size: 10px;
   letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer;
 }
-/* Still black, 2026-09-22. Half opacity turned the one black thing on a
-   pale screen grey, and a grey pill reads as a different button rather
-   than the same one waiting. The text dims instead. */
+/* Still black when it cannot be pressed. Half opacity turns the one black
+   thing on a pale screen grey, and a grey pill reads as a different button
+   rather than the same one waiting. The text dims instead. */
 .su-go:disabled { cursor: not-allowed; color: var(--ink-faint); }
 .su-under { display: flex; justify-content: space-between; margin-top: 14px; }
 .su-skip, .su-back {
@@ -328,9 +326,9 @@ textarea.su-field { resize: vertical; min-height: 64px; }
 .su-skip:hover, .su-back:hover { color: var(--ink-soft); }
 .su-skip:disabled, .su-back:disabled { opacity: 0.4; cursor: default; }
 .su-error { font-size: 13px; color: #e05555; margin-top: 14px; }
-/* ── Who gave it, 2026-09-23 ── the giver's card on the setup screen after
-   the claim: A GIFT FROM, their face, the name under it, the one choice
-   ticked, and what it tells them. The fields' panel and hairline, so it reads as the
+/* ── Who gave it ── the giver's card on the setup screen after the claim:
+   A GIFT FROM, their face, the name under it, the one choice ticked, and
+   what it tells them. The fields' panel and hairline, so it reads as the
    same stock as every other screen of setup. */
 .su-gift {
   display: flex; flex-direction: column; align-items: center; text-align: center;
@@ -359,7 +357,7 @@ textarea.su-field { resize: vertical; min-height: 64px; }
 }
 .su-gift-check input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--ink); }
 .su-gift-line { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-faint); max-width: 30ch; }
-/* The question over the choice, 2026-09-28: the card's own voice, a little
+/* The question over the choice: the card's own voice, a little
    larger than the choice under it, so the screen reads name, question,
    answer. */
 .su-gift-ask { margin: 18px 0 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
@@ -378,14 +376,13 @@ textarea.su-field { resize: vertical; min-height: 64px; }
   text-align: center; padding: 0 14px; line-height: 1.35;
 }
 .su-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-/* ── The first screen, 2026-10-08 ──────────────────────────────────────── */
+/* ── The first screen ──────────────────────────────────────────────────── */
 /* Start a new journal or Bring your journal, drawn as Settings draws a
    section (.st-section): the panel, the hairline, the 18px radius, a bold
    line and a grey one. These open something, so the hairline darkens under
    a pointer, as a door's does. */
 .su-ways { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; }
-/* Centred, and no taller than the words in them, 2026-10-20 (Miyel), once
-   each lost its second line. */
+/* Centred, and no taller than the words in them: each is one line. */
 .su-way {
   display: flex; flex-direction: column; align-items: center; gap: 5px; width: 100%; box-sizing: border-box;
   padding: 13px 16px; text-align: center; cursor: pointer;
@@ -411,8 +408,8 @@ textarea.su-field { resize: vertical; min-height: 64px; }
 .su-copy-said { font-size: 13px; line-height: 1.5; color: var(--ink-soft); text-wrap: balance; }
 
 /* ── from app/settings/page.js ─────────────────────────────────────────── */
-/* The quiet design, 2026-09-24 — what setup and /get already look like. A
-   caption and one line, centred, where a large title and a kicker stood;
+/* The quiet design — what setup and /get look like. A caption and one
+   line, centred, rather than a large title and a kicker;
    each section one of /get's tiles (the panel, the hairline, the 18px
    radius, flat, because nothing here opens) with a bold line and a grey one;
    the fields on setup's stock; and Save as the editing bar's underlined word
@@ -447,8 +444,8 @@ textarea.su-field { resize: vertical; min-height: 64px; }
 .st-note { margin: -7px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
 /* A setting that is a switch rather than a field: the line and the shared
    switch (.ln-switch, base.css) across from each other, as the send sheet's
-   quiet switch stands. Be findable's, 2026-10-07, under the line that says
-   what it does. */
+   quiet switch stands. Be findable's, under the line that says what it
+   does. */
 .st-switch {
   display: flex; align-items: center; justify-content: space-between; gap: 14px;
   min-height: 44px; font-size: 15px; line-height: 1.35; color: var(--ink); cursor: pointer;
@@ -474,10 +471,10 @@ textarea.su-field { resize: vertical; min-height: 64px; }
 .st-who { background: none; border-color: transparent; padding: 0; color: var(--ink-faint); font-family: var(--font-label); font-size: 12px; letter-spacing: 0.08em; }
 textarea.st-field { resize: vertical; min-height: 96px; }
 @media (pointer: coarse) { .st-field { font-size: 16px; } }
-/* The word that commits stands at the right of its tile, where the editing
-   bar keeps Save (Miyel, 2026-09-24), and what it says back — Saved, Ready —
-   sits just to its left. Reversed rather than reordered in the markup, so the
-   button is still the first thing a keyboard reaches. */
+/* The word that commits stands at the right of its tile, where the editing bar
+   keeps Save, and what it says back — Saved, Ready — sits just to its left.
+   Reversed rather than reordered in the markup, so the button is still the
+   first thing a keyboard reaches. */
 .st-foot {
   display: flex; flex-direction: row-reverse; flex-wrap: wrap;
   justify-content: flex-start; align-items: center;
@@ -495,7 +492,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   color: var(--ink-faint); border-bottom: 1px solid var(--border);
 }
 .st-clear:hover { color: var(--ink-soft); }
-/* Your keys, 2026-10-20: one row per device, its × at the end. The × asks
+/* Your keys: one row per device, its × at the end. The × asks
    once — it turns into the word Remove — and takes the key on the second
    press. */
 .kr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -511,8 +508,8 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 .kr-x:hover { color: var(--ink-soft); }
 .kr-x--sure { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #e05555; }
-/* The other ways in, under the devices, 2026-10-20: the password and the
-   spare key as rows of their own, the word that acts on each at its end. */
+/* The other ways in, under the devices: the password and the spare key as rows
+   of their own, the word that acts on each at its end. */
 .kr-list--ways { margin-top: 16px; border-top: 1px solid var(--border); }
 .kr-list--ways .kr-row:first-child { border-top: 0; }
 .kr-do {
@@ -539,8 +536,8 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 .sk-note { margin: 0; max-width: 300px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); text-wrap: balance; }
 .sk-do { display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 2px; }
-/* Copy looks like a button (Miyel, 2026-10-20): a hairline box with square-ish
-   corners, never a pill. I've saved it stays a word beside it. */
+/* Copy looks like a button: a hairline box with square-ish corners, never
+   a pill. I've saved it stays a word beside it. */
 .sk-copy {
   padding: 8px 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); cursor: pointer;
   font-family: var(--font-label); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink);
@@ -618,9 +615,8 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    a password manager pairs the password with — and visible,
    because managers ignore fields they consider hidden, and not
    read-only, because Safari skips those too. Typing into it does
-   nothing; it is the address. Drawn under the well and small,
-   2026-10-20 (Miyel: "make the URL smaller"), while the markup keeps
-   it first, where a manager looks for the username. */
+   nothing; it is the address. Drawn under the well and small, while
+   the markup keeps it first, where a manager looks for the username. */
 .pg-who {
   order: 2;
   width: 100%; box-sizing: border-box; text-align: center;
@@ -630,14 +626,14 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 /* A phone sizes every field at 16px, !important, so Safari does not zoom in
    on the one being written in (base.css). Nobody writes in this one, so it
-   is let off — at 16px it was the biggest thing in the panel. */
+   is let off — at 16px it would be the biggest thing in the panel. */
 @media (max-width: 768px) {
   .pg-who { font-size: 8px !important; }
   .st-who, .su-who { font-size: 10px !important; }
 }
-/* The soft field, Miyel's pick, 2026-10-20: a well with no line round it,
-   the password centred in it and an arrow at its end that is the submit. A
-   hairline comes only while it is being written in, and red when wrong. */
+/* The soft field: a well with no line round it, the password centred in it and
+   an arrow at its end that is the submit. A hairline comes only while it is
+   being written in, and red when wrong. */
 .pg-well {
   order: 1;
   display: flex; align-items: center;
@@ -671,17 +667,17 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   text-transform: uppercase;
 }
 .pg-go:disabled { opacity: 0.5; cursor: default; }
-/* Unlock is a word in ink, not the black button the page had for Enter —
-   it sits over the soft field and is answered by Face ID, 2026-10-20. */
+/* Unlock is a word in ink, not a black button — it sits over the soft
+   field and is answered by Face ID. */
 .pg-go.pg-unlock {
   width: auto; align-self: center; padding: 8px 16px;
   background: none; color: var(--ink); border-color: transparent;
   font-size: 11px;
 }
 .pg-go.pg-unlock:hover { border-color: var(--border); }
-/* The door's one line, 2026-10-20: who may write here, over Unlock. The
-   reading face, quiet, centred — it is said to a visitor as much as to the
-   keeper, and asks nothing of either. */
+/* The door's one line: who may write here, over Unlock. The reading face,
+   quiet, centred — it is said to a visitor as much as to the keeper, and asks
+   nothing of either. */
 .pg-line { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); text-align: center; text-wrap: balance; }
 /* "use your password" under Unlock: a plain word, not a second button. */
 .pg-or {
@@ -691,9 +687,9 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 .pg-or:hover { color: var(--ink-soft); }
 /* Use Face ID next time? — after the password, and once at the foot of the
-   card, 2026-10-20 (Keyring.js). The question in the reading face, the
-   device's way in as a glyph over its name in the label face, not now
-   under it, as the door's own Unlock and use your password are. */
+   card (Keyring.js). The question in the reading face, the device's way in as
+   a glyph over its name in the label face, not now under it, as the door's own
+   Unlock and use your password are. */
 .ko { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .ko-line { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); text-wrap: balance; }
 .ko-use {
@@ -728,10 +724,9 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 .a2h-icon img { width: 100%; height: 100%; display: block; }
 .a2h-why { font-size: 13px; line-height: 1.65; color: var(--ink-soft); margin: 0; }
-/* The steps, 2026-09-23 — /get's tiles (get.css, .get-step): the panel, the
-   hairline, the number in the caption face and what to press in bold, so the
-   two sets of instructions read as one voice. Flat, because nothing here
-   opens. */
+/* The steps — /get's tiles (get.css, .get-step): the panel, the hairline, the
+   number in the caption face and what to press in bold, so the two sets of
+   instructions read as one voice. Flat, because nothing here opens. */
 .a2h-steps {
   list-style: none; margin: 4px 0 0; padding: 0;
   display: flex; flex-direction: column; gap: 10px;
@@ -802,28 +797,23 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 
 .af-none { font-size: 2.2rem; color: var(--ink-faint); line-height: 1; }
 
-/* `.af-slot` and `.af-sleeve` were here: a record-sized square holding a ♪
-   while there was nothing to show. Gone 2026-09-19 — it was the largest
-   thing on the screen before you had done anything. See AlbumFinder.js. */
+/* No record-sized square holding a ♪ while there is nothing to show: it
+   would be the largest thing on the screen before you have done anything.
+   See AlbumFinder.js. */
 
 /* ── The results ──────────────────────────────────────────────────────
-   `.af-chooser` and its head, its back arrow and its own copy of the field
-   were here: a panel fixed over the whole screen. Gone 2026-09-19 — see
-   AlbumFinder.js. What is left is a box in the page with a height of its
-   own, scrolling inside itself, which is the one job the takeover was
-   really doing: keeping a hundred covers from pushing the note and the
-   send button off the bottom.
+   Not a panel fixed over the whole screen (see AlbumFinder.js): a box in
+   the page with a height of its own, scrolling inside itself, which keeps a
+   hundred covers from pushing the note and the send button off the bottom.
 
    Its own scroll and not the page's, and `overscroll-behavior: contain` so
    reaching the end of the covers does not start scrolling whatever this is
-   sitting in — a sheet that scrolls away under your finger while you are
-   looking at records is the thing the takeover was avoiding by accident. */
+   sitting in — a sheet scrolling away under your finger while you are
+   looking at records. */
 .af-results {
-  /* A third of the screen, not a half. At 46dvh a search pushed the send
-     button off the bottom of the sheet — which is precisely what the
-     full-screen takeover had been avoiding, reintroduced by replacing it
-     carelessly. Measured 2026-09-19: 374px of covers took the sheet to 715
-     and Send went under the fold. */
+  /* A third of the screen, not a half. At 46dvh a search pushes the send
+     button off the bottom of the sheet: 374px of covers take the sheet to
+     715 and Send goes under the fold. */
   max-height: 32dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -832,12 +822,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 
 /* ── Tighter ───────────────────────────────────────────────────────────
-   Three across, not two, and the gaps closed up (Miyel, 2026-09-19: "album
-   selections should be a tighter grid for selecting what to send"). Two
-   across with 14px gutters was the shape of a page you browse; this is a
-   list you are scanning for one record you already have in mind, and the
-   thing that helps is seeing more of it at once. Three fit in the same
-   260px box where four used to.
+   Three across, not two, and the gaps closed up. Two across with 14px
+   gutters is the shape of a page you browse; this is a list you are
+   scanning for one record you already have in mind, and the thing that
+   helps is seeing more of it at once.
 
    A cover stays big enough to know by sight — 105px on a 375 phone — which
    is the floor, and why this is three and not four. */
@@ -874,13 +862,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 
 /* ── A hairline, not a box ─────────────────────────────────────────────
-   Miyel, 2026-09-19: "hairline fields instead of rounded boxes. The search
-   pill, the note box and the send pill are three different roundings;
-   underlines match the rest of your site and stop the form looking like a
-   form." Which is the trouble exactly — three radii in one sheet, none of
-   them agreeing, and the whole thing reading as an admin screen rather
-   than a page of this site. A rule under the words is what an entry's own
-   fields wear.
+   Rounded boxes for the search, the note and the send are three radii in one
+   sheet, none of them agreeing, and the whole thing reads as an admin screen
+   rather than a page of this site. A rule under the words is what an entry's
+   own fields wear.
 
    What keeps its rounding is the send: one shape left in the sheet, and it
    is the one thing you press when you are finished. */
@@ -924,13 +909,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    referenced because the beacon's classes belong to the beacon — but if
    one of them moves, this is the thing it has to keep agreeing with. */
 /* ── The record, once it exists ───────────────────────────────────────
-   A line and not a subject. It was a full-width cover with the name
-   centred under it, which was right while the alternative was an empty
-   square of the same size — the page had one shape whether or not you had
-   chosen. With the empty square gone there is nothing to hold that shape
-   for, and a 62px cover leaves the note the room (Miyel, 2026-09-19:
-   "once you choose, that collapses to a 62px cover with the title and a
-   quiet Change, and the note takes the space"). */
+   A line and not a subject: a 62px cover with the title and a quiet
+   Change, and the note takes the space. A full-width cover with the name
+   centred under it only holds a shape for an empty square of the same
+   size, and there is none. */
 .af-held {
   display: flex; align-items: center; gap: 13px;
   width: 100%; min-width: 0;
@@ -946,9 +928,8 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   box-shadow: 0 8px 22px rgba(0,0,0,0.14);
 }
 .af-held-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* `.af-clear`, the × on the corner of the cover, went with the big square:
-   a 24px badge hung off a 62px record is a badge on a badge. What replaced
-   it is the word. */
+/* No × on the corner of the cover: a 24px badge hung off a 62px record is a
+   badge on a badge. Change is a word instead. */
 .af-change {
   flex: 0 0 auto;
   border: 0; background: none; padding: 6px 2px;
@@ -965,24 +946,20 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 /* --text and --text-muted are what the beacon names these, and both are
    aliases of --ink and --ink-soft. Written as the ink tokens because
    that is what the rest of this page uses. */
-/* 15px, flat. It was clamp(1.15rem, 2.6dvh, 1.5rem) — up to 24px — which
-   was right when the record was a full-width cover and its name was the
-   subject of the sheet. Beside a 62px cover it is a line, and a line does
-   not need to be the largest type on the screen (Miyel, 2026-09-19: "the
-   album title is very large, it doesn't need to be so big"). No viewport
-   clamp either: the cover next to it is a fixed 62 now, so a name that
-   grows with the screen while the record does not is two things disagreeing
-   about how big this row is. */
+/* 15px, flat. Beside a 62px cover the name is a line, and a line does not
+   need to be the largest type on the screen. No viewport clamp either: the
+   cover next to it is a fixed 62, so a name that grows with the screen
+   while the record does not is two things disagreeing about how big this
+   row is. */
 .af-held-album {
   font-family: var(--font-nunito), sans-serif; font-weight: 700;
   font-size: 15px; line-height: 1.25; color: var(--ink);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   max-width: 100%;
 }
-/* 12, not 13.6. It was sized against a title that could reach 24px and the
-   title is 15 now, which left the two within a pixel and a half of each
-   other — a record's name and its maker reading as one run of type rather
-   than a thing and the person who made it. */
+/* 12, not 13.6. Against a 15px title, 13.6 leaves the two within a pixel and a
+   half of each other — a record's name and its maker reading as one run of
+   type rather than a thing and the person who made it. */
 .af-held-artist {
   font-family: var(--font-nunito), sans-serif; font-size: 12px;
   line-height: 1.3; letter-spacing: 0.06em; color: var(--ink-soft);
@@ -1060,25 +1037,24 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 
 /* ── from app/dashboard/inbox/page.js ────────────────────────────────── */
 .ib-body { max-width: 940px; padding: 18px 24px 40px; }
-/* One list and no folder tabs, from 2026-09-29: comments became messages
-   and replies arrive as messages, so everything is a row in the one list
-   (the messages brief). The panel is a plain sheet with the same corner all
-   round, where it had a tab standing on its top edge. */
+/* One list and no folder tabs: comments are messages and replies arrive as
+   messages, so everything is a row in the one list. The panel is a plain
+   sheet with the same corner all round, no tab standing on its top edge. */
 .lay--over-spine .ib-scroll { padding: 18px 16px 24px; }
 .ib-panel { border-radius: 24px; }
 .ib-scroll { position: relative; z-index: 1; flex: 1; padding: 22px 26px 28px; }
 @media (max-width: 640px) { .ib-scroll { padding: 18px 18px 24px; } }
 /* ── One list of sends ──────────────────────────────────────────────────────
-   No views to stand on, 2026-09-15. New is a property of a row, the way
-   unread is in mail, so it is a dot and a word in the subtitle rather than
-   a tab — and a row in progress keeps every action it has, which it did not
-   when the two were split. Newest first, archived behind a line at the foot.
+   No views to stand on. New is a property of a row, the way unread is in
+   mail, so it is a dot and a word in the subtitle rather than a tab — and a
+   row in progress keeps every action it has, which split views would take
+   from it. Newest first, archived behind a line at the foot.
    Pressing a row opens it where it sits (DECISIONS: a control opens where it
    belongs); it never takes you into a listen on its own. */
 .ib-list { display: flex; flex-direction: column; }
-/* The Sent door, 2026-10-15: one door above the list, at its right, that
-   turns the inbox to what this journal has sent and back (SentList.js). A
-   glyph over a word, as the Friends pane's doors are. */
+/* The Sent door: one door above the list, at its right, that turns the inbox
+   to what this journal has sent and back (SentList.js). A glyph over a word,
+   as the Friends pane's doors are. */
 .ib-top { display: flex; justify-content: flex-end; margin: -6px 0 10px; }
 .ib-top-door { gap: 6px; font-size: 12px; }
 .ib-top-door[aria-pressed="true"] { color: var(--ink); }
@@ -1099,20 +1075,19 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 /* The dot keeps its room when it is not there, so titles line up down the
    list whether or not a send is new.
 
-   Plain ink, on Miyel's call. The live green was tried the same day and
-   taken back out: `--live` means something is playing *now*, and a send
-   that has not been opened is not an event — it is the unread dot mail has
-   had for forty years, and it reads as one in the page's own ink. */
+   Plain ink, not the live green: `--live` means something is playing *now*,
+   and a send that has not been opened is not an event — it is the unread dot
+   mail has had for forty years, and it reads as one in the page's own ink. */
 .ib-newdot {
   width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0;
   background: var(--ink);
 }
 .ib-newdot--off { background: transparent; }
-/* ── What kind of thing a row is, 2026-09-28 ── a send, a wave, a message
-   or a record that came back, as a mark in a column of its own before the
-   cover (Miyel's pick). A fixed width, so the covers line up down the list
-   whatever the mark. Softer than the title and stronger than the caption:
-   it is read before either, and it is not what the row is about. */
+/* ── What kind of thing a row is ── a send, a wave, a message or a record that
+   came back, as a mark in a column of its own before the cover. A fixed width,
+   so the covers line up down the list whatever the mark. Softer than the title
+   and stronger than the caption: it is read before either, and it is not what
+   the row is about. */
 .ib-kind {
   width: 18px; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
@@ -1127,9 +1102,9 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 /* A song send wears the fold (.ln-fold, base.css); at 46px the flap's blur
    is the small cover's, and the fold's cut corner takes the radius with it. */
 .ib-rart.ln-fold { --fold-blur: 3px; border-radius: 0; }
-/* ── A wave, 2026-09-23 ── a person rather than a record, so the face is
-   round where a cover is square; and Add on the row itself when they are not
-   in the book, beside the row's button rather than inside it. */
+/* ── A wave ── a person rather than a record, so the face is round where a
+   cover is square; and Add on the row itself when they are not in the book,
+   beside the row's button rather than inside it. */
 .ib-rline { display: flex; align-items: center; }
 .ib-rline .ib-rhead { flex: 1; min-width: 0; }
 .ib-rart--face {
@@ -1173,11 +1148,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   margin: 0 0 14px; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 
-/* ── An open row's doors, 2026-09-28 ── what was said, and then the doors
-   in the Friends pane's own pattern and its own classes (.fr-doors-row,
-   .fr-door): a glyph over one word, spread evenly. Miyel, on the line of who
-   it was from, the black button and the column of sentences this replaced:
-   "too bulky ... I'm not a fan of this vertical list, too wordy."
+/* ── An open row's doors ── what was said, and then the doors in the
+   Friends pane's own pattern and its own classes (.fr-doors-row, .fr-door): a
+   glyph over one word, spread evenly — not a line of who it is from, a black
+   button and a column of sentences, which is bulky and wordy.
 
    A hairline stands over the doors only where there are words above them,
    which is a message; a wave's doors follow its row directly. The row's own
@@ -1189,8 +1163,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    Dismiss becoming Dismiss? — moves nothing beside it. */
 .ib-doors .fr-door { flex: 1 1 0; min-width: 0; }
 .ib-msg + .ib-doors, .ib-said-by + .ib-doors { padding-top: 16px; border-top: 1px solid var(--border); }
-/* Who a send is from and when: the caption face, one line, over their note.
-   It took the place of a row with a face, a linked name and a date. */
+/* Who a send is from and when: the caption face, one line, over their note. */
 .ib-said-by {
   margin: 0 2px 8px;
   font-family: var(--font-label); font-size: 9.5px; letter-spacing: 0.04em;
@@ -1203,17 +1176,14 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    armed door must not go quiet at the moment it arms (.fr-cut--sure). */
 .fr-door.ib-door--sure, .fr-door.ib-door--sure:hover { color: var(--fav, #f0484f); opacity: 1; }
 
-/* ── The inbox, drawn from People, 2026-10-17 ──────────────────────────────
-   Miyel's pick of three drawings made from the People page (version A, with
-   soft marks): the records waiting as a grid of covers over a quiet list,
-   the whole of it on the page rather than in a card, and Inbox · Sent as
-   two words at its head. What it replaced the same evening — a bin of
-   overlapping covers over a list grouped by day — is on the branch
-   inbox-bin: "nothing is overlapped on the site". */
+/* ── The inbox, drawn from People ──────────────────────────────────────────
+   The records waiting as a grid of covers over a quiet list, with soft
+   marks, the whole of it on the page rather than in a card, and Inbox ·
+   Sent as two words at its head. Not a bin of overlapping covers: nothing
+   is overlapped on the site. */
 
 /* On the page, not a card on it: the card's ground, edge and corners go and
-   the page's gutter is the only one (Miyel: it should live "on the page
-   like the people pages"). */
+   the page's gutter is the only one, as on the people pages. */
 .ib-body { padding: 0 0 40px; }
 .ib-panel { background: none; border: 0; border-radius: 0; overflow: visible; }
 .ib-scroll, .lay--over-spine .ib-scroll { padding: 8px 24px 24px; }
@@ -1223,8 +1193,8 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 .ib-words { display: flex; justify-content: center; gap: 28px; padding: 6px 0 18px; }
 
 /* ── The marks, small and soft ─────────────────────────────────────────────
-   Her call over coloured marks and over none: they say what kind of row it
-   is without colouring the list (page.js, Kind). */
+   Marks rather than colours or nothing: they say what kind of row it is
+   without colouring the list (page.js, Kind). */
 .ib-kind { width: 20px; color: var(--ink-faint); }
 
 /* ── A row is a mark, its title, and one thing at its end ──────────────────
@@ -1233,14 +1203,14 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    Add for somebody not in the book. */
 .ib-list .ib-rhead { gap: 12px; padding: 13px 0; }
 .ib-list .ib-rface { width: 30px; }
-/* ── An LN. Admin letter, 2026-10-20 ───────────────────────────────────────
-   A card at the top of the inbox with its words showing (Miyel: a row was
-   "missable ... too small or losable up there"): the panel's colour and a
+/* ── An LN. Admin letter ───────────────────────────────────────────────────
+   A card at the top of the inbox with its words showing, since a row up
+   there is easily missed: the panel's colour and a
    hairline, the LN. mark where a face goes, the name, the words at reading
    size, the fixed line quieter than them, and Dismiss. */
 /* The room it stands in holds the margin, and clips it as it rises; the room
    closes from below while the letter goes up into its top edge, so the two
-   together read as one blind rolling up. Slow on purpose (Miyel). */
+   together read as one blind rolling up. Slow on purpose. */
 .ib-letter-room {
   margin: 4px 0 18px; overflow: hidden;
   transition: max-height 0.62s cubic-bezier(0.4, 0, 0.2, 1), margin 0.62s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1253,13 +1223,13 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   border-radius: 14px; background: var(--panel); border: 1px solid var(--border);
   transition: transform 0.62s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease;
 }
-/* Put away: up and out of sight (Miyel: "disappearing up not to the right"). */
+/* Put away: up and out of sight, not off to the right. */
 .ib-letter--up { transform: translateY(-100%); opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .ib-letter, .ib-letter-room { transition: none; }
 }
 /* Its own way out, unlike every other message: an X in the top right corner,
-   one press (Miyel, 2026-10-20). */
+   one press. */
 .ib-letter-x {
   position: absolute; top: 8px; right: 8px;
   width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px;
@@ -1277,13 +1247,13 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 .ib-letter-from { font-family: var(--font-display); font-weight: var(--font-display-weight, 700); font-size: 15px; color: var(--ink); }
 .ib-letter-said { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .ib-letter-safe { margin: 0; font-family: var(--font-label); font-size: 10px; line-height: 1.5; letter-spacing: 0.02em; color: var(--ink-faint); }
-/* The one door a letter can have, on the letter a journal writes asking for
-   a copy (2026-10-20): Make a copy, under the fixed line and a hairline, the
-   way a message's doors sit under its words. */
+/* The one door a letter can have, on the letter a journal writes asking for a
+   copy: Make a copy, under the fixed line and a hairline, the way a message's
+   doors sit under its words. */
 .ib-letter-safe + .ib-doors { padding-top: 14px; border-top: 1px solid var(--border); }
 /* A record that came back, opened: their stars, or the comparison of the two
-   listens when there are both, over its doors (page.js, 2026-10-17 — "only
-   on open", and the comparison without a button). */
+   listens when there are both, over its doors (page.js) — only once it is
+   open, and the comparison without a button. */
 .ib-back-stars { margin: 2px 2px 14px; display: flex; }
 .ib-r--back .ib-open .fd-cmp { margin: 2px 0 16px; }
 /* With nothing under it, a title may take a second line before it is cut. */
@@ -1314,7 +1284,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 .ib-held-cover img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 8px; }
 /* Who handed it to you, on the cover's corner, ringed so it reads on any
-   cover (Miyel, 2026-10-17). */
+   cover. */
 .ib-held-face {
   position: absolute; right: 5px; bottom: 5px; width: 22px; height: 22px;
   border-radius: 999px; overflow: hidden;
@@ -1405,7 +1375,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 @media (max-width: 640px) {
   .ib-open { padding-left: 0; }
   .ib-rart { width: 42px; }
-  /* The kind column took 30px from the title on a phone; the row gives a
+  /* The kind column takes 30px from the title on a phone; the row gives a
      third of it back by standing a little closer together. */
   .ib-rhead { gap: 10px; }
 }
@@ -1421,10 +1391,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 /* The line a reply answers, under the name and over the reply: quieter than
    either, because it is your own words and you are reading for theirs. */
 .ib-answering { font-size: 12.5px; color: var(--ink-faint); line-height: 1.55; margin: -4px 0 8px; font-style: italic; overflow-wrap: anywhere; }
-/* ── What a message answers, 2026-09-29 ── the greyed line replies were
-   drawn with, over a message in the list: what was said first, then the
-   response (Miyel: "I like how chains are done in replies"). Three lines of
-   it, and the rest on a press. Line breaks are kept, since a note has them. */
+/* ── What a message answers ── the greyed line replies are drawn with,
+   over a message in the list: what was said first, then the response, as a
+   chain of replies reads. Three lines of it, and the rest on a press. Line
+   breaks are kept, since a note has them. */
 .ib-open--doors .ib-answering { margin: 0 2px 6px; white-space: pre-wrap; }
 .ib-answering--short {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
@@ -1453,15 +1423,14 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 .ib-filed { align-self: center; }
 
 /* ── Which record it became ─────────────────────────────────────────────────
-   Opened by "I've already logged this" on a send, 2026-09-15. It unfolds in
+   Opened by "I've already logged this" on a send. It unfolds in
    the row rather than over the page — a control opens where it belongs
    (DECISIONS) — and it holds the likely record first, so the usual press is
    two taps and the field is only for a record logged under another name. */
-/* Inside the menu now, under the line that opened it, so it reads as the
-   menu growing rather than a second box arriving underneath. No border of
-   its own for the same reason — a box inside a box was the stiffness
-   (Miyel, 2026-09-15); what separates it is a hairline above and the room
-   around it. */
+/* Inside the menu, under the line that opened it, so it reads as the menu
+   growing rather than a second box arriving underneath. No border of its
+   own for the same reason — a box inside a box is stiff; what separates it
+   is a hairline above and the room around it. */
 .ib-which {
   margin: 2px 0 2px;
   padding: 10px 10px 4px;
@@ -1520,18 +1489,15 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 
 /* The field, as wide as the list under it, and its two ways in centred
    beneath: file what is in it, or point the camera at a code. Under, not
-   beside, at every width — one shape on a phone and a desk (Miyel,
-   2026-09-13). */
+   beside, at every width — one shape on a phone and a desk. */
 
 
 /* ══ The friends pane ══════════════════════════════════════════════════════
-   Faces, not rows. From Miyel's brief of 2026-09-17 (f1, f2, f4); the
-   component is components/main_components/Friends.js and the reasoning is
-   there. This is only what it looks like.
+   Faces, not rows. The component is components/main_components/Friends.js
+   and the reasoning is there; this is only what it looks like.
 
-   The `.bk-*` rows it replaces are gone from the markup; what is left of
-   that family below is the frame around this — the body, the panel, the
-   scroller — and the field, which the + still opens. */
+   What is left of the `.bk-*` family below is the frame around this — the
+   body, the panel, the scroller — and the field, which the + opens. */
 .fr { display: flex; flex-direction: column; }
 
 /* ── The one slot at the top ───────────────────────────────────────────────
@@ -1540,22 +1506,19 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    page whose top is a search box and an address box at once is asking which
    one you meant before you have done anything.
 
-   What was here was the word EVERYONE and a count. Both went with the search
-   (Miyel, 2026-09-19): the count was a fact about the page rather than
-   something you needed, and a number beside a search box reads as a result
-   rather than a total. The faces are the count.
+   No EVERYONE over the faces, and no count beside the search box, where a
+   number reads as a result rather than a total.
 
    ── And the two of them pass ──────────────────────────────────────────────
    Both fields live in the same grid cell, so the slot is as tall as they are
    and neither has to be told a height. They are never mounted or unmounted:
    a thing that appears cannot move.
 
-   And they do not fade. Miyel, 2026-09-19: "I want it to look more like the
-   search bar shrinks and the new one opens, not a dissolve." So nothing here
-   touches opacity — each field is clipped, and the clip is the whole
-   movement. The search closes toward its own left edge, which is the
-   "disappears left" of her first note; the address opens out of its right
-   edge, which is the × it came from. At any moment in the middle, the search
+   And they do not fade: the search shrinks and the new one opens, not a
+   dissolve. So nothing here touches opacity — each field is clipped, and
+   the clip is the whole movement. The search closes toward its own left
+   edge; the address opens out of its right edge, which is the × it came
+   from. At any moment in the middle, the search
    is the left part of the slot and the address is the right part of it: they
    tile rather than lying on top of each other, which is the thing a
    crossfade cannot do and the reason this reads as one object making room
@@ -1589,10 +1552,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   grid-area: 1 / 1;
   display: flex; align-items: center; gap: 10px;
   min-width: 0;
-  /* The shape of the beacon's album search, 2026-09-19 — "a bit more square"
-     (Miyel). Same 10px corner, same 12px inset, same 10px gap, so the one box
-     you type into on this site is one box wherever it is. The pill it was is
-     the shape of a control you press, and this is a field.
+  /* The shape of the beacon's album search, squarer than a pill. Same 10px
+     corner, same 12px inset, same 10px gap, so the one box you type into on
+     this site is one box wherever it is. A pill is the shape of a control you
+     press, and this is a field.
 
      The clip's corner has to follow it, or the field grows a straight end on
      its way through the slot. */
@@ -1616,7 +1579,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   flex: 1; min-width: 0;
   border: 0; background: none; outline: none;
   /* The height comes from the field's own padding — the box has none left
-     and right of the text now, the way .ses-search is built. */
+     and right of the text, the way .ses-search is built. */
   padding: 12px 0;
   /* 16px, like every other field on a touch screen: Safari zooms in on
      anything smaller and does not reliably zoom back out. */
@@ -1637,7 +1600,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 .fr-plus:hover { color: var(--ink); }
 .fr-plus svg { transition: transform 0.34s cubic-bezier(0.22, 0.61, 0.36, 1); }
 .fr-plus--shut svg { transform: rotate(45deg); }
-/* ── Give, the left-hand control, 2026-09-22 ── the + faced by the gift: one
+/* ── Give, the left-hand control ── the + faced by the gift: one
    bare mark each side, as every header here has. It steps aside while the
    address field is open, when the left is the camera's — its width folds to
    nothing on the curve the + turns on, so it goes rather than blinks. */
@@ -1653,20 +1616,14 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 .fr-give:hover { color: var(--ink); }
 /* Folded, it gives back the row's 8px gap as well, so the camera stands
-   exactly where it did before Give was here. */
+   exactly where it would with no Give at all. */
 .fr-give--away { width: 0; margin-right: -8px; opacity: 0; pointer-events: none; }
 
-/* ── Add and Scan moved into the header, 2026-09-20 ───────────────────────
-   `.fr-add-acts` and everything that dressed it are gone. They were a row of
-   two buttons under the field, collapsing open and shut on a max-height, and
-   Miyel: "I'm not a huge fan of add and scan being under, but I have no idea
-   where else to put them", then "there needs to be an actual add button but
-   I also don't really like pills."
-
-   So Add is a mark at the end of the field — where the sentence it commits
-   ends — and Scan is a camera beside the way out. Both are controls that are
-   the mark rather than marks in containers, which is the rule this site
-   already keeps, and the row under the field is simply not there. */
+/* ── Add and Scan in the header ─────────────────────────────────────────
+   Not a row of two buttons under the field, and not pills: Add is a mark at
+   the end of the field — where the sentence it commits ends — and Scan is a
+   camera beside the way out. Both are controls that are the mark rather than
+   marks in containers, which is the rule this site already keeps. */
 .fr-scan {
   display: inline-flex; align-items: center; justify-content: center;
   flex: 0 0 auto;
@@ -1684,14 +1641,13 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   width: 30px; height: 30px;
   margin: -6px -4px -6px 4px;
   border: 0; background: none; padding: 0;
-  /* Full ink, 2026-09-20 — and it already was `--ink`, which is the thing
-     worth writing down: what made it read grey was the stroke, not the
-     colour. A bold Phosphor arrow at sixteen pixels is four thin lines on a
-     dark ground beside a sixteen-pixel word set solid. So it goes to the far
-     end of the ink — white in the dark, black in the light, the same step
-     the way into a listen takes when it is reached for — and up two pixels,
-     which between them is the difference between a mark that is the right
-     colour and a mark that looks it. */
+  /* Full ink, and `--ink` is not enough: what makes it read grey is the
+     stroke, not the colour. A bold Phosphor arrow at sixteen pixels is four
+     thin lines on a dark ground beside a sixteen-pixel word set solid. So it
+     goes to the far end of the ink — white in the dark, black in the light,
+     the same step the way into a listen takes when it is reached for — and up
+     two pixels, which between them is the difference between a mark that is
+     the right colour and a mark that looks it. */
   color: var(--lift); cursor: pointer;
   transition: color 0.15s, opacity 0.15s;
   animation: fr-go-in 0.16s ease both;
@@ -1714,13 +1670,12 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    rows and CSS grid cannot say "after whichever row that item landed in". */
 .fr-row { display: flex; flex-direction: column; }
 /* ── The pinned row ────────────────────────────────────────────────────────
-   Three across and larger, which is now the whole of how it differs. It had
-   PINNED over it and EVERYONE over the rest for an hour and Miyel took both
-   off: the size and the position say it, and two labels on a page of ten
-   faces are two more words than the page can spare.
+   Three across and larger, which is the whole of how it differs: no PINNED
+   over it and no EVERYONE over the rest. The size and the position say it,
+   and two labels on a page of ten faces are two more words than the page
+   can spare.
 
-   92, up from 84 (Miyel: "a smidge bigger, I know there's not much space").
-   Three across a 327px shelf leaves a 100px cell, so this is most of what
+   92. Three across a 327px shelf leaves a 100px cell, so this is most of what
    there is — and six is the cap, which is two rows of it. */
 .fr-row--pinned .fr-face, .fr-row--pinned .fr-ring { max-width: 92px; }
 .fr-row--pinned .fr-grid { gap: 20px 14px; }
@@ -1744,27 +1699,22 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   display: flex; flex-direction: column; align-items: center; gap: 9px;
   border: 0; background: none; padding: 0;
   cursor: pointer; min-width: 0;
-  /* Quicker than the face grows. Both used to be 0.2s and both started on
-     the same frame — measured, there was never a delay in the code — but a
-     dim that takes as long as the thing it is deferring to reads as
-     arriving after it. The context should be out of the way before the
+  /* Quicker than the face grows. Even starting on the same frame, a dim
+     that takes as long as the thing it is deferring to reads as arriving
+     after it. The context should be out of the way before the
      subject has finished arriving, not alongside it. */
   transition: opacity 0.12s ease;
 }
 /* Everyone else stands down while one is open — the whole book, not just
-   that row, which is what the mock-up draws and the truer statement: one
+   that row, which is the truer statement: one
    person is chosen, and the rest of the page is waiting rather than offering
    itself. */
 .fr--open .fr-one { opacity: 0.4; }
 .fr--open .fr-one--open { opacity: 1; }
-/* ── Faces are circles, 2026-10-07 ──────────────────────────────────────────
-   Miyel, with the friends-room brief's mock-up beside the page: "i do think
-   the pfps should be circles." This reverses her own call of 2026-09-19,
-   when the faces became "the rounded square of the beacon and album entry
-   shape" — a record's shape, on the grounds that a journal is a shelf of
-   records. A person is a circle now and a record a rounded square, which
-   also keeps the two from being mistaken for each other in the band of
-   cards above the grid, where both are drawn side by side.
+/* ── Faces are circles ──────────────────────────────────────────────────────
+   A person is a circle and a record a rounded square, which keeps the two
+   from being mistaken for each other in the band of cards above the grid,
+   where both are drawn side by side.
 
    The ring holds the face and is what grows when the face is chosen, so the
    live dot on its edge grows with it; the face inside it clips to the
@@ -1786,14 +1736,14 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   transition: box-shadow 0.2s;
 }
 /* ── And no long press on somebody else's face ────────────────────────────
-   The crop is the real fix and it is the other copy's to ship: this book
-   draws faces served by other people's journals, and until each of them
-   updates their file is still the whole photograph. iOS offers that file on a
+   The crop is the real fix and it is the other copy's: this book draws
+   faces served by other people's journals, and from an older copy the file
+   is still the whole photograph. iOS offers that file on a
    long press — the picture, all of it, saved or shared.
    
    `-webkit-touch-callout: none` takes the offer away on this page. It is a
-   guard and not a fix, and it is the half of the problem this copy can close
-   today. The keeper's own portrait on the card keeps its long press: it is
+   guard and not a fix, and it is the half of the problem this copy can
+   close. The keeper's own portrait on the card keeps its long press: it is
    their picture, on their card, and saving it is a thing they might mean. */
 .fr-face img {
   -webkit-touch-callout: none;
@@ -1802,12 +1752,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   pointer-events: none;
 }
 .fr-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* It grows, and that is all it does. There was a 2px ink ring round it as
-   well — the lit-not-filled shape a chosen flag on an entry wears — and
-   Miyel took it off, 2026-09-19: "I don't like the black border over the
-   chosen user." She is right that it was a third thing saying one thing,
-   and the wrong third: a hard rule drawn over somebody's face, on the one
-   page where the faces are the content.
+/* It grows, and that is all it does. No 2px ink ring round it as well (the
+   lit-not-filled shape a chosen flag on an entry wears): that is a third
+   thing saying one thing, and the wrong third — a hard rule drawn over
+   somebody's face, on the one page where the faces are the content.
 
    What is left says it twice, which is enough. Dimming the other eight says
    *not those*; growing says *this one*. A seventh — 1.15 of 61px is nine
@@ -1815,8 +1763,8 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    it never touches a neighbour and the grid below never moves: the face
    grows out of its own square rather than taking room from the row. */
 .fr-one--open .fr-ring { transform: scale(1.15); }
-/* ── A friend who is logging right now, 2026-10-06 ─────────────────────────
-   As the brief draws it: the circle takes the live green with the light off
+/* ── A friend who is logging right now ─────────────────────────────────────
+   The circle takes the live green with the light off
    for its ring, and a --live dot stands on the edge at the bottom right,
    cut out of the page by a ring of the page's own colour. Placed by the
    circle's own geometry — the centre of the dot on the circumference at
@@ -1834,11 +1782,11 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   background: var(--live);
   border: 2.5px solid var(--bg);
 }
-/* New on a face (Miyel's Friends brief, 2026-10-27): the app's mark tucked
+/* New on a face: the app's mark tucked
    under the chin, over the circle's lower edge, ringed in the page's colour
    so it reads against any photograph — never across the face. */
 /* New on a record: paper on the cover, bottom left, 6px in — bottom
-   because sleeves print their type at the top (the brief). */
+   because sleeves print their type at the top. */
 .ln-new--tile {
   position: absolute; z-index: 1; left: 6px; bottom: 6px;
   background: var(--bg); color: var(--ink);
@@ -1861,23 +1809,12 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    row never prints the address in its place. */
 .fr-name--none { color: var(--ink-faint); font-weight: 400; }
 
-/* ── The four doors ────────────────────────────────────────────────────────
+/* ── The doors ─────────────────────────────────────────────────────────────
    Between two hairlines under the row the face is in, glyph over word, which
    is the band's pattern and this site's one way of drawing a row of places
-   to go.
-
-   Remove is one of them (Miyel, 2026-09-19: "remove can be the same as all
-   the other glyphs on the row, not a separate entity"). It was a faint word
-   on its own line for an hour, on the grounds that the mock-up draws three.
-   Four is the better reading of the same rule: these are everything you can
-   do about one person, and drawing one of them differently makes the row
-   three things and a warning. The second press is what stops it being
-   pressed by accident — a smaller typeface never was. The brief says a fifth
-   is where this row needs rethinking rather than wrapping, and that still
-   holds. */
+   to go. Remove is not one of them (below). */
 /* ── And they open, rather than appearing ──────────────────────────────────
-   Miyel, 2026-09-19: "can we make the friends options open with an animation
-   than just appear." One of these sits in every row, collapsed to nothing,
+   One of these sits in every row, collapsed to nothing,
    so the one being opened already has a frame to move from — a panel mounted
    with its open state on it has nothing to transition out of, which is
    exactly what React hands you if the panel only exists while it is open.
@@ -1887,11 +1824,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    so a max-height of nothing takes the two borders with it and a closed
    panel draws no line across the grid.
 
-   The cap is near the real height and not wildly above it — the doors are
-   80px and this is 104, leaving room for a fifth word or a wrap. Set it to
-   300 and the opening would be over in the first quarter of the clock with
-   the rest of the transition climbing through air, which is the mistake the
-   add row's cap made first and .beacon-meta's note warned about. */
+   The cap is near the real height and not wildly above it. Set it to 300
+   and the opening would be over in the first quarter of the clock with the
+   rest of the transition climbing through air — the trap .beacon-meta's
+   note warns about. */
 .fr-doors {
   display: flex; flex-direction: column;
   max-height: 0;
@@ -1939,10 +1875,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 .fr-door:hover { opacity: 0.65; }
 /* ── Remove, below the row and not in it ───────────────────────────────────
-   Miyel, 2026-09-19: "it undoes the relationship and shouldn't be one mis-tap
-   from Send." So it is not a door: the caption face rather than the display
-   one, small, muted, centred on its own line with air above it. Everything
-   about it says it is a different kind of act from the three above.
+   It undoes the relationship and should never be one mis-tap from Send, so
+   it is not a door: the caption face rather than the display one, small,
+   muted, centred on its own line with air above it. Everything about it
+   says it is a different kind of act from the doors above.
 
    Red only once it has been asked — and then it is the only red on the page,
    which is the whole of how the second press announces itself. The doubled
@@ -1961,10 +1897,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 .fr-cut:hover { color: var(--ink-soft); }
 .fr-cut.fr-cut--sure { color: var(--fav); }
 .fr-cut:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 2px; border-radius: 4px; }
-/* Remove, on its quiet line (2026-10-08). */
+/* Remove, on its quiet line. */
 .fr-quiets { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin-top: 14px; }
 .fr-quiets .fr-cut { margin: 0; }
-/* The book's search on the floor of the cross (2026-10-08), in the Board's
+/* The book's search on the floor of the cross, in the Board's
    field (get.css, .dir-search), with the room the floor's top already has. */
 .fr-floor-find { margin: 0 0 18px; }
 
@@ -1974,13 +1910,12 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   .fr-on, .fr-ring { transition: none; }
 }
 
-/* ── Who is logging right now, 2026-10-06 ──────────────────────────────────
-   To the brief's mock-up (friends-room.html), measure for measure: a dot
-   that pulses outward and LOGGING RIGHT NOW in the label face, then a row
-   of cards that scrolls sideways and settles on a card, bled to the
-   gutters; a card is the record's art, the friend with a live dot, the
-   record and the artist. The Board's band since People's top band became
-   faces (2026-10-23, below). */
+/* ── Who is logging right now ──────────────────────────────────────────────
+   A dot that pulses outward and LOGGING RIGHT NOW in the label face, then a
+   row of cards that scrolls sideways and settles on a card, bled to the
+   gutters; a card is the record's art, the friend with a live dot, the record
+   and the artist. It is the Board's band; People's top band is faces
+   (below). */
 .fr-now {
   padding: 0 0 22px;
   border-bottom: 1px solid var(--border);
@@ -2060,11 +1995,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   font-size: 12px; color: var(--ink-soft);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
-/* ── The top band of People, 2026-10-23 ───────────────────────────────────
-   Miyel's People brief and its mockup: one slot of one height holding
-   either the strip of who is logging right now or the line of who was here
-   last, so nothing under it moves when somebody starts or stops. Both end
-   on the hairline the old band ended on. */
+/* ── The top band of People ───────────────────────────────────────────────
+   One slot of one height holding either the strip of who is logging right
+   now or the line of who was here last, so nothing under it moves when
+   somebody starts or stops. Both end on the same hairline. */
 .fr-band {
   display: flex; align-items: center;
   height: 104px; box-sizing: border-box;
@@ -2094,7 +2028,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   -webkit-tap-highlight-color: transparent;
 }
 .fr-live-one .fr-ring, .fr-last .fr-ring { width: 54px; flex-shrink: 0; }
-/* The name in the label face and the record fainter under it, as drawn. */
+/* The name in the label face and the record fainter under it. */
 .fr-live-name, .fr-live-rec {
   max-width: 100%;
   font-family: var(--font-label); letter-spacing: 0.02em; line-height: 1.3;
@@ -2138,22 +2072,22 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   outline: 2px solid var(--ink-faint); outline-offset: 4px; border-radius: 10px;
 }
 
-/* ── People, one screen, 2026-10-23 ───────────────────────────────────────
+/* ── People, one screen ───────────────────────────────────────────────────
    The top in the page's gutter — two words, the faces, one line and the
    doors of whoever is open — a hairline, then the wall as home draws it,
    with its line (PeopleScreen.js). */
 .ps { display: flex; flex-direction: column; }
-/* ── The top, calmer, 2026-10-24 ──────────────────────────────────────────
-   Miyel: the beacon was too much, Add and See all as bubbles read as "three
-   friends", nobody could tell who was open, and the wall wanted its
-   hairline back. So only friends are circles; the two acts are words; the
-   record is one line; the one pressed is the one not dimmed. */
+/* ── The top, calmer ──────────────────────────────────────────────────────
+   Only friends are circles — Add and See all drawn as circles read as three
+   more friends — so the two acts are words; the record is one line; the one
+   pressed is the one not dimmed, so you can tell who is open; and the wall
+   keeps its hairline. */
 .ps-top {
   margin: 0 24px; padding: 2px 0 16px;
   border-bottom: 1px solid var(--border);
 }
-/* ── Your friends, 2026-10-27 ──────────────────────────────────────────────
-   Miyel's Friends brief: the line, then Your friends at the left in the
+/* ── Your friends ──────────────────────────────────────────────────────────
+   The line, then Your friends at the left in the
    label face and three glyphs over their words at the right — Add, Find,
    Ticket — in the top row's shape (.hdr-stop), the word always worn and
    underlined while what it opens is open. */
@@ -2181,7 +2115,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 .ps-glyph--on .ps-glyph-word { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .ps-glyph:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: -2px; border-radius: 8px; }
 /* What a glyph unrolls under the head, pushing the page down rather than
-   appearing — Add's way in now, the ticket's strip once it is briefed. */
+   appearing — Add's way in. */
 .ps-unroll {
   display: grid; grid-template-rows: 0fr;
   transition: grid-template-rows 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -2192,8 +2126,8 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 /* Find's field, at the head of the open drawer. */
 .ps-find { margin: 16px 0 0; }
 /* See all under the closed row and Close under the open one, in the line's
-   small capitals, with the caret under the words (Miyel, 2026-10-27),
-   turned over while it is open. */
+   small capitals, with the caret under the words, turned over while it is
+   open. */
 .ps-pull {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
   margin: 2px auto 0; padding: 6px 8px;
@@ -2209,13 +2143,12 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 .ps-pull--open svg { transform: rotate(180deg); }
 .ps-pull:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 2px; border-radius: 8px; }
 
-/* Every face in the book, five across, as the drawer: shut, one row the
-   height of its first face (--ps-shut, measured in PeopleScreen.js) and the
-   rows under it clipped away, never scrolling sideways (Miyel, 2026-10-27);
-   open, every row. Only the height travels. One pressed: the rest dim and
-   it grows — the book's own way of saying this one (.fr-one--open). The
-   padding is room inside the clip for a face that grows and the mark under
-   it, and for the focus ring. */
+/* Every face in the book, five across, as the drawer: shut, one row the height
+   of its first face (--ps-shut, measured in PeopleScreen.js) and the rows
+   under it clipped away, never scrolling sideways; open, every row. Only the
+   height travels. One pressed: the rest dim and it grows — the book's own way
+   of saying this one (.fr-one--open). The padding is room inside the clip for
+   a face that grows and the mark under it, and for the focus ring. */
 .ps-row {
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: start; row-gap: 16px; column-gap: 4px;
@@ -2230,16 +2163,16 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    line whoever wears it; somebody with something waiting is named in ink. */
 .ps-row-one .fr-live-name { margin-top: 11px; }
 .ps-row-one--new .fr-live-name { color: var(--ink); }
-/* The others dim to about a quarter (the brief, 2026-10-27). */
+/* The others dim to about a quarter. */
 .ps-row--open .ps-row-one { opacity: 0.26; }
 .ps-row--open .ps-row-one--open { opacity: 1; }
 .ps-row-one--open .fr-ring { transform: scale(1.1); }
 .ps-row-one--open .fr-live-name { color: var(--ink); }
 .ps-row-one:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 4px; border-radius: 10px; }
 
-/* ── The top of Friends, 2026-10-30 ──────────────────────────────────────
+/* ── The top of Friends ──────────────────────────────────────────────────
    Headlines.js. While a friend is logging, the Board band's cards (.fr-now,
-   above), set off from the top; while nobody is, nothing (2026-11-11). */
+   above), set off from the top; while nobody is, nothing. */
 .hl-now { margin-top: 6px; }
 
 /* Their doors, the book's own, opening under the line and folding shut
@@ -2253,11 +2186,11 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 .ps-doors-in { min-height: 0; overflow: hidden; }
 .ps-quiets { margin-top: 0; padding-top: 14px; border-top: 1px solid var(--border); }
 
-/* ── What waits on a face, 2026-10-27 ─────────────────────────────────────
-   Friend_panel.js, as her Friends brief draws it: a cover (or a hand, or a
-   signpost, in a circle), then New and what it is in the label face, the
-   record or the words, the small line, and its answers as words — the
-   first in ink. A hairline between each, and above the quiet line. */
+/* ── What waits on a face ─────────────────────────────────────────────────
+   Friend_panel.js: a cover (or a hand, or a signpost, in a circle), then New
+   and what it is in the label face, the record or the words, the small line,
+   and its answers as words — the first in ink. A hairline between each, and
+   above the quiet line. */
 .fp { display: flex; flex-direction: column; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 6px; }
 .fp-one { display: flex; align-items: flex-start; gap: 14px; padding: 16px 0; border-top: 1px solid var(--border); }
 .fp > .fp-one:first-child { border-top: 0; padding-top: 6px; }
@@ -2280,8 +2213,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   font-size: 18px; line-height: 1.25; color: var(--ink); text-decoration: none;
   overflow-wrap: anywhere;
 }
-/* What they wrote, large, as the brief sets it; four lines and the rest
-   waits for Words (step four). */
+/* What they wrote, large; four lines, and the rest is for Words. */
 .fp-said {
   margin: 0; font-family: var(--font-display); font-size: 17px; line-height: 1.38; color: var(--ink);
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
@@ -2297,9 +2229,8 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   font-family: var(--font-label); font-size: 9px; line-height: 1.4;
   letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-faint);
 }
-/* No head (her review, 2026-10-29: "we already know who we're opening"):
-   a stranger has the one line the lit face in the row cannot say, centred
-   over the doors (step five). */
+/* No head: whoever opened it knows who they opened. A stranger has the one
+   line the lit face in the row cannot say, centred over the doors. */
 .fp-not {
   margin: 0 0 14px; text-align: center;
   font-family: var(--font-label); font-size: 9px; line-height: 1;
@@ -2311,7 +2242,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   color: var(--ink-faint);
 }
 /* A wave: the hand after Sends, its glyph level with the doors' glyphs and
-   no word under it, since it is not a door (2026-10-29). */
+   no word under it, since it is not a door. */
 .fp-wave {
   position: relative; flex: 0 0 auto; display: inline-flex; align-self: flex-start;
   padding: 6px; margin: -6px;
@@ -2328,13 +2259,13 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   background: var(--ink); color: var(--bg);
   box-shadow: 0 0 0 1.5px var(--bg);
 }
-/* Visit · Messages · Sends, the same three on every face (2026-10-29),
-   centred under the row (her review, the same day); what Messages or Sends
-   opens unrolls under them. A move above them gets a rule between. */
+/* Visit · Messages · Sends, the same three on every face, centred under the
+   row; what Messages or Sends opens unrolls under them. A move above them gets
+   a rule between. */
 .fp-doors--three { justify-content: center; gap: 8px 34px; margin-top: 8px; }
 .fp-one + .fp-doors--three { margin-top: 0; padding-top: 14px; border-top: 1px solid var(--border); }
 .fp-trouble--wave { margin-top: 10px; text-align: center; }
-/* A send's Listen · Dismiss, on the right of it (2026-10-29). */
+/* A send's Listen · Dismiss, on the right of it. */
 .fp-doors--side { flex: 0 0 auto; flex-wrap: nowrap; align-self: center; gap: 0 16px; margin-top: 0; }
 .fp-door-glyph { position: relative; display: inline-flex; }
 /* New on a door, above and right of its glyph, as on the top row's stops. */
@@ -2353,8 +2284,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   color: var(--ink-soft); text-decoration: none;
 }
 .fp-all:hover { color: var(--ink); }
-/* Its answers: a glyph over one word each, as the site's doors are (her
-   review, 2026-10-27: "i lost the icons"). */
+/* Its answers: a glyph over one word each, as the site's doors are. */
 .fp-doors { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 6px; }
 .fp-door {
   display: inline-flex; flex-direction: column; align-items: center; gap: 6px;
@@ -2423,7 +2353,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 /* A record on People's wall wears, over the cover, the faces of whoever
    logged it in the corner, overlapping — the keeper's own first when it is
-   on their wall too (it was a gold dot for an afternoon, 2026-10-23). */
+   on their wall too. */
 .ps-who {
   position: absolute; right: 5px; bottom: 5px; z-index: 1;
   display: flex;
@@ -2442,7 +2372,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
   -webkit-touch-callout: none; user-select: none;
 }
-/* ── Feed and List, 2026-10-29 ─────────────────────────────────────────────
+/* ── Feed and List ─────────────────────────────────────────────────────────
    The Friends wall's two more sizes (PeopleScreen.js, GridDensity.js), the
    retired feed's two looks: the record at a reading width with what the feed
    said under it, and the feed's rows. The faces sit in the line, not on the
@@ -2492,9 +2422,8 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 /* Home's List draws the same row (AlbumTile.js), its stars and marks where
    a friend's faces are. */
 /* Two rows, both to the right edge: the stars on top, so they make one
-   column down the list whatever a record wears, and the marks under them
-   (Miyel, 2026-10-29: "stars be one row and then the other tags be a row
-   underneath … so it's all aligned"). */
+   column down the list whatever a record wears, and the marks under them,
+   so it is all aligned. */
 .ft-list-marks {
   flex: 0 0 auto;
   display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 6px;
@@ -2511,9 +2440,9 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 }
 .ps-found::-webkit-scrollbar { display: none; }
 
-/* Their beacon inside the doors, as the mock-up draws it: the record small
-   in a hairline square, a tracked caption, the record and the artist, above
-   Visit · Compare · Send · Pin. The doors' open cap grows by its height when
+/* Their beacon inside the doors: the record small in a hairline square, a
+   tracked caption, the record and the artist, above the doors. The doors'
+   open cap grows by its height when
    it is drawn, and only then, so the unfold still finishes at the end of its
    clock. */
 .fr-doors-beacon { display: flex; align-items: center; gap: 11px; margin: 0 2px 15px; }
@@ -2549,20 +2478,19 @@ textarea.st-field { resize: vertical; min-height: 96px; }
    "as many as fit" means, and it is measured in Friends.js off this box. Off
    the floor there is no box — the whole book runs down the page. */
 .fr-shelf { display: flex; flex-direction: column; }
-/* ── A scroller only while it has something to scroll, 2026-09-20 ─────────
-   It was `overflow-y: auto` all the time, on the reasoning that the rows
-   always fit so there would be nothing to scroll — true, and not the point.
-   A box with `auto` on it is a scroll container whether or not it overflows,
+/* ── A scroller only while it has something to scroll ─────────────────────
+   Not `overflow-y: auto` all the time, even though the rows always fit. A
+   box with `auto` on it is a scroll container whether or not it overflows,
    and on a phone it takes the first part of every drag that starts inside it
    before deciding it has nowhere to go. The faces fill most of this floor, so
-   that was most of the drags anybody makes on it: you pull down over somebody
+   that is most of the drags anybody makes on it: you pull down over somebody
    and the pane does not move.
 
    `hidden` until a person is open, which is the only thing that ever
    overflows it — 150px of doors unfolding between two rows, with the bottom
    row pushed past the edge. Then it is a scroller, and the doors are scrolled
-   to (see Friends.js). The toggle is on a press and never during a scroll,
-   which is the version of this that bit the rail once before. */
+   to (see Friends.js). The toggle is on a press and never during a scroll:
+   changing overflow mid-scroll stops the scroll dead (the rail, nav.css). */
 .fr-shelf--floor { flex: 1; min-height: 0; overflow: hidden; }
 .fr--open .fr-shelf--floor { overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: none; }
 .fr--open .fr-shelf--floor::-webkit-scrollbar { display: none; }
@@ -2602,9 +2530,9 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 
 /* ── An address that came home in a link ────────────────────────────────────
    Somebody pressed Add on another journal and was sent back here carrying its
-   address. Offered rather than filed (Miyel, 2026-09-19: "confirm before
-   filing"), so it is a question with a press on each side of it and not a
-   line reporting something that already happened.
+   address. Offered rather than filed, so it is a question with a press on
+   each side of it and not a line reporting something that already
+   happened.
 
    A panel rather than a line, because it is the one thing on this screen that
    wants answering: the field under it can wait, and the list below it is not
@@ -2642,7 +2570,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 
 /* Their journal's own portrait, read straight off it, over the plain mark
    that shows when there is none or the journal is out. A rounded square,
-   the card's shape at this size, not a circle (Miyel, 2026-09-12). */
+   the card's shape at this size, not a circle. */
 
 
 .bk-name { font-family: var(--font-display); font-weight: var(--font-display-weight, 700); font-size: 15px; color: var(--ink); line-height: 1.25; overflow-wrap: anywhere; }
@@ -2667,10 +2595,10 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 /* ── from app/printer/page.js ─────────────────────────────────────────── */
 
 /* ── from app/dashboard/people/[id]/page.js ──────────────────────────── */
-/* A friend's journal page, 2026-10-26: home's top row with their face and
-   name and Compare and Added for its rooms, Compare opening in place under
-   it, their beacon as home draws the keeper's, and their wall at the width
-   home's is drawn. No fixed header to clear: the row is in the page. */
+/* A friend's journal page: home's top row with their face and name and Compare
+   and Added for its rooms, Compare opening in place under it, their beacon as
+   home draws the keeper's, and their wall at the width home's is drawn. No
+   fixed header to clear: the row is in the page. */
 .pn-screen { --own-nav-bottom: 0px; }
 .pn-body { max-width: 720px; padding: 0 24px; }
 /* Home's row (.hdr, nav.css): 18 from the sides, 22 under the notch, 58
@@ -2693,12 +2621,12 @@ textarea.st-field { resize: vertical; min-height: 96px; }
   display: grid; place-items: center; color: var(--ink-faint);
 }
 .pn-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* ── Their face opens their card, 2026-10-29 ───────────────────────────────
+/* ── Their face opens their card ───────────────────────────────────────────
    As home's face opens the keeper's (nav.css, Grown from the face): the
    card is the whole screen, a circle growing out of the face, which is its X
    while it is open; the name stays in the middle of the row and Compare and
-   Added step aside. Nothing fades. The circle's centre is the face's, measured as it is
-   pressed (app/dashboard/people/[id], openCard). */
+   Added step aside. Nothing fades. The circle's centre is the face's,
+   measured as it is pressed (app/dashboard/people/[id], openCard). */
 .pn-face-press {
   position: relative; flex: 0 0 auto; display: grid;
   padding: 0; border: 0; border-radius: 50%; background: none;
@@ -2712,7 +2640,7 @@ textarea.st-field { resize: vertical; min-height: 96px; }
 .pn-idcard {
   --from: 35px 51px;
   /* Under the row rather than behind it: the row has no ground of its own,
-     so a card scrolled up under it ran behind their name. The circle still
+     so a card scrolled up under it runs behind their name. The circle still
      starts at the face, above this box (openCard measures it). */
   position: fixed; inset: calc(80px + var(--safe-top, 0px)) 0 0; z-index: 110;
   overflow-y: auto; overscroll-behavior: contain;
@@ -2849,9 +2777,9 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 }
 
 /* ── from components/main_components/Words.js ────────────────────────── */
-/* Words, 2026-10-27: one friend's conversations, each under the record it
-   is about. Theirs left and filled, yours right and outlined, no colour; a
-   hairline spine behind them, seen in the gaps; when, at 9px, under each. */
+/* Words: one friend's conversations, each under the record it is about. Theirs
+   left and filled, yours right and outlined, no colour; a hairline spine
+   behind them, seen in the gaps; when, at 9px, under each. */
 .wd-name {
   margin: 0; min-width: 0;
   font-family: var(--font-display); font-weight: var(--font-display-weight, 700);
@@ -2907,8 +2835,8 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .wd-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 26px; margin-top: 18px; }
 .wd-foot .wd-write { margin-top: 0; }
 .wd-form { margin-top: 14px; }
-/* The same conversations under Messages on a friend's face (Friend_panel.js,
-   2026-10-29): a rule between each, tighter than on their own page. */
+/* The same conversations under Messages on a friend's face
+   (Friend_panel.js): a rule between each, tighter than on their own page. */
 .fp-talks .wd-chain { padding: 14px 0 18px; }
 .fp-talk + .fp-talk .wd-chain { border-top: 1px solid var(--border); }
 .wd-said { margin: 24px 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
@@ -2925,22 +2853,13 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .pn-section-title { font-family: var(--font-display); font-weight: var(--font-display-weight, 700); font-size: 17px; color: var(--ink); }
 .pn-section-note { font-family: var(--font-label); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); white-space: nowrap; }
 .pn-empty { padding: 18px 2px; font-family: var(--font-label); font-size: 11px; color: var(--ink-faint); }
-/* ── What they have sent you: a shelf ──────────────────────────────────────
-   Covers, four across, with the name and the note behind a press. Miyel,
-   2026-09-19. The same square and the same 10% as a record everywhere else
-   on this site, and the same grid-of-squares the friends pane draws — this
-   page and that pane are the same two objects at two sizes.
-/* ── Compare, from main's versus screen (2026-10-24), opened in place at
-   the top of a friend's page since the merge of 2026-10-28. */
-/* The page about a person, as a versus screen (Miyel, 2026-10-24: "one
-   person one side one person the other… almost like a vs screen in a video
-   game"): the two faces, a sentence, the filters, then one record at a
-   time with both of you on it. Nobody's side is bigger and nobody scores. */
-/* A colour each, 2026-10-24: the ghost that told their side from yours is
-   gone (Miyel: "we don't need the other person to be a ghost anymore"), and
-   each of you wears a colour instead — round your face, on your bars, on
-   your answers. Here and on a record opened over the page, which is drawn
-   outside it. */
+/* ── Compare, opened in place at the top of a friend's page ────────────── */
+/* The page about a person, as a versus screen — one of you each side, as in
+   a video game: the two faces, a sentence, the filters, then one record at
+   a time with both of you on it. Nobody's side is bigger and nobody scores. */
+/* A colour each, rather than a ghost to tell their side from yours — round
+   your face, on your bars, on your answers. Here and on a record opened over
+   the page, which is drawn outside it. */
 .pn-body, .pn-open, .lc { --pn-you: #e0603f; --pn-them: #2f8f8a; }
 [data-theme='dark'] .pn-body, [data-theme='dark'] .pn-open, [data-theme='dark'] .lc { --pn-you: #f08262; --pn-them: #4fb5ae; }
 .pn-head .pn-who:first-child .pn-face { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--pn-you); }
@@ -2966,10 +2885,9 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .pn-note { font-size: 13px; line-height: 1.6; color: var(--ink-soft); margin: 14px 2px 0; text-align: center; }
 .pn-waiting { margin-top: 18px; height: 520px; border-radius: 22px; }
 
-/* ── Face to face ── (Miyel, 2026-10-24: "i like the bars with different
-   views"). The answers down the middle; your share growing left in your
-   colour, theirs right in theirs, each from the middle out, with the share
-   at its end. An answer you both give is lit. The menu over it is the
+/* ── Face to face ── The answers down the middle; your share growing left in
+   your colour, theirs right in theirs, each from the middle out, with the
+   share at its end. An answer you both give is lit. The menu over it is the
    wall's views menu (journal.css), hung from the middle. */
 .pn-ftf { margin-top: 22px; display: flex; flex-direction: column; gap: 10px; }
 .pn-ftf-head, .pn-ftf-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(84px, auto) minmax(0, 1fr); align-items: center; gap: 8px; }
@@ -3001,13 +2919,12 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .pn-card-side--them .pn-fact-word,
 .pn-card-side--them .pn-fact-album { color: color-mix(in srgb, var(--pn-them) 82%, var(--ink)); }
 
-/* ── The facts ── (Miyel, 2026-10-24: "maybe they are a big screen swiped
-   through"). A card each in a strip that scrolls sideways and stops on
-   every card; dots under it say which, and step through it with a mouse.
-   On a card the question in the label face, then your answer on the left
-   and theirs on the right, faint. The same answer from both of you is said
-   once, in the middle, a sparkle either side. Then, over the wall, what you
-   share: three numbers for the two of you. */
+/* ── The facts ── A card each in a strip that scrolls sideways and stops on
+   every card; dots under it say which, and step through it with a mouse. On a
+   card the question in the label face, then your answer on the left and theirs
+   on the right, faint. The same answer from both of you is said once, in the
+   middle, a sparkle either side. Then, over the wall, what you share: three
+   numbers for the two of you. */
 .pn-facts { margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
 .pn-cards {
   display: flex; overflow-x: auto; overscroll-behavior-x: contain;
@@ -3111,8 +3028,8 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
    Drawn as an entry's first screen is (app/styles/entry.css, .ln-screen-one):
    the cover large with its rounded corner, border and lift, the title in the
    display face, the artist and year in small capitals. No panel round it —
-   it is the record on the page, as an entry is. Yours solid; theirs a ghost
-   of the same thing (Miyel, 2026-10-24). */
+   it is the record on the page, as an entry is. Yours and theirs drawn
+   alike, each in its own colour. */
 .pn-vs { display: flex; flex-direction: column; align-items: center; animation: pn-arrive 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
 @keyframes pn-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .pn-vs-top { display: grid; grid-template-columns: 40px auto 40px; align-items: center; gap: 10px; }
@@ -3148,10 +3065,9 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .pn-vs-line b { font-weight: 700; }
 
 /* ── The two of you, in two columns ── yours on the left, theirs on the
-   right as its ghost (Miyel, 2026-10-24: "left me right ghost"), a hairline
-   between. Each row is a cell of yours and a cell of theirs, so the stars,
-   the horizons and the notes start level; a row nobody fills is left out,
-   and a line about both of you runs across the two. */
+   right, a hairline between. Each row is a cell of yours and a cell of theirs,
+   so the stars, the horizons and the notes start level; a row nobody fills is
+   left out, and a line about both of you runs across the two. */
 .pn-sides {
   width: 100%; margin-top: 18px;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch;
@@ -3231,8 +3147,8 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 
 /* ── from app/dashboard/report/page.js ───────────────────────────────── */
 /* Report a problem: one box and Send, on the owner's sheet. */
-/* Problems keepers wrote in, under the box, on the copy that receives them
-   (2026-10-27; they were at the foot of the inbox). */
+/* Problems keepers wrote in, under the box, on the copy that receives
+   them. */
 .rp-received { margin-top: 28px; display: flex; flex-direction: column; gap: 4px; }
 .rp-received-title {
   margin: 0 0 6px; font-family: var(--font-label); font-weight: 400; font-size: 10px;
@@ -3261,9 +3177,9 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .own-screen .kt-tool, .idc-tool { text-decoration: none; }
 /* ── The journal's printer (JournalPlate.js) ────────────────────────────────
    The whole screen, over the nav and under the print bar, which is fixed at
-   the foot: inside a layer the sheet's own top covered what sat at the head
-   of it (Miyel's phone, 2026-11-03). The canvas is the print at full size, shown
-   smaller, its shape kept by its own width and height. */
+   the foot: inside a layer the sheet's own top covers what sits at the head of
+   it. The canvas is the print at full size, shown smaller, its shape kept by
+   its own width and height. */
 .jp-room {
   --jp-top: calc(44px + env(safe-area-inset-top));
   --jp-bar: calc(160px + env(safe-area-inset-bottom));
@@ -3293,8 +3209,8 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
    The strip was drawn for the entry's Sent by, which has the width of a
    phone and sits centred under a centred field. An inbox row gives it about
    240px beside the cover, where the same faces are three that fit, centred,
-   inside a list that is otherwise ranged left (Miyel, 2026-09-15: on mobile
-   this stuff looks off). Smaller faces, started at the left edge, and the
+   inside a list that is otherwise ranged left, which looks off on a phone.
+   Smaller faces, started at the left edge, and the
    name up a step because at this size it does more of the recognising. */
 .ln-sender-book--tight { padding: 2px 0 4px; gap: 10px; }
 .ln-sender-book--tight .ln-sender-face:first-child { margin-left: 0; }
@@ -3310,7 +3226,7 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 
 /* ── Sending without your name on it ────────────────────────────────────────
    The credit puts the sender's name on somebody else's public journal, so
-   the sender is the one asked (2026-09-15). Under the name and journal
+   the sender is the one asked. Under the name and journal
    fields, off by default, and set in the same quiet type the labels use so
    it reads as a choice rather than as a warning. */
 .sb-quiet {
@@ -3319,19 +3235,18 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
   font-family: var(--font-label); font-size: 11px; letter-spacing: 0.04em;
   color: var(--ink-soft);
 }
-/* The switch itself is shared — see .ln-switch in base.css. It was a 15px tick
-   here until 2026-09-19, which made this the one surface of three asking about
-   a name in a different shape, and the one a stranger sees. */
+/* The switch itself is shared — see .ln-switch in base.css. Not a tick of
+   its own: this is one of three surfaces asking about a name, and the one a
+   stranger sees, so it wears the same shape as the other two. */
 .sb-quiet:hover { color: var(--ink); }
 
 
 /* ── The rising sheet, and the send popup's dim ────────────────────────────
-   .sn-scrim, .sn-pull and .sn-sheet were the send sheet's until 2026-09-26,
-   when the send became a centred popup (further down, .sn-room onward). The
-   three stay as they are because Give and Wave borrow them: a sheet rising
-   from the foot the way the owner's pages do, never full height, with a
-   strip across its top to pull it back down. The scrim is shared by all
-   three — one dim, whatever is standing in it. */
+   The send itself is a centred popup (further down, .sn-room onward);
+   .sn-scrim, .sn-pull and .sn-sheet are what Give and Wave borrow: a sheet
+   rising from the foot the way the owner's pages do, never full height, with a
+   strip across its top to pull it back down. The scrim is shared by all three
+   — one dim, whatever is standing in it. */
 .sn-scrim {
   position: fixed; inset: 0; z-index: 260;
   background: rgba(26, 26, 26, 0.38);
@@ -3346,11 +3261,10 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
    safe to say here because this strip is the one part of the sheet that
    never scrolls.
 
-   26px, down from 48. It used to reach over whatever the sheet began with,
-   which while choosing a record is the search field and the top of the
-   covers — so a scroll that started up there was read as a pull and took the
-   whole sheet away (Miyel, 2026-09-19: "when I scroll down it closes the
-   whole thing"). The sheet's top padding is what it covers now and nothing
+   26px, not 48. Any taller and it reaches over whatever the sheet begins
+   with, which while choosing a record is the search field and the top of the
+   covers — so a scroll that starts up there is read as a pull and takes the
+   whole sheet away. The sheet's top padding is what it covers and nothing
    else: the grab is the edge, and the edge is not something you scroll. */
 .sn-pull {
   position: absolute;
@@ -3375,10 +3289,8 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
   /* Against the visible window as well as the tall one, and never into the
      status bar. `--sn-room` is visualViewport's height, written from
      SendSheet.js; the safe inset is the clock, the wifi and the notch, which
-     the sheet was climbing into as soon as a search filled it (Miyel,
-     2026-09-19: "the screen goes up again and ends up extending into the
-     time, my clock and wifi and the floating iPhone bar"). 88dvh stays as
-     the answer before any of that is known and on a browser without it. */
+     the sheet climbs into as soon as a search fills it. 88dvh stays as the
+     answer before any of that is known and on a browser without it. */
   max-height: min(
     88dvh,
     calc(var(--sn-room, 100dvh) - env(safe-area-inset-top, 0px) - 18px),
@@ -3401,12 +3313,12 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 }
 @keyframes snRise { from { transform: translateY(100%); } to { transform: none; } }
 
-/* ── The give sheet, 2026-09-22 ─────────────────────────────────────────────
+/* ── The give sheet ─────────────────────────────────────────────────────────
    The send sheet's sheet (.sn-*), with a code on it: the gift glyph, one
    heading, one line, the code large on a white plate, then Copy link and
    Share in the caption face. GiveSheet.js says what it is for. */
-/* The page's own colour rather than the send sheet's plain white (Miyel,
-   2026-09-22: "can the white match the white of the site"). */
+/* The page's own colour rather than the send sheet's plain white, so the
+   whites match. */
 .gv-sheet { align-items: center; text-align: center; padding-top: 30px; background: var(--bg); }
 .gv-glyph { flex-shrink: 0; color: var(--ink); }
 .gv-head {
@@ -3432,8 +3344,8 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
    keeps the paper every other code on the site is printed on (AddressCode). */
 [data-theme='dark'] .gv-code { background: #f5f4ef; }
 .gv-code svg { display: block; width: 100%; height: auto; }
-/* While the sheet waits for its ticket (2026-10-22): the code's own square,
-   empty, so nothing jumps when it comes. */
+/* While the sheet waits for its ticket: the code's own square, empty, so
+   nothing jumps when it comes. */
 .gv-code-wait { width: 100%; aspect-ratio: 1; }
 .gv-acts { display: flex; justify-content: center; gap: 26px; margin: 20px 0 2px; flex-shrink: 0; }
 .gv-act {
@@ -3446,7 +3358,7 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 }
 .gv-act:hover { color: var(--ink-soft); }
 
-/* ── The wave sheet, 2026-09-23 ─────────────────────────────────────────────
+/* ── The wave sheet ─────────────────────────────────────────────────────────
    Just after somebody is added: their face, ADDED, "[name] is in your book",
    the two lines that say what a wave does and does not do, then Wave to [name]
    and a quiet Not now. The send sheet's sheet on the page's colour, as Give's
@@ -3496,11 +3408,10 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 }
 .wv-not:hover { color: var(--ink-soft); }
 .gv-act:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 3px; border-radius: 6px; }
-/* ── The send popup, 2026-09-26 ────────────────────────────────────────────
+/* ── The send popup ────────────────────────────────────────────────────────
    One send sheet (components/main_components/SendSheet.js): a thing, an
    arrow, a person, centred on the screen — the one popup in the app, and
-   why it is allowed to be one is at the top of that file. It replaced the
-   two-step sheet that rose from the foot.
+   why it is allowed to be one is at the top of that file.
 
    The room is the part of the screen you can see: the sheet insets it to
    visualViewport every time, so the popup stays centred in what is left when
@@ -3512,24 +3423,21 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
   height: var(--sn-room, 100dvh);
   z-index: 261;
   display: grid; place-items: center;
-  /* Never under the clock: with a keyboard up the room is the top half of
-     the screen and a popup centred in it reaches the status bar (Miyel's
-     phone, 2026-09-26 — the popup's edge at 16px under the clock). The
-     inset is the notch, the clock and the wifi, and 16px where there are
-     none. */
+  /* Never under the clock: with a keyboard up the room is the top half of the
+     screen and a popup centred in it reaches the status bar. The inset is the
+     notch, the clock and the wifi, and 16px where there are none. */
   padding: max(16px, env(safe-area-inset-top, 0px)) 16px 16px;
   box-sizing: border-box;
   /* A drag on the dim, or on a popup with nothing left to scroll, must not
-     scroll the page behind — Miyel, 2026-09-26, on the message screen with
-     the keyboard up: "it scrolls the page behind." The browser looks up
-     from the finger for the nearest thing that scrolls; when the popup or
-     its shelf is one, the drag is theirs, and when neither is, the walk
-     reaches this and stops. A tap on the room's own margin closes the
-     popup, which is what the scrim did before this sat over it. */
+     scroll the page behind, as it would on the message screen with the
+     keyboard up. The browser looks up from the finger for the nearest thing
+     that scrolls; when the popup or its shelf is one, the drag is theirs, and
+     when neither is, the walk reaches this and stops. A tap on the room's own
+     margin closes the popup, as a tap on the scrim would. */
   touch-action: none;
 }
-/* The page's own colour rather than plain white, as Give's sheet is (Miyel,
-   2026-09-22: "can the white match the white of the site"). */
+/* The page's own colour rather than plain white, as Give's sheet is, so
+   the whites match. */
 .sn-popup {
   position: relative;
   pointer-events: auto;
@@ -3563,8 +3471,8 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .sn-popup:not(.sn-popup--picking) { overflow-y: auto; overscroll-behavior: contain; }
 @media (prefers-reduced-motion: reduce) { .sn-popup { animation: none; } }
 
-/* The close, in the corner every close on this site is in (Miyel,
-   2026-09-17) — right, because that is the corner the tools live in. A popup
+/* The close, in the corner every close on this site is in — right,
+   because that is the corner the tools live in. A popup
    keeps its ×: a pull is a sheet's gesture, and this is not a sheet. */
 .sn-shut {
   position: absolute; top: 10px; right: 10px; z-index: 1;
@@ -3674,10 +3582,9 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .sn-shelf--who .sn-ask { margin-bottom: 14px; }
 /* The book as a grid: MiniAddressBook's faces, which everywhere else are one
    row that scrolls sideways — right in a form, wrong here, where a sideways
-   row in a screenful of nothing hides most of a book off the right edge.
-   Four across with names (the brief), the name in the body face rather than
-   the strip's mono capitals, because at this size it is a name and not a
-   label. */
+   row in a screenful of nothing hides most of a book off the right edge. Four
+   across with names, the name in the body face rather than the strip's mono
+   capitals, because at this size it is a name and not a label. */
 .sn-shelf--who .ln-sender-book {
   /* minmax(0, 1fr), not 1fr: a long name would otherwise widen its column
      and the faces in it, and four equal squares is the whole point. */
@@ -3825,10 +3732,9 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .usw { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
 .usw--centered { align-items: center; text-align: center; }
 
-/* Kept only while it has something to show. It used to hold its room at
-   rest so nothing moved when the ring arrived, and the cost was a 34px
-   hole between the sentence and the button on a screen with three things
-   on it. The shift now happens on the press, which is the one moment
+/* Kept only while it has something to show. Holding its room at rest
+   leaves a 34px hole between the sentence and the button on a screen with
+   three things on it. The shift happens on the press, which is the one moment
    movement reads as the page answering rather than as a jump. */
 .usw-signal { height: 34px; display: grid; place-items: center; align-self: center; }
 .usw-signal:empty { display: none; }
@@ -3854,7 +3760,7 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 }
 
 /* The film of the two taps, between the instruction and the button: a
-   slot about 210 wide in the film's own shape (620 by 390, 2026-09-30),
+   slot about 210 wide in the film's own shape (620 by 390),
    which holds its place while the file loads. The still stands in for the
    film when motion is turned down. */
 .usw-film {
@@ -3869,10 +3775,10 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 }
 .usw--centered .usw-film { align-self: center; }
 
-/* DM Mono, by way of --font-label. Not --font-mono, which every other
-   button on the site uses and which is an alias for Nunito — the name says
-   monospace and the value has been the body face since the serif came out.
-   The label face is what the small caps elsewhere are actually set in. */
+/* DM Mono, by way of --font-label. Not --font-mono, which every other button
+   on the site uses and which is an alias for Nunito — the name says monospace
+   and the value is the body face. The label face is what the small caps
+   elsewhere are actually set in. */
 .usw-switch {
   padding: 11px 20px; border-radius: 999px; cursor: pointer;
   background: var(--ink); color: var(--bg); border: 1px solid var(--ink);
@@ -3926,11 +3832,11 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
   .su-slide { animation: none; }
 }
 
-/* ── The month's prompt sheet, 2026-10-22 ─────────────────────────────────────
+/* ── The month's prompt sheet ─────────────────────────────────────────────────
    The send sheet's sheet (.sn-*) on the page's own colour, read top to
    bottom: the prompt, what will be published — the record, the entry's own
    writing, the keeper's name — and one press, Send to Listening Notes, in
-   the caption face with an arrow (no pill; the blog brief's fifth frame).
+   the caption face with an arrow (no pill).
    Nothing on it can be typed into. The prompt's words share .mp-when and
    .mp-said with the note over the wall (journal.css). */
 .mp-sheet { text-align: left; padding-top: 30px; background: var(--bg); }
@@ -3970,9 +3876,8 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 .mp-sheet .mp-foot { margin-top: 14px; }
 
 /* ── from components/main_components/ListenCompare.js ─────────────────── */
-/* Your listen beside a friend's, in their post's place (2026-10-28): the
-   versus record main drew over the person page, now the post's own, under
-   the entry's header and at the person page's width. */
+/* Your listen beside a friend's, in their post's place: the versus record,
+   under the entry's header and at the person page's width. */
 /* Its own scroller: an entry's sheet holds still and the entry scrolls
    inside itself, so the side by side does the same. */
 .lc-page {
@@ -3985,7 +3890,7 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
 @keyframes lc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lc-page { animation: none; } }
 
-/* ── The wall of faces, 2026-11-29 ──────────────────────────────────────────
+/* ── The wall of faces ──────────────────────────────────────────────────────
    Friends as a wall shaped like home's (PeopleScreen.js): three across, a
    round face for each friend, Add first. A dot at the shoulder for something
    new, never a number; the green ring while they log. A face opens where it
@@ -4055,7 +3960,7 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
   background: var(--ink); box-shadow: 0 0 0 2.5px var(--bg);
 }
 
-/* ── Friends as one list, 2026-11-30 ────────────────────────────────────────
+/* ── Friends as one list ────────────────────────────────────────────────────
    A face, a name and one line each, the new covers fanned at the end of the
    row (PeopleScreen.js). A row opens where it stands; each new record is a
    square, the cover with its name on it and the writing under it on the
@@ -4063,7 +3968,7 @@ a.pn-quiet-act { text-decoration: none; display: inline-block; }
    too. The glide is drawn by the component. */
 .pl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 14px 8px; margin: 12px 14px 0; padding-bottom: 40px; }
 .pl-one--open { grid-column: 1 / -1; }
-/* A closed friend is their face, 2026-12-02: home is the records, Friends
+/* A closed friend is their face: home is the records, Friends
    the people. */
 .pl-person {
   position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;

@@ -10,30 +10,22 @@
    The two-screen shape an entry is read in on a phone: a screen of album that
    holds still, and a screen of writing below it that scrolls inside itself.
 
-   These lived in a <style> block inside FullPostPage, which was fine while
-   that component was the only thing that drew them. It is not any more: the
-   layer shows this same first screen, with the cover the journal already had,
-   for the few hundred milliseconds before the entry itself arrives — and a
-   stylesheet that only exists once its own component has rendered is no use to
-   the thing standing in for that component. The fallback drew unstyled boxes
-   and the page jumped 270px when the real one replaced them.
-
-   So they live here, where the rest of the .ln-* family already lives. See
-   LayerWaiting, which is the other thing that draws them. */
+   Here with the rest of the .ln-* family, not in a <style> block inside
+   FullPostPage: the layer shows this same first screen, with the cover the
+   journal already had, for the few hundred milliseconds before the entry
+   itself arrives — and a stylesheet that only exists once its own component
+   has rendered is no use to the thing standing in for that component
+   (unstyled boxes, then a 270px jump). See LayerWaiting, which is the other
+   thing that draws them. */
 @media (max-width: 768px) {
-/* ── One page, not two snapped screens, 2026-09-20 ──────────────────────
-   The record and the reading were two viewport-tall snap areas with the
-   notes in a scroller of their own, and the snap was what made that safe.
-   It is gone with the thing that earned it (the cross lost its vertical
-   snap the same day, for the same reason): the art collapses into the
-   header as you scroll now, and a morph needs a page that moves under your
-   thumb rather than two stops with a jump between them. Miyel, asking for
-   it: "I can lose the two-level album."
+/* ── One page, not two snapped screens ──────────────────────────────────
+   No snap: the art collapses into the header as you scroll, and a morph
+   needs a page that moves under your thumb rather than two stops with a
+   jump between them.
 
    So this scrolls like any long page, screen one is still a screenful, and
    the notes simply carry on underneath. `scroll-margin-top` is what the
-   caret's press lands against — the same load-bearing leftover the panes
-   kept. */
+   caret's press lands against. */
 .ln-screens {
   height: 100dvh;
   overflow-y: auto;
@@ -49,11 +41,10 @@
   text-align: center;
   min-height: 100dvh;
   box-sizing: border-box;
-  /* Clears the fixed logo row, and no more (2026-11-08). It cleared a row of
-     dot labels under it too, long after they went, so a post opened from a
-     link started a hand's width down the screen, lower still under
-     Instagram's own bar (Miyel: "everything seems so low"). The row ends at
-     80; the record starts a little under it. */
+  /* Clears the fixed logo row, and no more: the row ends at 80 and the
+     record starts a little under it. Any more and a post opened from a link
+     starts a hand's width down the screen, lower still under Instagram's own
+     bar. */
   padding: 104px 24px 0;
   gap: 16px;
 }
@@ -146,9 +137,7 @@
   /* The fallback arrival: a fade. The real one grows out of the tile that
      was pressed, run by LayerEntry with the Web Animations API, which
      switches this off for the duration. This is what a form arriving here,
-     or an entry whose tile is off the wall, gets. The slide from the right
-     that used to be here was: animation: layIn 0.46s with layIn going from
-     translateX(100%) to none. */
+     or an entry whose tile is off the wall, gets. */
   /* The growth scales from the tile's corner, never the centre. */
   transform-origin: 0 0;
 }
@@ -158,96 +147,54 @@
 /* A form rises from the foot of the screen, so a pull down to close is the
    same movement in reverse. */
 .lay--rises { animation: layRise 0.42s cubic-bezier(0.22, 0.61, 0.36, 1); }
-/* ── The listen does not rise. The beacon becomes it. ──────────────────────
-   Miyel, 2026-09-18, after everything else had been measured straight: "I
-   don't want it to feel like the session is just on top of the beacon — it's
-   like the beacon becomes the session."
-   A sheet that slides up is a second thing arriving over the first, and no
-   amount of timing makes it read as the first thing changing. So the listen
-   resolves in place instead, over the pane it came from, while the record's
-   own cover travels from the placeholder into the header. Both surfaces are
-   the page's colour, so what you see cross-fading is their contents — and the
-   one thing that never fades is the record, which is what makes it the same
-   screen becoming something else rather than two screens swapping.
-   The way out is untouched: it still sinks, which is what the pull down
-   expects. RISE_MS in HomeNav.js is this number — the picker folds away
-   behind it on the same clock. */
-/* ── The listen rises; its header does not ────────────────────────────────
-   Miyel, 2026-09-18: "the session is coming up WITHOUT the beacon — the
-   beacon is already there, so it's redundant the way it is now and breaks
-   the illusion." She is exactly right: the bar is already carrying the
-   record, and a second copy of it sliding up the screen past the first is
-   two beacons for one listen.
-
-   So the sheet rises and the header is held where it is, by running the
-   inverse of the rise on it for the same length on the same curve. In dvh
-   rather than percent, because a percentage on the header resolves against
-   the header's own 68px and has to cancel a translation of a whole screen.
-
-   The body slides up under a header that was never anywhere else. */
+/* ── The listen rises ──────────────────────────────────────────────────────
+   A listen over the journal comes up from the foot of the screen, a whole
+   screen's travel in dvh, so on ending everything can leave out the bottom
+   instead of disappearing; the way out sinks, which is what the pull down
+   expects. Not a cross-fade. */
 .lay--rises.lay--over-journal {
   animation-name: layRiseTall;
-  /* Straight away, and once. It waited out a whole first half while the
-     screen emptied itself downward, which is the motion Miyel took off on
-     2026-09-18 — "too much motion, too dramatic". There is nothing to wait
-     for now, and by the end of that day nothing to coordinate with either:
-     the sheet simply comes up over the picker, and the beacon underneath
-     becomes the record you chose once the screen is covered. Miyel, on why
-     two days of choreography here were wasted: "you don't see the
-     transition." See BEHIND_THE_SHEET_MS in HomeNav.js. */
+  /* Straight away, and once: nothing to wait for and nothing to
+     coordinate with. The sheet simply comes up over the picker, and the
+     beacon underneath becomes the record you chose once the screen is
+     covered. LayerEntry may set --lay-rise. */
   animation-duration: var(--lay-rise, 620ms);
 }
 @keyframes layRiseTall {
   from { transform: translateY(100dvh); }
   to   { transform: none; }
 }
-/* The listen rises from the foot of the screen, and it is the third answer
-   here. It cross-faded first, then settled in from four per cent too big, and
-   Miyel's verdict on both was the same: "I don't like cross-fades." What the
-   rise buys is the ending — "that way on ending, everything can just leave out
-   the bottom instead of disappearing."
-
-   Nothing else on this journey is animated at all any more. The header holding
-   still, the reveal on its record, the blink the beacon changed on, the whole
-   screen leaving by the floor: all of it went across 2026-09-18, and what
-   ended it was not a better answer but Miyel noticing there was nothing to
-   watch — the sheet covers the screen, so the beacon changing underneath it is
-   not something anybody can see. `laySettle` was here and is in the history
-   with the rest.
-
-   Comments here pointed at `hnLeaveDown` and `hnBlink` in nav.css until this
-   was tidied; both had gone and the notes went on pointing at them, which is
-   how a file ends up describing a version of itself nobody can find. */
+/* Nothing else on this journey is animated — no header held still, no
+   reveal on the record, no blink as the beacon changes: the sheet covers the
+   screen, so the beacon changing underneath it is not something anybody can
+   see. */
 @media (prefers-reduced-motion: reduce) {
   .lay--rises.lay--over-journal { animation-name: layFade; }
 }
 @keyframes layRise { from { transform: translateY(100%); } to { transform: none; } }
 
-/* ── The listen is a sheet, 2026-10-21 ─────────────────────────────────────
-   Raised from the Listen bar and lowered back into it without ending
-   (Miyel's brief, home and the session). Raised, it covers home from just
-   under the status bar, so a strip of home shows over its rounded top and it
-   reads as a thing held up over the page, not a page you went to; a grip at
-   the top says it goes back down. The pull, Escape and the caret lower it;
-   Discard, Save draft and Post end it. Corners of 24 and a grip 38 by 4, her
-   mockup's.
+/* ── The listen is a sheet ─────────────────────────────────────────────────
+   Raised from the Listen bar and lowered back into it without ending. Raised,
+   it covers home from just under the status bar, so a strip of home shows over
+   its rounded top and it reads as a thing held up over the page, not a page
+   you went to; a grip at the top says it goes back down. The pull, Escape and
+   the caret lower it; Discard, Save draft and Post end it. Corners of 24 and a
+   grip 38 by 4.
 
-   Not all the way to the top, 2026-10-22 (Miyel: "it should be as if its a
-   tab you can always pull down"): it stops a good strip short of the status
-   bar, 44 under it or 64 where there is none, so home stays in sight over it
-   and the sheet never reads as the page. It was 34, or ten under the bar.
-   The gap holds while the keyboard is up too — moving the sheet as a field
-   takes the focus would fight the note sitting on the keyboard. */
+   Not all the way to the top, so it reads as a tab you can always pull down:
+   it stops a good strip short of the status bar, 44 under it or 64 where there
+   is none, so home stays in sight over it and the sheet never reads as the
+   page. The gap holds while the keyboard is up too — moving the sheet as a
+   field takes the focus would fight the note sitting on the keyboard. */
 .lay--sheet {
   --sheet-top: max(64px, calc(env(safe-area-inset-top, 0px) + 44px));
   top: calc(var(--lay-lift, 0px) + var(--sheet-top));
   border-radius: var(--radius, 24px) var(--radius, 24px) 0 0;
   box-shadow: 0 -14px 46px rgba(0, 0, 0, 0.26);
 }
-/* ── All the way up on a phone, 2026-11-22 ─────────────────────────────────
-   Miyel: "it should be full screen no gap at the top". It starts where the
-   brow under the clock ends, square-cornered, and keeps its grip: still the
-   tab you pull down. */
+/* ── All the way up on a phone ─────────────────────────────────────────────
+   Full screen, no gap at the top: it starts where the brow under the clock
+   ends, square-cornered, and keeps its grip: still the tab you pull down. */
 @media (max-width: 768px) {
   .lay--sheet {
     --sheet-top: max(0px, calc(env(safe-area-inset-top, 0px) - 16px));
@@ -255,15 +202,15 @@
     box-shadow: none;
   }
 }
-/* ── The tab, always there, 2026-10-22 ─────────────────────────────────────
+/* ── The tab, always there ─────────────────────────────────────────────────
    A band across the sheet's top edge with the grip in it, stuck there however
    far down the listen has been scrolled, and a pull that starts on it lowers
    the sheet from anywhere (LayerEntry) — the tab you can always pull down. A
    band of the page's own colour rather than a line on nothing: a grip with no
-   ground floated over the writing as it scrolled under it (2026-10-21), and
-   the writing goes under this instead. touch-action none, so a drag on it is
-   the sheet's and never a scroll. A button since 2026-10-22: pressed, it puts
-   the sheet down, which is how a mouse does it (LayerEntry). */
+   ground floats over the writing as it scrolls under it, and the writing goes
+   under this instead. touch-action none, so a drag on it is the sheet's and
+   never a scroll. A button: pressed, it puts the sheet down, which is how a
+   mouse does it (LayerEntry). */
 .lay-grip {
   position: sticky;
   top: 0;
@@ -288,9 +235,9 @@
 /* The corner's caret stands down on a sheet: the grip puts it down, and the
    sheet's top is the three words' row (.ses-bar, session.css). */
 .lay--sheet .lay-back-slot { display: none; }
-/* The caret it wears, 2026-11-28 (Miyel): it was a bar, the grip every
-   phone's sheet has; a caret says which way the sheet goes. */
-/* ── The sheet carries the wash, 2026-11-02 ────────────────────────────────
+/* The caret it wears, not the bar every phone's sheet has: a caret says
+   which way the sheet goes. */
+/* ── The sheet carries the wash ────────────────────────────────────────────
    While the record is live, home's wash goes on down the sheet (HomeNav, And
    the listen's sheet): the tab and the top of the listen in the colour of
    the wash just above the sheet's edge, reaching the page's colour where the
@@ -308,24 +255,22 @@
     background-repeat: no-repeat;
   }
 }
-/* The status bar is outside the sheet now, so the page inside it starts
+/* The status bar is outside the sheet, so the page inside it starts
    under the tab rather than under the clock. */
 .lay--sheet .ses-body--page { padding-top: 34px; }
 .lay--sheet .ses-picker { padding-top: 26px; }
 
-/* ── The header does not rise with it, 2026-09-20 ────────────────────────
-   Miyel, on the album: "instead of opening from where it is, it can just
-   slide up from the bottom, all the way from the bottom, covering the
-   footer, the filters and the search, and just meet the header, since we're
-   down here anyway, and connect. That little moon and sun will turn into
-   the toolbar. And then it's just swipe down to close."
+/* ── The header does not rise with it ────────────────────────────────────
+   An album's sheet slides up from the very bottom, covering the footer,
+   the filters and the search, to meet the header; the moon and sun in its
+   corner turn into the toolbar, and a swipe down closes it.
 
    So the record comes up to a header that was already there. The sheet is
    translated a whole screen down and this runs the exact inverse on the
    header for the same length on the same curve, which leaves it standing
    still on the line the page underneath was already drawing one on.
 
-   The fade is the second half of her sentence. The lights are the cross's,
+   The fade is the other half. The lights are the cross's,
    in that corner, and they are what is under this until it lands — so the
    header comes up to full in the first third and the corner reads as the
    sun and the moon turning into the tools rather than as one control being
@@ -363,20 +308,18 @@
 /* Returned to, not arrived at: the sheet under a closed one draws at rest. */
 .lay--still { animation: none; }
 /* The page turn, and it is TURN_MS in LayerEntry — the two have to agree or
-   the sheet commits before the leaf has landed. Slowed on 2026-09-20: "it
-   can be slowed down a little so it reads smoother, like you're really
-   flipping through pages of a book." */
+   the sheet commits before the leaf has landed. Slow enough to read as
+   flipping through the pages of a book. */
 .lay-content--from-right { animation: layFromRight 0.36s cubic-bezier(0.22, 0.61, 0.36, 1); }
 .lay-content--from-left  { animation: layFromLeft  0.36s cubic-bezier(0.22, 0.61, 0.36, 1); }
 
-/* ── And what is not in the content, 2026-09-20 ─────────────────────────
-   Two things were standing still through a turn they belong to. The record
+/* ── And what is not in the content ─────────────────────────────────────
+   Two things belong to a turn without being in the content. The record
    in the header is outside the content by design — the slot is there so a
    header does not slide off with every swipe — but in the reading state the
    record *is* the page, so it turns with it. And the page itself arrives
    after the content's animation has been and gone, because a record is a
-   fetch away, so it was popping in where it should have slid: "the text
-   leaves the correct direction but nothing comes in the correct direction."
+   fetch away, so without this it pops in where it should slide.
 
    Both run off the sheet's own direction, which outlives the one frame the
    content's class is about. */
@@ -407,7 +350,7 @@
 /* ── The way back, on a desk ────────────────────────────────────────────────
    A phone closes a layer with the pull down and the browser's own back; a
    desk with the journal in its dock has neither, and Escape alone is a way
-   out nobody is told about (Miyel, 2026-09-13). So above 769px every layer
+   out nobody is told about. So above 769px every layer
    carries a caret at the left of the line every header keeps — 22px down,
    the lights' own box — and the owner's tools on an entry move over to make
    room for it. Never on a phone: there the layer has no close button by
@@ -419,14 +362,12 @@
    disagree the moment the sheet is not the whole window. A sticky slot of no
    height at the top of the sheet's scroll stays at the sheet's own corner in
    every case. */
-/* ── A desk is a mouse, not a width, 2026-09-29 ─────────────────────────────
-   The caret was drawn above 769px and nowhere else, which is a statement
-   about windows and was meant as one about hands. A window on a computer can
-   be any width — a narrow one beside something else, a preview pane — and
-   under 769px it got the phone's layout and the phone's way out, which is a
-   pull down that a mouse cannot make. Miyel: "we need back buttons on
-   desktop, I get stuck so many places." So it is drawn wherever the pointer
-   is a mouse, as well as wherever the window is wide. A phone is neither.
+/* ── A desk is a mouse, not a width ─────────────────────────────────────────
+   The caret is drawn wherever the pointer is a mouse, as well as wherever
+   the window is wide: a window on a computer can be any width — a narrow one
+   beside something else, a preview pane — and under 769px it gets the
+   phone's layout and the phone's way out, a pull down that a mouse cannot
+   make. A phone is neither.
 
    And on a page opened on its own, which has no sheet to carry one: a
    reload, a link, the installed app. The nav row carries it there
@@ -540,13 +481,13 @@
    scrollbar, which is the second bar overlapping the first. And it sits in the
    scroll chain carrying overscroll-behavior: contain, so every gesture that
    reaches the end of an inner scroller is handed out to a box that cannot take
-   it and is then refused passage: the scroll dies there. That is the freeze on
-   the second screen, and it is why a swipe had to be made twice — the first
-   one was absorbed at this boundary and sprang back.
+   it and is then refused passage: the scroll dies there — a freeze on the
+   second screen, and a swipe that has to be made twice, the first one
+   absorbed at this boundary and sprung back.
 
-   `overflow: hidden` is NOT the fix and was tried first. Hidden still creates
-   a scroll container; it only takes the scrollbar away, so the chain still
-   ended here and only the visible half of the symptom went. It has to be
+   `overflow: hidden` is NOT the fix. Hidden still creates a scroll
+   container; it only takes the scrollbar away, so the chain still ends here
+   and only the visible half of the symptom goes. It has to be
    `visible` — genuinely not a scroll container — and then the layer is just a
    box and .ln-screens does the scrolling it was written to do. Nothing
    overflows it, because screen one and screen two are each exactly one
@@ -574,14 +515,14 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* ── The page carries on behind the keyboard, 2026-09-22 ─────────────────
+/* ── The page carries on behind the keyboard ─────────────────────────────
    With a keyboard up the sheet stops at the keyboard's edge (--lay-bottom,
-   LayerEntry), and the keyboard's floating bar has a clear gap round it and
-   a see-through middle — so whatever was under the sheet showed through, the
-   journal's four doors included. Miyel: "I'm seeing the navigation bar
-   underneath." A copy of the sheet's own ground, dropped straight down by
-   the keyboard's height, fills everything below it; with no keyboard the
-   drop is zero and the copy sits behind the sheet, where nobody sees it. */
+   LayerEntry), and the keyboard's floating bar has a clear gap round it and a
+   see-through middle — so whatever is under the sheet would show through, the
+   journal's doors included. A copy of the sheet's own ground, dropped straight
+   down by the keyboard's height, fills everything below it; with no keyboard
+   the drop is zero and the copy sits behind the sheet, where nobody sees
+   it. */
 @media (max-width: 768px) {
   .lay { box-shadow: 0 var(--lay-bottom, 0px) 0 0 var(--bg); }
 }
@@ -635,8 +576,8 @@
    bar and invites you to watch it; this just says the page is alive. */
 .lay-wait-art,
 .lay-wait-line { animation: layWait 1.6s ease-in-out infinite; }
-/* A wider swing than the first version's, for the same reason the fill got
-   darker: the point of it is to be seen. */
+/* A wide swing, for the same reason the fill is dark: the point of it is to
+   be seen. */
 @keyframes layWait {
   0%, 100% { opacity: 1; }
   50%      { opacity: 0.35; }
@@ -679,8 +620,8 @@
 /* The byline reads as the byline while it is being edited. It cannot match on
    size — the artist line is 11px and a field under 16px makes Safari zoom the
    page — but everything else about it can, and the small caps are most of what
-   the line *is*. Before this it was full-ink sentence case: correct text in the
-   wrong voice, which is the half of "the fonts change" that was not the floor. */
+   the line *is*. Full-ink sentence case would be correct text in the wrong
+   voice. */
 .ln-screen-one-artist .ln-field { text-transform: uppercase; color: var(--ink-soft); }
 
 /* The flags are the chips they stand in for, pressed rather than read. Off is
@@ -705,12 +646,12 @@
   transition: color 0.15s, border-color 0.15s, background 0.15s;
 }
 .ln-flag:hover { color: var(--ink); border-color: var(--ink-faint); }
-/* Lit, not filled (Miyel, 2026-09-17). A chosen flag used to take the ink as a
-   background and print in the page colour, which made a row of three read as
-   three buttons in two states rather than three marks that are on or off. Its
-   own colour and a border in the same hue is enough to say chosen — and it is
-   what the mark looks like everywhere else on the site, which is the point of
-   giving them their marks in the first place. */
+/* Lit, not filled: a chosen flag that takes the ink as a background and prints
+   in the page colour makes a row of three read as three buttons in two states
+   rather than three marks that are on or off. Its own colour and a border in
+   the same hue is enough to say chosen — and it is what the mark looks like
+   everywhere else on the site, which is the point of giving them their marks
+   in the first place. */
 .ln-flag--on { color: var(--ink); border-color: var(--ink-faint); }
 
 /* ── Replacing the cover ────────────────────────────────────────────────────
@@ -725,7 +666,7 @@
 .ln-cover { position: relative; padding: 0; background: transparent; }
 .ln-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-/* ── The cover as the code ── is CodeSlot (base.css, .ln-slot-*), 2026-09-12:
+/* ── The cover as the code ── is CodeSlot (base.css, .ln-slot-*):
    the same square the card's portrait turns in. What is the entry's own is
    below. On a wide window the box keeps its frame — its inline style
    outranks the bare rule — and grows while the code shows (FullPostPage
@@ -786,39 +727,36 @@
 }
 
 /* ── Who sent it ────────────────────────────────────────────────────────────
-   At the head of the entry with the other facts, 2026-09-14: the field, and
-   under it the address book as faces — the portrait each journal serves, in
-   the rounded square the book and the feed draw it in, the name beneath —
-   with the lit one the journal the credit links to. One row that scrolls
-   sideways when it must, so a long address book is a strip to thumb through
-   and never a wall of names on the first screen. */
+   At the head of the entry with the other facts: the field, and under it the
+   address book as faces — the portrait each journal serves, in the rounded
+   square the book and the feed draw it in, the name beneath — with the lit one
+   the journal the credit links to. One row that scrolls sideways when it must,
+   so a long address book is a strip to thumb through and never a wall of names
+   on the first screen. */
 .ln-sender { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; min-width: 0; }
 /* ── The same block, standing on its own ───────────────────────────────────
-   Sent by is its own tool now and unfolds in the slot its answer prints in.
-   It had a panel around it for a day and lost it on 2026-09-17: Miyel — "it
-   doesn't need the box, and the screen moves a lot when I click this". Both
-   complaints were the same complaint. A bordered card is a second object
-   arriving where a line used to be, and the taller it is the further it shoves
-   the reading below it; the arrival animation was adding six pixels of travel
-   on top. So no border, no ground, no motion — it is the line it replaces,
-   with the controls that belong to it, and the only movement left is the
-   height the controls genuinely need.
+   Sent by is its own tool and unfolds in the slot its answer prints in. No
+   panel: a bordered card is a second object arriving where a line used to be,
+   and the taller it is the further it shoves the reading below it. So no
+   border, no ground, no motion — it is the line it replaces, with the controls
+   that belong to it, and the only movement left is the height the controls
+   genuinely need.
 
    Which is also why the picker is a second press when somebody is already
    named: a field and a row of faces is most of that height, and an entry that
    already says who sent it is not asking who sent it. */
 .ln-sender--tool { gap: 14px; }
-/* Who sent it: a face and a name at the size a name is said at. It was the
-   label over a 19px bold name for a day and read as a headline about somebody
-   else on your own page (Miyel, 2026-09-17). The portrait is the one their
-   journal serves, the same <img> the address book and the strip of faces draw,
-   with the plain mark behind it for a journal with none or one that is out. */
-/* ── A flag that wears its own mark, 2026-09-17 ────────────────────────────
-   Three identical word-pills was the one shape this row should not have been:
-   these three marks are the site's vocabulary and are restated wherever a
-   record is drawn, and the place you *set* one was the only place that did not
-   show it. Lit, each takes its own colour — the same three the strip, the feed
-   and the key use — so choosing a flag looks like the thing you are choosing. */
+/* Who sent it: a face and a name at the size a name is said at — not a label
+   over a big bold name, which reads as a headline about somebody else on your
+   own page. The portrait is the one their journal serves, the same <img> the
+   address book and the strip of faces draw, with the plain mark behind it for
+   a journal with none or one that is out. */
+/* ── A flag that wears its own mark ────────────────────────────────────────
+   Not three identical word-pills: these three marks are the site's vocabulary
+   and are restated wherever a record is drawn, so the place you *set* one
+   shows it too. Lit, each takes its own colour — the same three the strip, the
+   feed and the key use — so choosing a flag looks like the thing you are
+   choosing. */
 .ln-flag--mark { display: inline-flex; align-items: center; gap: 6px; }
 /* Shown rather than offered: no pointer, no hover, and it does not take the
    ink fill a pressed flag takes — a thing you cannot press should not look
@@ -843,11 +781,11 @@
 }
 .ln-sender-change:hover { color: var(--ink); border-bottom-color: var(--ink-faint); }
 /* A real checkbox and a real label, the way the send sheet's quiet toggle is,
-   rather than the pill the correction used: a pill that is on or off has to be
-   read twice to know which, and a question with a tick beside it does not. */
-/* Centred, and the two parts together. It was pushed to the two ends of the
-   panel, which put a question on one side of the screen and its answer on the
-   other and read as two unrelated things (Miyel, 2026-09-17). */
+   rather than a pill: a pill that is on or off has to be read twice to know
+   which, and a question with a tick beside it does not. */
+/* Centred, and the two parts together: pushed to the two ends, a question
+   on one side of the screen and its answer on the other read as two
+   unrelated things. */
 .ln-sender-toggle {
   display: inline-flex; align-items: center; justify-content: center; gap: 12px;
   min-height: 44px; font-size: 14px; color: var(--ink-soft); cursor: pointer;
@@ -867,42 +805,31 @@
    the other shared pieces: the inbox draws the same one on a send whose
    sender has since got a copy. */
 
-/* The fields at the head are taller than the facts they replace — the
-   score, the genre, the flags, the shelves, now the sender and the faces —
-   and neither box they sit in was built to grow: the phone's first screen
-   is exactly one viewport, the desk's hero a fixed band with its content
-   pinned to the foot. Both give while a correction is open (2026-09-14, the
-   faces tipped it), so nothing is clipped under screen two or pushed up
-   behind the mark. The phone's screen keeps its snap and scrolls inside
-   the sheet; the desk's hero keeps its blur and its floor. */
+/* The fields at the head are taller than the facts they replace — the score,
+   the genre, the flags, the shelves — and neither box they sit in was built to
+   grow: the phone's first screen is exactly one viewport, the desk's hero a
+   fixed band with its content pinned to the foot. Both give while a correction
+   is open, so nothing is clipped under screen two or pushed up behind the
+   mark. The phone's screen keeps its snap and scrolls inside the sheet; the
+   desk's hero keeps its blur and its floor. */
 .ln-editing .ln-hero { height: auto; min-height: 390px; }
 .ln-editing .ln-hero-pad { position: relative; padding-top: 112px; }
 @media (max-width: 768px) {
-  /* Correcting looks like reading, 2026-09-17. The first screen keeps its own
-     padding, its own gap and its own art — the only difference is that the
-     words have become fields.
-
-     It used to shrink: 108px of crown instead of 172, a tighter gap, and the
-     art down from min(40dvh, 78vw) to min(24dvh, 50vw). That was bought for a
-     specific thing — "the whole stack has to be on the first screen without a
-     scroll (Miyel, 2026-09-14: the faces were just under the fold)" — and the
-     faces are the row under Sent by, which **left the correction on
-     2026-09-16** when Credit became its own tool. The Library and Submission
-     buttons went the next day. So the stack that would not fit is two controls
-     shorter, and the art that stepped back for it can come forward.
+  /* Correcting looks like reading. The first screen keeps its own padding,
+     its own gap and its own art — the only difference is that the words have
+     become fields.
 
      `height: auto` stays, and is not cosmetic: a fixed 100dvh would clip a
      form that runs longer than the screen on a small phone or at large type.
-     The screen grows and scrolls, which is what it did before. */
+     The screen grows and scrolls. */
   .ln-editing .ln-screen-one { height: auto; min-height: 100dvh; padding: 104px 24px 32px; gap: 16px; }
 }
 
 /* ── Sent by ────────────────────────────────────────────────────────────────
    One line directly under the chips, always visible: a small round face, the
    sender's name, and a link to their journal. No caret, no border, no label
-   above it, nothing to press to find it. It replaced a bordered, shadowed
-   panel on 2026-09-15 — see SentBy.js for why the name stopped being a
-   disclosure and became a line.
+   above it, nothing to press to find it. Not a panel — see SentBy.js for
+   why the name is a line and not a disclosure.
 
    The only thing behind a press is the trail, and the +2 pill that opens it
    shows only where there is one, which is not most entries. */
@@ -949,8 +876,8 @@ a.ln-sent-name:hover { border-bottom-color: var(--ink-soft); }
 }
 @keyframes ln-sent-arrive { from { opacity: 0; } }
 .ln-sent-more--open { color: var(--ink); border-color: var(--ink-soft); }
-/* The same two-bordered square the chip wore until the chip stopped opening
-   anything, so what is pressable still says so the same way. */
+/* The two-bordered square a chip wears when it opens something, so what is
+   pressable says so the same way. */
 .ln-sent-caret {
   display: inline-block;
   width: 4px; height: 4px;
@@ -996,9 +923,9 @@ a.ln-sent-name:hover { border-bottom-color: var(--ink-soft); }
 .ln-sent-hop .ln-sent-face { width: 36px; height: 36px; border-radius: 50%; }
 .ln-sent-hop--here .ln-sent-face { box-shadow: 0 0 0 2px var(--ink); }
 /* The origin's face is a hole, not a person: a faint tint of the ink, which
-   recedes in both themes. --panel-strong was the first try and it is 86%
-   white — brighter than the page, so the one stop that means *nobody* was
-   the one disc that stood out. The literal is a fallback, not a duplicate:
+   recedes in both themes. Not --panel-strong: it is 86% white — brighter
+   than the page, so the one stop that means *nobody* would be the one disc
+   that stands out. The literal is a fallback, not a duplicate:
    color-mix() against an undefined property is invalid and would drop the
    fill (Chip.js pays for the same thing on a border). */
 .ln-sent-face--bare {
@@ -1043,30 +970,30 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ln-sent-trail { margin: 0 -24px; }
   .ln-sent-rail { padding-left: 24px; padding-right: 24px; }
   /* The first screen stays exactly one viewport with the trail open, and the
-     art gives up the room — which is what its flex-shrink and min-height:0
-     were put there for. Letting the screen grow instead, the way correcting
-     does, was tried first: it put the band on the bottom edge of an 812-tall
-     phone with the posted date and the scroll cue below the fold, so pressing
-     +2 pushed the way down out of the page. Correcting can afford to grow
-     because the cover has stopped being the subject; the trail is read
-     against the record and both have to be on screen at once.
+     art gives up the room — which is what its flex-shrink and min-height:0 are
+     there for. Letting the screen grow instead, the way correcting does, puts
+     the band on the bottom edge of an 812-tall phone with the posted date and
+     the scroll cue below the fold, so pressing +2 pushes the way down out of
+     the page. Correcting can afford to grow because the cover has stopped
+     being the subject; the trail is read against the record and both have to
+     be on screen at once.
 
      The art gives and nothing else does. Flex shrinks every child by default,
-     so the first attempt squeezed the title too — and the title is a two-line
-     clamp with overflow: hidden, so a 70px box holding 85px of words sliced
-     "Fuzz" through the middle and shunted the artist up into it. Named one by
-     one rather than with a child selector: the card's contents sit inside
+     so the title would be squeezed too — and the title is a two-line clamp
+     with overflow: hidden, so a 70px box holding 85px of words slices "Fuzz"
+     through the middle and shunts the artist up into it. Named one by one
+     rather than with a child selector: the card's contents sit inside
      .ln-print-stack and .ln-print-card, which are display: contents until
      something is printing, so `.ln-screen-one > *` matches the wrapper and
      none of the rows that are actually the flex items.
 
      The screen keeps its fixed height, and that is what does the shrinking:
      flex only takes room off a child when the box it is in has a height to
-     stay inside. Letting it grow instead put the art back at full size and
-     the band 76px below the fold — the thing that was being fixed. The art
-     gives up what the band needs and no more: 293px to 233 on an 812-tall
-     phone, which is still two thirds of the width, and the title clamps at
-     two lines so there is no case where it is asked for much more. */
+     stay inside. Letting it grow puts the art back at full size and the band
+     76px below the fold. The art gives up what the band needs and no more:
+     293px to 233 on an 812-tall phone, which is still two thirds of the width,
+     and the title clamps at two lines so there is no case where it is asked
+     for much more. */
   .ln-sent-open .ln-screen-one { gap: 13px; }
   .ln-sent-open .ln-screen-one-title,
   .ln-sent-open .ln-screen-one-artist,
@@ -1075,10 +1002,9 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ln-sent-open .ln-sent { flex-shrink: 0; }
 }
 
-/* The delete warning's styles lived here until 2026-09-18, with .ln-danger-go
-   — the only filled red thing this site ever had. Nothing draws any of it now:
-   Delete asks on the ··· itself, in two presses, and never opens a correction
-   to put a warning at the foot of. See KeeperTools.js. */
+/* No delete warning here: Delete asks on the ··· itself, in two presses,
+   and never opens a correction to put a warning at the foot of. See
+   KeeperTools.js. */
 
 /* ── The bar that says a correction is open ─────────────────────────────────
    The controls that started it live at the top of the entry, which is a screen
@@ -1103,7 +1029,7 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
-/* ── The card's copy rises and sinks, 2026-09-20 ───────────────────────────
+/* ── The card's copy rises and sinks ───────────────────────────────────────
    Scoped to the card, because an entry has no band for this to change places
    with: there the bar is the only row at the foot and simply being there is
    the whole of what it has to say. On the card it is taking the band's place,
@@ -1115,15 +1041,15 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 @keyframes ln-edit-rise { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes ln-edit-sink { from { transform: none; } to { transform: translateY(100%); } }
 
-/* Room for it, on the element that actually scrolls. .ln-screen-two holds an
-   inner scroller, so padding on the outer box is padding the content slides
-   straight past — the last track's note went on being written underneath the
-   bar that saves it. */
+/* Room for it at the end of the content, so the last track's note is never
+   written underneath the bar that saves it. `.ln-screens` is what scrolls and
+   this box simply grows; room at the end of the content is room the scroller
+   can use. */
 .ln-editing .ln-screen-two-scroll { padding-bottom: 96px; }
 /* Crediting raises the same bar, so it needs the same room under it. Only
    crediting: `.ln-busy` also covers the send sheet, which has a scrim over the
    whole screen and no bar, and padding it would move the page at the moment a
-   sheet opens over it — which is the thing this panel was just fixed for. */
+   sheet opens over it. */
 .ln-crediting .ln-screen-two-scroll { padding-bottom: 96px; }
 /* And a message being written. Not a bar at the foot this time but the same
    problem it solves: the form opens where the way in stood, and on an entry
@@ -1132,24 +1058,14 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
    edge with the keyboard over them. The floor is what lets the scroller
    carry them up. MessageWayIn writes the class (MessageForm.js). */
 .ln-saying .ln-screen-two-scroll { padding-bottom: 96px; }
-/* One correction to the three of them, measured 2026-09-21: `.ln-screen-two-scroll`
-   is not the element that scrolls any more, whatever the note above says. It
-   was, until the entry became one page instead of two snapped screens on
-   2026-09-20 — `.ln-screens` is the scroller now and this box simply grows. The
-   padding still does the right thing, because room at the end of the content
-   is room the scroller can use either way; it is the *reasoning* that went
-   stale, and anybody moving these to "the element that actually scrolls" would
-   be moving them onto the element they are already on. */
-/* ── And the keyboard, on a phone, 2026-09-30 ──────────────────────────────
-   96px clears the bar at the foot. It does not clear a keyboard, and since
-   iOS floats its own bar of arrows and a tick over the page above the keys,
-   the last lines of the last track's note sat under that bar with no more
-   page to scroll — Miyel, correcting an entry she had just posted: "when
-   editing I cannot see the bottom text." So while a field in the entry has
-   the cursor, on a touch screen, the content ends with half a screen of
-   room, which is more than any keyboard takes; and the scroller keeps the
-   cursor that far clear of its foot when it brings a line into view. Gone
-   again when the cursor leaves. */
+/* ── And the keyboard, on a phone ──────────────────────────────────────────
+   96px clears the bar at the foot. It does not clear a keyboard, and since iOS
+   floats its own bar of arrows and a tick over the page above the keys, the
+   last lines of the last track's note would sit under that bar with no more
+   page to scroll. So while a field in the entry has the cursor, on a touch
+   screen, the content ends with half a screen of room, which is more than any
+   keyboard takes; and the scroller keeps the cursor that far clear of its foot
+   when it brings a line into view. Gone again when the cursor leaves. */
 @media (pointer: coarse) {
   .ln-editing:focus-within .ln-screen-two-scroll,
   .ln-crediting:focus-within .ln-screen-two-scroll,
@@ -1178,14 +1094,13 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 /* ── A track, read ──────────────────────────────────────────────────────────
-   2026-09-24, the track-notes brief. Rated and not written is one tight row —
-   number, title, marks, stars — and five of them fit where one used to sit,
+   Rated and not written is one tight row — number, title, marks, stars —
    because nothing under it is waiting for a note that may never come.
    Written keeps the row and sets its note under the title (.ln-say-beside),
    and nothing else stands under a track. The rule under a track is the
    track's own, so it closes the note when there is one and the row when there
-   is not. The title is bold and a size up from where it was, as in the
-   brief's mock-up: in a column of rows the song is what you read down. */
+   is not. The title is bold and a size up: in a column of rows the song is
+   what you read down. */
 .ln-track { border-bottom: 1px solid var(--border); }
 .ln-track-row { display: flex; align-items: center; gap: 12px; padding: 13px 0; }
 .ln-track-row--open { padding-bottom: 6px; }
@@ -1215,12 +1130,11 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ln-track-edited { margin-left: 28px; }
 
 /* ── A preview, on a track ─────────────────────────────────────────────────
-   2026-10-13, Miyel's previews brief: thirty seconds of the song, from a 30px
-   ring at the left of the row (SnippetButton.js). Idle it is a hairline and a
-   faint play mark; playing it fills with the page's ink. A track with no clip
-   keeps the empty column and nothing in it. The line and the time appear
-   under the playing row only, and the note under a row with a column moves
-   to start under the number, as in the brief's mock-up. */
+   Thirty seconds of the song, from a 30px ring at the left of the row
+   (SnippetButton.js). Idle it is a hairline and a faint play mark; playing it
+   fills with the page's ink. A track with no clip keeps the empty column and
+   nothing in it. The line and the time appear under the playing row only, and
+   the note under a row with a column moves to start under the number. */
 .ln-snippet {
   width: 30px;
   height: 30px;
@@ -1266,8 +1180,7 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* The doors under a record's tracklist and a song's preview — Apple Music,
    and on a song the keeper's Full album: a glyph in ink over one word in the
    label face, the way the site's doors are drawn, side by side on the middle
-   of the page (2026-10-29, the doors of Miyel's mock-up; the plain mono link
-   they replace was SnippetLink's). */
+   of the page. */
 .ln-doors { display: flex; justify-content: center; gap: 0 44px; margin: 18px 0 6px; }
 .ln-door {
   display: inline-flex; flex-direction: column; align-items: center; gap: 7px;
@@ -1309,10 +1222,10 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ln-track-field { flex: 1; min-width: 0; font-size: 15px; font-weight: var(--font-display-weight); }
 /* The heart is only drawn while a correction is open, so this is the editing
    size and there is no reading version to keep small. It carries a thumb-sized
-   target on padding with a matching negative margin (2026-09-17): the hit area
-   is about 43px square and the row keeps the height it had, the same trick the
-   roomy star picker beside it uses. It was a bare 13px glyph with no padding
-   at all — the smallest thing on the site you were expected to hit. */
+   target on padding with a matching negative margin: the hit area is about
+   43px square and the row keeps its height, the same trick the roomy star
+   picker beside it uses. A bare 13px glyph would be the smallest thing on the
+   site you are expected to hit. */
 .ln-track-heart {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 14px; margin: -14px -6px; border: 0; background: none;
@@ -1330,9 +1243,8 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   -webkit-tap-highlight-color: transparent;
 }
 .ln-track-stars:hover { background: var(--bg-warm); }
-/* .ln-track-unrated printed the words "Not rated" in an editable row until
-   2026-09-18. Nothing draws it: the row shows five faint stars instead, which
-   is the same fact and also the control. */
+/* No "Not rated" in an editable row: the row shows five faint stars instead,
+   which is the same fact and also the control. */
 .ln-track-heart:hover { color: var(--fav); }
 .ln-track-heart--on { color: var(--fav); }
 
@@ -1361,11 +1273,9 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ln-write:focus { outline: none; border-bottom-color: var(--ink-faint); }
 .ln-write::placeholder { color: var(--ink-faint); }
 /* A track's note is set smaller than the album's, and its field follows. */
-/* No rule of its own, 2026-09-17. The track's own bottom border closes the row
-   off eighteen pixels below, so a border here drew a second line just above it
-   — which TrackThread's comment has claimed was fixed for some time without
-   this ever saying so. The album note keeps its rule: nothing else is
-   underlining that one. */
+/* No rule of its own: the track's own bottom border closes the row off
+   eighteen pixels below, so a border here would draw a second line just above
+   it. The album note keeps its rule: nothing else is underlining that one. */
 .ln-write--track {
   font-size: 14px; line-height: 1.75; color: var(--ink-soft);
   border-bottom: 0; margin-bottom: 0;
@@ -1429,11 +1339,9 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ln-locked { overflow: hidden !important; }
 
 /* ── Writing to the keeper ──────────────────────────────────────────────────
-   What is left of the comments, which went on 2026-09-29: nobody's words are
-   drawn on an entry but its keeper's, and what somebody has to say goes to
-   the keeper as a message (the messages brief). The thread, the bubble, the
-   upvote and the branch are gone with their rules; the way in and the form
-   stay, in the vocabulary they were rebuilt in on 2026-09-21:
+   Nobody's words are drawn on an entry but its keeper's: what somebody has
+   to say goes to the keeper as a message. The way in and the form, in this
+   vocabulary:
 
      a control is the mark, not a mark in a container  (DECISIONS)
      things open in the page, not over it              (DECISIONS)
@@ -1443,12 +1351,11 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
    No panel, no blur, no radius, no colour that is not a token. */
 
 /* The way in, under the album note. Right-aligned, because it belongs to the
-   note above it rather than to the page, and quiet, because the writing is
-   the thing worth looking at. "Message" and the keeper's name, in the caption
-   face: words and no mark (Miyel, 2026-09-29). At the foot of the tracks
-   instead, on an entry with no album note to stand under. Once a message has
-   gone the word says so for a moment, and that is a statement rather than
-   something to press. */
+   note above it rather than to the page, and quiet, because the writing is the
+   thing worth looking at. "Message" and the keeper's name, in the caption
+   face: words and no mark. At the foot of the tracks instead, on an entry with
+   no album note to stand under. Once a message has gone the word says so for a
+   moment, and that is a statement rather than something to press. */
 .ln-say-way { display: flex; justify-content: flex-end; }
 .ln-message-foot { margin-top: 14px; }
 .ln-message-gone { cursor: default; color: var(--ink-soft); }
@@ -1469,14 +1376,13 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   animation: cb-unfold 0.24s ease both;
 }
 /* ── Who it will be signed by ───────────────────────────────────
-   A face and a name, when the journal landed on already knows both. Miyel,
-   2026-09-21, of the form this one took over from: "we don't need name if
-   you're commenting from a journal — it can just put your keeper name and pfp
-   bubble." The portrait is .ln-sender-portrait, the same object the address
-   book and the feed and the send sheet draw, served from the visitor's own
-   journal at their own address. Smaller here, because it is a signature and
-   not a choice: there is one face and nothing to pick. No heading over the
-   form: where a thing opens is what it is about. */
+   A face and a name, when the journal landed on already knows both — no name
+   to type when the message comes from a journal. The portrait is
+   .ln-sender-portrait, the same object the address book and the feed and the
+   send sheet draw, served from the visitor's own journal at their own address.
+   Smaller here, because it is a signature and not a choice: there is one face
+   and nothing to pick. No heading over the form: where a thing opens is what
+   it is about. */
 .ln-say-me { display: flex; align-items: center; gap: 10px; }
 .ln-say-me .ln-sender-portrait { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
 .ln-say-me-name {
@@ -1494,11 +1400,10 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
    enough to show what has been typed. */
 .ln-say-pair { display: flex; gap: 14px; flex-wrap: wrap; }
 .ln-say-pair > * { flex: 1 1 160px; min-width: 0; }
-/* A hairline, like every other field on this site since the finder's. 16px,
-   because Safari zooms in on anything smaller and does not reliably zoom back
-   out. box-sizing because width:100% plus padding and a border used to add up
-   to wider than the column and scrolled the whole page sideways on a phone —
-   the one note from the old form worth carrying over. */
+/* A hairline, like every other field on this site. 16px, because Safari
+   zooms in on anything smaller and does not reliably zoom back out.
+   box-sizing because width:100% plus padding and a border otherwise adds up
+   to wider than the column and scrolls the whole page sideways on a phone. */
 .ln-say-field {
   width: 100%; box-sizing: border-box;
   padding: 7px 2px; border: 0; border-bottom: 1px solid var(--border);
@@ -1551,16 +1456,14 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ln-star-fill { animation: none; }
 }
 
-/* The masterpiece glow, lifted from EntryModal so it works here too.
-   StarRating has always asked for it on a masterpiece, but the
-   keyframes only existed inside the modal's own style block, so on
-   this page the class landed on nothing. A masterpiece should not look
-   like any other five stars. */
+/* The masterpiece glow. StarRating asks for it on a masterpiece, and the
+   keyframes have to live here for the class to land on anything on this page.
+   A masterpiece should not look like any other five stars. */
 @keyframes ln-star-glow-kf {
   0%,100% { filter: brightness(1.15) drop-shadow(0 0 3px rgba(255,210,60,0.5)) drop-shadow(0 0 6px rgba(255,180,30,0.3)); }
   50%     { filter: brightness(1.45) drop-shadow(0 0 6px rgba(255,210,60,0.9)) drop-shadow(0 0 12px rgba(255,180,30,0.5)); }
 }
-/* All five breathe together. The per-star delays made the glow travel
+/* All five breathe together. Per-star delays would make the glow travel
    along the row forever, which is the directional reading a
    masterpiece shouldn't have — it's one state, not a sequence. */
 .ln-star-glow { animation: ln-star-glow-kf 2.8s ease-in-out infinite; }
@@ -1576,10 +1479,9 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ln-hero-row    { display: flex; align-items: flex-end; gap: 24px; }
 .ln-content     { padding: 48px 48px 100px; }
 .ln-cover-hero  { max-width: 860px; margin: 0 auto; padding: 16px 48px 0; }
-/* How much of the top the header occupies on screen two. The dot nav
-   is hidden by then, so this only has to clear the logo row (which
-   ends at 58px) — not the 150px the labelled dots needed. The band
-   height, the snap position and the scroll cue all read this. */
+/* How much of the top the header occupies on screen two. This only has to
+   clear the logo row (which ends at 58px). The band height, the snap position
+   and the scroll cue all read this. */
 .ln-entry       { --ln-band: calc(96px + var(--safe-top)); }
 /* Phone-only, the same way .ln-screen-one is. On a wide window screen
    two is a plain wrapper and the blurred hero above the notes already
@@ -1605,11 +1507,10 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    /* No fade either way. The mark leaves through the top of the slot and
-       the record comes up through the bottom, both clipped, and a clip is a
-       thing with an edge. The sitewide rule eases this corner over 0.18s and
-       would leave a ghost of the mark over the record — "just not cross
-       fade" (Miyel). */
+    /* No fade either way. The mark leaves through the top of the slot and the
+       record comes up through the bottom, both clipped, and a clip is a thing
+       with an edge. The sitewide rule eases this corner over 0.18s and would
+       leave a ghost of the mark over the record. */
     transition: none;
   }
   /* Already collapsed before anything was drawn — the wait state, when the
@@ -1631,12 +1532,12 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
     gap: 9px;
     grid-column: 2;
     min-width: 0;
-    /* ── Room for the tools, 2026-09-20 ──────────────────────────────────
-       Miyel: "make sure the toolbar doesn't cover the album." The row is
-       three tracks with the outer two sharing whatever the middle leaves, so
-       a middle that grows takes the corner the ··· stands in from both sides
-       at once. The sum: 56 of side padding, two 10px gaps, and 36 for the
-       door itself — which leaves this. */
+    /* ── Room for the tools ──────────────────────────────────────────────
+       So the toolbar never covers the album. The row is three tracks with the
+       outer two sharing whatever the middle leaves, so a middle that grows
+       takes the corner the ··· stands in from both sides at once. The sum: 56
+       of side padding, two 10px gaps, and 36 for the door itself — which
+       leaves this. */
     max-width: calc(100vw - 148px);
   }
   /* The seat is the record's size and gets scaled *down* — a promoted layer
@@ -1665,12 +1566,10 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ln-entry--crowning .ln-crown-art { visibility: visible; }
   .ln-crown-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .ln-crown-none { font-size: 13px; color: var(--ink-faint); }
-  /* Its place in the row, which is all the row ever has to lay out — and
-     the size the record lands at. Forty-four, which is what the mini card
-     at the head of the notes used to be: Miyel, "the header can be larger
-     for entries, the photo doesn't have to be super tiny, the size as
-     before would be good." It still sits inside the 80px band, because the
-     row is 58 tall and a 44 box centred in it ends at 73. */
+  /* Its place in the row, which is all the row ever has to lay out — and the
+     size the record lands at. Forty-four, so the photo in the header is not
+     tiny. It still sits inside the 80px band, because the row is 58 tall and a
+     44 box centred in it ends at 73. */
   .ln-crown-hole { flex-shrink: 0; width: 44px; height: 44px; }
   /* Nothing until the collapse is nearly over — a name beside a cover the
      size of a record is a caption on a photograph, and this is a header. */
@@ -1703,22 +1602,21 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ln-crown-flags { display: flex; align-items: center; gap: 5px; }
   .ln-crown-flag { display: inline-flex; }
 
-  /* ── The tools take the row, 2026-09-20 ──────────────────────────────
-     Miyel: "the toolbar needs to override album in header when open." The
-     same answer the mark got when it was still drawn here — six tools and a
-     door reach most of the way across a 375px phone, and the record is
-     something to come back to rather than something to read past a menu.
-     KeeperTools sets the attribute; see the note in that file. */
-  /* Three classes deep, so it beats the variable above whatever that says.
-     Miyel: "when I open the toolbar it still overlaps with the mini beacon." */
+  /* ── The tools take the row ──────────────────────────────────────────
+     Open, the toolbar overrides the album in the header: six tools and a door
+     reach most of the way across a 375px phone, and the record is something to
+     come back to rather than something to read past a menu. KeeperTools sets
+     the attribute; see the note in that file. */
+  /* Three classes deep, so it beats the variable above whatever that says and
+     the open toolbar never overlaps the record. */
   .sitenav-row[data-tooling] .ln-crown { opacity: 0; pointer-events: none; }
 
   /* ── The slot ────────────────────────────────────────────────────────
-     Where the handover happens, and there is no keyframe in it: the scroll
-     is the clock. The collapse writes the clip and the offset on both halves
-     every frame, so holding your thumb still holds the handover still, half
-     a mark above half a record (Miyel: "that's how closely I'm looking at
-     it"). This is the state before any of that is written. */
+     Where the handover happens, and there is no keyframe in it: the scroll is
+     the clock. The collapse writes the clip and the offset on both halves
+     every frame, so holding your thumb still holds the handover still, half a
+     mark above half a record. This is the state before any of that is
+     written. */
   .ln-crown {
     clip-path: inset(0 0 100% 0);
     /* Two authors. The collapse writes --ln-slot, which is how far down the
@@ -1730,9 +1628,8 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   /* And it settles with the page it belongs to. */
   .lay--settling .ln-crown { transition: transform 0.36s cubic-bezier(0.22, 0.61, 0.36, 1); }
 
-  /* The record's own art stays on the page and scrolls away with it. It was
-     hidden here while the header was carrying a travelling copy of it; there
-     is no travelling copy any more — see the note in FullPostPage. */
+  /* The record's own art stays on the page and scrolls away with it; the
+     header carries no travelling copy of it — see the note in FullPostPage. */
 }
 
 @media (max-width: 768px) {
@@ -1771,9 +1668,7 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
      says there is more down there, and there is not.
 
      Pressed, it shakes its head. Horizontal on purpose — a down arrow nudged
-     downwards reads as trying, and this is not trying, it is answering
-     (Miyel, 2026-09-18: "maybe it just shakes on the screen to let people
-     know there's no notes"). */
+     downwards reads as trying, and this is not trying, it is answering. */
   .ln-scroll-cue--none { animation: none; }
   .ln-scroll-cue--wobble { animation: ln-cue-wobble 0.45s ease-in-out; }
   @keyframes ln-cue-wobble {
@@ -1785,8 +1680,8 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   }
   /* No movement where movement is not wanted. The press then does nothing
      visible and the control's own label — "Nothing written about this
-     listen" — is what carries it, which is what a screen reader was getting
-     all along. */
+     listen" — is what carries it, which is what a screen reader gets
+     anyway. */
   @media (prefers-reduced-motion: reduce) {
     .ln-scroll-cue--wobble { animation: none; }
   }
@@ -1797,7 +1692,7 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
      dissolve and nothing for a line to separate — the strip's own edge is
      the edge. The sitewide bar carries a hairline at 80px; here that line
      would cut through the strip, so it comes off. */
-  /* ── And it is as tall as the record standing in it, 2026-09-20 ─────
+  /* ── And it is as tall as the record standing in it ─────────────────
      The collapse writes --ln-ground on the document: the foot of the cover
      at whatever size it currently is, plus a little air. So while the record
      is the record, this reaches past it and the album screen goes *under*
@@ -1827,14 +1722,13 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   /* Except the mark, which is already absolute and centred. */
   .ln-entry .sitenav-logo { position: absolute; }
 
-  /* SiteNav fades its own band in off window.scrollY, which never moves
-     now that the container is what scrolls — so this page drives it.
-     And without the fade: the sitewide rule eases it over 0.22s, and on a
-     fast thumb that is a fifth of a second of the record's own score
-     showing through the header while the record's score arrives in it —
-     Miyel, "I don't want anything doubled, it looks a little busy." There
-     is nothing to ease anyway, since both sides of it are the page's own
-     colour and what it hides is whatever has gone under. */
+  /* SiteNav fades its own band in off window.scrollY, which never moves now
+     that the container is what scrolls — so this page drives it. And without
+     the fade: the sitewide rule eases it over 0.22s, and on a fast thumb that
+     is a fifth of a second of the record's own score showing through the
+     header while the record's score arrives in it, doubled and busy. There is
+     nothing to ease anyway, since both sides of it are the page's own colour
+     and what it hides is whatever has gone under. */
   .ln-entry .sitenav-row::before { transition: none; }
   .ln-entry--scrolled .sitenav-row::before { opacity: 1; }
   /* The record's own caret, on the same rule as the cross's: an offer you
@@ -1847,10 +1741,9 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
      scrolls inside. Padding rather than margin so the inner scroller
      starts below the band — that puts sticky labels at top:0 right
      underneath the header instead of behind it. */
-  /* The caret's press lands here, and with the snap gone `scroll-margin-top`
-     is the only thing that stops it landing behind the header — the same
-     load-bearing leftover the cross's floors kept. The number is the row's
-     own bottom, so the notes come to rest exactly where the collapse ends. */
+  /* The caret's press lands here, and `scroll-margin-top` is the only thing
+     that stops it landing behind the header. The number is the row's own
+     bottom, so the notes come to rest exactly where the collapse ends. */
   .ln-screen-two {
     scroll-margin-top: calc(80px + var(--safe-top));
     padding-top: 16px;
@@ -1866,20 +1759,20 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
      on exactly the albums whose names are already hardest to fit. */
   /* Above the header band, and opaque. The band fades out over the
      34px below --ln-band, and this strip starts exactly at --ln-band —
-     so unlifted, the top third of the record sat under a gradient and
-     the album's name came out greyer than the artist under it.
+     so unlifted, the top third of the record sits under a gradient and
+     the album's name comes out greyer than the artist under it.
 
      Raising it is the right fix rather than shortening the band,
      because on screen two the band has nothing left to hide: the notes
-     scroll in .ln-screen-two-scroll, which now begins below this strip
+     scroll in .ln-screen-two-scroll, which begins below this strip
      rather than below the band. What still has to be covered is the
      logo row, and that is above this. */
-  /* ── Retired on a phone, 2026-09-20 ──────────────────────────────────
-     This was the record kept at the head of the reading, and the header is
-     that now — cover, album, artist, collapsed up out of the page. Two of
-     them one above the other is the same record twice. The rest of the rule
-     is left where it is: the desktop hero does not use it, but the shape is
-     worth keeping legible if it is ever wanted back. */
+  /* ── Retired on a phone ──────────────────────────────────────────────
+     The header is the record kept at the head of the reading — cover, album,
+     artist, collapsed up out of the page. Two of them one above the other is
+     the same record twice. The rest of the rule is left where it is: the
+     desktop hero does not use it, but the shape is worth keeping legible if it
+     is ever wanted back. */
   .ln-mini { display: none; }
 
   .ln-mini-art {
@@ -1922,10 +1815,9 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ln-mini-flags { display: flex; align-items: center; gap: 5px; }
   .ln-mini-flag { display: inline-flex; }
 
-  /* Not a scroller any more — see the note over .ln-screens. It was one so
-     that screen two could be exactly a screen tall with the reading inside
-     it, and there is no screen two now, only a page that keeps going. The
-     element stays because a good deal of padding is hung on it. */
+  /* Not a scroller — see the note over .ln-screens: there is only a page that
+     keeps going. The element stays because a good deal of padding is hung on
+     it. */
   .ln-screen-two-scroll {
     flex: 1;
     min-height: 0;
@@ -1948,8 +1840,8 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   .ln-meta-label--sticky + * { margin-top: 16px; }
 
   /* Track names cut off well before they'd push the stars and the
-     comment pill around. ch is the useful unit here because the ask
-     was in characters — roughly "Daddy Lessons" and no longer, so
+     comment pill around. ch is the useful unit here because the limit
+     is in characters — roughly "Daddy Lessons" and no longer, so
      "Freedom (feat. Kendrick Lamar)" ends at the ellipsis instead of
      taking the row for itself. Phones only; desktop rows have the
      width to show a full name. */
@@ -2020,9 +1912,9 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   background: var(--bg);
 }
 /* Scaled from its centre rather than oversized and offset, so the blur's
-   soft edge stays outside the paper on every phone (an offset version left
-   a bar down one side on Miyel's), and blurred less, under a lighter wash,
-   so the art comes through as art (her eye, 2026-09-13). */
+   soft edge stays outside the paper on every phone (an offset version
+   leaves a bar down one side on some), and blurred less, under a lighter
+   wash, so the art comes through as art. */
 .ln-print-ground img {
   position: absolute; inset: 0;
   width: 100%; height: 100%;
@@ -2055,9 +1947,9 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
    card stays in the page, unseen, for the faces the canvas reads off it. */
 .ln-print-live { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; }
 .ln-printing .ln-print-card { visibility: hidden; }
-/* Opened out on the wide paper, the way the plate lays it: the cover to
-   the left, as large as the paper allows, and the writing beside it
-   (Miyel, 2026-09-13), with the paper's padding pulled in to give it room. */
+/* Opened out on the wide paper, the way the plate lays it: the cover to the
+   left, as large as the paper allows, and the writing beside it, with the
+   paper's padding pulled in to give it room. */
 .ln-printing[data-size="spread"] .ln-print-stack { padding: 4%; }
 .ln-printing[data-size="spread"] .ln-print-card {
   display: grid;
@@ -2083,10 +1975,10 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ln-printing .ln-screen-one-title { font-size: 26px; }
 .ln-printing .ln-screen-one-artist { margin-top: -4px; }
 /* The two plain grounds set the page's tokens on the mode's own box — the
-   paper and its bar — and nowhere else: a day or night paper must not turn
-   the site's theme (it did for an hour, from the root). The card carries
-   its own mark, so nothing outside the paper needs the paper's colours.
-   The record's ground sets nothing: it follows the page's own theme. */
+   paper and its bar — and nowhere else: a day or night paper must not turn the
+   site's theme. The card carries its own mark, so nothing outside the paper
+   needs the paper's colours. The record's ground sets nothing: it follows the
+   page's own theme. */
 .ln-printing[data-ground="day"] {
   --bg: #eef0ec; --ink: #1a1a1a; --ink-soft: #6b6b6b; --ink-faint: #a8a8a8;
   --panel-border: rgba(255, 255, 255, 0.6); --border: rgba(26, 26, 26, 0.08);
@@ -2101,8 +1993,7 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 .ln-print-mark { display: block; height: 44px; width: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* No focus ring on the tappable lines and the mark: a tap on iOS focuses
-   them and drew a blue box round the mark (Miyel, 2026-09-13). The fade
-   is the feedback. */
+   them and draws a blue box round the mark. The fade is the feedback. */
 .ln-print-mark:focus, .ln-print-mark:focus-visible,
 .ln-print-line:focus, .ln-print-line:focus-visible { outline: none; }
 .ln-print-mark path, .ln-print-mark circle { fill: var(--ink); transition: fill 0.2s; }
@@ -2121,8 +2012,8 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
   color: var(--ink);
 }
 .ln-print-row { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; }
-/* No pills (2026-11-03): a word with a line under the one that is on, for the
-   sizes and for what the print shows; a glyph over a word for the doors. */
+/* No pills: a word with a line under the one that is on, for the sizes and for
+   what the print shows; a glyph over a word for the doors. */
 .ln-print-word {
   font-family: var(--font-label); font-size: 10px; letter-spacing: 0.1em;
   padding: 5px 0 3px; border: 0; border-bottom: 1px solid transparent; border-radius: 0;
@@ -2202,16 +2093,15 @@ a.ln-sent-who:hover { text-decoration: underline; text-underline-offset: 3px; }
 html[data-printing] .lay-step,
 html[data-printing] .lay-back-slot { display: none; }
 /* And the header: the card carries its own mark, and the light switch has
-   nothing to switch while the paper sets its own colours (Miyel,
-   2026-09-13). */
+   nothing to switch while the paper sets its own colours. */
 html[data-printing] .sitenav-row { display: none; }
-/* On the home screen iOS hands the page a viewport one status bar shorter
-   than the screen, pinned under the clock (measured 2026-09-13: 812 of 874,
-   inset top 62). The band below the viewport is the phone's: nothing on a
-   page can paint there, and a bar stretched down into it only lost its own
-   foot (tried, 2026-09-13). So the bar stays inside the viewport and the
-   band, which shows the page's background, wears the bar's colour — the
-   same --bg — and reads as the bar's foot rather than as a gap. */
+/* On the home screen iOS hands the page a viewport one status bar shorter than
+   the screen, pinned under the clock (812 of 874 on one phone, inset top 62).
+   The band below the viewport is the phone's: nothing on a page can paint
+   there, and a bar stretched down into it only loses its own foot. So the bar
+   stays inside the viewport and the band, which shows the page's background,
+   wears the bar's colour — the same --bg — and reads as the bar's foot rather
+   than as a gap. */
 
 /* ── The bars an entry pins to the window, on a desk ───────────────────────
    The correction bar, its trouble line and the print bar (which is portalled
@@ -2223,13 +2113,12 @@ html[data-printing] .sitenav-row { display: none; }
    there a spine beside this" — which makes the fallback 0, and makes this
    correct in both cases without either knowing about the other.
 
-   At the foot of the file, and that is not tidiness. This lived up in the
-   layer block with .lay--over-journal from 2026-09-13 to 2026-09-15 and did
-   nothing at all for those two days: .ln-editing-bar, .ln-trouble and
-   .ln-print-bar each set left and right in their own base rules further down,
-   at the same specificity, so source order gave it to the base every time and
-   the bars ran the full width of the window over the spine. A rule that has
-   to beat a later one has to come after it. */
+   At the foot of the file, and that is not tidiness: .ln-editing-bar,
+   .ln-trouble and .ln-print-bar each set left and right in their own base
+   rules, at the same specificity, so anywhere before those — up in the layer
+   block with .lay--over-journal, say — source order gives it to the base
+   every time and the bars run the full width of the window over the spine.
+   A rule that has to beat a later one has to come after it. */
 @media (min-width: 769px) {
   .ln-editing-bar, .ln-print-bar { left: var(--spine-w, 0px); right: 0; }
   .ln-trouble { left: calc(var(--spine-w, 0px) + 16px); right: 16px; }
@@ -2259,7 +2148,7 @@ html[data-printing] .sitenav-row { display: none; }
   width: 100%;
 }
 
-/* Red, not grey (Miyel, 2026-09-17). A grey heart reads as a heart that is
+/* Red, not grey. A grey heart reads as a heart that is
    off *and* disabled; this one is always the favourite colour and fills when
    it is set, which is the same two states the mark has everywhere else.
    No box around it: the target is padding with a matching negative margin, so
@@ -2295,11 +2184,10 @@ html[data-printing] .sitenav-row { display: none; }
 }
 .td-star-off, .td-star-on {
   position: absolute; inset: 0; overflow: hidden;
-  /* The glyph fills its own box. It was min(40px, 9vw) — 33.75px inside a
-     39px square on a 375px phone — so a star never quite filled the space it
-     occupied and read as smaller than the heart beside it (Miyel,
-     2026-09-17). A star's ink is about seven tenths of its font size, so the
-     two only match when the box is full. */
+  /* The glyph fills its own box: at min(40px, 9vw) — 33.75px inside a 39px
+     square on a 375px phone — a star never quite fills the space it occupies
+     and reads as smaller than the heart beside it. A star's ink is about seven
+     tenths of its font size, so the two only match when the box is full. */
   font-size: min(41px, 9.8vw); line-height: 1;
 }
 .td-star-off { color: var(--border); }
@@ -2321,7 +2209,7 @@ html[data-printing] .sitenav-row { display: none; }
 .td-act--yes:hover { color: var(--ink); opacity: 0.75; }
 
 
-/* ── A track note (TrackNotePage.js), 2026-09-24 ───────────────────────────
+/* ── A track note (TrackNotePage.js) ───────────────────────────────────────
    One card, about a third the height of an album entry: the cover with its
    fold and, beside it, the song, `album · artist`, the stars and the posted
    date, the pair in the middle of the page; the keeper's
@@ -2339,14 +2227,14 @@ html[data-printing] .sitenav-row { display: none; }
 }
 /* On the listen's sheet nothing is drawn over a song, so the card clears the
    phone's own status bar itself — the whole of it, as the session's header
-   does, not the site's trimmed --safe-top. It sat 24px from the top of the
-   glass until 2026-09-26, with the clock over the cover (Miyel's screenshot). */
+   does, not the site's trimmed --safe-top, or the clock sits over the
+   cover. */
 .lay--scrolls .tn--writing .tn-card { padding-top: calc(env(safe-area-inset-top, 0px) + 24px); }
 
-/* ── Centred, 2026-09-25 ──
-   The cover on the left and the words on the right, as the brief drew them,
-   but the pair stands in the middle of the page rather than against its left
-   edge, with the listen centred under it (Miyel). The note is not: it reads
+/* ── Centred ──
+   The cover on the left and the words on the right, the pair standing in
+   the middle of the page rather than against its left edge, with the listen
+   centred under it. The note is not: it reads
    left to right, as an album's notes do under its centred first screen — the
    card is centred, the writing is not. The words keep to the cover's side of
    their own column. Showing its code, the cover grows and the words go under
@@ -2393,7 +2281,7 @@ html[data-printing] .sitenav-row { display: none; }
 /* Read: Favorite and Formative, as the chips an album entry wears. */
 .tn-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
 
-/* ── Written as a listen is written, 2026-09-30 ────────────────────────────
+/* ── Written as a listen is written ────────────────────────────────────────
    While a note is being written or corrected the card takes the album
    listen's shape: everything on the centre line, the stars under the record,
    the marks a glyph over a word, the note in the listen's own box
@@ -2420,18 +2308,16 @@ html[data-printing] .sitenav-row { display: none; }
 }
 
 
-/* ── Panels, 2026-11-11 ─────────────────────────────────────────────────────
-   The design pivot (Miyel's brief), tried on the entry first: a near-white
-   canvas, the writing in floating white panels. The page's own --bg is the
-   canvas inside the entry, so everything that paints itself the page's
-   colour (the sticky labels) follows. Not while printing, where the card is
-   the picture.
+/* ── Panels ─────────────────────────────────────────────────────────────────
+   A near-white canvas, the writing in floating white panels. The page's own
+   --bg is the canvas inside the entry, so everything that paints itself the
+   page's colour (the sticky labels) follows. Not while printing, where the
+   card is the picture.
 
-   One page, 2026-11-12 (Miyel: "maybe the two-tiered system isn't really
-   necessary"): the record no longer fills a screen of its own, and runs
+   One page: the record does not fill a screen of its own, and runs
    straight on into the writing. The record is not a panel: its cover near
-   the phone's width, on the canvas (its colour washed down from the top
-   came off, 2026-11-16), and the marks as their emblems. */
+   the phone's width, on the canvas with no wash of its colour from the top,
+   and the marks as their emblems. */
 @property --wash {
   syntax: '<color>';
   inherits: true;
@@ -2475,12 +2361,12 @@ html[data-printing] .sitenav-row { display: none; }
 }
 .ln-panel .ln-meta-label--sticky { background: var(--card); }
 
-/* ── The neighbours beside the page, 2026-11-12 ────────────────────────────
+/* ── The neighbours beside the page ────────────────────────────────────────
    LayerEntry draws the records either side of the one being read, a width
    away, inside the content that follows the finger — so a swipe pulls the
-   next record in rather than leaving a blank behind the one going (Miyel:
-   "it's still white when we scroll"). They are already where the page turn
-   would have slid the next one in from, so that slide no longer runs: the
+   next record in rather than leaving a blank behind the one going. They
+   are already where the page turn would slide the next one in from, so that
+   slide does not run: the
    record, read, simply takes the place its picture held. A phone's: on a
    desk the record flows down the page and the carets turn it. */
 .lay-peek { display: none; }
@@ -2506,8 +2392,7 @@ html[data-printing] .sitenav-row { display: none; }
 .lay-under { display: none; }
 @media (max-width: 768px) { .lay-under { display: block; } }
 
-/* ── The header stays, 2026-11-14 ───────────────────────────────────────────
-   Miyel: "something about the header should stay when you open an entry."
+/* ── The header stays ───────────────────────────────────────────────────────
    On a phone an entry opened over the journal grows from its cover into the
    room under the journal's top row — the face, LN. and the three rooms stay
    where they are, and tapping a room puts the entry away (HomeNav). The
@@ -2517,11 +2402,9 @@ html[data-printing] .sitenav-row { display: none; }
    and stops at the top row, so the strip under the clock is the page's. */
 @media (max-width: 768px) {
   .lay--over-journal { top: calc(var(--lay-lift, 0px) + var(--hn-bar-h, 80px)); }
-  /* Except a listen, 2026-11-28: it takes the whole screen, top row and
-     all (Miyel: "it's not like you'd need those while here anyway, you
-     should close the session to see those so you don't have to go back to
-     the wrong page"). Closing it is the way back to Home, Friends and
-     Community. */
+  /* Except a listen: it takes the whole screen, top row and all. Closing
+     it is the way back to Home, Friends and Community, so nobody lands back
+     on the wrong page. */
   .lay--sheet.lay--over-journal { top: calc(var(--lay-lift, 0px) + var(--sheet-top)); }
   .lay--over-journal .sitenav-row { top: var(--hn-bar-h, 80px); min-height: 48px; padding: 0 12px; }
   .lay--over-journal .sitenav-logo,
@@ -2536,17 +2419,16 @@ html[data-printing] .sitenav-row { display: none; }
     width: 40px; height: 40px; color: var(--ink); position: relative; z-index: 1;
   }
   /* The record starts a little under the entry's own row (48), not under a
-     logo row of 80 that is no longer there. */
+     logo row of 80. */
   .lay--over-journal .ln-screen-one { padding-top: 60px; }
   .lay--over-journal .ln-editing .ln-screen-one { padding-top: 60px; }
 }
-/* ── The post as one card, 2026-11-18 ───────────────────────────────────────
-   Miyel: "one continuous card (white card)… that card holds everything" —
-   the album beside its facts, the album note, the horizon, and one song at a
-   time under it in place of the track list (FullPostPage, The post as one
-   card). A phone's, while reading: a correction and the printer keep the
-   two screens, and a desk keeps its own page. Flat: hairlines, mono labels,
-   one ink highlight. */
+/* ── The post as one card ───────────────────────────────────────────────────
+   One continuous white card holds everything — the album beside its facts, the
+   album note, the horizon, and one song at a time under it in place of the
+   track list (FullPostPage, The post as one card). A phone's, while reading: a
+   correction and the printer keep the two screens, and a desk keeps its own
+   page. Flat: hairlines, mono labels, one ink highlight. */
 .ln-card { display: none; }
 @media (max-width: 768px) {
   .ln-screens.ln-carded > .ln-screen-one,
@@ -2599,7 +2481,7 @@ html[data-printing] .sitenav-row { display: none; }
   .ln-card-tick::after { content: ''; width: 4px; height: 4px; border-radius: 50%; }
   .ln-card-tick--words::after { background: var(--ink); }
   .ln-card-bar--on .ln-card-tick { color: var(--ink); }
-  /* The title on the left and its stars on the right, on one line (Miyel, 2026-11-19). */
+  /* The title on the left and its stars on the right, on one line. */
   .ln-card-now { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; text-align: left; }
   .ln-card-now-title { min-width: 0; }
   .ln-card-now-feat { display: block; margin-top: 4px; font-family: var(--font-label); font-weight: 400; font-size: 10.5px; letter-spacing: 0.06em; line-height: 1.35; color: var(--ink-soft); }
@@ -2630,13 +2512,12 @@ html[data-printing] .sitenav-row { display: none; }
 @keyframes ln-card-in-r { from { transform: translateX(36px); } }
 @keyframes ln-card-in-l { from { transform: translateX(-36px); } }
 
-/* ── The card is the sheet, 2026-11-18 ──────────────────────────────────────
-   Miyel: "it stays under the homepage banner instead of being in its own
-   border." On a phone a post opened over the journal is the card: the full
+/* ── The card is the sheet ──────────────────────────────────────────────────
+   Under the journal's top row rather than in a border of its own. On a
+   phone a post opened over the journal is the card: the full
    width, from just under the journal's top row to the foot, its top corners
-   rounded. No row of its own over it — the ··· is on the card ("not a whole
-   new row at the top"); the pull down, or a press in the top row, puts it
-   away. It rose from the foot for two days and grows from its tile again
+   rounded. No row of its own over it — the ··· is on the card; the pull
+   down, or a press in the top row, puts it away. It grows from its tile
    (LayerEntry). */
 @media (max-width: 768px) {
   .lay--over-journal .lay-header.ln-entry--carded .sitenav-row,
@@ -2672,11 +2553,11 @@ html[data-printing] .sitenav-row { display: none; }
   .lay--over-journal .lay-wait-line--byline { width: 55%; align-self: start; }
 }
 
-/* ── One box of words, 2026-11-19 ───────────────────────────────────────────
+/* ── One box of words ───────────────────────────────────────────────────────
    The album note, then each song's, in one box that keeps its place and
    scrolls in itself (FullPostPage). Over the journal the card is the screen:
-   it holds still and only the box moves — "I don't want this sense of
-   scrolling." */
+   it holds still and only the box moves, so reading it is not a scroll
+   down a page. */
 @media (max-width: 768px) {
   .ln-card-box { touch-action: pan-y; }
   .ln-card-box:empty, .ln-card-box > .ln-card-slide:empty { display: none; }
@@ -2694,7 +2575,7 @@ html[data-printing] .sitenav-row { display: none; }
   .lay--over-journal .ln-card-horizon { height: 66px; margin-top: 22px; margin-bottom: 26px; }
 }
 
-/* ── Home, then flip through, 2026-11-19 ────────────────────────────────────
+/* ── Home, then flip through ────────────────────────────────────────────────
    The home is the album note over a short list of the songs; a press opens
    one, and from there the album area is that song (FullPostPage). */
 @media (max-width: 768px) {
@@ -2732,22 +2613,21 @@ html[data-printing] .sitenav-row { display: none; }
 @media (max-width: 768px) {
   .ln-card-row-live { width: 7px; height: 7px; border-radius: 50%; background: #7cff9b; animation: hp-logo-dot-pulse 2.5s ease-in-out infinite; }
   /* The card's bottom corners round too, so the end of the post is seen
-     rather than run into. The horizon was its foot for an hour, and went:
-     the stars beside every song already say what it said (2026-11-19). */
+     rather than run into. No horizon at its foot: the stars beside every
+     song already say what it would. */
   .lay--over-journal .ln-carded > .ln-card { border-radius: var(--panel-r); margin-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
   html[data-post-open] .lay--over-journal .ln-carded > .ln-card { padding-bottom: 28px; }
 }
 @media (max-width: 768px) {
   /* The post's scroller is a screen tall, and over the journal it starts
-     under the top row — so its last stretch, the card's foot, hung below
-     the screen where no scroll could reach it (Miyel, 2026-11-19: "bottom
-     still looks cut off"). It is as tall as the room it has. */
+     under the top row — so at a screen's height its last stretch, the
+     card's foot, hangs below the screen where no scroll can reach it. It is
+     as tall as the room it has. */
   .lay--over-journal .ln-screens { height: calc(100dvh - var(--hn-bar-h, 80px) - var(--lay-lift, 0px) - var(--lay-bottom, 0px)); }
 }
 @media (max-width: 768px) {
-  /* The song open is a different thing from the rest, note or none (Miyel,
-     2026-11-19: "should be larger or feel more like it's open"): a shade of
-     its own, a bigger title and bigger stars. */
+  /* The song open is a different thing from the rest, note or none: a
+     shade of its own, a bigger title and bigger stars. */
   .ln-card-shelf--open { background: color-mix(in srgb, var(--ink) 4.5%, var(--card)); }
   .ln-card-shelf--open .ln-card-row { padding-top: 18px; padding-bottom: 18px; }
   .ln-card-shelf--open .ln-card-row-name { font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 20px; white-space: normal; }
@@ -2755,8 +2635,7 @@ html[data-printing] .sitenav-row { display: none; }
   .ln-card-shelf--open .ln-card-words { padding-top: 0; padding-bottom: 20px; }
 }
 @media (max-width: 768px) {
-  /* One piece to the foot of the screen (Miyel, 2026-11-19: "it needs to
-     connect to the bottom, have no breaking points"): the card runs off the
+  /* One piece to the foot of the screen, with no break: the card runs off the
      bottom edge like the sheet it is, its last song the last thing on it. */
   .lay--over-journal .ln-carded > .ln-card { border-radius: var(--panel-r) var(--panel-r) 0 0; margin-bottom: 0; }
   html[data-post-open] .lay--over-journal .ln-carded > .ln-card { padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -2767,7 +2646,7 @@ html[data-printing] .sitenav-row { display: none; }
      fold, against the glide that already accounts for them. */
   .ln-screens.ln-carded { overflow-anchor: none; }
 }
-/* ── A song's post is the album card, 2026-11-19 ────────────────────────────
+/* ── A song's post is the album card ────────────────────────────────────────
    The same white card as an album's (TrackNotePage, carded): cover beside
    its facts, the marks as glyphs, one small line of date and ways out, the
    note under it with no rule between. Its folded corner is the difference. */
@@ -2819,7 +2698,7 @@ html[data-printing] .sitenav-row { display: none; }
 }
 
 /* A record's tile is empty while its post is open on a phone, and fills
-   again as the post shrinks back into it (LayerEntry, 2026-11-21). */
+   again as the post shrinks back into it (LayerEntry). */
 @media (max-width: 768px) {
   .lay-away { visibility: hidden; }
 }
