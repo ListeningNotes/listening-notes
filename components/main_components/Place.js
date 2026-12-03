@@ -7,15 +7,14 @@
 // mark. It is the opening screen while the journal loads and comes back after
 // a while untouched (HomeNav); a tap scatters it off the page.
 //
-// Two rooms. The salon: the covers hung frame to frame across the whole
-// screen, the wall panning slowly past, one now and then breathing larger.
-// The listening room: the album logged last, large and turning like a record,
-// its colour washing the room, the rest circling it; the one she liked least,
-// kept for when a different room greets each opening.
+// Rooms, a different one each time it comes up: the salon, the covers hung
+// frame to frame across the screen; and Echo's old screensavers brought back
+// (Miyel, 2026-12-02), the DVD logo first. The listening room (one album
+// turning like a record, the rest circling it) was dropped the same day; it
+// is in git.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { sizedAlbumArt } from '../../library/music_data_api';
 
-const CIRCLING = 12;
 const HUNG = 40;
 
 // The covers a room is made of: the newest first, each loaded once.
@@ -81,18 +80,33 @@ function Canvas({ draw, still }) {
 // The screensaver and the wall are one set of albums (Miyel, 2026-11-25: "the
 // albums on the screensaver [are] the same live entity as the wall behind
 // it… they should move into place, or get into formation, like it's coming
-// awake and resting"). Tapped, each cover on the wall's screen is taken by
-// the nearest cover of the screensaver, which glides into its place and
-// settles there as it; the covers with no place on screen drift off past
-// the nearest edge. Coming back, the covers lift off the wall into the
-// screensaver's arrangement and the others drift in from the edges, and
-// only then does the ground come in behind them and the wall start to pan.
-// The wall's own covers stand aside while theirs are in the air.
+// awake and resting"; 2026-12-02: "your music is alive here and it just
+// resorts itself with whatever you click"). Every room is drawn the same
+// way: a list of covers, each where it is at a moment, so any room — the
+// salon, a bouncing DVD cover, a game — can turn into the wall. Tapped, each
+// cover on the wall's screen is taken by the nearest cover in the room, which
+// glides into its place and settles there as it; a place with no cover near
+// enough to take it is poured out of the nearest one, so one bouncing cover
+// becomes the whole wall; the covers with no place drift off past the nearest
+// edge. Coming back, the covers lift off the wall into the room the same way
+// in reverse. The ground is the page's own colour, Day or Night, so nothing
+// changes colour on the way in (Miyel, 2026-12-02: "even the background is
+// black… then my screen is white. Like that needs to match").
 export const SCATTER_MS = 1250;
 const MOVE_S = 1.2;
 
 const smooth = p => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
 const between = (a, b, k) => a + (b - a) * k;
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const luckOf = key => { let h = 0; for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(Math.sin(h)) % 1; };
+// Back and forth along a line `span` long, at `v` a second: where it is, and
+// how many times it has turned.
+const bounce = (dist, span) => {
+  const lap = Math.max(1, span);
+  const turns = Math.floor(dist / lap);
+  const along = dist - turns * lap;
+  return { at: turns % 2 ? lap - along : along, turns };
+};
 
 // The wall's covers on the screen just now: where each is, its picture and
 // its corners.
@@ -106,133 +120,168 @@ function wallCovers(W, H) {
     }));
 }
 
-function Salon({ entries, still, scatter = false, arrive = false }) {
-  const covers = useCovers(entries, HUNG, 240);
+// ── The rooms ────────────────────────────────────────────────────────────
+// Each takes the covers, the screen and the moment, and gives back the
+// covers as they stand: { key, img, x, y, s, round, glow }. `glow` is how far
+// a cover lifts off the ground.
+
+// The salon: the covers hung frame to frame across the whole screen, the wall
+// panning slowly past, one now and then breathing larger.
+function salon(covers, W, H, when, breathe = true) {
+  const cell = Math.round(W / 3.1), gap = 10, unit = cell + gap;
+  const n = covers.length;
+  const shift = when * 14, past = Math.floor(shift / unit), frac = shift - past * unit;
+  const beat = Math.floor(when / 3), swell = Math.sin(((when % 3) / 3) * Math.PI) * 0.12;
+  const out = [];
+  for (let r = -1; r * unit < H + unit; r++) {
+    const lean = r % 2 ? unit / 2 : 0;
+    for (let c = -1; c * unit - frac + lean < W + unit; c++) {
+      const k = c + past;
+      const near = breathe && ((r * 5 + k) % 9 + 9) % 9 === beat % 9;
+      const s = cell * (1 + (near ? swell : 0));
+      out.push({
+        key: `${r},${k}`, img: covers[((r * 7 + k * 3) % n + n) % n], s, round: 3, glow: near ? 30 : 16,
+        x: c * unit - frac + lean - (s - cell) / 2,
+        y: r * unit + 6 + Math.sin(when * 0.4 + k) * 2 - (s - cell) / 2,
+      });
+    }
+  }
+  return out;
+}
+
+// The DVD logo (Echo's, 2026-09): one cover drifting corner to corner,
+// turning into the next album each time it touches an edge.
+function dvd(covers, W, H, when) {
+  const s = Math.round(Math.min(W, H) * 0.56);
+  const across = bounce(when * 62 + W * 0.2, W - s), down = bounce(when * 47 + H * 0.15, H - s);
+  // Only the albums at the top of the wall, so the one it is showing when
+  // tapped is always on the wall's first screen and flies home to its place.
+  const n = Math.min(covers.length, 12);
+  return [{ key: 'dvd', img: covers[(across.turns + down.turns) % n], x: across.at, y: down.at, s, round: 14, glow: 34 }];
+}
+
+const ROOMS = { salon, dvd };
+// One room after another, a different one each time the screensaver comes
+// up, in this order.
+const TURN = ['dvd', 'salon'];
+const TURN_KEY = 'ln_saver_room';
+// Asked twice for one opening (React does in development), it answers once.
+let picked = null, pickedAt = -1e9;
+function nextRoom() {
+  if (picked && performance.now() - pickedAt < 1000) return picked;
+  let i = 0;
+  try { const was = localStorage.getItem(TURN_KEY); i = was == null ? 0 : ((Number(was) || 0) + 1) % TURN.length; localStorage.setItem(TURN_KEY, String(i)); } catch { /* storage off: the first room */ }
+  picked = TURN[i]; pickedAt = performance.now();
+  return picked;
+}
+
+// The page's own ground, Day or Night.
+const groundNow = () => getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() || '#16140f';
+
+function Living({ entries, still, scatter = false, arrive = false }) {
+  const covers = useCovers(entries, HUNG, 360);
+  const [room] = useState(nextRoom);
   const plan = useRef(null);
   useEffect(() => () => document.documentElement.removeAttribute('data-settling'), []);
   const draw = (pen, W, H, t) => {
-    const cell = Math.round(W / 3.1), gap = 10, unit = cell + gap;
     const n = covers.length;
-    // The arrangement at a moment: every cell, the cover in it, and which one
-    // is breathing.
-    const gridAt = (when, breathe) => {
-      const shift = when * 14, past = Math.floor(shift / unit), frac = shift - past * unit;
-      const beat = Math.floor(when / 3), swell = Math.sin(((when % 3) / 3) * Math.PI) * 0.12;
-      const cells = [];
-      for (let r = -1; r * unit < H + unit; r++) {
-        const lean = r % 2 ? unit / 2 : 0;
-        for (let c = -1; c * unit - frac + lean < W + unit; c++) {
-          const k = c + past;
-          const near = breathe && ((r * 5 + k) % 9 + 9) % 9 === beat % 9;
-          const s = cell * (1 + (near ? swell : 0));
-          cells.push({
-            key: `${r},${k}`, r, k, near, s,
-            idx: ((r * 7 + k * 3) % n + n) % n,
-            x: c * unit - frac + lean - (s - cell) / 2,
-            y: r * unit + 6 + Math.sin(when * 0.4 + k) * 2 - (s - cell) / 2,
-          });
-        }
-      }
-      return cells;
-    };
+    const lay = ROOMS[room] || salon;
     const moving = scatter ? 'settle' : arrive ? 'arrive' : null;
     if (moving && n && (!plan.current || plan.current.kind !== moving)) {
-      const cells = gridAt(t, false);
-      const free = new Set(cells.map(c => c.key));
-      const pairs = new Map();
-      for (const tile of wallCovers(W, H)) {
+      const standing = lay(covers, W, H, t, false);
+      const free = new Set(standing.map(c => c.key));
+      const at = new Map(standing.map(c => [c.key, c]));
+      const pairs = [], born = [];
+      const tiles = wallCovers(W, H);
+      // The nearest cover takes each place; a place with none left is poured
+      // out of the nearest cover there is, so the covers multiply into the wall.
+      // A cover showing the album a place holds goes home to it first.
+      const album = img => (img?.currentSrc || img?.src || '').replace(/\/[^/]*$/, '');
+      const offers = [];
+      tiles.forEach((tile, ti) => standing.forEach(c => offers.push({
+        ti, c, d: Math.hypot(c.x + c.s / 2 - tile.x - tile.s / 2, c.y + c.s / 2 - tile.y - tile.s / 2)
+          - (album(c.img) === album(tile.img) ? W + H : 0),
+      })));
+      offers.sort((m, o) => m.d - o.d);
+      const placed = new Set();
+      for (const { ti, c } of offers) {
+        if (placed.has(ti) || !free.has(c.key)) continue;
+        placed.add(ti); free.delete(c.key); pairs.push({ key: c.key, tile: tiles[ti] });
+      }
+      const left = tiles.filter((_, ti) => !placed.has(ti));
+      for (const tile of left) {
         let best = null, far = Infinity;
-        for (const c of cells) {
-          if (!free.has(c.key)) continue;
-          const d = (c.x - tile.x) ** 2 + (c.y - tile.y) ** 2;
+        for (const c of standing) {
+          const d = (c.x + c.s / 2 - tile.x - tile.s / 2) ** 2 + (c.y + c.s / 2 - tile.y - tile.s / 2) ** 2;
           if (d < far) { far = d; best = c; }
         }
-        if (best) { free.delete(best.key); pairs.set(best.key, tile); }
+        if (best) born.push({ key: best.key, tile, d: Math.sqrt(far) });
       }
-      plan.current = { kind: moving, from: t, pairs, frozen: moving === 'settle' ? cells : null };
+      // Poured in order of distance, the near places first.
+      const reach = Math.max(1, ...born.map(b => b.d));
+      born.forEach(b => { b.delay = (b.d / reach) * 0.35; });
+      plan.current = { kind: moving, from: t, pairs, born, free, frozen: moving === 'settle' ? at : null };
       document.documentElement.setAttribute('data-settling', '');
     }
     if (!moving) plan.current = null;
     const quiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const p = plan.current ? (quiet ? 1 : Math.min(1, (t - plan.current.from) / MOVE_S)) : 0;
-    const e = smooth(p);
     const kind = plan.current?.kind;
     const landed = kind === 'arrive' && p >= 1;
     if (landed) document.documentElement.removeAttribute('data-settling');
-    // The ground is there at rest, and not while the covers are moving
-    // between it and the wall.
-    if (!kind || landed) { pen.fillStyle = '#16140f'; pen.fillRect(0, 0, W, H); }
+    // The ground is there at rest; while the covers move, the page under it —
+    // the same colour — shows through.
+    if (!kind || landed) { pen.fillStyle = groundNow(); pen.fillRect(0, 0, W, H); }
     else pen.clearRect(0, 0, W, H);
     if (!n) return;
-    const cells = plan.current?.frozen || gridAt(t, !kind || landed);
-    for (const c of cells) {
-      const tile = kind && !landed ? plan.current.pairs.get(c.key) : null;
-      let { x, y, s } = c;
-      let round = 3, img = covers[c.idx], lift = 1;
-      pen.save();
-      if (tile) {
-        // 0 in its cell, 1 in its place on the wall.
-        const k = kind === 'settle' ? e : 1 - e;
-        x = between(c.x, tile.x, k); y = between(c.y, tile.y, k); s = between(c.s, tile.s, k);
-        round = between(3, tile.round, k); lift = 1 - k;
-        img = tile.img;
-      } else if (kind && !landed) {
-        // The rest go out past the nearest edge, or come in from it.
-        const luck = Math.abs(Math.sin(c.r * 12.9898 + c.k * 78.233)) % 1;
-        const g = kind === 'settle' ? e : 1 - e;
-        const q = Math.max(0, Math.min(1, (g - luck * 0.3) / 0.7));
-        const ox = x + s / 2 - W / 2, oy = y + s / 2 - H / 2, far = Math.hypot(ox, oy) || 1;
-        const reach = q * q * Math.max(W, H) * 1.3;
-        x += (ox / far) * reach; y += (oy / far) * reach;
-        pen.translate(x + s / 2, y + s / 2); pen.rotate((luck - 0.5) * q * 1.4); pen.translate(-(x + s / 2), -(y + s / 2));
-      }
+    const night = document.documentElement.getAttribute('data-theme') === 'dark';
+    const live = lay(covers, W, H, t, !kind || landed);
+    const byKey = new Map(live.map(c => [c.key, c]));
+    // Where a room's cover is: held where it was tapped going in, moving on
+    // its way coming out.
+    const where = key => plan.current?.frozen?.get(key) || byKey.get(key);
+    const paint = (x, y, s, round, img, glow, lift) => {
       if (lift > 0.02) {
-        pen.shadowColor = `rgba(0,0,0,${0.45 * lift})`; pen.shadowBlur = (c.near ? 30 : 16) * lift; pen.shadowOffsetY = 6 * lift;
+        pen.shadowColor = `rgba(0,0,0,${(night ? 0.45 : 0.22) * lift})`; pen.shadowBlur = glow * lift; pen.shadowOffsetY = 6 * lift;
         pen.fillStyle = '#000'; pen.beginPath(); pen.roundRect(x, y, s, s, round); pen.fill();
         pen.shadowColor = 'transparent';
       }
       drawCover(pen, img, x, y, s, round);
+    };
+    if (!kind || landed) {
+      for (const c of live) paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
+      return;
+    }
+    const { pairs, born, free } = plan.current;
+    // The covers with no place go out past the nearest edge, or come in from it.
+    for (const key of free) {
+      const c = where(key);
+      if (!c) continue;
+      const luck = luckOf(key);
+      const g = kind === 'settle' ? smooth(p) : 1 - smooth(p);
+      const q = clamp01((g - luck * 0.3) / 0.7);
+      let { x, y } = c;
+      const ox = x + c.s / 2 - W / 2, oy = y + c.s / 2 - H / 2, far = Math.hypot(ox, oy) || 1;
+      const out = q * q * Math.max(W, H) * 1.3;
+      x += (ox / far) * out; y += (oy / far) * out;
+      pen.save();
+      pen.translate(x + c.s / 2, y + c.s / 2); pen.rotate((luck - 0.5) * q * 1.4); pen.translate(-(x + c.s / 2), -(y + c.s / 2));
+      paint(x, y, c.s, c.round, c.img, c.glow, 1);
       pen.restore();
     }
+    // A cover between its place in the room and its place on the wall.
+    const glide = (c, tile, delay) => {
+      const e = smooth(clamp01((p - delay) / (1 - delay)));
+      const k = kind === 'settle' ? e : 1 - e;
+      paint(between(c.x, tile.x, k), between(c.y, tile.y, k), between(c.s, tile.s, k), between(c.round, tile.round, k),
+        tile.img, c.glow, 1 - k);
+    };
+    // The poured ones under the cover they come out of.
+    for (const b of born) { const c = where(b.key); if (c) glide(c, b.tile, b.delay); }
+    for (const pr of pairs) { const c = where(pr.key); if (c) glide(c, pr.tile, 0); }
   };
   return <Canvas draw={draw} still={still} />;
 }
-
-function ListeningRoom({ entries, hue, still }) {
-  const covers = useCovers(entries, CIRCLING + 1, 600);
-  const draw = (pen, W, H, t) => {
-    const h = hue ?? 220, sat = hue == null ? 8 : 55;
-    const wash = pen.createRadialGradient(W / 2 + Math.sin(t * 0.3) * 80, H * 0.42 + Math.cos(t * 0.25) * 90, 20, W / 2, H / 2, H * 0.8);
-    wash.addColorStop(0, `hsl(${h} ${sat + 15}% 58%)`);
-    wash.addColorStop(0.5, `hsl(${h + 30} ${sat}% 30%)`);
-    wash.addColorStop(1, `hsl(${h + 60} ${Math.max(0, sat - 15)}% 11%)`);
-    pen.fillStyle = wash; pen.fillRect(0, 0, W, H);
-    const cx = W / 2, cy = H * 0.4;
-    covers.slice(1).forEach((img, i, all) => {
-      const a = t * 0.12 + (i / all.length) * Math.PI * 2;
-      const R = Math.min(W * 0.46, 170) + Math.sin(t * 0.5 + i) * 12;
-      const s = 34 + (i % 3) * 8;
-      pen.save(); pen.shadowColor = 'rgba(0,0,0,0.3)'; pen.shadowBlur = 10;
-      drawCover(pen, img, cx + Math.cos(a) * R - s / 2, cy + Math.sin(a) * R * 0.62 - s / 2, s, 4);
-      pen.restore();
-    });
-    if (covers[0]) {
-      const S = Math.min(W * 0.52, 210) * (1 + Math.sin(t * 0.8) * 0.02);
-      pen.save(); pen.translate(cx, cy); pen.rotate(t * 0.05);
-      pen.shadowColor = 'rgba(0,0,0,0.45)'; pen.shadowBlur = 40; pen.shadowOffsetY = 16;
-      pen.fillStyle = 'rgba(0,0,0,0.2)'; pen.beginPath(); pen.roundRect(-S / 2, -S / 2, S, S, 10); pen.fill();
-      pen.shadowColor = 'transparent';
-      drawCover(pen, covers[0], -S / 2, -S / 2, S, 10);
-      pen.restore();
-    }
-  };
-  return <Canvas draw={draw} still={still} />;
-}
-
-// The rooms the screensaver is drawn as. The salon for now; a different one
-// each time, later (the listening room is hers to keep or drop).
-const ROOMS = { salon: Salon, listening: ListeningRoom };
-const Room = ROOMS.salon;
 
 // ── The screensaver, 2026-11-25 (Miyel's blend of the place and her brief) ──
 // The salon, full screen and nothing else on it but the LN. mark: the loading
@@ -283,7 +332,7 @@ export function Screensaver({ entries, arriving, leaving, logo, onEnter, childre
   const shown = live ? [{ album_art: live }] : own;
   return (
     <div className={'saver' + (arriving ? ' saver--arriving' : '') + (leaving ? ' saver--leaving' : '') + (children ? ' saver--profile' : '')} onClick={onEnter} role="presentation">
-      <Room entries={shown} still={false} scatter={leaving} arrive={arriving} />
+      <Living entries={shown} still={false} scatter={leaving} arrive={arriving} />
       {children}
       <button
         type="button"

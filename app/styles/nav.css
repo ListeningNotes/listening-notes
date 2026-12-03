@@ -4030,7 +4030,7 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   .saver--profile::before {
     content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: 1;
     height: calc(150px + env(safe-area-inset-top, 0px));
-    background: linear-gradient(rgba(22, 20, 15, 0.82), rgba(22, 20, 15, 0.5) 55%, rgba(22, 20, 15, 0));
+    background: linear-gradient(rgba(var(--sv-fade), 0.82), rgba(var(--sv-fade), 0.5) 55%, rgba(var(--sv-fade), 0));
     pointer-events: none;
   }
   .saver--profile.saver--leaving::before { display: none; }
@@ -4039,8 +4039,8 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
     display: flex; flex-direction: column; gap: 12px;
     padding: 90px 20px calc(22px + env(safe-area-inset-bottom, 0px));
-    background: linear-gradient(rgba(22, 20, 15, 0), rgba(22, 20, 15, 0.82) 45%, rgba(22, 20, 15, 0.95));
-    color: #f4f1ea; cursor: default;
+    background: linear-gradient(rgba(var(--sv-fade), 0), rgba(var(--sv-fade), 0.82) 45%, rgba(var(--sv-fade), 0.95));
+    color: var(--sv-ink); cursor: default;
     transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .saver--arriving .ld { animation: ld-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -4065,9 +4065,9 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
     font-family: var(--font-display); font-weight: var(--font-display-weight, 800);
     font-size: 20px; line-height: 1.1;
   }
-  .ld-since { font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: rgba(244, 241, 234, 0.66); }
+  .ld-since { font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--sv-ink-soft); }
   .ld-name { display: flex; align-items: center; gap: 7px; }
-  .ld-edit { color: rgba(244, 241, 234, 0.6); flex: none; }
+  .ld-edit { color: var(--sv-ink-soft); flex: none; }
   /* The bubble grows out of the face's corner and shrinks back into it. */
   .ld-bubble {
     /* From the face's upper right, over the start of the name, the way a
@@ -4098,10 +4098,10 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   .ld-mark { display: inline-flex; align-items: center; gap: 5px; }
   .ld-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .ld-meta { display: flex; flex-direction: column; gap: 6px; }
-  .ld-rig, .ld-links { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; line-height: 1.3; color: rgba(244, 241, 234, 0.7); }
-  .ld-rig svg { flex: none; color: #f4f1ea; }
+  .ld-rig, .ld-links { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; line-height: 1.3; color: var(--sv-ink-soft); }
+  .ld-rig svg { flex: none; color: var(--sv-ink); }
   .ld-links { gap: 14px; }
-  .ld-link { display: inline-flex; align-items: center; gap: 6px; color: #f4f1ea; font-weight: 700; text-decoration: none; }
+  .ld-link { display: inline-flex; align-items: center; gap: 6px; color: var(--sv-ink); font-weight: 700; text-decoration: none; }
   @media (prefers-reduced-motion: reduce) {
     .saver .ld, .ld-bubble { transition: none; animation: none; }
   }
@@ -4211,7 +4211,10 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
   .saver {
     display: block;
     position: fixed; inset: 0; z-index: 1100;
-    background: #16140f;
+    /* The page's own ground, Day or Night, so going in changes no colour
+       (Miyel, 2026-12-02); the fades and the profile's ink follow it. */
+    --sv-fade: 244, 244, 242; --sv-ink: #1a1a1a; --sv-ink-soft: rgba(26, 26, 26, 0.62); --sv-mark: #1a1a1a;
+    background: var(--canvas);
     overflow: hidden;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
@@ -4220,6 +4223,7 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
      on the canvas (Place.js), which paints the ground itself once they are
      in their places; the page shows through until then, and the mark is
      there only at rest. */
+  [data-theme='dark'] .saver { --sv-fade: 14, 14, 14; --sv-ink: #f4f1ea; --sv-ink-soft: rgba(244, 241, 234, 0.66); --sv-mark: #fff; }
   .saver--arriving, .saver--leaving { background: none; }
   .saver--leaving { pointer-events: none; }
   .saver--leaving .saver-mark { visibility: hidden; }
@@ -4229,7 +4233,7 @@ button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: po
     position: absolute; left: 50%; transform: translateX(-50%);
     bottom: calc(44px + env(safe-area-inset-bottom, 0px));
     padding: 14px 18px; border: 0; background: none; cursor: pointer;
-    color: #fff; filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.55));
+    color: var(--sv-mark); filter: drop-shadow(0 1px 8px rgba(var(--sv-fade), 0.9));
     -webkit-tap-highlight-color: transparent;
   }
   .saver-mark-svg { display: block; height: 30px; width: auto; fill: currentColor; }
