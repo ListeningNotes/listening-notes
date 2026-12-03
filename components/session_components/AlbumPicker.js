@@ -135,7 +135,7 @@ function sinceLabel(iso) {
 // `squared`, 2026-11-29: the picker inside the Mini session square on the
 // wall (MiniSession.js) — Search a page of its own beside Drafts and
 // Submissions, three pages to swipe under three dots (Miyel's living wall).
-export default function AlbumPicker({ onPick, onResume, onPickSong = null, inline = false, noDrafts = false, sheet = false, lead = null, squared = false, onFind = null }) {
+export default function AlbumPicker({ onPick, onResume, onPickSong = null, inline = false, noDrafts = false, sheet = false, lead = null, squared = false, noSearch = false, shelfNames = null }) {
   const [typed, setTyped]       = useState('');
   const [results, setResults]   = useState([]);
   // The songs the same search found. Albums above songs, always, so the
@@ -593,20 +593,7 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
 
   // The search, the field and what it finds: above the shelf, or, squared,
   // the shelf's first page.
-  // ── The square's search opens the whole screen, 2026-12-03 ──────────────
-  // With `onFind` the field here is only a way in: pressed, the search opens
-  // over the whole screen (MiniSession.js, FullSearch). Miyel: "it's too
-  // tight… I just need it to be like a full screen."
-  const searchBlock = onFind ? (
-    <button
-      type="button"
-      className="ses-search ses-search--door"
-      onClick={e => onFind(e.currentTarget.closest('.ms')?.getBoundingClientRect() || null)}
-    >
-      <MagnifyingGlass size={18} weight="regular" aria-hidden="true" />
-      <span className="ses-search-said">Search an artist, album, or song</span>
-    </button>
-  ) : (
+  const searchBlock = (
     <>
           {/* The question is gone, 2026-11-28 (Miyel: "I don't want it to
               feel like it's talking, more just a look"). It was "What are you
@@ -875,8 +862,14 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
 
     </>
   );
-  // Squared, Search is page 0 and the shelf's pages come after it.
-  const base = squared ? 1 : 0;
+  // Squared, Search is page 0 and the shelf's pages come after it — unless
+  // the square keeps its own field above the shelf (`noSearch`, 2026-12-03,
+  // MiniSession.js), when the shelf is only what you started and what was
+  // sent. `shelfNames` are the words over those two pages there.
+  const searchPage = squared && !noSearch;
+  const base = searchPage ? 1 : 0;
+  const draftsWord = shelfNames?.drafts || 'Drafts';
+  const sentWord = shelfNames?.sent || 'Submissions';
   const shelfShown = squared || (!noDrafts && !typed.trim() && (drafts.length > 0 || sentShown.length > 0));
 
   return (
@@ -965,20 +958,20 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
               is at its top. */}
           {shelfShown && (
             <div className="ses-shelf-words">
-              {squared && (
+              {searchPage && (
                 <button type="button" className={'ses-shelf-word' + (shelf === 0 ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(0)} aria-label="Search" title="Search"></button>
               )}
               {drafts.length > 0 && (
-                <button type="button" className={'ses-shelf-word' + (shelf === base ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(base)} aria-label="Drafts" title="Drafts"></button>
+                <button type="button" className={'ses-shelf-word' + (shelf === base ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(base)} aria-label={draftsWord} title={draftsWord}></button>
               )}
               {sentShown.length > 0 && (
-                <button type="button" className={'ses-shelf-word' + (shelf === base + (drafts.length > 0 ? 1 : 0) ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(base + (drafts.length > 0 ? 1 : 0))} aria-label="Submissions" title="Submissions"></button>
+                <button type="button" className={'ses-shelf-word' + (shelf === base + (drafts.length > 0 ? 1 : 0) ? ' ses-shelf-word--on' : '')} onClick={() => turnTo(base + (drafts.length > 0 ? 1 : 0))} aria-label={sentWord} title={sentWord}></button>
               )}
             </div>
           )}
           {shelfShown && (
             <div className="ses-shelf-pages" ref={pagesRef} onScroll={readShelf}>
-              {squared && (
+              {searchPage && (
                 <div className="ses-shelf-page ses-shelf-page--search">
                   <p className="ses-label ses-shelf-title">Search</p>
                   {searchBlock}
@@ -986,7 +979,7 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
               )}
               {drafts.length > 0 && (
                 <div className="ses-shelf-page">
-                  <p className="ses-label ses-shelf-title">Drafts</p>
+                  <p className="ses-label ses-shelf-title">{draftsWord}</p>
             {/* ── Drafts, as the same squares a search gives ────────────────
                They were rows — a small cover, a name, and the step they were
                left on — under a heading, beside a grid of album art. Two
@@ -1104,7 +1097,7 @@ export default function AlbumPicker({ onPick, onResume, onPickSong = null, inlin
               )}
               {sentShown.length > 0 && (
                 <div className="ses-shelf-page">
-                  <p className="ses-label ses-shelf-title">Submissions</p>
+                  <p className="ses-label ses-shelf-title">{sentWord}</p>
               <div className="ses-grid">
                 {sentShown.map(one => (
                   <div key={one.id} className="ses-tile ses-tile--sent">

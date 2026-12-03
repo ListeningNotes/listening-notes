@@ -27,9 +27,8 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { CaretLeft, ClockCounterClockwise, Eject, Eye, EyeClosed, Fingerprint, Heart, MagnifyingGlass, PaperPlaneTilt, PencilSimple, SketchLogo, VinylRecord, X, XCircle } from '@phosphor-icons/react';
+import { CaretLeft, ClockCounterClockwise, Eject, Eye, EyeClosed, Fingerprint, Heart, MagnifyingGlass, PaperPlaneTilt, PencilSimple, Play, SketchLogo, X, XCircle } from '@phosphor-icons/react';
 import AlbumPicker from '../session_components/AlbumPicker';
 import StarRating from '../session_components/StarRating';
 import SessionPreview from '../session_components/steps/SessionPreview';
@@ -103,35 +102,51 @@ export default function MiniSession({ onClose, boxRef, held = null }) {
     try { sessionStorage.setItem(MINI_PICK, JSON.stringify({ kind: 'song', song: picked })); } catch { /* the listen page opens on its picker */ }
     router.push('/session');
   };
-  // The whole-screen search, open, and the square it grew from.
-  const [finding, setFinding] = useState(null);
+  // ── Choosing, the box grows down the page, 2026-12-03 ─────────────────
+  // Miyel: not a screen of its own ("I'm in a whole different place") and
+  // not the wall's square either ("too tight"): choosing, the box grows
+  // taller where it stands and pushes the wall down, its top coming up under
+  // the header; a listen begun, it goes back to the square.
+  useLayoutEffect(() => {
+    const box = own.current;
+    if (!box) return undefined;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const ease = 'height 380ms cubic-bezier(0.22, 0.61, 0.36, 1)';
+    let late = 0;
+    let frame = 0;
+    if (!record) {
+      const tall = Math.max(box.offsetWidth, window.innerHeight - 72 - 16);
+      box.style.transition = 'none';
+      box.style.height = `${box.offsetWidth}px`;
+      const grow = () => { box.style.transition = still ? 'none' : ease; box.style.height = `${tall}px`; };
+      frame = requestAnimationFrame(() => requestAnimationFrame(grow));
+      late = setTimeout(grow, 80);
+      const top = box.getBoundingClientRect().top;
+      if (Math.abs(top - 72) > 4) {
+        let port = box.parentElement;
+        while (port && port !== document.body && !/(auto|scroll)/.test(getComputedStyle(port).overflowY)) port = port.parentElement;
+        (port && port !== document.body ? port : window).scrollBy({ top: top - 72, behavior: still ? 'auto' : 'smooth' });
+      }
+    } else if (box.style.height) {
+      // Back to the square, then the square's own rule takes over again.
+      box.style.transition = still ? 'none' : ease;
+      box.style.height = `${box.offsetWidth}px`;
+      late = setTimeout(() => { box.style.transition = ''; box.style.height = ''; }, still ? 0 : 400);
+    }
+    return () => { cancelAnimationFrame(frame); clearTimeout(late); };
+  }, [record]);
+
   return (
-    <div className={'ms' + (record ? ' ms--playing' : '')} ref={holdBox} role="region" aria-label={record ? `Listening to ${record.album}` : 'Start a listen'}>
+    <div className={'ms' + (record ? ' ms--playing' : ' ms--choosing')} ref={holdBox} role="region" aria-label={record ? `Listening to ${record.album}` : 'Start a listen'}>
       {record ? (
         <SquareListen key={record.album + '\u0000' + (record.artist || '')} record={record} onDone={onClose} />
       ) : (
-        <>
-          <button type="button" className="ms-close" onClick={onClose} aria-label="Close">
-            <X size={15} weight="bold" aria-hidden="true" />
-          </button>
-          <AlbumPicker
-            squared
-            inline
-            sheet
-            onPick={take}
-            onResume={draft => take(fromDraft(draft))}
-            onPickSong={song}
-            onFind={from => setFinding({ from })}
-          />
-          {finding && (
-            <FullSearch
-              from={finding.from}
-              onClose={() => setFinding(null)}
-              onPick={next => { setFinding(null); take(next); }}
-              onPickSong={picked => song(picked)}
-            />
-          )}
-        </>
+        <SquareChoose
+          onClose={onClose}
+          onPick={take}
+          onResume={draft => take(fromDraft(draft))}
+          onPickSong={song}
+        />
       )}
     </div>
   );
@@ -451,23 +466,19 @@ function NoteSheet({ open, player, title, under, value, onChange, onDone }) {
   );
 }
 
-// ── The search, over the whole screen, 2026-12-03 ──────────────────────────
-// Miyel, logging on her phone: the search inside the square was "too tight…
-// I can't tell what is what", and Albums over Tracks was "shuffling through
-// two layers". So: one field, the whole screen, one grid of albums. A song's
-// name finds the album it is on too (after the albums the words named), and
-// pressing an album opens it, the cover growing from its square: the whole
-// album to listen to, the biggest thing there, and its songs under it, any
-// one of which is a note on just that song. "You just search, you find the
-// album, and you decide what you're writing about."
-//
-// Grown from the square (a clip from its box to the screen) and folded back
-// into it; nothing fades (Miyel's rule).
+// ── Choosing: one field, and under it what you started ────────────────────
+// Miyel, 2026-12-03, logging on her phone: one search, not Albums over
+// Tracks ("shuffling through two layers"); under the field, the listens you
+// began, always kept and waiting, and what was sent, swiped sideways as
+// before; an album pressed opens in the box (OpenAlbum). A song's name finds
+// the album it is on too, after the albums the words named, and that song is
+// lit when the album opens.
 const SETTLE_MS = 420;
 const RECENT_KEY = 'ln_recent_searches';   // AlbumPicker keeps the same list
 const RECENT_KEPT = 6;
-const GROW_MS = 360;
 const fold = x => (x || '').trim().toLowerCase();
+// The words over the two pages under the field. Placeholders: hers to pick.
+const SHELF_NAMES = { drafts: 'Picked up', sent: 'Submissions' };
 
 function readRecent() {
   try {
@@ -475,63 +486,26 @@ function readRecent() {
   } catch { return []; }
 }
 
-function clipOf(box) {
-  if (!box) return 'inset(0px round 0px)';
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  return `inset(${Math.max(0, box.top)}px ${Math.max(0, w - box.right)}px ${Math.max(0, h - box.bottom)}px ${Math.max(0, box.left)}px round 18px)`;
-}
-
-function FullSearch({ from, onClose, onPick, onPickSong }) {
+function SquareChoose({ onClose, onPick, onResume, onPickSong }) {
   const [typed, setTyped] = useState('');
   const [albums, setAlbums] = useState([]);
   const [looking, setLooking] = useState(false);
   const [asked, setAsked] = useState(false);
   const [recent, setRecent] = useState(readRecent);
+  const [fieldOn, setFieldOn] = useState(false);
   const [open, setOpen] = useState(null);          // { album, from }
   const [drafts, setDrafts] = useState([]);
   const askedFor = useRef('');
-  const layer = useRef(null);
   const field = useRef(null);
   const scroller = useRef(null);
-  const kept = useRef(0);                          // the results' scroll, kept while an album is open
+  const kept = useRef(0);
 
-  // Song drafts, so a song begun before opens with its words (as the
-  // picker's Tracks did).
+  // Song drafts, so a song begun before opens with its words.
   useEffect(() => {
     let alive = true;
     fetch('/api/drafts').then(r => r.json()).then(d => { if (alive) setDrafts(d.drafts || []); }).catch(() => {});
     return () => { alive = false; };
   }, []);
-
-  // Growing out of the square, and folding back into it.
-  const [shape, setShape] = useState(() => (!from || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? clipOf(null) : clipOf(from)));
-  const [leaving, setLeaving] = useState(false);
-  useEffect(() => {
-    if (!from) return undefined;
-    // On the next frame, or on a timer where no frame comes (a page not
-    // being painted runs no rAF).
-    const grow = () => setShape(clipOf(null));
-    const f = requestAnimationFrame(() => requestAnimationFrame(grow));
-    const late = setTimeout(grow, 80);
-    return () => { cancelAnimationFrame(f); clearTimeout(late); };
-  }, [from]);
-  useEffect(() => { field.current?.focus({ preventScroll: true }); }, []);
-  // Nothing under the layer moves while it is up.
-  useEffect(() => {
-    const was = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = was; };
-  }, []);
-  function close() {
-    if (leaving) return;
-    field.current?.blur();
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (still || !from) { onClose(); return; }
-    setLeaving(true);
-    setShape(clipOf(from));
-    setTimeout(onClose, GROW_MS);
-  }
 
   function type(value) {
     setTyped(value);
@@ -546,18 +520,15 @@ function FullSearch({ from, onClose, onPick, onPickSong }) {
       askedFor.current = query;
       const [found, heard] = await Promise.all([searchAlbums(query), searchSongs(query)]);
       if (askedFor.current !== query) return;
-      // The albums the words named, then the albums the songs it found are
-      // on, each once; such an album remembers the song, which is lit when
-      // it opens.
       const list = found.map(a => ({ ...a }));
-      const has = a => list.some(b => (a.collectionId && b.collectionId === a.collectionId)
-        || (fold(b.name) === fold(a.name) && fold(b.artist) === fold(a.artist)));
+      // A song is lit only where the words were its name, not merely
+      // somewhere in what the song search matched.
+      const named = t => (fold(t.title).includes(fold(query)) ? t.title : '');
       for (const t of heard) {
         const same = list.find(b => (t.collectionId && b.collectionId === t.collectionId)
           || (fold(b.name) === fold(t.name) && fold(b.artist) === fold(t.artist)));
-        if (same) { if (!same.song) same.song = t.title; continue; }
-        if (has(t)) continue;
-        list.push({ name: t.name, artist: t.artist, year: t.year, collectionId: t.collectionId, genre: t.genre, art: t.art, artLarge: t.artLarge, song: t.title });
+        if (same) { if (!same.song) same.song = named(t); continue; }
+        list.push({ name: t.name, artist: t.artist, year: t.year, collectionId: t.collectionId, genre: t.genre, art: t.art, artLarge: t.artLarge, song: named(t) });
       }
       scroller.current?.scrollTo({ top: 0 });
       setAlbums(list);
@@ -577,12 +548,13 @@ function FullSearch({ from, onClose, onPick, onPickSong }) {
   }
 
   function openAlbum(album, e) {
-    const img = e.currentTarget.querySelector('img');
+    const box = e.currentTarget.closest('.ms')?.getBoundingClientRect();
+    const art = e.currentTarget.querySelector('.ses-tile-art')?.getBoundingClientRect();
     kept.current = scroller.current?.scrollTop || 0;
     field.current?.blur();
-    setOpen({ album, from: img ? img.getBoundingClientRect() : null });
+    setOpen({ album, from: box && art ? { top: art.top - box.top, left: art.left - box.left, right: box.right - art.right, bottom: box.bottom - art.bottom } : null });
   }
-  function backToResults() {
+  function back() {
     setOpen(null);
     requestAnimationFrame(() => scroller.current?.scrollTo({ top: kept.current }));
   }
@@ -614,74 +586,83 @@ function FullSearch({ from, onClose, onPick, onPickSong }) {
     });
   }
 
-  const nothing = asked && !looking && !albums.length && typed.trim();
-  const showRecent = !typed.trim() && recent.length > 0 && !open;
+  const searching = typed.trim().length > 0;
+  const nothing = asked && !looking && !albums.length && searching;
+  const showRecent = !searching && fieldOn && recent.length > 0;
 
-  return createPortal(
-    <div
-      ref={layer}
-      className={'fs' + (leaving ? ' fs--leaving' : '')}
-      style={{ clipPath: shape, WebkitClipPath: shape }}
-      role="dialog"
-      aria-label="Search"
-    >
-      <div className="fs-top">
-        {open ? (
-          <button type="button" className="fs-key" onClick={backToResults} aria-label="Back to the search">
-            <CaretLeft size={20} weight="bold" aria-hidden="true" />
+  return (
+    <>
+      <div className="msc" inert={open ? true : undefined}>
+        <div className="msc-top">
+          <label className="ses-search msc-field">
+            <MagnifyingGlass size={18} weight="regular" aria-hidden="true" />
+            <input
+              ref={field}
+              className="ses-input"
+              value={typed}
+              onChange={e => type(e.target.value)}
+              onFocus={() => setFieldOn(true)}
+              onBlur={() => setTimeout(() => setFieldOn(false), 200)}
+              placeholder="Search an artist, album, or song"
+              autoComplete="off"
+              enterKeyHint="search"
+            />
+            {typed && (
+              <button type="button" className="ses-clear" onClick={() => { type(''); field.current?.focus(); }} aria-label="Clear the search">
+                <XCircle size={18} weight="fill" aria-hidden="true" />
+              </button>
+            )}
+          </label>
+          <button type="button" className="msc-x" onClick={onClose} aria-label="Close">
+            <X size={15} weight="bold" aria-hidden="true" />
           </button>
-        ) : null}
-        <label className={'ses-search fs-field' + (open ? ' fs-field--quiet' : '')} onClick={() => { if (open) backToResults(); }}>
-          <MagnifyingGlass size={18} weight="regular" aria-hidden="true" />
-          <input
-            ref={field}
-            className="ses-input"
-            value={typed}
-            onChange={e => type(e.target.value)}
-            placeholder="Search an artist, album, or song"
-            autoComplete="off"
-            enterKeyHint="search"
-            readOnly={!!open}
-          />
-          {typed && !open && (
-            <button type="button" className="ses-clear" onClick={() => { type(''); field.current?.focus(); }} aria-label="Clear the search">
-              <XCircle size={18} weight="fill" aria-hidden="true" />
-            </button>
-          )}
-        </label>
-        <button type="button" className="fs-key" onClick={close} aria-label="Close">
-          <X size={18} weight="bold" aria-hidden="true" />
-        </button>
-      </div>
+        </div>
 
-      <div className="fs-body" ref={scroller} hidden={!!open}>
-        {showRecent && (
-          <div className="fs-recent">
-            <span className="ses-label">Recent</span>
-            {recent.map(term => (
-              <button key={term} type="button" className="ses-recent-row" onClick={() => type(term)}>
-                <ClockCounterClockwise size={16} weight="regular" aria-hidden="true" />
-                <span>{term}</span>
-              </button>
-            ))}
+        {(searching || showRecent) && (
+          <div className="msc-body" ref={scroller}>
+            {showRecent && (
+              <div className="msc-recent" onMouseDown={e => e.preventDefault()}>
+                {recent.map(term => (
+                  <button key={term} type="button" className="ses-recent-row" onClick={() => type(term)}>
+                    <ClockCounterClockwise size={16} weight="regular" aria-hidden="true" />
+                    <span>{term}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+            {looking && !albums.length && <p className="ses-label msc-said">Looking…</p>}
+            {nothing && <p className="ses-label msc-said">Nothing found for that.</p>}
+            {searching && albums.length > 0 && (
+              <div className="msc-grid">
+                {albums.map(album => (
+                  <button type="button" key={(album.collectionId || album.name) + album.artist} className="ses-tile msc-tile" onClick={e => openAlbum(album, e)}>
+                    <span className="ses-tile-art"><img src={album.art} alt="" loading="lazy" /></span>
+                    <span className="ses-tile-name">{album.name}</span>
+                    <span className="ses-tile-year ses-split">
+                      <span className="ses-split-by">{album.artist}</span>
+                      {album.year && <span className="ses-split-end">{' · '}{album.year}</span>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
-        {looking && !albums.length && <p className="ses-label fs-said">Looking…</p>}
-        {nothing && <p className="ses-label fs-said">Nothing found for that.</p>}
-        {albums.length > 0 && (
-          <div className="fs-grid">
-            {albums.map(album => (
-              <button type="button" key={(album.collectionId || album.name) + album.artist} className="ses-tile fs-tile" onClick={e => openAlbum(album, e)}>
-                <span className="ses-tile-art"><img src={album.art} alt="" loading="lazy" /></span>
-                <span className="ses-tile-name">{album.name}</span>
-                <span className="ses-tile-year ses-split">
-                  <span className="ses-split-by">{album.artist}</span>
-                  {album.year && <span className="ses-split-end">{' · '}{album.year}</span>}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
+
+        {/* What you started and what was sent, swiped sideways: kept drawn
+            under a search so nothing is asked for twice. */}
+        <div className="msc-shelf" hidden={searching || showRecent}>
+          <AlbumPicker
+            squared
+            inline
+            sheet
+            noSearch
+            shelfNames={SHELF_NAMES}
+            onPick={onPick}
+            onResume={onResume}
+            onPickSong={onPickSong}
+          />
+        </div>
       </div>
 
       {open && (
@@ -689,21 +670,28 @@ function FullSearch({ from, onClose, onPick, onPickSong }) {
           key={(open.album.collectionId || '') + open.album.name}
           album={open.album}
           from={open.from}
+          onBack={back}
           onListen={() => listen(open.album)}
           onSong={title => oneSong(open.album, title)}
         />
       )}
-    </div>,
-    document.body,
+    </>
   );
 }
 
-// ── An album, opened from the search ───────────────────────────────────────
-// Its cover grows from the square that was pressed. The whole album is the
-// big door; its songs are under it, each a note on that one song.
-function OpenAlbum({ album, from, onListen, onSong }) {
+// ── An album, opened in the box, 2026-12-03 ────────────────────────────────
+// Miyel's reference: a widget. The album's own colour fills the box (its
+// cover, blurred), the cover at the left with its name, artist and year
+// beside it, a round play button for the whole album, and the songs under
+// it, any one a note on just that song. It grows out of the square that
+// was pressed and folds back into it; nothing fades.
+function OpenAlbum({ album, from, onBack, onListen, onSong }) {
   const [tracks, setTracks] = useState(null);
-  const cover = useRef(null);
+  const [still] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const clipFrom = from ? `inset(${from.top}px ${from.right}px ${from.bottom}px ${from.left}px round 6px)` : null;
+  const [clip, setClip] = useState(() => (clipFrom && !still ? clipFrom : 'inset(0px round 18px)'));
+  const [leaving, setLeaving] = useState(false);
+
   useEffect(() => {
     let alive = true;
     fetchTracklist(album.name, album.artist, album.collectionId || null, album.year || null)
@@ -712,54 +700,62 @@ function OpenAlbum({ album, from, onListen, onSong }) {
     return () => { alive = false; };
   }, [album]);
 
-  // The cover, from the pressed square to its place (FLIP).
-  useLayoutEffect(() => {
-    const el = cover.current;
-    if (!el || !from || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const to = el.getBoundingClientRect();
-    if (!to.width) return undefined;
-    el.style.transition = 'none';
-    el.style.transformOrigin = 'top left';
-    el.style.transform = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})`;
-    let gone = false;
-    const go = () => {
-      if (gone) return;
-      gone = true;
-      el.style.transition = 'transform 380ms cubic-bezier(0.22, 0.61, 0.36, 1)';
-      el.style.transform = '';
-    };
-    const f = requestAnimationFrame(() => requestAnimationFrame(go));
-    const late = setTimeout(go, 120);
+  useEffect(() => {
+    if (!clipFrom || still) return undefined;
+    const grow = () => setClip('inset(0px round 18px)');
+    const f = requestAnimationFrame(() => requestAnimationFrame(grow));
+    const late = setTimeout(grow, 80);
     return () => { cancelAnimationFrame(f); clearTimeout(late); };
-  }, [from]);
+  }, [clipFrom, still]);
 
+  function goBack() {
+    if (leaving) return;
+    if (!clipFrom || still) { onBack(); return; }
+    setLeaving(true);
+    setClip(clipFrom);
+    setTimeout(onBack, 340);
+  }
+
+  const art = album.art || sizedAlbumArt(album.artLarge, 600);
   const lit = fold(album.song);
+  const facts = [album.year, tracks?.length ? `${tracks.length} songs` : ''].filter(Boolean).join(' · ');
   return (
-    <div className="fs-body fs-album">
-      <img ref={cover} className="fs-cover" src={album.art || sizedAlbumArt(album.artLarge, 600)} alt="" />
-      <h2 className="fs-name">{album.name}</h2>
-      <p className="ses-label fs-by">{[album.artist, album.year].filter(Boolean).join(' · ')}</p>
-      <button type="button" className="fs-listen" onClick={onListen}>
-        <VinylRecord size={30} weight="regular" aria-hidden="true" />
-        <span className="ses-label">Listen to the album</span>
-      </button>
-      <p className="ses-label fs-or">Or write about one song</p>
-      {tracks === null && <p className="ses-label fs-said">Finding the songs…</p>}
-      {tracks && !tracks.length && <p className="ses-label fs-said">No songs found for this one.</p>}
-      {tracks && tracks.length > 0 && (
-        <ol className="fs-songs">
-          {tracks.map((t, i) => (
-            <li key={i}>
-              <button type="button" className={'fs-song' + (lit && fold(t.title) === lit ? ' fs-song--lit' : '')} onClick={() => onSong(t.title)}>
-                <span className="ses-label fs-song-n">{i + 1}</span>
-                <span className="fs-song-title">{t.title}</span>
-                {t.duration ? <span className="ses-label fs-song-len">{TrackLength(t.duration)}</span> : null}
-                <PencilSimple size={16} aria-hidden="true" className="fs-song-pen" />
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
+    <div className={'msa' + (leaving ? ' msa--leaving' : '')} style={{ clipPath: clip, WebkitClipPath: clip }}>
+      <img className="msa-wash" src={art} alt="" aria-hidden="true" />
+      <div className="msa-shade" aria-hidden="true" />
+      <div className="msa-in">
+        <button type="button" className="msa-back" onClick={goBack}>
+          <CaretLeft size={14} weight="bold" aria-hidden="true" />
+          <span className="ses-label">Back</span>
+        </button>
+        <div className="msa-head">
+          <img className="msa-cover" src={art} alt="" />
+          <div className="msa-said">
+            <h3 className="msa-name">{album.name}</h3>
+            <span className="msa-by">{album.artist}</span>
+            {facts && <span className="ses-label msa-facts">{facts}</span>}
+          </div>
+          <button type="button" className="msa-play" onClick={onListen} aria-label={`Listen to ${album.name}`}>
+            <Play size={24} weight="fill" aria-hidden="true" />
+          </button>
+        </div>
+        {tracks === null && <p className="ses-label msa-quiet">Finding the songs…</p>}
+        {tracks && !tracks.length && <p className="ses-label msa-quiet">No songs found for this one.</p>}
+        {tracks && tracks.length > 0 && (
+          <ol className="msa-songs">
+            {tracks.map((t, i) => (
+              <li key={i}>
+                <button type="button" className={'msa-song' + (lit && fold(t.title) === lit ? ' msa-song--lit' : '')} onClick={() => onSong(t.title)} aria-label={`Write about ${t.title}`}>
+                  <span className="msa-song-n">{i + 1}</span>
+                  <span className="msa-song-title">{t.title}</span>
+                  {t.duration ? <span className="msa-song-len">{TrackLength(t.duration)}</span> : null}
+                  <PencilSimple size={15} aria-hidden="true" className="msa-song-pen" />
+                </button>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
     </div>
   );
 }

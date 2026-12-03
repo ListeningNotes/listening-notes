@@ -1226,83 +1226,108 @@
   animation: echo-rise 1.2s cubic-bezier(0.25, 0.1, 0.2, 1) 0.9s both;
 }
 
-/* ── The square's search, over the whole screen, 2026-12-03 ─────────────────
-   (MiniSession.js, FullSearch.) Grown from the + Listen square by a clip and
-   folded back into it, in the square's own grey the whole way.
-   Albums two to a row, big enough to tell apart; an album opened shows its
-   cover, the whole album as the big door, and its songs under it. */
-.ses-search--door {
-  width: 100%; cursor: text; font: inherit; text-align: left;
-  -webkit-tap-highlight-color: transparent;
-}
-.ses-search-said { flex: 1; min-width: 0; padding: 12px 0; font-size: max(16px, 1rem); color: var(--ink-faint); }
-.fs {
-  position: fixed; inset: 0; z-index: 500;
-  display: flex; flex-direction: column;
-  /* The square's own ground (.ms, nav.css), so growing out of it is one
-     colour the whole way: no flash of white (Miyel, 2026-12-03). */
-  background: color-mix(in srgb, var(--ink) 6%, var(--bg)); color: var(--ink);
-  transition: clip-path 360ms cubic-bezier(0.22, 0.61, 0.36, 1), -webkit-clip-path 360ms cubic-bezier(0.22, 0.61, 0.36, 1);
-}
-.fs--leaving { pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .fs { transition: none; } }
-.fs-top {
-  display: flex; align-items: center; gap: 8px;
-  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
-}
-.fs-field { flex: 1; min-width: 0; }
-.fs-field--quiet .ses-input { color: var(--ink-faint); }
-.fs-key {
-  flex-shrink: 0; width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0;
+/* ── Choosing in the + Listen box, 2026-12-03 ───────────────────────────────
+   (MiniSession.js, SquareChoose.) The box grows taller where it stands and
+   pushes the wall down: the field at its top, and under it what you started
+   and what was sent, swiped sideways, or, typing, one grid of albums. */
+/* Choosing, the box is as tall as MiniSession sets it, not a square. */
+.ms.ms--choosing { aspect-ratio: auto; }
+.msc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.msc[inert] { pointer-events: none; }
+.msc-top { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px; }
+.msc-field { flex: 1; min-width: 0; }
+.msc-x {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0;
   display: grid; place-items: center; cursor: pointer;
-  background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink);
   -webkit-tap-highlight-color: transparent;
 }
-.fs-body {
+.msc-body {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  padding: 6px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: 4px 12px 16px;
 }
-.fs-body[hidden] { display: none; }
-.fs-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; margin-top: 8px; }
-@media (min-width: 769px) { .fs-grid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); } }
-.fs-tile .ses-tile-art { border-radius: 8px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
-.fs-tile .ses-tile-name { margin-top: 6px; font-size: 15px; }
-.fs-recent { display: flex; flex-direction: column; margin-top: 8px; }
-.fs-recent > .ses-label { margin-bottom: 4px; }
-.fs-said { margin: 18px 0 0; text-align: center; }
+.msc-body::-webkit-scrollbar { display: none; }
+.msc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; margin-top: 4px; }
+.msc-tile .ses-tile-art { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.msc-recent { display: flex; flex-direction: column; }
+.msc-said { margin: 18px 0 0; text-align: center; }
+.msc-shelf { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.msc-shelf[hidden] { display: none; }
+.msc-shelf .ses-picker--squared { padding-top: 2px; }
 
-.fs-album { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.fs-cover {
-  width: min(72vw, 320px); aspect-ratio: 1; object-fit: cover; display: block;
-  border-radius: 10px; margin-top: 6px;
-  background: color-mix(in srgb, var(--ink) 10%, transparent);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
-  will-change: transform;
+/* ── An album opened in the box (OpenAlbum) ──────────────────────────────────
+   Miyel's reference, a widget: the album's own colour (its cover, blurred)
+   fills the box, dark underneath so nothing ever shows white; the cover at
+   the left, its name beside it, a round play button, the songs under it. */
+.msa {
+  position: absolute; inset: 0; z-index: 3; overflow: hidden;
+  background: #16140f; color: #f4f1ea;
+  transition: clip-path 340ms cubic-bezier(0.22, 0.61, 0.36, 1), -webkit-clip-path 340ms cubic-bezier(0.22, 0.61, 0.36, 1);
 }
-.fs-name { margin: 16px 0 2px; font-family: var(--font-display); font-weight: var(--font-display-weight, 700); font-size: 22px; line-height: 1.2; }
-.fs-by { margin: 0; }
-/* The whole album: the biggest thing on the screen, a door rather than a
-   pill — a wide tile, the glyph over its words. */
-.fs-listen {
-  width: 100%; max-width: 420px; margin-top: 20px;
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding: 18px 12px; border-radius: 14px; cursor: pointer;
-  border: 0; background: var(--ink); color: var(--bg);
+.msa--leaving { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .msa { transition: none; } }
+.msa-wash {
+  position: absolute; inset: -20%; width: 140%; height: 140%; object-fit: cover; display: block;
+  filter: blur(38px) saturate(1.6) brightness(1.08); pointer-events: none;
+}
+.msa-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgba(22, 20, 15, 0.04), rgba(22, 20, 15, 0.22) 40%, rgba(22, 20, 15, 0.66));
+}
+.msa-in {
+  position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: 14px 16px 22px;
+}
+.msa-in::-webkit-scrollbar { display: none; }
+.msa .ses-label { color: rgba(244, 241, 234, 0.72); }
+/* White words over a light cover stay readable. */
+.msa-in { text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35); }
+.msa-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 2px; border: 0; background: none; color: #f4f1ea; cursor: pointer;
   font: inherit; -webkit-tap-highlight-color: transparent;
 }
-.fs-listen .ses-label { color: inherit; font-size: 13px; }
-.fs-or { margin: 26px 0 6px; align-self: stretch; text-align: left; max-width: 420px; width: 100%; margin-left: auto; margin-right: auto; }
-.fs-songs { list-style: none; margin: 0 auto; padding: 0; width: 100%; max-width: 420px; text-align: left; }
-.fs-song {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 12px 2px; border: 0; border-bottom: 1px solid var(--border);
-  background: none; color: var(--ink); font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+.msa-back .ses-label { color: inherit; }
+.msa-head {
+  display: grid; grid-template-columns: 40% minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  margin-top: 10px;
+}
+.msa-cover {
+  width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+.msa-said { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.msa-name {
+  margin: 0; font-family: var(--font-display); font-weight: var(--font-display-weight, 700);
+  font-size: 19px; line-height: 1.2; color: #fff;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.msa-by { font-size: 14px; color: rgba(255, 255, 255, 0.88); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msa-facts { font-size: 11px; }
+.msa-play {
+  width: 56px; height: 56px; border-radius: 50%; padding: 0; cursor: pointer;
+  display: grid; place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.2); color: #fff;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
   -webkit-tap-highlight-color: transparent;
 }
-.fs-song-n { width: 18px; flex-shrink: 0; text-align: right; }
-.fs-song-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fs-song-len { flex-shrink: 0; }
-.fs-song-pen { flex-shrink: 0; color: var(--ink-faint); }
-.fs-song--lit .fs-song-title { font-weight: 700; }
-.fs-song--lit .fs-song-pen { color: var(--ink); }
+.msa-play svg { margin-left: 3px; }
+.msa-quiet { margin: 22px 0 0; text-align: center; }
+.msa-songs { list-style: none; margin: 18px 0 0; padding: 0; }
+.msa-song {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 2px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: none; color: #f4f1ea; font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.msa-song-n { width: 18px; flex-shrink: 0; text-align: right; font-size: 13px; color: rgba(244, 241, 234, 0.6); }
+.msa-song-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msa-song-len { flex-shrink: 0; font-size: 13px; color: rgba(244, 241, 234, 0.6); }
+.msa-song-pen { flex-shrink: 0; color: rgba(244, 241, 234, 0.5); }
+.msa-song--lit .msa-song-title { font-weight: 700; color: #fff; }
+.msa-song--lit .msa-song-pen { color: #fff; }
