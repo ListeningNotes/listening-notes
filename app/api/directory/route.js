@@ -11,9 +11,9 @@
 // and covers, all of them already public on the journals themselves; never
 // an entry, never anybody's writing, and never a number beside a person.
 //
-// ── And the Board refreshes itself when it is looked at, 2026-10-17 ───────
-// Miyel chose this over a schedule ("go with option 1"): nothing to set up,
-// and nothing runs while nobody is looking. After the answer has gone, one
+// ── And the Board refreshes itself when it is looked at ───────────────────
+// Rather than a schedule: nothing to set up, and nothing runs while nobody
+// is looking. After the answer has gone, one
 // round of the refresh (`gather`) asks the journals whose turn has come —
 // every minute for one logging within the hour, every half hour otherwise,
 // slower for one not answering, forty at most. A look never asks every
@@ -22,16 +22,16 @@
 // reach this code at all.
 // `?after=` is the cursor the last page handed back.
 //
-// ── The Board, 2026-10-08 ──────────────────────────────────────────────────
+// ── The Board ──────────────────────────────────────────────────────────────
 // `?board` is the Board's first screen in one answer: everybody logging
 // right now, and a shuffled dozen of everybody else (pull_board). `?q=` looks
-// a name — and, since piece three, a record — up. `?among=` answers which
+// a name — or a record — up. `?among=` answers which
 // of a journal's hashed addresses are on the Board, and what each is playing
 // (pull_among). `?alike=` answers who else logged a journal's records, asked
 // by each record's hash (pull_alike). `?covers`, the records keepers on the
-// Board have logged lately as covers alone — for the front door's wall,
-// 2026-10-22 (pull_covers). The plain list stays as it was for
-// anything that still asks for it.
+// Board have logged lately as covers alone — for the front door's wall
+// (pull_covers). The plain list stays as it was for anything that still
+// asks for it.
 
 import { after } from 'next/server';
 import { pull_directory_page, pull_board, find_by_name, pull_among, pull_alike, pull_covers, gather } from '@/library/directory_actions';

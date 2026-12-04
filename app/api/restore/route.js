@@ -5,9 +5,9 @@
 // the copy its keeper made in Settings, and the copy claimed with it.
 //
 // ── Why it exists ─────────────────────────────────────────────────────────
-// Make a copy hands a keeper their whole journal, and until 2026-10-08 the
-// only way back in was scripts/restore.mjs, from a terminal. A way out that
-// only a developer can come back through is half of one. So setup offers it
+// Make a copy hands a keeper their whole journal, and scripts/restore.mjs
+// brings it back from a terminal. A way out that only a developer can come
+// back through is half of one. So setup offers it
 // on its first screen (app/setup/page.js): the browser reads journal.json out
 // of the zip, says whose journal it is and how much is in it, asks for a
 // password, and posts both here.
@@ -95,7 +95,7 @@ export async function POST(request) {
   // This journal's own database: on a deployment that hosts journals, the
   // way in the hosting directory gives this address, since the deployment
   // has no DATABASE_URL of its own — without it, Bring your journal could
-  // not open a hosted journal at all (found 2026-10-21).
+  // not open a hosted journal at all.
   const client = new Client(directDatabaseUrl(hosting() ? (await journalHere()).way : ''));
   try {
     await client.connect();
@@ -121,7 +121,7 @@ export async function POST(request) {
         // it is opened — if its keeper had it on the Board, which is theirs
         // to keep (findable is untouched).
         //
-        // Where it lived, 2026-10-21: the address the journal came from is
+        // Where it lived: the address the journal came from is
         // kept among those it lived at (settings.moved_from), so the sends
         // it made from there are known when they come back; and a note its
         // old copy carried, saying it moved here, is put down — here is

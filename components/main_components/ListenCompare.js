@@ -4,23 +4,19 @@
 // components/main_components/ListenCompare.js
 // Your listen of a record and a friend's, side by side, on their post.
 //
-// ── Two kinds of compare, 2026-10-28 ──────────────────────────────────────
-// Miyel: "comparing a listen vs comparing with a full person … this can
-// break up compare to two places." Comparing with a person is Compare on
-// their page — the two of you as listeners, the facts, and a wall of the
-// records you share. Comparing a listen is here, and it lives on the post:
-// press a shared record in their page's Compare and their post opens with
-// your listen already beside theirs; open the same post any other way —
-// their wall, Friends, Headlines — and Compare in its top right shows it
-// ("basically like skipping a button, which means that compare kind of
-// wins its keep in both screens").
+// ── Two kinds of compare ──────────────────────────────────────────────────
+// Comparing with a person is Compare on their page — the two of you as
+// listeners, the facts, and a wall of the records you share. Comparing a
+// listen is here, and it lives on the post: press a shared record in their
+// page's Compare and their post opens with your listen already beside theirs;
+// open the same post any other way — their wall, Friends, Headlines — and
+// Compare in its top right shows it.
 //
-// What is drawn is main's versus record (2026-10-24, her vs screen: "one
-// person one side one person the other"), moved here from the person page:
-// the cover, the title, one line only this journal could write, then the
-// two of you in two columns — the face, the stars, the marks, the horizon
-// with its hearts, the note — kept level row by row, a colour each and
-// nobody's side bigger. **Nobody wins**: no points, no score (AGENTS, Never).
+// What is drawn is a versus record, one person on each side: the cover, the
+// title, one line only this journal could write, then the two of you in two
+// columns — the face, the stars, the marks, the horizon with its hearts, the
+// note — kept level row by row, a colour each and nobody's side bigger.
+// **Nobody wins**: no points, no score (AGENTS, Never).
 //
 // Both listens are read whole: yours from this copy, theirs as their post
 // was read (app/dashboard/people/[id]/[slug]), kept nowhere.
@@ -72,9 +68,7 @@ function Face({ src }) {
   );
 }
 
-// One listen's horizon: a bar per track and a ♥ over each one hearted. It
-// was the feed's (Feed.js, retired 2026-10-23) and came here with the
-// compare that draws it.
+// One listen's horizon: a bar per track and a ♥ over each one hearted.
 export function HorizonRow({ bars, hearts, className, label }) {
   if (!bars.length) return null;
   return (
@@ -151,12 +145,12 @@ function oneLine({ mine, theirs, from, shape, songs, name }) {
 }
 
 // ── The words you both used ───────────────────────────────────────────────
-// Her idea, 2026-10-23: "You both used the word ____ to describe this." The
-// two notes are folded to their words; the ones in both, minus the words
-// everybody uses and the record's own names — its title, its artist, its
-// songs and your two names would match every time and say nothing — are
-// what you both reached for. The longest first, since a long shared word is
-// rarer than a short one, then in the order they come in your note.
+// "You both used the word ____ to describe this." The two notes are folded to
+// their words; the ones in both, minus the words everybody uses and the
+// record's own names — its title, its artist, its songs and your two names
+// would match every time and say nothing — are what you both reached for. The
+// longest first, since a long shared word is rarer than a short one, then in
+// the order they come in your note.
 const PLAIN_WORDS = new Set(`
   about above after again album albums almost also always another anything around away back
   because been before being best better between both bring came come comes could didn does

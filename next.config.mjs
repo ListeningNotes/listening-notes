@@ -1,11 +1,11 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// ── Forwarding, 2026-10-20 ────────────────────────────────────────────────
-// On a deployment that hosts journals, the front door's address used to be
-// one journal's (library/hosting_directory.js, forwarding): Miyel's, at
-// www.listeningnotes.blog until the front door took the domain. Its pages
-// are sent on to where it lives now (FORWARDING_ADDRESS, her name), here at
-// the edge, before anything runs, so a forward costs nothing:
+// ── Forwarding ────────────────────────────────────────────────────────────
+// On a deployment that hosts journals, the front door's www. address can be
+// the old address of one journal, from before the front door took the domain
+// (library/hosting_directory.js, forwarding). Its pages are sent on to where
+// it lives now (FORWARDING_ADDRESS), here at the edge, before anything runs,
+// so a forward costs nothing:
 //
 //   www.      every page, at any path, for good, with the rest of the link,
 //             so a link or a feed reader that knew the old address learns
@@ -13,8 +13,7 @@
 //             because a report sent from a browser cannot follow a forward.
 //             And not the front door's two pages, its home and /get, which go
 //             to the bare domain: the domain is the publication's and the
-//             front door's, not one journal's (Miyel, 2026-10-20 — the blog
-//             and the signup live at listeningnotes.blog). Unless the link
+//             front door's (the signup), not one journal's. Unless the link
 //             says the journal is what it wants — a visit from a copy
 //             (?from=, ?as=) or an Add from another journal's beacon (?add=).
 //   the bare  everything the front door does not answer itself, which was
@@ -41,10 +40,10 @@ function forwards() {
   const at = host => ({ type: 'host', value: host.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') });
   const wantsTheJournal = ['from', 'as', 'add'].map(key => ({ type: 'query', key }));
   // The picture an invite link's preview shows is the front door's own too
-  // (Invite, 2026-10-21: library/front_door.js), drawn with its words. And
-  // with a studio (STUDIO_ADDRESS, 2026-10-22), the door records for the
-  // month's prompt are posted to, answered there as the studio's journal
-  // (library/hosting_directory.js, studio).
+  // (library/front_door.js), drawn with its words. And with a studio
+  // (STUDIO_ADDRESS), the door records for the month's prompt are posted to,
+  // answered there as the studio's journal (library/hosting_directory.js,
+  // studio).
   const frontDoorAnswers = [
     'api/front-door(?:/|$)', 'get$', 'get/gift-preview$', '_next/',
     'icon\\.png$', 'apple-icon\\.png$', 'manifest\\.webmanifest$', 'favicon\\.ico$',
@@ -66,14 +65,14 @@ const nextConfig = {
   async redirects() {
     return [
       ...forwards(),
-      // The feed was retired with Miyel's People brief, 2026-10-23: what the
-      // people in the book log is People's wall now. Its address answers
-      // rather than 404s — a bookmark is a promise — with the address book.
+      // The feed is retired: what the people in the book log is People's
+      // wall now. Its address answers rather than 404s — a bookmark is a
+      // promise — with the address book.
       // Temporary (307), so a browser never learns it for good and the
       // address stays free.
       { source: '/dashboard/feed', destination: '/dashboard/people', permanent: false },
-      // The inbox, retired 2026-10-27 with Miyel's Friends brief: what a
-      // person sends waits on their face in Friends now. The same promise.
+      // The inbox, retired: what a person sends waits on their face in
+      // Friends now. The same promise.
       { source: '/dashboard/inbox', destination: '/dashboard/people', permanent: false },
     ];
   },
@@ -83,10 +82,9 @@ const nextConfig = {
   // nothing on it works. No beacon, no entries, an empty card — which reads as
   // the site being broken rather than as a permission being refused.
   //
-  // This was one hard-coded address, `192.168.1.154`, with a comment saying to
-  // update it whenever the Mac's LAN IP changed. It changed — a different
-  // house hands out 10.0.0.x — and the note only helps somebody who already
-  // knows that is what went wrong.
+  // Not one hard-coded address: a LAN IP changes — a different house hands
+  // out 10.0.0.x — and a note saying to update it only helps somebody who
+  // already knows that is what went wrong.
   //
   // So: the private ranges a home router actually assigns, by wildcard, plus
   // any *.local name. Wildcards are supported (see
@@ -95,12 +93,12 @@ const nextConfig = {
   // into your dev server — such a page's origin is its own domain and matches
   // none of these. What it allows is you, on your own network.
   //
-  // And 127.0.0.1, the same machine by number, 2026-10-07: the one way to see
+  // And 127.0.0.1, the same machine by number: the one way to see
   // your own journal signed out in the same browser (the wristband belongs to
   // localhost), and where a test's mock journals live. Without it the page
   // there never starts — no error, just a page that does not answer a press.
   //
-  // And *.localhost, 2026-10-20: two test journals on one dev server, each at
+  // And *.localhost: two test journals on one dev server, each at
   // its own address (one.localhost, two.localhost), the way a deployment that
   // hosts journals tells them apart (library/hosting_directory.js).
   allowedDevOrigins: ['127.0.0.1', '192.168.*.*', '10.*.*.*', '172.16.*.*', '*.local', '*.localhost'],
@@ -117,9 +115,9 @@ const nextConfig = {
   // copy of them (library/unpacking.mjs) — and a file read at run time only
   // travels with a route when the route is told about it.
   //
-  // And with every route since 2026-10-20: a deployment that hosts journals
-  // brings each one up to date the first time it is opened, from whichever
-  // route opens it (library/database_connection.js).
+  // And with every route: a deployment that hosts journals brings each one up
+  // to date the first time it is opened, from whichever route opens it
+  // (library/database_connection.js).
   outputFileTracingIncludes: {
     '/*': ['./migrations/*.sql'],
     '/**': ['./migrations/*.sql'],

@@ -10,12 +10,12 @@
 // arrived before its sender kept a journal. This is the answer both draw.
 //
 // ── Why faces and not names ───────────────────────────────────────────────
-// It was a row of name pills for an afternoon on 2026-09-14 and came off the
-// same day (Miyel): a pill with a name on it is not how anybody recognises a friend,
-// and a book of forty friends drawn as pills is a wall of words on a screen
-// that has other things to say. A face is what a person is known by. The
-// portrait is the one each journal serves at its own address, in an <img>,
-// never stored here — the same way the feed and the address book draw it.
+// Not a row of name pills: a pill with a name on it is not how anybody
+// recognises a friend, and a book of forty friends drawn as pills is a wall
+// of words on a screen that has other things to say. A face is what a person
+// is known by. The portrait is the one each journal serves at its own
+// address, in an <img>, never stored here — the same way the feed and the
+// address book draw it.
 //
 // ── Why a strip ───────────────────────────────────────────────────────────
 // One row that scrolls sideways, so the shape does not change as the book
@@ -45,10 +45,10 @@ import { journalUrl } from '../../library/return_address';
 // at the left edge. Same component, same strip, one less thing to keep in
 // step than a second picker would be.
 // `verb` is what picking a face means here, and it exists because a third
-// surface arrived on 2026-09-16 that means something else by it. Crediting an
-// entry or an inbox row *links* somebody to a journal; the send sheet is
-// choosing who a record goes to, and a tooltip offering to unlink them would
-// be answering a question nobody asked.
+// surface means something else by it. Crediting an entry or an inbox row
+// *links* somebody to a journal; the send sheet is choosing who a record goes
+// to, and a tooltip offering to unlink them would be answering a question
+// nobody asked.
 const SAYS = {
   link: { on: 'Linked to their journal — tap to unlink', off: 'Link to their journal' },
   send: { on: 'Sending to them — tap to choose somebody else', off: 'Send it to them' },

@@ -53,9 +53,8 @@ const EMPTY = {
   // three one-line answers, which is a few hundred bytes and belongs in the
   // context the way the rig rows do.
   bioanswers: null,
-  // `beacon_on` was here until 2026-09-24: whether anything polled for the
-  // beacon, false only on a journal switched to Quiet. Every journal
-  // broadcasts now, so there is nothing to hand down.
+  // No `beacon_on`: every journal broadcasts, so there is nothing to hand
+  // down.
 };
 
 const BookplateContext = createContext(EMPTY);
@@ -83,7 +82,7 @@ export function Bookplate({ settings, children }) {
   );
 }
 
-// ── A friend's journal, read inside this one, 2026-10-28 ──────────────────
+// ── A friend's journal, read inside this one ──────────────────────────────
 // Around a friend's post opened here (app/dashboard/people/[id]/[slug]): who
 // it is — the book's id, their name and address, their page here — what a
 // message from it is about, and Compare, when you have the record too and

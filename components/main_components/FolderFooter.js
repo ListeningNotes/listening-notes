@@ -5,19 +5,17 @@
 // screen, one for each entry in the record.
 //
 // A record with more than one entry is a folder, and a folder opens to an
-// entry and flips sideways for the rest (Miyel's brief, 2026-09-25). This
-// says what else is in it and where you are: a tab for each entry, oldest
-// first, the one you are on in ink. A listen wears the record and says
-// Listen — Listen 1, Listen 2 once the record has been played more than
-// once, because numbers stay numbers — and a track note wears the note and
-// says its song. Pressing one goes to that page of the folder; so does a
-// swipe (useFolder, in LayerEntry.js).
+// entry and flips sideways for the rest. This says what else is in it and
+// where you are: a tab for each entry, oldest first, the one you are on in
+// ink. A listen wears the record and says Listen — Listen 1, Listen 2 once
+// the record has been played more than once, because numbers stay numbers —
+// and a track note wears the note and says its song. Pressing one goes to
+// that page of the folder; so does a swipe (useFolder, in LayerEntry.js).
 //
-// ── Why the foot, 2026-09-25 ─────────────────────────────────────────────
-// For a day it was a row of dots standing where the journal's mark stands,
-// with the month under them. Miyel, on seeing them: a folder should not lose
-// the mark, dots say there is more without saying what, and "the bottom is
-// where it belongs" — the rest of the site keeps its way around in a band at
+// ── Why the foot ─────────────────────────────────────────────────────────
+// Not a row of dots where the journal's mark stands: a folder should not lose
+// the mark, and dots say there is more without saying what. The bottom is
+// where it belongs — the rest of the site keeps its way around in a band at
 // the foot (Footer.js), and this is drawn the way that one is: the page's
 // ground, a glyph over a word, the one you are on in ink. There is no date on
 // it. Every entry carries its own, once, near its top.

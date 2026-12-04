@@ -7,14 +7,13 @@
 // Adding is silent and one-sided and stays that way. This is the one moment
 // the keeper may choose to tell them — "I'm keeping your journal, here's
 // where mine is" — and the only moment there is: a wave is offered when you
-// add somebody and at no other time, and there is no wave back (Miyel,
-// 2026-09-22). If they add you from your wave, their copy offers them this
-// same sheet, which is the reply.
+// add somebody and at no other time, and there is no wave back. If they add
+// you from your wave, their copy offers them this same sheet, which is the
+// reply.
 //
-// The sheet confirms the add first, then sets the two expectations the brief
-// asked for, in the gift screen's words (Miyel, 2026-09-23): a wave lets them
-// see your name and journal address, and you will not find out whether they
-// add you back. Not now is quiet and
+// The sheet confirms the add first, then sets two expectations, in the gift
+// screen's words: a wave lets them see your name and journal address, and
+// you will not find out whether they add you back. Not now is quiet and
 // costs nothing — skipping the wave is not a lesser path.
 //
 // A journal too old to take a wave says so in a line and the sheet stays: the
@@ -143,7 +142,7 @@ export default function WaveSheet({ person, onClose }) {
         </span>
         <p className="wv-kicker">Added</p>
         <h2 className="wv-head">{name ? `${name} is in your address book` : "They're in your address book"}</h2>
-        {/* Miyel's words, 2026-09-23, the same as the gift screen's in setup. */}
+        {/* The same words as the gift screen's in setup. */}
         <p className="wv-line">Let {name || 'them'} see your name and journal address.</p>
         <p className="wv-small">You won&rsquo;t find out whether {name ? `${name} adds` : 'they add'} you back.</p>
 

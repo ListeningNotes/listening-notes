@@ -12,17 +12,13 @@
 // and a name.
 //
 // ── No email ──────────────────────────────────────────────────────────────
-// The old form asked for one and nothing ever used it. It is a contact detail
-// held for no reason, which is the first crack in not holding anyone's data —
-// so it is gone from the form. A journal URL takes its place and is not the
+// Nothing would use one. It is a contact detail held for no reason, which is
+// the first crack in not holding anyone's data. A journal URL takes its place and is not the
 // same kind of thing: an address is where something is, not who somebody is,
 // and it is the thing that eventually builds the address book.
 //
-// The column went too, 2026-08-31. It was kept for a fortnight on the
-// settings.bio precedent — real data, draft schema — and then dropped on the
-// better argument: the reason not to ask for an email is the reason not to
-// hold the ones already given, and the draft window is the only time that is
-// free.
+// There is no column for one either: the reason not to ask for an email is
+// the reason not to hold the ones already given.
 //
 // ── Why the values are kept ───────────────────────────────────────────────
 // On the layer this page is one careless swipe from gone, and what would be
@@ -257,13 +253,13 @@ export default function SubmitPage({ layered = false }) {
                 rule that used to divide them is gone with the stack, because
                 the asterisks already say which one can be skipped and a
                 divider cannot sit between two things in the same row. */}
-            {/* Two shapes, by how somebody got here (2026-09-14). A keeper
+            {/* Two shapes, by how somebody got here. A keeper
                 who arrived through their own copy's link has both name and
                 journal known already, so the form says who is sending and
                 offers to change it. Anyone else — a text, a code, a card —
                 is asked for a name and nothing else: someone without a copy
                 has nothing to put in a journal field, and being asked for
-                one was the confusion the address book existed to end. The
+                one is the confusion the address book exists to end. The
                 journal field lives only behind Change. */}
             {form.name.trim() && form.address && !changing ? (
               <p className="sb-sender">
@@ -294,19 +290,18 @@ export default function SubmitPage({ layered = false }) {
 
             {/* ── Whether to be named ──────────────────────────────────
                 The credit puts the sender's name on somebody else's public
-                journal, so the sender is the one asked, 2026-09-15. Off by
+                journal, so the sender is the one asked. Off by
                 default, because public credit is the default and quiet is
                 the choice (DECISIONS) — and it says what it does rather
                 than what it feels like, since the person reading it has
                 just typed their name into the box above. */}
             <label className="sb-quiet">
               <span>Don&rsquo;t credit me publicly</span>
-              {/* The same switch the send sheet and the entry use, not a tick
-                  (Miyel, 2026-09-19). base.css's note above `.ln-switch` has
-                  said since it was drawn that the surfaces asking a yes/no
-                  about somebody's name should not answer it in two shapes —
-                  and it listed two of them. This page was the third, and the
-                  only one a stranger ever sees.
+              {/* The same switch the send sheet and the entry use, not a
+                  tick: base.css's note above `.ln-switch` says the surfaces
+                  asking a yes/no about somebody's name should not answer it
+                  in two shapes. This page is the third of them, and the only
+                  one a stranger ever sees.
 
                   The word goes first and the switch to the end of the row, as
                   it does in the sheet: a switch you are reaching for is easier
@@ -324,11 +319,11 @@ export default function SubmitPage({ layered = false }) {
             {error && <div className="sb-error">{error}</div>}
 
             {/* ── Send it ──────────────────────────────────────────────
-                A tag, not a filled pill (Miyel, 2026-09-19). It was a black
-                lozenge 40px wide of padding, which is the loudest object on a
-                page that is otherwise a column of quiet fields — and it is the
-                far end of a journey that now begins with a tag: SEND ALBUM at
-                the foot of somebody's beacon. Pressing a small grey tag and
+                A tag, not a filled pill: a black lozenge with 40px of
+                padding is the loudest object on a page that is otherwise a
+                column of quiet fields — and this is the far end of a journey
+                that begins with a tag: SEND ALBUM at the foot of somebody's
+                beacon. Pressing a small grey tag and
                 arriving at a large black button is two different doors for one
                 errand.
 

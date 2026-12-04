@@ -8,23 +8,17 @@
 //   Now logging    the track being written about
 //   Last logged    the last record sat down with
 //
-// There were two until 2026-09-16, and the other one was Last.fm — what your
-// speakers are doing, rather than what you are writing about. It came out on
-// Miyel's call while it was still true that nobody had one set up, which is
-// the cheapest moment a thing like this ever has.
-//
-// The argument for going: it was never the truer claim. A scrobbler says a
-// file was played; this says a person sat down with a record and wrote about
-// it, which is what the journal is *for*. And it was never reliable — two of
-// two testers failed to connect one, and Apple Music on an iPhone cannot
-// scrobble dependably at all. What is left is a beacon every copy has from
-// its first listen, made of the thing the copy is already doing.
+// Not a scrobbler such as Last.fm — what your speakers are doing, rather
+// than what you are writing about. A scrobbler says a file was played; this
+// says a person sat down with a record and wrote about it, which is what the
+// journal is *for*. And a scrobbler is not reliable: Apple Music on an
+// iPhone cannot scrobble dependably at all. This is a beacon every copy has
+// from its first listen, made of the thing the copy is already doing.
 //
 // ── No Quiet ──────────────────────────────────────────────────────────────
-// Every journal broadcasts (Miyel, 2026-09-24). From 2026-09-16 Settings had
-// a switch that made this route answer nothing, carried in
-// `settings.beacon_source`; the switch is gone, and so is the read of it that
-// came with every answer. The column stays, unread — the schema is
+// Every journal broadcasts. There is no switch that makes this route answer
+// nothing, and no read of one with every answer; `settings.beacon_source`,
+// which carried it once, stays as a column, unread — the schema is
 // additive-only.
 //
 // ── What the browser used to do, and why it stopped ───────────────────────
@@ -76,10 +70,10 @@ const NOTHING = { state: 'none', album: '', artist: '', art: '', track: '', at: 
 // the same rule stated more cheaply.
 // The covers under the beacon say what, never when: `at` is the room's and
 // stays off these rows, which is the allow-list rule — a new value is
-// private until somebody decides otherwise (2026-10-07).
+// private until somebody decides otherwise.
 const plain = ({ album, artist, art, slug, track }) => ({ album, artist, art, slug, track });
 
-// ── This journal moved, 2026-10-21 ────────────────────────────────────────
+// ── This journal moved ────────────────────────────────────────────────────
 // Where this journal lives now, when it lives somewhere else — for the
 // friends' journals that read this beacon and offer their keepers the new
 // address (app/api/friends/beacons): asked at the address it moved off (on a
@@ -114,12 +108,12 @@ export async function GET() {
     // screen never writes a needle at all, so a row reaching here is always a
     // listen. The song may still be blank — a resumed draft opens before its
     // tracklist arrives — and then the beacon names the record instead of
-    // going dark, which is what it did for the whole of 2026-09-15.
+    // going dark.
     if (needle) {
       return Response.json({
         state: 'logging',
         album: needle.album, artist: needle.artist, art: needle.art, track: needle.track,
-        // No time while a listen is open, 2026-10-07: the needle's last move
+        // No time while a listen is open: the needle's last move
         // is the second the keeper last touched their journal, which is a
         // "last seen" and nobody's business. The room says NOW LOGGING with
         // no time, and the listen's own time arrives once it is logged.
@@ -129,9 +123,8 @@ export async function GET() {
       }, { headers: CACHED });
     }
 
-    // Quiet: the last record sat down with. Finished or not, 2026-09-15,
-    // Miyel's call — "Last logged" means the last record sat down with, not
-    // the last one published, because anybody who wants the posts has the
+    // Quiet: the last record sat down with, finished or not. "Last logged"
+    // means the last record sat down with, not the last one published, because anybody who wants the posts has the
     // archive. So a written-and-unposted listen can hold the beacon, and so
     // can one that was only sat through (library/needle.js), which is also
     // what keeps the beacon and the row beneath it in one order.
@@ -143,7 +136,7 @@ export async function GET() {
     return Response.json({
       state: 'logged',
       album: last.album, artist: last.artist, art: last.art, track: last.track || '',
-      // When it was sat with, 2026-10-06, for the friends' room on other
+      // When it was sat with, for the friends' room on other
       // copies ("logged Voodoo, 2 hours ago"). A copy older than this never
       // sends it and a reader treats it as optional: a new field an older
       // copy can ignore, nothing renamed.

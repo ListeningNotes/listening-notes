@@ -10,13 +10,12 @@
 # off (AGENTS.md, Never: every commit is `git commit -s`, and no tool is named
 # in a commit).
 #
-# Why a hook: the rule was written down twice and was broken anyway. A session
-# working on a cloud copy committed as the tool it was — author, committer and
-# sign-off all a tool's name and address — and three such commits reached
-# main before anybody looked, 2026-10-01 and 2026-10-13. GitHub lists a
-# commit's author as a contributor to the project, so the fix was a rewrite
-# of main's history and a force-push. A hook is asked every time, however the
-# commit was typed.
+# Why a hook: a written rule gets broken. A session working on a cloud copy
+# commits as the tool it is — author, committer and sign-off all a tool's name
+# and address — unless something stops it, and GitHub lists a commit's author
+# as a contributor to the project, so undoing one that reached main is a
+# rewrite of main's history and a force-push. A hook is asked every time,
+# however the commit was typed.
 #
 # What it reads: the author and committer git is about to record, and the
 # message's trailers (Signed-off-by, Co-authored-by) and any "Generated with"

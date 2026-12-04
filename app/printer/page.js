@@ -23,7 +23,7 @@ export default async function PrinterPage({ layered = false, searchParams }) {
   const wanted = Array.isArray(query.entry) ? query.entry[0] : query.entry;
   const slug = typeof wanted === 'string' && wanted.trim() ? wanted.trim() : null;
 
-  // A record's print is a mode of the record's own page now (2026-09-13);
+  // A record's print is a mode of the record's own page;
   // an old link with ?entry= lands there.
   if (slug) redirect(`/entries/${encodeURIComponent(slug)}`);
   if (!(await wristbandOnHand())) redirect('/');

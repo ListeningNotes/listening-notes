@@ -13,8 +13,8 @@
 // is hashed here and the hash is all that is kept.
 //
 // A new password is a new way in, so it also asks that the keeper proved it
-// was them in the last few minutes (requireRecentProof, library/wristband.js;
-// 2026-10-20). The AI key opens nothing and asks only for the wristband.
+// was them in the last few minutes (requireRecentProof, library/wristband.js).
+// The AI key opens nothing and asks only for the wristband.
 
 import { NextResponse } from 'next/server';
 import { requireWristband, requireRecentProof } from '@/library/wristband';

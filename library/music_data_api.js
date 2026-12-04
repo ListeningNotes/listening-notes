@@ -26,7 +26,7 @@ export function sizedAlbumArt(url, size = 600) {
   return `https://is1-ssl.mzstatic.com/image/thumb/${path}/${size}x${size}bb.jpg`;
 }
 
-// ── A cover's color, 2026-10-22 ────────────────────────────────────────────
+// ── A cover's color ────────────────────────────────────────────────────────
 // For the wall's By color (Journal.js), which reads each cover in the browser,
 // and for the server's reading of a cover a page may not read
 // (app/api/entries/[slug]/color) — one reading, so the two cannot disagree.
@@ -71,7 +71,7 @@ export function colorOfArt(px) {
 // cover is drawn at COLOR_SIDE from a 60px copy and read as above. Null for
 // a cover that will not be read (one kept somewhere else, a failed load).
 // The wall's By color reads with this, and so does the home beacon's wash
-// (HomeNav, 2026-10-23), so the two say one color for one cover.
+// (HomeNav), so the two say one color for one cover.
 export function readArtColor(address) {
   return new Promise(resolve => {
     if (typeof Image === 'undefined' || !address) { resolve(null); return; }
@@ -93,22 +93,45 @@ export function readArtColor(address) {
   });
 }
 
+// ── A post's wash ─────────────────────────────────────────────────────────
+// The colour a post is washed in, from its cover (FullPostPage): the cover's
+// one colour as home's wash takes it, and a soft grey for a cover with hardly
+// any — most black-and-white sleeves — so no post is without one. Kept per
+// cover, so the layer can read the records either side ahead and turn the
+// colour the moment a swipe commits, rather than once the next post is read.
+const washes = new Map();
+export function washFromArt(address) {
+  if (!address) return Promise.resolve('');
+  if (!washes.has(address)) {
+    washes.set(address, readArtColor(address).then(c => {
+      const wash = !c ? '' : c.plain ? 'hsl(40 6% 62%)' : `hsl(${Math.round(c.hue)} 58% 60%)`;
+      washes.set(address, wash);
+      return wash;
+    }));
+  }
+  return Promise.resolve(washes.get(address));
+}
+// What is already known, without asking: '' until the cover has been read.
+export function washKnown(address) {
+  const known = washes.get(address);
+  return typeof known === 'string' ? known : '';
+}
+
 // Pull the FULL, ordered tracklist from iTunes/Apple Music. Two steps:
 //   1. find the album's collection (scored match, like fetchAlbumArtUrl)
 //   2. look up that exact collection's songs — returns every track in order
-// A bare song-search (the old approach) only returns a partial, relevance-
-// ranked grab-bag across editions, which dropped and reordered tracks.
+// A bare song-search only returns a partial, relevance-ranked grab-bag
+// across editions, which drops and reorders tracks.
 // Optional collectionId skips step 1 when the caller already has the exact id.
 //
-// ── The id is a hint, not a fact, 2026-09-27 ─────────────────────────────
+// ── The id is a hint, not a fact ─────────────────────────────────────────
 // Apple re-lists records under new ids. A send carries the id the sender's
 // copy found on the day, and a draft carries the id from the day the listen
-// began — and either can be dead by the time it is asked for. A dead id used
-// to answer "No tracklist found" while the name search would have found the
-// record at once (Wlfgrl, sent 2026-09-14, opened from the inbox on the 27th).
-// So a given id is tried first, and when it answers nothing the name search
-// runs as though no id had been given. What comes back names the id that
-// actually worked, so the caller can keep that one instead.
+// began — and either can be dead by the time it is asked for. Asked alone, a
+// dead id answers "No tracklist found" while the name search would find the
+// record at once. So a given id is tried first, and when it answers nothing
+// the name search runs as though no id had been given. What comes back names
+// the id that actually worked, so the caller can keep that one instead.
 export async function fetchTracklist(albumName, artistName, collectionId = null, year = null, songs = 0) {
   try {
     const given = collectionId ? String(collectionId) : '';
@@ -125,16 +148,15 @@ export async function fetchTracklist(albumName, artistName, collectionId = null,
 // Step 1: the record's id, from a search on the name, scored so the plain
 // edition wins over the deluxe when both match. `norm` is the module's, below.
 //
-// ── The right one of several, 2026-11-07 ────────────────────────────────
-// Two ways the search used to land on the wrong record, both of them Miyel's (her "one of my
-// favorite parts of the site"): Skinty Fia, where Apple's search holds only the one-song
-// "Skinty Fia (Edit) - Single" and the album is on the artist's list alone; and Your Day
-// Will Come, two records of one name by one artist, 2024 and 2026. So a near title is no
-// longer taken while the artist's list may hold the exact one, a single or an EP loses to a
+// ── The right one of several ────────────────────────────────────────────
+// Two ways the search lands on the wrong record: Skinty Fia, where Apple's search holds only
+// the one-song "Skinty Fia (Edit) - Single" and the album is on the artist's list alone; and
+// Your Day Will Come, two records of one name by one artist, 2024 and 2026. So a near title
+// is not taken while the artist's list may hold the exact one, a single or an EP loses to a
 // record unless that is what was asked for, and the year, where it is known, decides
 // between records of the same name.
 //
-// And Come to Daddy (2026-11-07): logged as "Come to Daddy (EP)", which Apple calls "Come to
+// And Come to Daddy: logged as "Come to Daddy (EP)", which Apple calls "Come to
 // Daddy", so no title agreed and the search's best guess was another of the artist's records
 // altogether. So a title is compared without the "EP" or "Single" either side may wear, and a
 // guess whose title shares nothing with the album's is no guess: nothing plays rather than
@@ -178,7 +200,7 @@ async function findCollectionId(albumName, artistName, year = null, songs = 0) {
   return (await fromTheArtist(albumName, artistName, year, false, songs)) || (best && named(best) ? best.collectionId : null);
 }
 
-// ── When the search does not know the record, 2026-10-13 ──────────────────
+// ── When the search does not know the record ──────────────────────────────
 // Apple's search index leaves some records out while the artist's own list
 // still holds them: "King Krule The OOZ" finds nothing at all, and King
 // Krule's albums include The OOZ. So the artist is found by name, their
@@ -207,10 +229,10 @@ async function fromTheArtist(albumName, artistName, year = null, thisYearOnly = 
   return choices[0]?.collectionId || null;
 }
 
-// ── Editions of one name, 2026-11-07 ──────────────────────────────────────
+// ── Editions of one name ──────────────────────────────────────────────────
 // MAYHEM is two records on Apple, both 2025 and both named MAYHEM: fourteen
 // songs, and the seventeen the later edition added to. Logged with seventeen,
-// the first one found had three songs short. So where the entry says how many
+// the first one found is three songs short. So where the entry says how many
 // songs it logged, each edition's songs are counted (Apple's own count takes in
 // its music videos, so it cannot say) and the smallest that holds them all is
 // taken, or else the one with most. A few lookups, and only here.
@@ -236,17 +258,17 @@ async function editionOf(id) {
   songs.sort((a, b) => (a.discNumber || 1) - (b.discNumber || 1) || (a.trackNumber || 0) - (b.trackNumber || 0));
   // The same response carries the album row. It is what the contents screen
   // prints its facts from, so it is read here rather than fetched again —
-  // one lookup, both halves (Miyel's contents brief, 2026-09-18).
+  // one lookup, both halves.
   return { id: String(id), album: rows.find(r => r.wrapperType === 'collection') || null, songs };
 }
 
-// ── The record as it was made, 2026-10-30 ─────────────────────────────────
+// ── The record as it was made ─────────────────────────────────────────────
 // A record with swearing on it is two on Apple, the explicit one and its
-// clean edit, each with clips of its own. Apple's search now answers with
-// the clean edit alone — DAMN., SOS and IGOR each came back clean and only
-// clean, `explicit=Yes` or not — so every preview played the edit, bleeped
-// (Miyel: "on the music previews, they're censored"). The artist's own list
-// still holds both. So a clean edit is traded for its explicit twin there:
+// clean edit, each with clips of its own. Apple's search answers with the
+// clean edit alone — DAMN., SOS and IGOR each come back clean and only
+// clean, `explicit=Yes` or not — so every preview would play the edit,
+// bleeped. The artist's own list still holds both. So a clean edit is traded
+// for its explicit twin there:
 // the same title, the same year, the same number of songs where there is a
 // choice. None found, and the clean edit stands.
 async function uncutTwin(clean) {
@@ -289,9 +311,9 @@ async function songsOf(id) {
     // The id these songs came from — the one worth keeping.
     collectionId: (uncut || given).id,
     // Thirty seconds of each song, and its address on Apple, for the previews
-    // (hooks/useSnippet.js), 2026-10-13. Beside the tracks rather than on
-    // them, so a listen's draft, which keeps `tracks`, never stores a link
-    // Apple may retire. `edit` is the clean edit's title, where it differs.
+    // (hooks/useSnippet.js). Beside the tracks rather than on them, so a
+    // listen's draft, which keeps `tracks`, never stores a link Apple may
+    // retire. `edit` is the clean edit's title, where it differs.
     clips: songs.map((s, i) => ({
       title: s.trackName,
       edit: editNames && editNames[i] !== s.trackName ? editNames[i] : '',
@@ -306,7 +328,7 @@ async function songsOf(id) {
 // Sounds` — sometimes with a © instead, sometimes with the year elsewhere,
 // sometimes with neither. The mark and the year come off and what is left is
 // the label; if that is nothing, there is no label and the row is dropped
-// rather than printed blank (Miyel's brief).
+// rather than printed blank.
 //
 // ── The licensing clause ─────────────────────────────────────────────────
 // A good half of them are not that simple. King Krule's reads `P 2011 King
@@ -358,9 +380,9 @@ export async function fetchAlbumFacts(collectionId) {
 export async function fetchAlbumArtUrl(albumName, artistName, year) {
   try {
     // Accents folded before anything else is stripped, so "bjork" reads Björk
-// and "beyonce" reads Beyoncé. Without the fold the ö was thrown away with
-// the punctuation and Björk's name came out as two words neither search
-// could match, so typing her name without the umlaut found nothing at all.
+// and "beyonce" reads Beyoncé. Without the fold the ö is thrown away with
+// the punctuation and Björk's name comes out as two words neither search
+// can match, so typing her name without the umlaut finds nothing at all.
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
     const soundtrackTerms = ['soundtrack', 'original motion picture', 'ost', 'music from', 'score'];
     const albumWords = albumName.replace(/[^a-zA-Z0-9 ]/g, ' ').trim().split(/\s+/);
@@ -419,9 +441,9 @@ const NOT_THE_ALBUM = [
 ];
 
 // Accents folded before anything else is stripped, so "bjork" reads Björk
-// and "beyonce" reads Beyoncé. Without the fold the ö was thrown away with
-// the punctuation and Björk's name came out as two words neither search
-// could match, so typing her name without the umlaut found nothing at all.
+// and "beyonce" reads Beyoncé. Without the fold the ö is thrown away with
+// the punctuation and Björk's name comes out as two words neither search
+// can match, so typing her name without the umlaut finds nothing at all.
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 const words = s => norm(s).split(' ').filter(Boolean);
 
@@ -526,22 +548,19 @@ function answersQuery(query, albumName, artistName) {
 
 // One row per record, ranked by what was typed.
 //
-// Was artist-only: it searched entity=musicArtist, so typing an album title
-// found nothing, then took that artist's releases newest-first and cut the list
-// to 20. A long catalogue lost its own back half — I'm In Your Mind Fuzz sat at
-// position 25 — and for the Beach Boys all twenty visible slots went to session
-// boxes and reissues while Pet Sounds waited at 61.
+// Not artist-only: an artist search (entity=musicArtist) finds nothing for an
+// album title, and an artist's releases taken newest-first and cut to 20 lose
+// a long catalogue's back half — for the Beach Boys all twenty slots go to
+// session boxes and reissues while Pet Sounds waits at 61.
 //
-// Now two searches run together: the artist's full catalogue, and a direct album
+// So two searches run together: the artist's full catalogue, and a direct album
 // title search. They're merged, pressings of one record collapse into it, and
 // what's left is ranked rather than sorted by release date.
 //
-// ── And the song search, 2026-10-17 ───────────────────────────────────────
-// Miyel: "when I search for an album by its name, for example Flower Boy, I'm
-// expecting Tyler, the Creator's Flower Boy to pop up, but it doesn't. Only
-// songs from Flower Boy show up." Apple's album search does not have it: two
-// hundred results for "flower boy", strangers' singles every one, and no
-// Tyler. Where it does have the record it has no idea which one is meant —
+// ── And the song search ───────────────────────────────────────────────────
+// Apple's album search can miss a record outright: two hundred results for
+// "flower boy", strangers' singles every one, and not Tyler, the Creator's
+// Flower Boy. Where it does have the record it has no idea which one is meant —
 // "in rainbows", "rumours", "blonde" and "ok computer" each put four or five
 // strangers' records of that name above the one anybody is looking for,
 // ordered by nothing but how recent they were. The song search is in Apple's
@@ -668,12 +687,12 @@ export async function searchAlbums(searchQuery) {
       if (/- single$/i.test(r.collectionName || '')) continue;
       if (!byId.has(r.collectionId)) byId.set(r.collectionId, r);
     }
-    // ── An artist with singles only, 2026-11-08 ─────────────────────────
+    // ── An artist with singles only ─────────────────────────────────────
     // Singles are left out above so an album is not buried under its own
-    // singles. But an artist who has put out nothing else then had nothing
-    // at all: riley echo, six singles and no album, came back as a stranger's
-    // record (Miyel: "I can't find riley echo in search"). So where the artist
-    // the search named has no record left, their singles stand in.
+    // singles. But an artist who has put out nothing else would then have
+    // nothing at all — six singles and no album come back as a stranger's
+    // record. So where the artist the search named has no record left, their
+    // singles stand in.
     if (byArtist.named && ![...byId.values()].some(r => norm(r.artistName) === norm(byArtist.named))) {
       for (const r of byArtist.rows) {
         if (r.collectionId && r.artworkUrl100 && !byId.has(r.collectionId)) byId.set(r.collectionId, r);
@@ -685,12 +704,11 @@ export async function searchAlbums(searchQuery) {
     // (a bracketed qualifier, or one of the words in NOT_THE_ALBUM), or both
     // came out the same year — a remaster carries the original's year, so a
     // plainly titled reissue still folds in. Two plainly titled rows from
-    // different years are two records and both stay, 2026-10-13: an artist
-    // put out two records with one title, and the second never reached the
-    // list because the first had already taken its key, so a friend could
-    // send only one of them. The row kept for a record is the one that reads
-    // as the record itself: fewest edition markers, and the earliest release
-    // among those.
+    // different years are two records and both stay: an artist can put out
+    // two records with one title, and if the first took the key the second
+    // would never reach the list, so a friend could send only one of them. The
+    // row kept for a record is the one that reads as the record itself: fewest
+    // edition markers, and the earliest release among those.
     const yearOf = r => parseInt((r.releaseDate || '').slice(0, 4), 10) || null;
     const marked = name => editionPenalty(name) > 0 || albumKey(name) !== norm(name).replace(/\s+/g, '');
     const onePressing = (a, b) => {
@@ -791,8 +809,8 @@ export async function searchAlbums(searchQuery) {
       // How far up Apple puts it (above), counted to 120: a record people
       // play stands over a stranger's of the same name. Never as much as a
       // title answering outright (140), so among the records of an artist the
-      // query named, the one it named comes first — "beyonce lemonade" put two
-      // of her better-played records over Lemonade while this went higher.
+      // query named, the one it named comes first — with this higher, "beyonce
+      // lemonade" puts two of her better-played records over Lemonade.
       a._score = head + a._title + Math.min(120, a._loved) - a._penalty;
     }
 
@@ -802,16 +820,13 @@ export async function searchAlbums(searchQuery) {
     // covers albums off the top of "radiohead ok computer".
     const matched = albums.filter(a => a._theirs || a._partly || a._title >= 55);
 
-    // Newest first, always, 2026-09-03. A bare artist name is a discography,
-    // and for a while it read forwards — the argument being that the early
-    // records were the ones being looked for. On a wall of covers the other
-    // way round is the one that reads: the newest record at the top, scrolling
-    // back through the years. With search terms present the score has already
-    // decided the order and the date is only a tiebreak.
+    // Newest first, always. A bare artist name is a discography, and on a
+    // wall of covers newest-first is the order that reads: the newest record
+    // at the top, scrolling back through the years. With search terms present
+    // the score has already decided the order and the date is only a tiebreak.
     //
-    // A discography is the date and nothing else, 2026-09-26. The edition
-    // penalty was still ordering it, so a live record sank below the first
-    // album it followed; Miyel: "albums should be newest to oldest."
+    // A discography is the date and nothing else: left to the edition
+    // penalty, a live record sinks below the first album it followed.
     //
     // Two records level after all that — both at the most being heard can
     // add — go by how far up Apple put them before the count stopped, and
@@ -823,12 +838,11 @@ export async function searchAlbums(searchQuery) {
   } catch { return []; }
 }
 
-// ── Songs, 2026-09-24 ────────────────────────────────────────────────────
+// ── Songs ────────────────────────────────────────────────────────────────
 // The picker's second section, under the records: a track note starts from a
-// song, and search is where people already look for one (the track-notes
-// brief). Apple's own song search, in Apple's order, which for a song title
-// or an artist's name is already the order anybody would want — the most
-// played first (Miyel, 2026-09-26: "tracks by popularity").
+// song, and search is where people already look for one. Apple's own song
+// search, in Apple's order, which for a song title or an artist's name is
+// already the order anybody would want — the most played first.
 //
 // One row per song per record. The same song comes back once for the clean
 // and once for the explicit version, and once more for every edition of the
@@ -837,12 +851,11 @@ export async function searchAlbums(searchQuery) {
 // two rows — which one a note belongs to is the keeper's to say by pressing
 // it. A compilation is somebody else's record, so it is left out.
 //
-// Unlike searchAlbums, singles are the point here: "a single, something a
-// friend sent" is the reason a track note exists.
+// Unlike searchAlbums, singles are the point here: a single, something a
+// friend sent, is the reason a track note exists.
 //
-// Thirty, from 2026-09-26: the picker pages them on a phone, five at a time,
-// so a longer list costs nothing on screen. It was eight when eight was all
-// there was room to show.
+// Thirty: the picker pages them on a phone, five at a time, so a longer
+// list costs nothing on screen.
 const SONGS_SHOWN = 30;
 
 export async function searchSongs(searchQuery) {

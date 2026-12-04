@@ -21,12 +21,12 @@
 // ── A moving print is a video ────────────────────────────────────────────
 // Given `motion`, a function returning what to film while the print moves (or
 // nothing while it is still), Save makes a video (library/video_file.js) —
-// quietly, "Saving…" (Miyel, 2026-11-02: "why do we need to see it make
-// video?"), and then comes up in the same pop-up a picture does.
+// quietly, "Saving…", with no filming shown — and then comes up in the same
+// pop-up a picture does.
 //
 // ── The pop-up ───────────────────────────────────────────────────────────
 // Save shows the finished print over the page, with one button that hands
-// it over (Miyel, 2026-11-03; it replaced the paper until then). A web page
+// it over. A web page
 // cannot write to the camera roll, and five seconds is longer than iOS lets
 // a tap open the share sheet, so the button is the tap the sheet needs. A
 // phone with no sheet holds a picture to save it, and downloads a video.
@@ -106,8 +106,8 @@ export function usePress({ plate, shown, ground, isDark, link, fonts, motion = n
 
   // The clipboard, two ways: the modern one, which iOS gives only to pages
   // on https, and the old one — select a hidden field and copy — which works
-  // on a dev copy over plain http too (Miyel's phone, 2026-09-13: "what does
-  // Link do? nothing"). Either way inside the tap that asked.
+  // on a dev copy over plain http too, where the modern one silently does
+  // nothing. Either way inside the tap that asked.
   const copyLink = useCallback(() => {
     if (!link || typeof navigator === 'undefined') return Promise.resolve(false);
     const oldWay = () => {
@@ -156,9 +156,8 @@ export function usePress({ plate, shown, ground, isDark, link, fonts, motion = n
     return `${plate?.fileName || 'print'}-${ground}-${frame.label.replace(':', 'x')}.png`;
   }, [plate, ground]);
 
-  // Save, in two taps (Miyel, 2026-09-13, from the live site: the sheet
-  // came up straight away and skipped the look at the finished picture).
-  // The first tap makes the picture and shows it on the paper, with the
+  // Save, in two taps, so the finished picture is seen before it is handed
+  // over. The first tap makes the picture and shows it on the paper, with the
   // entry's address on the clipboard; the second hands it over — the share
   // sheet on a phone, where Save Image and Instagram are one tap, since iOS
   // lets no page write to the camera roll; a download on a desktop. A phone

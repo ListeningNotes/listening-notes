@@ -52,7 +52,7 @@ export async function POST(request) {
 
     // Real, and called what it says it is called — or not kept at all.
     // Somebody not in the book with something already waiting here, or
-    // whose thing was let go, waves at a closed door (2026-10-27).
+    // whose thing was let go, waves at a closed door.
     const refused = await arrival_refused(journal, 'wave');
     if (refused) return Response.json({ error: refused }, { status: 409 });
 
@@ -99,7 +99,7 @@ export async function DELETE(request) {
   if (!Number.isInteger(id) || id < 1) return Response.json({ error: 'Which one?' }, { status: 400 });
   try {
     const gone = await remove_wave(id);
-    // Let go from somebody not in the book: their door closes (2026-10-27).
+    // Let go from somebody not in the book: their door closes.
     if (gone) await close_if_stranger(gone.address, gone.name).catch(() => null);
     return Response.json({ ok: true });
   } catch (error) {

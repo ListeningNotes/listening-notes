@@ -11,10 +11,9 @@
 // what a keeper would otherwise be asked for: the version, the browser, and
 // their name and journal so there is a way to find them.
 //
-// It was a link to a new GitHub issue for an hour on 2026-09-13. The people
-// testing are not GitHub people; being sent there is where a report would
-// have stopped. A box on the desk is a report that feels like it happened
-// on Listening Notes, which is the whole ask.
+// Not a link to a new GitHub issue: keepers are not GitHub people, and
+// being sent there is where a report would stop. A box on the desk is a
+// report that feels like it happened on Listening Notes.
 
 import { useEffect, useState } from 'react';
 import SiteNav from '../../../components/main_components/SiteNav';
@@ -22,12 +21,10 @@ import { useBookplate } from '../../../components/main_components/Bookplate';
 import { REPORTS_URL, VERSION, SANDBOX, SANDBOX_SAID } from '../../../library/version';
 import { carrySender, journalUrl, tidyJournal } from '../../../library/return_address';
 
-// ── What keepers wrote in, 2026-10-27 ─────────────────────────────────────
+// ── What keepers wrote in ─────────────────────────────────────────────────
 // On the one copy reports are sent to (takes_reports), they are listed under
-// the box. They lived at the foot of the inbox's sends (2026-09-22); the
-// inbox retired with Miyel's Friends brief, and her answers of 2026-10-26
-// put them here: "Problem reports → an admin-only view, not the inbox."
-// Read marks one read; Dismiss puts it away, as it did there.
+// the box: an admin-only view, not the inbox. Read marks one read; Dismiss
+// puts it away.
 function Received() {
   const { keeper_name: myName, site_address: myAddress } = useBookplate();
   const me = { name: myName, address: myAddress };

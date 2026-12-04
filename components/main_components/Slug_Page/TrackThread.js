@@ -33,16 +33,16 @@ export default function TrackThread({
   const edited = editStamp(track.edited);
 
   // ── Rated is a row; written is a row with its note under it ─────────────
-  // 2026-09-24, the track-notes brief. Every track used to reserve room for a
-  // note and a way to comment on it, so an entry that was rated and not
-  // written read as a form somebody abandoned — and rating without writing is
-  // a real way to keep a journal. So a track with nothing written is one
-  // tight row, number, title, marks, stars, and nothing under it. A written
-  // one keeps the row and has its note underneath.
+  // No track reserves room for a note it does not have: rating without
+  // writing is a real way to keep a journal, and an entry rated and not
+  // written must not read as a form somebody abandoned. So a track with
+  // nothing written is one tight row, number, title, marks, stars, and
+  // nothing under it. A written one keeps the row and has its note
+  // underneath.
   //
-  // Nothing else stands under a track, from 2026-09-29: comments went, and
-  // the one way in to an entry is under its album note (MessageForm.js). An
-  // edit stamp left by a note that was taken out still opens the space.
+  // Nothing else stands under a track: there are no comments, and the one
+  // way in to an entry is under its album note (MessageForm.js). An edit
+  // stamp left by a note that was taken out still opens the space.
   const written = !!(track.note || '').trim();
   const under = !editing && (written || !!edited);
   const noteRead = (
@@ -80,10 +80,10 @@ export default function TrackThread({
           {/* Editing, the heart is always there and is filled or not; reading,
               it appears only when it is filled. A row of empty hearts down a
               tracklist would be a column of controls nobody asked for. */}
-          {/* The heart is a door as well, 2026-09-17. It used to toggle in
-              place while the stars beside it opened somewhere else, so one row
-              held two different promises about what a press does. Both open
-              the track now, and the track is where a change happens. */}
+          {/* The heart is a door as well, not a toggle in place beside stars
+              that open somewhere else, so one row makes one promise about
+              what a press does. Both open the track, and the track is where
+              a change happens. */}
           {editing ? (
             <button
               type="button"
@@ -100,20 +100,15 @@ export default function TrackThread({
           {/* Editing, the stars are a door rather than a control: pressing
               anywhere along them opens the track on its own screen, where half
               a star is the size of a thumbnail instead of seven pixels and the
-              number is printed underneath (TrackDial.js, 2026-09-17). Picking
-              in place was reachable after the targets grew and still asked you
-              to see a difference you cannot see at this size.
+              number is printed underneath (TrackDial.js). Picking in place
+              asks you to see a difference you cannot see at this size.
 
               It shows what the track is worth, so the row still reads at a
-              glance. Where nothing is set it said the words "Not rated" until
-              2026-09-18, on the reasoning that an empty row of stars is a
-              control nobody asked for — which was true while an entry only
-              ever held the tracks you had written on. It holds the whole
-              record now, so the rows with nothing on them are the point of
-              opening a correction at all, and two words are a worse invitation
-              than five empty stars. Miyel: "it should show an empty blank star
-              stand-in when editing, not just 'Not rated'." The row draws them
-              faint at rating 0 on its own. */}
+              glance. Where nothing is set it shows five empty stars, not the
+              words "Not rated": an entry holds the whole record, so the rows
+              with nothing on them are the point of opening a correction at
+              all, and two words are a worse invitation than five empty
+              stars. The row draws them faint at rating 0 on its own. */}
           {editing ? (
             <button
               type="button"

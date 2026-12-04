@@ -9,54 +9,42 @@
 
 /* ── The card as a page: one measure, one left edge ─────────────────────────
    Everything here starts at the same place — the portrait, the facts, the
-   pinned record, the buttons, and the writing under them. It did not, and
-   that was the whole of "balance, waaay off" (Miyel, 2026-09-15): the card
-   object was a 340px column centred in the pane, the label-and-answer lines
-   were a 300px column centred inside *that*, and the writing below was a
-   480px column centred in the pane. Three measures, three left edges, one
+   pinned record, the buttons, and the writing under them. A column of its
+   own for each, centred, is three measures and three left edges on one
    page. The gutter belongs to the page and nothing inside it sets its own.
 
-   22px, not the cross's 34. That gutter was sized for the beacon's screen,
+   22px, not the cross's 34. That gutter is sized for the beacon's screen,
    which is one big centred square with air around it; this is a page of type
    with a picture in it, and 68px of it given away to margins is a column of
    reading lost. */
 .ab-pane { padding: 0 var(--page-gutter); }
 /* Room for the bar that ends a correction. On the element that actually
-   scrolls this time — the pane is the scroller's only child, so its own
+   scrolls — the pane is the scroller's only child, so its own
    padding is the page's bottom — or the last answer goes on being typed
    underneath the button that saves it, which is the note entry.css carries
    about the same bar over a track list. 96 is that bar's number. */
 .ab-pane--editing { padding-bottom: 96px; }
 /* .ab-card's own padding and .idc's max-width are set further down, where
-   those rules already live — stated twice, the copy up here lost to the copy
-   down there and the page kept an inset it was supposed to have given up. */
+   those rules live — stated twice, the copy down there wins and the page
+   keeps an inset it is supposed to give up. */
 .ab-card .idc-inner { text-align: left; padding: 0 0 22px; }
-/* .idc-line, .idc-row and a second .idc-name were stated here and are gone:
-   the first two describe elements this card no longer has, and the third was
-   a left-aligned 28px name competing with the centred 30px one further down
-   the file, decided by line number. */
 
 /* ── The object ─────────────────────────────────────────────────────────────
-   The portrait, full width and square. It is the same object an entry's album
-   art is one pane over — a record there, a person here — and the panes read
-   as disjointed for as long as one of them had a square and the other a
-   column of facts (Miyel's brief, 2026-09-15). No frame and no plate: the
+   The portrait, square. It is the same object an entry's album art is one pane
+   over — a record there, a person here — and a square on one pane beside a
+   column of facts on the other reads as disjointed. No frame and no plate: the
    photograph is the object, and everything under it is a line of the page
    rather than a field of a card.
 
-   Square, and both 4:3 crops lost against the real photograph: the clouds
-   around the shoulders do real work and a shallower crop takes them. It is
-   also what the code needs — the same slot turns into this journal's QR, and
-   a code is square.
+   Square, not 4:3: what is around the shoulders does real work in a portrait
+   and a shallower crop takes it. It is also what the code needs — the same
+   slot turns into this journal's QR, and a code is square.
 
-   180px, which is the beacon's album art exactly — same square, same corner
-   (Miyel, 2026-09-15). It went full-measure first, on the argument that it
-   should be the size an *entry's* album art is; that was a lot of screen for a
-   photograph of somebody, seven-tenths was the next try, and this is the
-   answer the other two were reaching for. The record playing is the object on
-   the beacon and the keeper is the object here, so they are the same object at
-   the same size — which is already true on a desk, where the band's art and
-   the spine's portrait have both been 88px since the spine was drawn.
+   180px, which is the beacon's album art exactly — same square, same
+   corner. The size an *entry's* album art is would be a lot of screen for a
+   photograph of somebody. The record playing is the object on the beacon
+   and the keeper is the object here, so they are the same object at the
+   same size.
 
    It is still the object: nothing else on this pane is a square of anything,
    and a 180px photograph over a column of type does not have to be big to be
@@ -74,18 +62,10 @@
   box-shadow: none;
 }
 
-/* ── The name, the date, and the two things a visitor can do ────────────────
-   Centred under the photograph, which is centred too (Miyel, 2026-09-15). The
-   name and the date sat left with Send and Add opposite them on one line; a
-   centred name with two buttons hanging off the right edge is not a
-   composition, so the actions came under rather than beside. They still say
-   Send and Add and not "Send an album" and "+ Add" — that shortening is what
-   keeps them one short row instead of two long pills.
-
-   The counts below are already centred, each in its own third, so the head of
-   the pane now reads down one axis: picture, name, date, the two things you
-   can do, then the numbers. Only the pinned record is ranged left, because it
-   is a record and records are left-aligned everywhere on this site. */
+/* ── The name and the date ──────────────────────────────────────────────────
+   Centred under the photograph, which is centred too. The counts below are
+   centred as well, each in its own share, so the head of the pane reads
+   down one axis: picture, name, date, then the numbers. */
 .idc-ident {
   display: flex; flex-direction: column; align-items: center;
   gap: 14px;
@@ -103,27 +83,19 @@
   color: var(--ink-faint);
   text-align: center;
 }
-/* `.idc-acts`, `.idc-act` and `.idc-act--send` were here: a filled Send and an
-   outlined Add beside the name, until 2026-09-19. The `.calling` block that
-   followed — the card's stub at the foot of the beacon for a visitor: face,
-   Add, Send, hung on the rule — went whole on 2026-09-27 with CallingCard.js.
-   A visitor's slot under the record is empty now (DECISIONS, The network). */
+/* No Send or Add beside the name for a visitor (DECISIONS, The network). */
 
 /* ── Four counts ────────────────────────────────────────────────────────────
    Records, songs, masterpieces, formative — the two totals in ink and the two
-   flags each in its own colour, which is the first work those tokens have had
-   away from a mark on a record. Between two hairlines, evenly spread, the
+   flags each in its own colour. Between two hairlines, evenly spread, the
    number large and the word small under it: typeset, not stamped. A
-   photograph that size above them is already the flourish. Three until
-   2026-10-01, when the songs came in (IdentityCard.js).
+   photograph that size above them is already the flourish.
 
-   These two rules are the only ones on the page (Miyel, 2026-09-15). The
-   genres row carried one and another was drawn above the writing, and four
-   hairlines on a page whose argument is that things separate by tone is three
-   too many. This band is the exception because it is a band — the counts
-   reading across, which wants a top and a bottom to read as a row rather than
-   as a few stray numbers. Verticals between them were tried in between and
-   are not it: the line goes round the set, not between its parts. */
+   This page separates things by tone, not by hairlines. This band is the
+   exception because it is a band — the counts reading across, which wants a
+   top and a bottom to read as a row rather than as a few stray numbers. No
+   verticals between them: the line goes round the set, not between its
+   parts. */
 .idc-counts {
   display: flex; align-items: flex-start; justify-content: space-between;
   gap: 12px;
@@ -137,9 +109,8 @@
    under it comes up out of faint. */
 .idc-count {
   /* Each count is as wide as its own word and takes an equal share of what is
-     left, 2026-10-01 — four of them since the songs came in, and equal
-     quarters put MASTERPIECES into its neighbours on a narrow phone. The
-     words come out evenly spaced, which equal thirds never quite managed. */
+     left: equal quarters put MASTERPIECES into its neighbours on a narrow
+     phone. The words come out evenly spaced. */
   flex: 1 1 auto; min-width: 0;
   border: 0; background: none; font: inherit;
   text-align: center;
@@ -178,15 +149,15 @@
 }
 /* Built as `idc-count--` + the word (IdentityCard.js), so these two never
    appear literally anywhere and a search for them finds nothing. They are
-   live. Swept as dead on 2026-09-21 and put straight back. */
+   live: do not sweep them as dead. */
 .idc-count--masterpieces .idc-count-n { color: var(--mp); }
 .idc-count--formative .idc-count-n { color: var(--formative); }
 
 /* ── Top genres ─────────────────────────────────────────────────────────────
    One line, under the counts and over the pinned record. It is the last of
    the counted things — the numbers say how somebody listens, this says to
-   what — so it sits with them and on their axis, not down in the writing
-   where it spent an hour. */
+   what — so it sits with them and on their axis, not down in the
+   writing. */
 .idc-genres {
   display: flex; align-items: baseline; justify-content: center;
   flex-wrap: wrap; gap: 4px 12px;
@@ -202,10 +173,9 @@
 
 /* ── The pinned record ──────────────────────────────────────────────────────
    Art, label, title, artist — the group centred on the page with everything
-   above it, and a step smaller than it was. It sat against the left edge for
-   an hour on the argument that a record is left-aligned everywhere else on
-   this site; on a pane whose whole head is one centred column it was the only
-   thing off the axis (Miyel, 2026-09-15).
+   above it. A record is left-aligned everywhere else on this site, but on a
+   pane whose whole head is one centred column a left-aligned one is the only
+   thing off the axis.
 
    The group is centred, not its contents: the art stays left of the words,
    because a cover above a title is a tile and this is a row. `width: auto`
@@ -224,7 +194,7 @@
 .idc-pinned-art {
   flex: none;
   width: 50px; height: 50px;
-  /* A pinned song wears its fold at 50px, 2026-10-01: a small flap, a small
+  /* A pinned song wears its fold at 50px: a small flap, a small
      blur (base.css). */
   --fold-blur: 3px;
   border-radius: 8px; overflow: hidden;
@@ -233,12 +203,11 @@
   color: var(--ink-faint);
 }
 .idc-pinned-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* .idc-pinned-mark is gone, 2026-09-20. A filled pin stood to the left of the
-   cover from 2026-09-15, where the word PINNED had been — and it was a mark
-   explaining a thing that needs no explaining. One record on somebody's card,
-   under their face and over their writing, is plainly the one they chose, and
-   nothing else on the page is a record at all. The word survives on the row's
-   own label, which is where it is actually needed. */
+/* No pin mark beside the cover: it would explain a thing that needs no
+   explaining. One record on somebody's card, under their face and over their
+   writing, is plainly the one they chose, and nothing else on the page is a
+   record at all. The word PINNED is on the row's own label, which is where it
+   is actually needed. */
 .idc-pinned-said { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .idc-pinned-album {
   font-family: var(--font-display); font-weight: var(--font-display-weight);
@@ -253,15 +222,14 @@
 
 /* A rule between the document and the writing under it, so the page is not
    two documents pretending to be one. */
-/* No rule above the writing. There was one, on the argument that it is the
-   line between what is counted and what was written; the page separates
-   everything else by tone and space, and one hairline doing a job the rest of
-   the page does without it is a hairline that reads as leftover. Space is the
-   boundary. */
+/* No rule above the writing, though it is the line between what is counted
+   and what was written: the page separates everything else by tone and
+   space, and one hairline doing a job the rest of the page does without it
+   reads as leftover. Space is the boundary. */
 .ab-below { margin-top: 34px; }
 
-/* ── The keeper's own foot, 2026-09-19 ──────────────────────────────────────
-   Settings and the software's line, where the desk used to keep them. Below
+/* ── The keeper's own foot ──────────────────────────────────────────────────
+   Settings and the software's line. Below
    everything a visitor reads, and separated by a rule and a lot of air rather
    than a heading: it is not another section of the card, it is the machinery
    under it, and a heading would put it in the reading.
@@ -270,39 +238,34 @@
    no prompts answered, no rig, no links, and therefore no .ab-below at all —
    still has its own way into Settings. */
 .ab-keep {
-  /* No rule over it, 2026-09-20 (Miyel: "remove final hairline at base of
-     about page before version and report"). The same argument that took the
-     one out from under the header: a line is drawn to separate two things
-     that would otherwise run together, and a caption in the caption face
-     sitting 46px below the last of the writing is already apart from it. It
-     was the foot of a section when a door stood in it; what is left is one
-     quiet line about the software. */
+  /* No rule over it: a line is drawn to separate two things that would
+     otherwise run together, and a caption in the caption face sitting 46px
+     below the last of the writing is already apart from it. What is here is
+     one quiet line about the software, not the foot of a section. */
   /* 46 where there is nothing above it — a fresh copy with no prompts, no
      rig and therefore no .ab-below at all still has to put air between the
      card and this line. */
   margin-top: 46px;
 }
-/* ── And ten where there is, 2026-09-20 ───────────────────────────────────
-   Miyel: "there's a strange space between rig and version/report." There was:
+/* ── And ten where there is ───────────────────────────────────────────────
    .ab-below ends in 40px of its own — the air at the foot of the writing —
-   and this was adding 46 more and then 22 of padding under a rule that came
-   off this morning. A hundred and eight pixels of nothing between the last
-   thing somebody wrote and one grey line about the software. */
+   so 46 more here would be far too much nothing between the last thing
+   somebody wrote and one grey line about the software. */
 .ab-below + .ab-keep { margin-top: 10px; }
 /* The writing gives up its own bottom air when the colophon follows it. */
 .ab-below--kept { padding-bottom: 0; }
-/* And the line gives up the 22px it wore under the Settings door, which went
-   up into the ··· this morning and left it spacing itself from nothing. */
+/* And the line gives up its own top margin: there is no door above it to
+   space itself from (Settings is in the ···). */
 .ab-keep .db-colophon { margin-top: 0; }
-/* A visitor's foot carries the lock over the line, 2026-09-28: the lock's own
+/* A visitor's foot carries the lock over the line: the lock's own
    column, then the air the line wants under it. */
 .ab-keep--visitor { display: flex; flex-direction: column; align-items: center; gap: 18px; }
 /* Only where the desk is gone. Above 769px the book still has its spine and
    the desk is still its second page, with Settings on it — so this would be
    the same door twice, one turn apart. The keeper's foot exists *because*
    the desk does not, and that is only true on a phone. A visitor has no desk
-   at any width since 2026-09-28 (the About pane went), so their foot — the
-   lock and the software's line — stays at every width. */
+   at any width, so their foot — the lock and the software's line — stays at
+   every width. */
 @media (min-width: 769px) { .ab-keep:not(.ab-keep--visitor) { display: none; } }
 
 /* ── Below the fold ─────────────────────────────────────────────────────────
@@ -453,8 +416,7 @@
   /* Opaque, where every other panel on the site is frosted. Those sit over
      album art, where 14% of a blurred cover showing through is texture; this
      one sits over the card, and 14% of a portrait and a name showing through
-     forty album titles is a list you cannot read. Tried it frosted first and
-     it was unusable. */
+     forty album titles is a list you cannot read. */
   background: var(--bg);
   border: 1px solid var(--panel-border);
   border-radius: 16px;
@@ -481,13 +443,11 @@
 /* The list scrolls, the sheet does not. A sheet that scrolls as a whole takes
    the search field away with it exactly when somebody wants to narrow the
    list further. */
-/* ── The wall of covers, 2026-09-20 ───────────────────────────────────────
-   Rows until this morning: 40px of thumbnail and the rest of the width given
-   to a title and an artist. A record is a picture and you know the one you
-   are after by its cover before you have read anything, which is why every
-   other place on this site that picks one — the beacon's wall, a count's
-   window, the archive — is covers. `.ab-pin-list` and `.ab-pin-hit*` are gone
-   with the rows they dressed. */
+/* ── The wall of covers ───────────────────────────────────────────────────
+   Covers, not rows of a thumbnail and a title: a record is a picture and you
+   know the one you are after by its cover before you have read anything,
+   which is why every other place on this site that picks one — the beacon's
+   wall, a count's window, the archive — is covers. */
 .ab-pin-grid {
   flex: 1; min-height: 0;
   overflow-y: auto; overscroll-behavior: contain;
@@ -507,18 +467,16 @@
   position: relative;
   display: flex; align-items: center; justify-content: center;
   width: 100%; aspect-ratio: 1;
-  /* A song in the grid is a page, as on the wall's small tiles (journal.css),
-     2026-10-01. */
+  /* A song in the grid is a page, as on the wall's small tiles
+     (journal.css). */
   --fold-blur: 5px;
   border-radius: 8px; overflow: hidden;
   background: var(--bg-warm); color: var(--ink-faint);
-  /* A hairline under the pointer and nothing else. The one you have wore a
-     2px ring as well until Miyel took it off, 2026-09-20 — "remove black
-     border over chosen album, we know it's chosen from the tick mark" — and
-     she is right twice: the tick says it outright, and a hard rule drawn over
-     somebody's cover is the thing this site took off the chosen face in the
-     address book on 2026-09-19 for the same reason. Drawn inside the corner
-     as an outline, so it takes no pixel off the picture. */
+  /* A hairline under the pointer and nothing else — no ring on the one you
+     have: the tick says it outright, and a hard rule drawn over somebody's
+     cover is what the address book keeps off its chosen face for the same
+     reason. Drawn inside the corner as an outline, so it takes no pixel off
+     the picture. */
   outline: 0 solid var(--ink-faint);
   outline-offset: -1px;
   transition: outline-width 0.14s;
@@ -538,10 +496,9 @@
   font-size: 11px; line-height: 1.3; color: var(--ink-soft);
 }
 .ab-pin-one--on .ab-pin-one-album { color: var(--ink); }
-/* ── The pinned record as a slot, 2026-09-20 ──────────────────────────────
-   Three goes at saying this row can be changed: a pill borrowed from the
-   photograph, a mark borrowed from the eyes, and this. A dashed rule is the
-   one of the three that is not a control standing inside a control — the row
+/* ── The pinned record as a slot ──────────────────────────────────────────
+   A dashed rule says this row can be changed without being a control
+   standing inside a control — the row
    is the door, and the box is the row saying it is a place something goes
    rather than a second thing to press. It is also the shape an empty slot
    wears everywhere, which is what this is: somewhere a record sits.
@@ -549,7 +506,7 @@
    Only in a correction. Printed, the row is a link to the record and a dashed
    box round a link is a form on somebody's card. */
 .idc-pinned--pick {
-  /* Close to what it holds (Miyel: "bring the box in tighter"). A slot is the
+  /* Close to what it holds. A slot is the
      size of the thing that goes in it; loose, it reads as a panel with a
      record sitting somewhere inside. */
   padding: 8px 12px;
@@ -574,7 +531,7 @@
   font-family: var(--font-label); font-size: 11px; color: var(--ink-faint);
 }
 /* One line, centred, in the caption face — the shape a quiet way out wears
-   everywhere else here. `.ab-pin-foot` and its two pills are gone. */
+   everywhere else here. */
 .ab-pin-none {
   align-self: center;
   padding: 6px 4px;
@@ -597,12 +554,10 @@
        much screen is left above it. The fallbacks are the no-keyboard case and
        are what a browser without visualViewport gets. */
     bottom: var(--ab-pin-lift, 0px);
-    /* ── Half a screen, 2026-09-20 ──────────────────────────────────────
-       Miyel: "let's just do a simple half rise from the bottom to choose the
-       new album vs this full screen second state." It took the screen less
-       72px, which is not a sheet over a page, it is a second page — and the
-       card it covered was the thing you were choosing *for*, so you could no
-       longer see what you were changing. Half, and the keyboard still wins:
+    /* ── Half a screen ──────────────────────────────────────────────────
+       Not the screen less 72px: that is not a sheet over a page, it is a
+       second page, and it covers the card you are choosing *for*, so you can
+       no longer see what you are changing. Half, and the keyboard still wins:
        whichever of the two is smaller. */
     max-height: min(calc(min(var(--ab-pin-room, 100dvh), 100dvh) - 72px), 56dvh);
     border-radius: 20px 20px 0 0; border-bottom: none;
@@ -612,11 +567,10 @@
   @keyframes abPinSlide { from { transform: translateY(100%); } to { transform: none; } }
 }
 .ab-card {
-  /* No minimum height and nothing to fill, since 2026-09-15. The card was a
-     floor — one screen that held still, with the writing on a second floor
-     below it — and it is a page now: the glance at the top, the reading
-     continuing down the same scroll. Down is cover-then-contents and the card
-     is not a cover, so there is nothing here to arrive at. */
+  /* No minimum height and nothing to fill. The card is a page, not a floor:
+     the glance at the top, the reading continuing down the same scroll. Down
+     is cover-then-contents and the card is not a cover, so there is nothing
+     here to arrive at. */
   box-sizing: border-box;
   display: flex;
   align-items: flex-start;
@@ -626,44 +580,35 @@
      margin and run to the edges. */
   padding: 0;
 }
-/* The card stops carrying its own scrollbar. It had one because it used to be
-   a fixed-size object on a pane that did not scroll; the pane scrolls now, and
-   a scroller inside a scroller means dragging over the card cannot move the
+/* The card carries no scrollbar of its own: the pane scrolls, and a
+   scroller inside a scroller means dragging over the card cannot move the
    page under it. */
 .ab-card .idc {
   height: auto;
   max-height: none;
-  /* No measure of its own. It was 320 — twenty narrower than the card object's
-     340, to put air between the card's edge and the caret on the edge of the
-     window — and a centred 320px column inside a page that already has a
-     gutter is the second of the three measures this page was rebuilt to get
-     rid of. The page is the measure now. */
+  /* No measure of its own: a centred column inside a page that already has
+     a gutter is a second measure. The page is the measure. */
   max-width: none;
   margin: 0;
 }
 /* The mark, once. The bar across the top of the cross carries it on every
-   pane now, and a card printed with the same mark 130px below it reads as a
+   pane, and a card printed with the same mark 130px below it reads as a
    mistake rather than as a colophon. The head keeps its height and its tools:
    only the logo goes, and the row is pushed right so the owner's edit controls
-   stay in the corner they have always been in. */
+   stay in their corner. */
 /* ── The card's header ──────────────────────────────────────────────────────
    The small mark, and the owner's two tools opposite it. In the flow at the
-   top of the page, 2026-09-15: it was fixed to the window, and the reasons
-   for that are both gone. One was that a header in the flow put 44px of air
-   between the crown and the portrait, which was 44px of drift against the
-   album art on the pane beside it — there is no crown here now and no line to
-   hold. The other was that a fixed pencil does not travel up the screen as
-   the pane scrolls, which is true and is also just what a page's header does.
+   top of the page, not fixed to the window: it travels up the screen as the
+   pane scrolls, which is just what a page's header does.
 
-   The mark is drawn here now for the same reason. The card lost the crown and
-   the beacon kept it: a crown is for a cover, and the card is a page. */
+   No crown: the beacon keeps it, because a crown is for a cover, and the
+   card is a page. */
 /* The mark centred, one control at the right — and centred is not a
    preference here, it is what makes the header hold still. Scroll the pane
    and this mark leaves while the bar's fades in behind it; at two sizes and
    two positions that read as a header resizing itself, and at one size in one
-   place it reads as a mark that simply stays (Miyel, 2026-09-15). Both are
-   28px on the same line now, which is also what every other mark on the site
-   measures.
+   place it reads as a mark that simply stays. Both are 28px on the same
+   line, which is also what every other mark on the site measures.
 
    Absolutely centred rather than centred by the flex row, because the row has
    a pencil at one end and nothing at the other: a row like that centres its
@@ -696,13 +641,13 @@
   -webkit-mask-image: none;
 }
 
-/* The link and rig editors moved down here from the card and kept their
-   classes, which are styled in IdentityCard's own stylesheet — hoisted to the
-   head, so they still apply. What did not follow them is --idc-rule, which is
-   declared on .idc: the fields use it for their underline, and outside the
-   card it resolved to nothing. Restated here rather than migrated, because the
-   rules belong to the card's design and this is only where two of them are
-   currently standing. */
+/* The link and rig editors stand down here, outside the card, and keep the
+   card's classes, which are styled in IdentityCard's own stylesheet — hoisted
+   to the head, so they still apply. --idc-rule does not reach them: it is
+   declared on .idc, the fields use it for their underline, and outside the
+   card it resolves to nothing. Restated here rather than migrated, because the
+   rules belong to the card's design and this is only where two of them
+   stand. */
 .ab-below { --idc-rule: color-mix(in srgb, var(--ink) 15%, transparent); }
 /* Full measure, not the card's 300px column: down here they have the width of
    the reading and a 300px island centred in it reads as a leftover. */
@@ -713,10 +658,8 @@
   flex-direction: column;
   gap: 30px;
   width: 100%;
-  /* No measure and no gutter of its own — both are the page's. This was a
-     480px column centred in the pane with the cross's 34px gutter inside it,
-     which is the third of the three measures the card was rebuilt to get rid
-     of: the writing sat 34px further in than the name above it. */
+  /* No measure and no gutter of its own — both are the page's, so the
+     writing starts where the name above it does. */
   max-width: none;
   margin: 0;
   padding: 4px 0 max(40px, env(safe-area-inset-bottom));
@@ -737,21 +680,19 @@
   margin: 0;
 }
 /* ── The prompts ────────────────────────────────────────────────────────────
-   Air between them. It was 0 while they were rows separated by hairlines —
-   a gap there would have put space around the lines rather than between the
-   prompts — and they are cards now, so the space is the separation. At 10px
-   three rounded grounds nearly met and read as one run of bubbles; this is
+   Air between them: they are cards, so the space is the separation. At 10px
+   three rounded grounds nearly meet and read as one run of bubbles; this is
    enough that each is its own thing. */
 .ab-block--prompts { gap: 18px; }
 /* ── A prompt ───────────────────────────────────────────────────────────────
    A card with no border: the box exists and does not announce itself, so
-   three of them in a row do not read as three rectangles (Miyel's brief,
-   2026-09-15). Separated by tone rather than by line, which is how the counts
-   and the pinned record above them already sit — three hairlines here would
-   have been competing with the row directly above.
+   three of them in a row do not read as three rectangles. Separated by tone
+   rather than by line, which is how the counts and the pinned record above
+   them already sit — three hairlines here would compete with the row
+   directly above.
 
    Set the way an album and its artist are set, which is this site's one
-   settled answer for a two-part thing (Miyel, 2026-09-15): the label face
+   settled answer for a two-part thing: the label face
    small, in caps, for the part that names it, and the display face for the
    part that is it. An entry does it as a title over an artist; the pinned
    record directly above these cards does it as PINNED over an album. A prompt
@@ -760,12 +701,12 @@
 
    That puts the emphasis where it belongs as a side effect. The question ships
    with the software and is identical on every copy; the answer is the only
-   part anybody wrote. The first version had them the other way round, with a
-   sentence-length question set in mono, and a paragraph of monospace is a
-   thing to decode rather than read.
+   part anybody wrote. Not the other way round: a sentence-length question
+   set in mono is a paragraph of monospace, a thing to decode rather than
+   read.
 
-   MuseoModerno was asked for and is not available: the mark is drawn as SVG
-   paths rather than set as type, so the face has never been loaded, and a
+   Not MuseoModerno, the mark's face: the mark is drawn as SVG paths rather
+   than set as type, so the face is never loaded, and a
    third family fetched by every visitor to style nine short questions is the
    Anton mistake again (app/layout.js has the note). */
 .ab-prompt {
@@ -775,27 +716,25 @@
   background: var(--panel);
   text-wrap: pretty;
 }
-/* ── The question, in the pinned record's face, 2026-09-20 ────────────────
-   Miyel: "can the prompt question use the font we use for pinned album
-   titles." It was the caption face — ten pixels, small caps, wide tracking —
-   which is the face this site puts on labels, and an opening is not a label:
-   it is a sentence somebody is answering. Nunito at the display weight, the
+/* ── The question, in the pinned record's face ────────────────────────────
+   Not the caption face — ten pixels, small caps, wide tracking — which is
+   the face this site puts on labels: an opening is not a label, it is a
+   sentence somebody is answering. Nunito at the display weight, the
    size and the case the pinned record's title is set in, so the two things on
    this pane that are titles are titled the same.
 
    A step quieter than the answer under it. The question is bold and small and
-   the answer is large and plain, which is the pull quote this block has always
-   been — the weight says which is the asking and the size says which is the
+   the answer is large and plain, which is the pull quote this block is — the
+   weight says which is the asking and the size says which is the
    part worth reading. */
 .ab-prompt-ask {
   margin: 0;
   font-family: var(--font-display);
   font-weight: var(--font-display-weight, 700);
   font-size: 15px; line-height: 1.4;
-  /* Full ink (Miyel, 2026-09-20). It was a step quieter on the reasoning that
-     the answer should lead; at the display weight and four pixels smaller it
-     already reads as the smaller of the two, and the grey was making a
-     question somebody chose look like boilerplate. */
+  /* Full ink. At the display weight and four pixels smaller it already reads
+     as the smaller of the two, and grey makes a question somebody chose look
+     like boilerplate. */
   color: var(--ink);
 }
 /* Indented behind a rule, like a pull quote: the answer is being quoted into
@@ -804,10 +743,9 @@
   margin: 10px 0 0;
   padding-left: 14px;
   border-left: 2px solid var(--border);
-  /* Not bold. The album-title treatment gave it the display weight, and at
-     three or four lines that is a headline rather than something somebody
-     wrote — the size is already doing the work of saying this is the part
-     that matters (Miyel, 2026-09-15). */
+  /* Not bold: at three or four lines the display weight is a headline rather
+     than something somebody wrote — the size is already doing the work of
+     saying this is the part that matters. */
   font-weight: 400;
   font-size: 17px; line-height: 1.5; letter-spacing: -0.005em;
   color: var(--ink);
@@ -856,16 +794,14 @@
    and two gaps. */
 .ab-prompt-none { color: var(--ink-faint); font-style: italic; }
 
-/* ── The list, 2026-09-20 ─────────────────────────────────────────────────
-   Miyel: "popdown for choosing prompt needs to match site better in edit
-   mode." It was a warm ground inside a hairline box, which is a shape nothing
-   else here wears: this site's raised surfaces are `--panel` with a generous
+/* ── The list ─────────────────────────────────────────────────────────────
+   Not a warm ground inside a hairline box, a shape nothing else here
+   wears: this site's raised surfaces are `--panel` with a generous
    corner and no rule round them, which is what the answers themselves print
    on eight lines further up this same column. Same stock as those, so the
    list of openings and the openings once answered are the same object. */
-/* Folded, 2026-10-20 (Miyel: "a smooth animation than just appearing"):
-   the list's height eases from nothing to its own and back — a grid row
-   going from 0fr to 1fr, so no height is ever guessed — fading in as it
+/* Folded: the list's height eases from nothing to its own and back — a grid
+   row going from 0fr to 1fr, so no height is ever guessed — fading in as it
    opens. Shut, it is `inert`, out of reach of a press or a tab. */
 .ab-prompt-fold {
   display: grid; grid-template-rows: 0fr; opacity: 0;
@@ -904,9 +840,9 @@
 .ab-prompt-opt > span:first-child { flex: 1; min-width: 0; }
 .ab-prompt-opt:hover { color: var(--ink); background: var(--panel-strong); }
 /* The one you have taken is lit and ticked, not boxed. A mark in a container
-   is the shape this site took off its controls in September — see DECISIONS,
-   a control is the mark — and a bordered row inside a bordered panel was two
-   boxes deep for one answer. */
+   is a shape this site keeps off its controls — see DECISIONS, a control is
+   the mark — and a bordered row inside a bordered panel is two boxes deep
+   for one answer. */
 .ab-prompt-opt--on { color: var(--ink); background: transparent; }
 .ab-prompt-opt--taken { color: var(--ink-faint); }
 /* Marked rather than disabled: taking one that is already in another slot
@@ -997,8 +933,6 @@ a.ab-rig-name:hover { text-decoration: underline; }
   transition: color 0.18s ease;
 }
 .ab-link:hover { color: var(--ink); }
-/* Moved to the pitch pane — see .pt-source, and the note in Pitch.js about why
-   it has to sit on a public pane rather than behind the wristband. */
 
 /* ── from components/main_components/IdentityCard.js ─────────────────────────────────────────── */
 .idc {
@@ -1017,10 +951,10 @@ a.ab-rig-name:hover { text-decoration: underline; }
    landing page is a fixed pair of snapped panes with no document scroll
    of its own, so anything taller than the pane has to carry its own
    scroller or its bottom is unreachable. */
-/* Not a scroller any more, 2026-09-15: the face it sits on is the scroller
-   and a second one inside it meant the card could be scrolled while the page
-   under it stayed put. The soft bottom edge went with it — there is nothing
-   below to hide, because the writing simply continues down the page. */
+/* Not a scroller: the face it sits on is the scroller, and a second one
+   inside it lets the card scroll while the page under it stays put. No soft
+   bottom edge either — there is nothing below to hide, because the writing
+   simply continues down the page. */
 .idc-inner {
   width: 100%;
   text-align: center;
@@ -1028,7 +962,7 @@ a.ab-rig-name:hover { text-decoration: underline; }
 }
 /* Only while something is genuinely still below. The edge means "there
    is more"; drawn when there is not, it fades the last line for no
-   reason — and the last line used to be a QR code. */
+   reason. */
 .idc-inner--more {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
@@ -1076,42 +1010,36 @@ a.ab-rig-name:hover { text-decoration: underline; }
    simply starting further down the page. The header is corner
    furniture; space under it reads as air. */
 .idc-tools { display: flex; align-items: center; gap: 2px; }
-/* .idc-tool and .idc-tool--keep are gone, 2026-09-20. They dressed the tick
-   and the cross that used to sit in this corner while a correction was open;
-   the two are at the foot now, in the bar an entry raises (entry.css,
-   .ln-editing-bar). What is left in this row is the ···, which brings its own
-   clothes from KeeperTools. */
+/* A correction's Save and Cancel are at the foot, in the bar an entry
+   raises (entry.css, .ln-editing-bar), not in this corner. What is in this
+   row is the ···, which brings its own clothes from KeeperTools. */
 
-/* ── The name ── the beacon's own title face, set a step above the
-   size it uses. They started matched, which was tidy and wrong: the
-   track title on the front is one of four things in a stack and this
-   is the first thing you read on a card that is about a person. It
-   should arrive before the photograph does.
-   Balanced wrapping, because a long name breaking one word onto a
-   second line is the worst of the available shapes. */
+/* ── The name ── the beacon's own title face, set a step above the size it
+   uses, not matched to it: the track title on the front is one of four things
+   in a stack and this is the first thing you read on a card that is about a
+   person. It should arrive before the photograph does. Balanced wrapping,
+   because a long name breaking one word onto a second line is the worst of the
+   available shapes. */
 .idc-name {
   font-family: var(--font-display);
   font-weight: var(--font-display-weight);
-  /* 30px, down from 36 on 2026-09-07, so Send an album clears the caret row
-     on a phone. */
+  /* 30px, so Send an album clears the caret row on a phone. */
   font-size: 30px; line-height: 1.1; letter-spacing: -0.018em;
   text-wrap: balance;
   color: var(--ink);
-  /* The name used to lead the column and needed nothing above it. It
-     reads under the photograph now — the mark took the top of the pane
-     — and a name set flush against the bottom edge of a picture of the
-     person it names looks like a caption that slipped. An ornamented
-     name makes it worse: the decorative glyphs reach above the cap
-     height and touch the frame. */
+  /* The name reads under the photograph, and a name set flush against the
+     bottom edge of a picture of the person it names looks like a caption that
+     slipped. An ornamented name makes it worse: the decorative glyphs reach
+     above the cap height and touch the frame. */
   margin: 20px 0 0;
 }
 /* ── Fields that are the same size as the writing they replace ────
    base.css forces every input on a phone to 16px, with !important,
    to stop iOS zooming the page in on focus. That is the right rule and
-   it wrecked this card: the name dropped from 31px to 16 the moment you
-   pressed edit, the bio and the two lines jumped up to meet it, and
-   everything below reflowed. Which is the disorientation — not the
-   editing, the whole card resizing around it.
+   it wrecks this card: the name drops from 31px to 16 the moment you
+   press edit, the bio and the two lines jump up to meet it, and
+   everything below reflows — the whole card resizing around the
+   editing.
    So the sizes are stated here, on both sides. Above 16px a field can
    simply match its own text. At or below it cannot, because that is
    where the zoom starts — so on a phone the writing comes up to 16
@@ -1139,8 +1067,6 @@ a.ab-rig-name:hover { text-decoration: underline; }
    this cover shows a record at that size in that frame; the back shows
    a person. Matching them is what makes the two sides read as one
    object turned over rather than as two designs. */
-/* The old glance — a portrait beside a stack of label-and-answer lines —
-   is the object above now. */
 
 .idc-portrait {
   display: block;
@@ -1183,8 +1109,7 @@ a.ab-rig-name:hover { text-decoration: underline; }
 /* Hidden from sight but not from the keyboard. The hidden attribute
    would take it out of the tab order and leave the box unreachable
    without a mouse; this keeps it focusable and lets the label do the
-   rest. A backtick in this comment would end the stylesheet, which is
-   a thing this file has learned once already. */
+   rest. */
 .idc-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .idc-file:focus-visible + .ln-turn-badge { outline: 2px solid var(--ink-faint); outline-offset: 2px; }
 /* The copy, said over the code — .ln-copied, in base.css: the entry's
@@ -1237,9 +1162,9 @@ a.ab-rig-name:hover { text-decoration: underline; }
    before the button for acting on it. Anything put between the two
    weakens that, which is why the genres sit above rather than below. */
 
-/* One colour for both answers. They were set a step apart — the
-   genres soft, the request full — which read as one of the two being
-   less finished than the other rather than as a deliberate hierarchy.
+/* One colour for both answers. Set a step apart — the genres soft,
+   the request full — they read as one of the two being less finished
+   than the other rather than as a deliberate hierarchy.
    The labels beside them are already doing the quietening; the answers
    are the content and they weigh the same. */
 /* The second label on the counted line — "since" — sits after the first
@@ -1278,11 +1203,9 @@ a.ab-rig-name:hover { text-decoration: underline; }
 /* ── Below the line ── everywhere else the keeper can be found, and the
    one page the card still carries. Quiet, and after the point. */
 /* One line: the action, then every other door as a mark beside it. */
-/* Closer to the block above it than it was. The row used to carry the
-   rig and the links as well and needed the air to read as its own
-   band; it is one button now, and twenty-two pixels under a table of
-   four short rows was reading as a gap where something had been
-   removed — which it was. */
+/* Close to the block above it: the row is one button, and more air
+   under a table of four short rows reads as a gap where something has
+   been removed. */
 .idc-row {
   display: flex; align-items: center; justify-content: center;
   gap: 6px; flex-wrap: wrap;
@@ -1315,7 +1238,7 @@ a.ab-rig-name:hover { text-decoration: underline; }
 }
 
 /* ── The marks themselves ── pictures, not a list of their names. A
-   dropdown asked you to read "Snapchat" to choose a picture of
+   dropdown would ask you to read "Snapchat" to choose a picture of
    Snapchat, which is the wrong way round: you already know the one you
    want by sight. It opens in the flow underneath the row rather than
    floating over it, because this card is a scroller and anything
@@ -1424,7 +1347,7 @@ a.ab-rig-name:hover { text-decoration: underline; }
    the card starts under that line. The prompts and the rig follow on the
    same scroll, at the rail's measure. */
 /* The card on the spine — the left page of the open book, about a quarter of
-   the window. Wider than the 196px rail it used to be printed at, so the
+   the window. Wider than a 196px rail, so the
    portrait and the name can be the size they are on a phone rather than a
    reduction of it, and the facts get a line each without wrapping. */
 @media (min-width: 769px) {
@@ -1445,16 +1368,12 @@ a.ab-rig-name:hover { text-decoration: underline; }
      fields keep their grid and the stamps keep their angles with less to
      strike across. */
   .idc-object { gap: 14px; }
-  /* The photograph did NOT step down here, and two rules saying it should have
-     been inert since the spine was drawn: `.idc-photo { width: 88px }` and its
-     portrait at 88 square lost to `.ab-card .idc-photo` up at the top of this
-     file, which is one class heavier and does not care that this one is inside
-     a media query. Nothing ever rendered at 88. They are gone rather than
-     fixed, because what the spine has actually been showing all this time is
-     the card's own photograph, and that is what has been looked at and
-     approved. Whether it should step down on a narrow page is a live question;
-     it is not something to change by repairing a rule nobody knew was
-     broken. */
+  /* The photograph does NOT step down here: the spine shows the card's own
+     photograph. A rule here like `.idc-photo { width: 88px }` loses to
+     `.ab-card .idc-photo` at the top of this file, which is one class
+     heavier and does not care that this one is inside a media query.
+     Whether it should step down on a narrow page is a live question, to be
+     decided on purpose. */
 
 
   /* The writing under the card, on the same scroll rather than a floor of

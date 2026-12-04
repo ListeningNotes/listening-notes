@@ -4,19 +4,19 @@
 // Back up your journal: the export, as a button in Settings.
 //
 // ── Why a button ──────────────────────────────────────────────────────────
-// /api/export has handed over the whole journal since 2026-08-27, and nothing
-// on the site led to it: a keeper had to type the address into a browser they
-// were signed in on, and a journal on a home screen has no address bar. So
-// every copy's one backup was a thing nobody could find (2026-09-23).
+// /api/export hands over the whole journal, but without a button a keeper
+// would have to type the address into a browser they are signed in on, and
+// a journal on a home screen has no address bar. Every copy's one backup
+// would be a thing nobody could find.
 //
 // ── Two presses, the printer's shape ──────────────────────────────────────
-// Make a copy, then hand it over — Miyel's picture of it: "you click it and
-// it copies it, holds it and you can export it wherever". It is also the only
-// shape a phone allows. Safari opens the share sheet only straight after a
-// press, and fetching the journal takes a moment, so one press that fetched
-// and then shared would be refused; the printer found that first
-// (hooks/usePress.js). Between the two presses the copy is held in this page
-// and nowhere else — a copy kept inside the journal goes down with it.
+// Make a copy, then hand it over: one press copies the journal and holds it,
+// the next sends it wherever. It is also the only shape a phone allows.
+// Safari opens the share sheet only straight after a press, and fetching the
+// journal takes a moment, so one press that fetched and then shared would be
+// refused, as the printer knows (hooks/usePress.js). Between the two presses
+// the copy is held in this page and nowhere else — a copy kept inside the
+// journal goes down with it.
 //
 // ── Where it goes ─────────────────────────────────────────────────────────
 // On a phone, the share sheet: Mail, Save to Files, AirDrop. Emailing it to
@@ -32,19 +32,19 @@
 // line after the copy is made says what it holds, so pressing it is seeing
 // a backup rather than trusting one.
 //
-// One zip since 2026-10-08, made here from the export as it arrives
-// (library/carbon_copy.js): that export as journal.json, which puts the
-// journal back, and a page per entry that anybody can read with nothing
-// installed — Miyel's pick of one thing to keep over two.
+// One zip, made here from the export as it arrives (library/carbon_copy.js):
+// that export as journal.json, which puts the journal back, and a page per
+// entry that anybody can read with nothing installed — one thing to keep,
+// not two.
 
 'use client';
 
 import { useState } from 'react';
 import { carbon_copy } from '../../library/carbon_copy';
 
-// Said to the page once a copy is made, 2026-10-20: the export has taken the
-// letter asking for one off the server (library/whole_journal.mjs), and the
-// inbox takes it off the screen when it hears this.
+// Said to the page once a copy is made: the export has taken the letter
+// asking for one off the server (library/whole_journal.mjs), and the inbox
+// takes it off the screen when it hears this.
 export const COPY_MADE = 'ln-copy-made';
 
 export default function JournalCopy() {
@@ -121,9 +121,8 @@ export default function JournalCopy() {
         yourself, or keep it somewhere safe. Your password isn’t in it.
       </p>
       <div className="st-foot">
-        {/* Save, on a phone and on a computer alike (Miyel, 2026-10-20: "save
-            not share", and then "save on computer too"): keeping the copy is
-            what the press is for, and Save is the printer's word for the same
+        {/* Save, not Share, on a phone and on a computer alike: keeping the
+            copy is what the press is for, and Save is the printer's word for the same
             two presses (PrintBar.js). A phone's Save is the share sheet, a
             computer's is Downloads. */}
         {copy ? (

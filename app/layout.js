@@ -23,6 +23,7 @@ import { isCurrentCode } from '../library/portrait_code';
 import { takesReports } from '../library/report_actions';
 import { SANDBOX } from '../library/version';
 import { wristbandOnHand } from '../library/wristband';
+import { LAUNCH_SCREENS, launchMedia, launchName } from '../library/launch_image';
 import { journalUrl } from '../library/return_address';
 import { redirect } from 'next/navigation';
 
@@ -68,7 +69,7 @@ export async function generateMetadata() {
   if (isFrontDoor(await hostHere())) return await frontDoorMetadata();
   // An address with no journal is the software's page too, saying so, and
   // no page to keep: every name under the domain answers, so a search engine
-  // is told not to file it (2026-10-21).
+  // is told not to file it.
   try {
     await journalHere();
   } catch (error) {
@@ -101,6 +102,9 @@ export async function generateMetadata() {
       capable: true,
       title: name,
       statusBarStyle: 'black-translucent',
+      // The picture shown the instant the icon is tapped, one per iPhone size
+      // (library/launch_image.js).
+      startupImage: LAUNCH_SCREENS.map(screen => ({ url: `/launch-image/${launchName(screen)}`, media: launchMedia(screen) })),
     },
     // What a link to this journal looks like when it is pasted somewhere else.
     // Same name, for the same reason: the reader is a preview card in an app
@@ -224,12 +228,12 @@ const SETUP_PATH = '/setup';
 // ask. A page that says the database cannot be reached is true in both cases
 // and points the owner at the one thing to check.
 //
-// 'nobody', 2026-10-20: on a deployment that hosts journals, an address the
+// 'nobody': on a deployment that hosts journals, an address the
 // hosting directory does not know. Nobody's journal is drawn there — not a
 // default, not the nearest (library/hosting_directory.js) — and /setup is
 // held too, because there is nothing at the address to set up.
 //
-// 'front-door', 2026-10-20: the address a deployment that hosts journals
+// 'front-door': the address a deployment that hosts journals
 // answers at itself, which has no journal of its own and draws the front
 // door's pages instead (library/front_door.js).
 // Where the front door's Start a journal is, from an address with no journal
@@ -254,10 +258,10 @@ async function holdTheDoor() {
     return {
       reason: 'front-door', path, left: await placesLeft().catch(() => 0),
       // The ticket an invite link brought, and whether the door is open to
-      // anybody without one (2026-10-22, library/front_door.js).
+      // anybody without one (library/front_door.js).
       ticket: await ticketAtTheDoor().catch(() => null),
       open: openDoor(),
-      // The covers on its record wall (2026-10-22).
+      // The covers on its record wall.
       covers: await frontDoorCovers().catch(() => []),
     };
   }
@@ -282,7 +286,7 @@ export default async function RootLayout({ children, layer }) {
   // studio).
   const all = holding?.reason === 'front-door' ? {} : await pull_settings();
 
-  // ── This journal moved, 2026-10-21 ───────────────────────────────────────
+  // ── This journal moved ───────────────────────────────────────────────────
   // A visitor is sent on to where it lives now, at the same page (Settings,
   // This journal moved). Its keeper, signed in, still sees it here — to undo
   // the move, or to make a copy before closing it — and nobody is sent off the
@@ -332,17 +336,10 @@ export default async function RootLayout({ children, layer }) {
   // string. So the server answers it here, and the nav, the gate and the
   // wordmark just read it.
   settings.cover_name = coverName(all);
-  // `research_available` was here until 2026-09-18 — a boolean saying whether
-  // this copy had an Anthropic key, so the album screen could leave the
-  // Research button out rather than show one that fails. Nothing asks any
-  // more: the research and the question mark came out of the software, and
-  // the key they needed has no other reader.
-  // `beacon_on` was here until 2026-09-24 — whether this journal broadcast at
-  // all, so that a copy switched to Quiet never polled. The switch came out
-  // (Miyel): every journal broadcasts, and there is nothing left to ask before
-  // paint. There is always a beacon *screen* as well (Miyel, 2026-09-16): a
-  // record from months ago is the signal, not a failure, and a journal on its
-  // first afternoon gets a blank one standing in.
+  // Nothing about the beacon is asked before paint: every journal broadcasts.
+  // There is always a beacon *screen* as well: a record from months ago is
+  // the signal, not a failure, and a journal on its first afternoon gets a
+  // blank one standing in.
 
   // The owner's chosen starting theme, on the document from the server so the
   // first paint is already the right colour. A reader who has pressed the
@@ -353,22 +350,18 @@ export default async function RootLayout({ children, layer }) {
   return (
     <html lang="en" suppressHydrationWarning data-theme={theme} className={`${nunito.variable} ${dmMono.variable}`}>
       <body>
-        {/* ── The brow, 2026-09-29 ──────────────────────────────────────
+        {/* ── The brow ──────────────────────────────────────────────────
             A band as tall as the phone's status bar and no taller, over
             everything, in the page's own colour: what scrolls up goes under
-            it instead of behind the clock. Miyel: "the whole site needs a
-            header — I don't like when everything passes behind the clock
-            and the stuff at the top of my iPhone." Every page still keeps
-            its own inset for where its content starts; this is only what
-            the content passes under. Nothing on a desk, where the inset is
+            it instead of behind the clock. Every page still keeps its own
+            inset for where its content starts; this is only what the
+            content passes under. Nothing on a desk, where the inset is
             zero and the band has no height. */}
         <div className="ln-brow" aria-hidden="true" />
         {/* A preview built as a sandbox (library/version.js) glows violet
             round the edge of the screen and says SANDBOX in the corner, on
             every page and wherever it is scrolled, so it is never taken for
-            the journal it was copied from. The word was Miyel's pick of
-            three on 2026-10-17; the glow her ask once she had seen it,
-            2026-10-19. */}
+            the journal it was copied from. */}
         {SANDBOX && <div className="ln-sandbox-glow" aria-hidden="true" />}
         {SANDBOX && <div className="ln-sandbox">Sandbox</div>}
         <script

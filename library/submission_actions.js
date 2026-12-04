@@ -41,11 +41,11 @@ export async function save_submission({
 }
 
 export async function pull_submissions() {
-  // entry_id and the slug it resolves to travel together, 2026-09-15: the
-  // inbox draws a link to the record a send became, and a join here is one
-  // query rather than the browser asking for an entry per row. A send whose
-  // record was deleted has its entry_id nulled by the foreign key, so the
-  // join simply finds nothing and the row says what it said before.
+  // entry_id and the slug it resolves to travel together: the inbox draws a
+  // link to the record a send became, and a join here is one query rather than
+  // the browser asking for an entry per row. A send whose record was deleted
+  // has its entry_id nulled by the foreign key, so the join simply finds
+  // nothing and the row says what it said before.
   return await database`
     SELECT s.id, s.album, s.artist, s.year, s.note, s.submitter_name,
            s.album_art, s.collection_id, s.sender_url, s.status, s.created_at,
@@ -60,7 +60,7 @@ export async function pull_submissions() {
 
 // The desk wants a number, not the rows.
 // Whether a record waits that has not been opened yet — the inbox's own dot
-// on a cover, gathered onto its door (app/api/waiting, 2026-10-20).
+// on a cover, gathered onto its door (app/api/waiting).
 export async function any_unseen_sends() {
   const [row] = await database`
     SELECT EXISTS (SELECT 1 FROM submissions WHERE status = 'pending' AND seen_at IS NULL) AS any
@@ -75,8 +75,8 @@ export async function count_pending_submissions() {
   return row?.n ?? 0;
 }
 
-// Opened in the inbox, 2026-10-17: the moment its dot goes out. Only the
-// first time — when it was first seen is the fact (migrations/035).
+// Opened in the inbox: the moment its dot goes out. Only the first time — when
+// it was first seen is the fact (migrations/035).
 export async function see_submission(id) {
   const [row] = await database`
     UPDATE submissions SET seen_at = now() WHERE id = ${id} AND seen_at IS NULL RETURNING id, seen_at
@@ -94,7 +94,7 @@ export async function update_submission_status(id, status) {
 }
 
 // ── The send that was already logged ───────────────────────────────────────
-// The third outcome, 2026-09-15. An album arrives, it is listened to, and the
+// The third outcome. An album arrives, it is listened to, and the
 // listen starts anywhere but the inbox — so the entry exists and the send is
 // still pending, which reads as though it was ignored. Dismissing it would
 // say exactly the wrong thing.
@@ -106,8 +106,8 @@ export async function update_submission_status(id, status) {
 //
 // Nothing is written on the entry. The press says the record was here before
 // the send came — "read that" — not that the sender put it here, so the post
-// gets no sender and does not become a Submission (Miyel, 2026-09-27;
-// DECISIONS, The network). It did until then; the argument is in the archive.
+// gets no sender and does not become a Submission (DECISIONS, The network;
+// the reversed argument is in docs/DECISIONS-ARCHIVE.md).
 //
 // Nothing is checked about the record beyond its existing: an entry for a
 // different pressing, a different year, or the wrong album entirely is the

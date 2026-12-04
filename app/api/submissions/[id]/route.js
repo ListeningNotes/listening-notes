@@ -12,8 +12,7 @@ import { requireWristband } from '@/library/wristband';
 import { tidyJournal } from '@/library/return_address';
 import { close_if_stranger } from '@/library/people_actions';
 
-// 'logged' joins the three that were already here, 2026-09-15. It is not a
-// fourth spelling of 'reviewed': that one is set when a listen is *started*
+// 'logged' is not a fourth spelling of 'reviewed': that one is set when a listen is *started*
 // from a row, which is a claim about an intention, and this one is set when
 // an entry exists to point at.
 const OUTCOMES = ['pending', 'reviewed', 'logged', 'dismissed'];
@@ -46,9 +45,9 @@ export async function PATCH(request, { params }) {
     // "I already have this record; read that." The send is marked logged and
     // pointed at the post, and that is all. The post was here before the
     // send came, so it is nobody's put-on: it gets no sender from this press
-    // and does not become a Submission (Miyel, 2026-09-27; DECISIONS, The
-    // network). Until then this press also credited the post to the sender,
-    // which is the opposite claim; the argument for it is in the archive. A
+    // and does not become a Submission (DECISIONS, The network). Crediting
+    // the post to the sender would be the opposite claim; the argument for it
+    // is in the archive. A
     // record listened to *because* of a send is logged from the row, and
     // that listen carries the credit and the envelope.
     if (Object.prototype.hasOwnProperty.call(body, 'entry_id')) {
@@ -62,7 +61,7 @@ export async function PATCH(request, { params }) {
       return Response.json({ submission, submissions });
     }
 
-    // ── Seen, 2026-10-17 ──────────────────────────────────────────────────
+    // ── Seen ──────────────────────────────────────────────────────────────
     // Opened in the inbox: its dot goes out, here and on every device. Says
     // nothing about what becomes of the send (migrations/035).
     if (body.seen === true) {
@@ -76,8 +75,7 @@ export async function PATCH(request, { params }) {
       return Response.json({ error: 'Invalid status' }, { status: 400 });
     }
     const submission = await update_submission_status(id, status);
-    // Let go from somebody not in the book: their door closes behind it
-    // (2026-10-27, her Friends brief's strangers).
+    // Let go from somebody not in the book: their door closes behind it.
     if (status === 'dismissed' && submission?.sender_url) {
       await close_if_stranger(submission.sender_url, submission.submitter_name).catch(() => null);
     }

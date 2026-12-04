@@ -1262,3 +1262,32 @@ their friends' friends, which is what other people's hosting cannot afford.
 Reversed on Miyel's word ("lets remove it"): publishing every book cost a
 privacy switch on every friend, and at a few dozen keepers the second ring
 was the same handful of people. One shared Board meets strangers directly.
+
+**Retired 2026-11-21, the same day, for the place.** On a phone the keeper's
+rooms were a bar at the foot (Friends · her face · Community, the face being
+Home, stepping down on scroll), and before that the wall was the keeper's home
+with a + square to start a listen. She tried three footer designs and a thumb
+index (tabs on the page's edge, up-and-down and sideways, still and turning)
+and rejected each as looking like every other app; what she wanted was a place
+to stand in rather than a way around a product.
+
+**The place, 2026-11-21 to 25.** On her phone the journal opened on moving
+album art with Start a listen and Archive · Friends · Community as tinted
+glass keys; a key raised that room as a shelf, pulled down to close, and a
+listen in hand replaced the art. She liked it, then found the art always
+standing between her and her albums; on 2026-11-25 the wall went back to
+being home and the art became the opening screen and the screensaver.
+
+**A visitor's phone, 2026-11-21 to 25.** The wall under the top row; the
+beacon only while the keeper was live, else "[name] has [record] pinned."
+from the card's pin, else nothing. The revised brief (2026-11-25) dropped the
+pinned row and the beacon for the landing: the card as the top of the page.
+
+
+**A visitor lands on the card (2026-11-25 to 27).** On a phone the card was the
+top of a visitor's page: portrait, name and lines, the lamp while live, up to
+three pinned albums framed with their lines, then the wall; the keeper's face
+opened the same landing with empty places. Replaced 2026-11-27 by the profile
+as the screensaver (DECISIONS, Structure). Tried and taken out the same day:
+pins as a turning stack answering the card's openings, and the card as a
+magazine with a large photograph.

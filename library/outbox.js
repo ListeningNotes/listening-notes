@@ -4,12 +4,12 @@
 // Handing a record to somebody in your address book, from your own copy.
 //
 // ── Why this is a room and not a page ─────────────────────────────────────
-// Sending used to mean walking to somebody's journal and filling in the form
-// on their card — which is right for a stranger who has read something and
-// wants to pass a record back, and wrong for a keeper with forty people in a
-// book. It asked for a name and a journal that the sender's own copy already
-// knows, on a page their copy cannot see, and it meant leaving your journal to
-// use your address book.
+// Without it, sending means walking to somebody's journal and filling in the
+// form on their card — right for a stranger who has read something and wants
+// to pass a record back, and wrong for a keeper with forty people in a book.
+// It asks for a name and a journal that the sender's own copy already knows,
+// on a page their copy cannot see, and means leaving your journal to use
+// your address book.
 //
 // So a send can start here instead. The sheet in the browser talks to
 // /api/outbox on *this* copy, and this file is what that route calls: it posts
@@ -37,7 +37,7 @@
 // word drops it on the floor and stores the rest — which is the whole reason
 // the send is a POST of plain fields rather than anything cleverer.
 //
-// ── A sandbox, 2026-10-17 ─────────────────────────────────────────────────
+// ── A sandbox ─────────────────────────────────────────────────────────────
 // Every write that leaves this copy for another journal or the directory is
 // in this file, and in a sandbox each returns at once without leaving
 // (library/version.js). A new way out belongs here for that reason; one
@@ -60,8 +60,8 @@ const WAIT_MS = 12000;
 const NO_ADDRESS = 'There is no address for them in your book.';
 const NO_JOURNAL = 'Your own journal has no address set, so there is nothing to sign the send with. Settings has it.';
 // What a journal at an address with no journal says (answerNoJournal,
-// library/hosting_directory.js; 2026-10-21): a 404 that is JSON. Told from a
-// copy too old to have the route, whose not-found is a page, not JSON.
+// library/hosting_directory.js): a 404 that is JSON. Told from a copy too old
+// to have the route, whose not-found is a page, not JSON.
 const NOBODY_THERE = 'There’s no journal at that address. Nothing was sent.';
 const NOBODY_THERE_FOR_WORDS = 'There’s no journal at that address. Nothing was sent, and your words are still here.';
 function nobodyThere(answer, json) {
@@ -75,9 +75,8 @@ const NO_ANSWER  = 'Their copy did not answer. It may be offline — nothing was
 // every caller's job on a failure is the same: say so and keep what was
 // written. **A send that does not land must never cost somebody their note**
 // (DECISIONS: a dismissed layer must never eat a written message). Nothing is
-// stored here: since 2026-10-15 the route that calls this writes a send that
-// landed into the `sent` table (library/sent_actions.js), for the inbox's
-// Sent list. Before then a copy kept no record of what it sent.
+// stored here: the route that calls this writes a send that landed into the
+// `sent` table (library/sent_actions.js), for the inbox's Sent list.
 export async function send_record({
   to, album, artist, year = '', note,
   album_art = '', collection_id = '', quiet = false, sender_entry = '', song = '',
@@ -142,12 +141,12 @@ export async function send_record({
   return { ok: true, sent: { to: host, album, artist } };
 }
 
-// ── A wave, 2026-09-23 ──────────────────────────────────────────────────────
+// ── A wave ──────────────────────────────────────────────────────────────────
 // The other thing this copy may put in another's inbox: a name and an
 // address, and never words. Sent when its keeper has just added somebody and
-// chose to say so — the only time there is (Miyel, 2026-09-22: one-way, no
-// wave back). The same road as a send: this server to theirs, nothing asked
-// of anybody's browser.
+// chose to say so — the only time there is: one-way, with no wave back. The
+// same road as a send: this server to theirs, nothing asked of anybody's
+// browser.
 //
 // What comes back is only whether it landed. Nothing says what the other
 // copy did with it, and nothing ever will: a waver never learns whether they
@@ -157,13 +156,13 @@ export async function send_record({
 // failure — they are in the book either way, and the add never depended on
 // the wave landing.
 //
-// **Too old is not a 404.** Measured 2026-09-23 against a 1.29.2 copy: a POST
+// **Too old is not a 404.** Measured against a 1.29.2 copy: a POST
 // to a route it does not have answers 200 with the not-found *page* — HTML,
 // `x-matched-path: /_not-found` — because the root layout has already begun
 // streaming by the time the page finds it has nothing to serve. A check on
-// the status alone called that a wave that landed. So a wave has landed only
-// when their copy answers in JSON with `ok: true`; anything that is not JSON
-// is a journal without the route.
+// the status alone would call that a wave that landed. So a wave has landed
+// only when their copy answers in JSON with `ok: true`; anything that is not
+// JSON is a journal without the route.
 const TOO_OLD = "Their journal is on an older version and can't take a wave yet.";
 const OWN = "That's your own journal.";
 
@@ -204,11 +203,11 @@ export async function send_wave({ to }) {
   return { ok: false, error: said || 'Their copy would not take the wave.' };
 }
 
-// ── A message, 2026-09-29 ───────────────────────────────────────────────────
+// ── A message ───────────────────────────────────────────────────────────────
 // The third thing this copy may put in another's inbox: words, written by
-// its keeper to another keeper, in reply to a message that arrived here (the
-// messages brief). A message starts on an entry, on the other journal's own
-// page; this is the way back, and the only message a copy ever sends.
+// its keeper to another keeper, in reply to a message that arrived here. A
+// message starts on an entry, on the other journal's own page; this is the way
+// back, and the only message a copy ever sends.
 // The same road as a send and a wave: this server to theirs, on a press.
 //
 // It carries who is writing, read off this copy's own settings; what it is
@@ -281,7 +280,7 @@ export async function send_message({ to, said, about = null, answering = '' }) {
   return { ok: false, error: back || 'Their copy would not take the message.' };
 }
 
-// ── Asking the directory, 2026-10-07 ─────────────────────────────────────
+// ── Asking the directory ─────────────────────────────────────────────────
 // The fourth thing this copy puts into another, on a keeper's press and
 // through the other copy's own public route, like a send, a wave and a
 // message (AGENTS, Never): asking the registry to list this journal, or to

@@ -8,7 +8,7 @@ import TrackRow from '../TrackRow';
 // The tracks: the label, the horizon, then every track as a row. The lower
 // half of the session, under the record and its note — the entry page's own
 // order, so the session is the page being filled in rather than a form that
-// produces one (Miyel's brief, *the session becomes one screen*, 2026-09-29).
+// produces one: the session is one screen.
 //
 // ── The horizon builds here ───────────────────────────────────────────────
 // The same bars the entry draws, the same heart above a favourite, in the

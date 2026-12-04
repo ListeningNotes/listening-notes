@@ -19,18 +19,18 @@ const TONES = {
 };
 
 // Given onClick, the chip is a button — the Submission chip opens the chain
-// behind a record, 2026-09-14 — drawn exactly as the others so the row stays
-// one object repeated; what says it can be pressed is the small caret its
-// caller puts inside it, the way the cover wears its corner mark.
+// behind a record — drawn exactly as the others so the row stays one object
+// repeated; what says it can be pressed is the small caret its caller puts
+// inside it, the way the cover wears its corner mark.
 //
-// `type` makes it a form's own button without an onClick: the send page's Send
-// it, 2026-09-19, which has to submit rather than call something. Passing it is
-// the only way a caller gets a button out of this without a handler, and every
+// `type` makes it a form's own button without an onClick: the send page's
+// Send it, which has to submit rather than call something. Passing it is the
+// only way a caller gets a button out of this without a handler, and every
 // caller that does not pass it is drawn exactly as before.
 export default function Chip({ children, accent, tone, onClick, expanded, label, type, disabled }) {
   const t = TONES[tone];
   // inline-flex and nowrap, so a chip that carries a mark before its word
-  // — the envelope on Submission, 2026-09-13 — never folds the two onto
+  // — the envelope on Submission — never folds the two onto
   // separate lines when the row it sits in gets narrow.
   const style = {
     display: 'inline-flex', alignItems: 'center', gap: 5, whiteSpace: 'nowrap',

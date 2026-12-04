@@ -5,25 +5,21 @@
 import { useEffect, useRef } from 'react';
 
 // ── A title too long for its slot ─────────────────────────────────────────
-// Restored on 2026-09-18, and restored rather than rebuilt: this is the
-// beacon's own marquee from before 2026-08-28, when the nav row carried a
-// compact beacon and a long track title had nowhere to go. It came off that
-// day because the large beacon had a whole screen to be tall in and a title
-// that wraps is read where a title that scrolls has to be waited for — which
-// is still true of the large one, and still why it wraps. The small beacon
-// has 190px and no second line, so the argument does not reach it.
+// The large beacon wraps a long title: it has a whole screen to be tall in,
+// and a title that wraps is read where a title that scrolls has to be
+// waited for. The small beacon has 190px and no second line, so the argument
+// does not reach it, and here a title scrolls.
 //
 // One lap, not a ping-pong. The text scrolls the width of itself plus a gap,
 // at which point the second copy is standing exactly where the first started
 // and the animation restarts on a frame identical to the one it ended on.
 // What you see is a title scrolling away and coming round to its first
-// character again, which is what Miyel asked for; what you do not see is the
-// return journey, because there isn't one to watch.
+// character again; what you do not see is the return journey, because there
+// isn't one to watch.
 const SPEED = 18;  // px/sec — slow enough to read at a glance
 const GAP = 48;    // px between the trailing copy and the next lap's leading one
-// Seconds held on the first character before it moves again. Four in the old
-// beacon; Miyel's number this time is "maybe 5-10 seconds", and seven leaves
-// the title still long enough to read twice over without the row becoming
+// Seconds held on the first character before it moves again. Seven leaves the
+// title still long enough to read twice over without the row becoming
 // something that is always moving in the corner of your eye.
 const HOLD = 7;
 

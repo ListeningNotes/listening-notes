@@ -3,12 +3,11 @@
 // app/api/board/route.js
 // Everything the Board reads, through one door on this journal.
 //
-// ── One route, the way the friends' beacons are, 2026-10-08 ────────────────
-// Miyel: "keep the fan-out behind a single route, the way /api/friends/beacons
-// already is. When hosting lands you can swap what's behind that route from
-// 'crawl on demand in the browser' to 'read one cached crawl done on the
-// server' without touching a single component. Free hedge, costs nothing
-// today." So the Board (app/directory/Directory.js) asks this and nothing
+// ── One route, the way the friends' beacons are ────────────────────────────
+// The fan-out stays behind a single route, as /api/friends/beacons keeps
+// it, so what stands behind the route can change — a crawl on demand, or
+// one cached crawl done on the server — without touching a single
+// component. So the Board (app/directory/Directory.js) asks this and nothing
 // else — never the directory, never another journal:
 //
 // - GET /api/board                the first screen: everybody logging right
@@ -43,7 +42,7 @@ const PRIVATE = 'private, no-store';
 
 // The first screen, kept half a minute: the directory keeps it as long.
 //
-// Shared by every journal a deployment hosts, 2026-10-20, and on purpose,
+// Shared by every journal a deployment hosts, and on purpose,
 // like the lines and the waits below: all of it is what the directory and
 // other journals say in public, the same whichever journal asks. The one
 // answer that is a journal's own — its records, matched (theAlike) — is

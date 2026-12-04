@@ -10,7 +10,7 @@
 // Sideways is you. Down is the records.
 //
 // ── Down is a cover, not a gesture ──────────────────────────────────────────
-// The rule the whole shape rests on, 2026-09-15. Down means cover-then-
+// The rule the whole shape rests on. Down means cover-then-
 // contents, and exactly two things on this site have that shape: the beacon,
 // which is the journal's cover, and an entry's card, which is the entry's.
 // Both are the thing, and then what is inside it.
@@ -67,32 +67,41 @@
 // layout — the stylesheet does all of it above 769px.
 
 'use client';
+import { useHoldStill } from '../../hooks/useHoldStill';
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { ArrowsLeftRight, CaretDown, Globe } from '@phosphor-icons/react';
+import { ArrowsLeftRight, CaretDown, Globe, Plus, SpeakerHigh, SpeakerSlash, User, Users, X } from '@phosphor-icons/react';
+import { useQuiet, toggleQuiet } from '../../hooks/useSnippet';
 import { announce, refreshBeacon, useListeningBeacon } from '../../hooks/useListeningBeacon';
 import PullDown from './PullDown';
 import { useSpineWidth } from '../../hooks/useSpineWidth';
 import { useTheme } from './Lightswitch';
 import { useBookplate } from './Bookplate';
 import ListeningBeacon from './ListeningBeacon';
+import Landing from './Landing';
 import ListenBar from './ListenBar';
+import MiniSession from './MiniSession';
+import { Screensaver, rememberCovers } from './Place';
+import { AskJournal, PINNED_EVENT, VISITOR_DOORS, setPinning, usePinning, visitTheirs } from './Landing';
 import Journal from './Journal';
 import Header from './Header';
 import PinnedLetter from './PinnedLetter';
 import About from './About';
 import Dashboard, { heldNow, subscribeHeld } from './Dashboard';
-// The two rooms that used to be behind the desk and are stops of their own
-// from 2026-09-19. Both mount with the cross and stay mounted, which is the
-// rail's whole bargain: the inbox goes on counting and People goes on
-// asking whether anybody is answering while you are looking at the card.
-// The inbox is the page itself, drawn without its own bar; People is one
-// screen of its own, the band, the scope and the wall (2026-10-23).
+// The two rooms that are stops of their own on the rail. Both mount with
+// the cross and stay mounted, which is the rail's whole bargain: the inbox
+// goes on counting and People goes on asking whether anybody is answering
+// while you are looking at the card. The inbox is the page itself, drawn
+// without its own bar; People is one screen of its own, the band, the scope
+// and the wall.
 import PeopleScreen from './PeopleScreen';
+import { useFriendsBeacons } from '../../hooks/useFriendsBeacons';
+import { journalUrl } from '../../library/return_address';
 // The Board's first screen, read when People opens (below).
 import { Everyone, readEveryone, useEveryone } from '../../app/directory/Directory';
-import { BOARD_OPEN, DIRECTORY_URL } from '../../library/version';
+import { COMMUNITY_OPEN, DIRECTORY_URL, PUBLICATION_URL, RELEASE_URL, SOURCE_URL, VERSION } from '../../library/version';
+import Issue from './Issue';
 import { readArtColor } from '../../library/music_data_api';
 // The same two the desk already reaches for, from the same module, so the
 // pane and the desk agree about what "a listen is open" means and say so the
@@ -106,24 +115,28 @@ import { SAVED_EVENT } from '../../hooks/useListeningSession';
 // meet and the person is one swipe away.
 const HOME = 1;
 // Where the keeper's two extra rooms sit on the rail. Only ever true when the
-// lock has said yes — a visitor's rail is two panes, the card and the beacon
-// (three until 2026-09-28, when the About pane went), and neither of these is
-// on it. See paneRefs, which is the list these index into.
-//
-// Since 2026-10-07 BOOK is the People tab and a visitor has it too, wherever
-// there is a directory: Everyone, and nothing of the keeper's (Miyel: "i think
-// strangers and visitors can see this page"). The inbox stays the keeper's.
+// lock has said yes — a visitor's rail is two panes, the card and the beacon,
+// and neither of these is on it. See paneRefs, which is the list these index
+// into.
 const BOOK = 2;
 const INBOX = 3;
-// ── The rail starts at home on a phone, 2026-10-22 ────────────────────────
-// The card left the rail: it opens over the page from the keeper's face in
-// the top row (Header.js; DECISIONS, the frame — Miyel: "the profile should
-// only open if you click it and not be a swipe left"). The panes keep their
-// numbers — home is still 1, the book 2, the inbox 3, and the card's pane is
-// still the first of paneRefs — but the first one you can swipe to is home,
-// so a place on the rail is a pane less one. A desk's rail is a grid and is
-// never scrolled sideways.
+// ── The rail starts at home on a phone ────────────────────────────────────
+// The card is not on the rail: it opens over the page from the keeper's face
+// in the top row, on a press and never by a swipe left (Header.js; DECISIONS,
+// the frame). The panes keep their numbers — home is still 1, the book 2, the
+// inbox 3, and the card's pane is still the first of paneRefs — but the first
+// one you can swipe to is home, so a place on the rail is a pane less one. A
+// desk's rail is a grid and is never scrolled sideways.
 const RAIL_FROM = HOME;
+// ── The profile is on the rail ────────────────────────────────────────────
+// The wallpaper and the keeper's card at its foot, a page of its own and the
+// first one on a phone, swiped from to the archive; the journal lands there.
+// This overrides RAIL_FROM above on a phone. It is pane 0, where the card
+// sat, whose sheet still opens over any page; on a desk nothing changes.
+const PROFILE = 0;
+const railFrom = () => (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches ? PROFILE : RAIL_FROM);
+// How long untouched before the screensaver comes back (HomeNav, the screensaver).
+const IDLE_MS = 90 * 1000;
 
 // Which face the spine was left on, per browser. Not a setting and not on the
 // settings row: it is where somebody put their own left-hand page down, the
@@ -143,10 +156,6 @@ const TURN_MS = 400;
 // goes back down the way it came, at the pace it came, onto the journal that
 // is already waiting under it. See the drop, below.
 const LAYER_OUT_MS = 420;
-// The cutaway's two long scrolls — DOWN_MS and UP_MS, 1200 each, run a frame
-// at a time by `slide` — went on 2026-09-24 with the round trip they drove.
-// See the drop.
-//
 // The wall, once the record has landed on it. Journal's filing is 700ms and the
 // newcomer finishes growing around a second, so this is the stillness after
 // that — the wall's own bar stays down until it is over, so nothing but the
@@ -160,20 +169,12 @@ const ARRIVE_MAX_MS = 4000;
 // ── passing ────────────────────────────────────────────────────────────────
 // A record leaving the big slot and taking its place at the top of the column
 // beside it, everything under it stepping down, and the oldest going off the
-// end. Named by Miyel, 2026-09-19, and a name of its own because it is the
-// third movement this floor had: `landing` was a record's flight into a
-// session (gone with the beacon's own picker, 2026-10-21) and `filing` is the
-// save cutaway, and three unnamed movements in one file is three things
-// nobody can talk about.
+// end as the new one comes in. A name of its own because `filing`, the save
+// cutaway, is another movement on this floor, and two unnamed movements in
+// one file are two things nobody can talk about.
 //
-// Her brief: "it logs going from top to bottom. As a listen moves into being a
-// last played, it should move from the big spot over to the top in the row,
-// the top in the column, and everything filters down. And with the last one,
-// the third one down, leaving as the new one comes in."
-//
-// The journal already did all of that — the data has always reshuffled exactly
-// this way — and it did it between two paints, so there was nothing to watch.
-// This is only the watching.
+// The data already reshuffles exactly this way, between two paints, so there
+// would be nothing to watch. This is only the watching.
 //
 // ── Why it is done to the DOM rather than through state ───────────────────
 // A flight that starts on one press and is gone in one journey can be React
@@ -291,8 +292,7 @@ function passing(was, now, base) {
   // ── And the oldest goes off the end ──────────────────────────────────────
   // Down and out of the column rather than simply gone. Its slot is being
   // taken by the tile above it in the same breath, so this has to leave while
-  // that arrives — which is the sentence in the brief, "the third one down,
-  // leaving as the new one comes in."
+  // that arrives.
   const gone = was.tiles.find(o => o.key && !now.tiles.some(t => t.key === o.key));
   if (gone && gone.art) {
     const box = at(gone.box);
@@ -318,18 +318,17 @@ function passing(was, now, base) {
   return Promise.allSettled(parts);
 }
 
-// What each pane is, as a mark and as a sentence, used to live here for the
-// carets at the foot. The band names all three outright now and owns its own
-// list (Footer.js); the panes carry their labels in the markup.
+// What each pane is, as a mark and as a sentence: the band names them
+// outright and owns its own list (Footer.js); the panes carry their labels
+// in the markup.
 
 // The two sides, for the switch. Card either way — signed in it is yours,
 // signed out it is the keeper's, and it is the same face. The desk for the
-// other side, and only the keeper has one: the About pane that stood there
-// for a visitor went on 2026-09-28 (DECISIONS, A visited journal is a card,
-// a beacon and entries), so a visitor has one face and no switch.
-// `opens` is what the control says, and it says a verb now: the pages slide
+// other side, and only the keeper has one: a visitor has one face and no
+// switch (DECISIONS, A visited journal is a card, a beacon and entries).
+// `opens` is what the control says, and it says a verb: the pages slide
 // past each other rather than turning over, so the thing you are doing is
-// opening the other one (Miyel, 2026-09-15). The control is set in small caps,
+// opening the other one. The control is set in small caps,
 // which is what lets OPEN ABOUT read as a page's name rather than a sentence
 // with a word missing.
 function paneFaces(authed) {
@@ -338,7 +337,7 @@ function paneFaces(authed) {
   return [card, { key: 'desk', word: 'Desk', opens: 'Open desk', label: 'Your desk' }];
 }
 
-// Smooth, unless the reader has asked for less. A page that slides sideways
+// Smooth, unless the reader prefers less motion. A page that slides sideways
 // under someone who has turned motion off is the one place on this site where
 // the animation *is* the navigation, so it is not removed — it is made instant,
 // which still lands in the right place.
@@ -355,7 +354,7 @@ function secondFloorTop(pane) {
 }
 
 export default function HomeNav() {
-  const { cover_name, pinned_entry_id } = useBookplate();
+  const { cover_name, pinned_entry_id, portrait_url: portrait } = useBookplate();
   const { theme, toggle: toggleTheme } = useTheme();
   const { isLive, before, art: onAir, album: onAirAlbum, artist: onAirArtist, track: onAirTrack } = useListeningBeacon();
   // How wide the spine is on a desk, and the grip that changes it. The hook
@@ -440,7 +439,7 @@ export default function HomeNav() {
       })
       .catch(() => {});
   }, [askWaiting]);
-  // And asked again, 2026-10-20, when the journal comes back to the front —
+  // And asked again when the journal comes back to the front —
   // a home-screen app wakes where it was left, and what arrived meanwhile
   // should put its dot on Inbox — never on a timer.
   useEffect(() => {
@@ -451,7 +450,7 @@ export default function HomeNav() {
   }, [authed, askWaiting]);
   // The lock on the pitch pane opened. The pane it is on becomes the desk,
   // with nothing reloaded: the wristband was just issued and the cross never
-  // unmounted. The lock is at the foot of the card since 2026-09-28.
+  // unmounted. The lock is at the foot of the card.
   const letIn = useCallback(() => {
     setAuthed(true);
     askWaiting();
@@ -518,11 +517,10 @@ export default function HomeNav() {
   const inboxRef = useRef(null);
   const friendsRef = useRef(null);
   const faceNow = useRef('card');
-  // In rail order, and the order depends on who is looking, 2026-09-19.
+  // In rail order, and the order depends on who is looking.
   //
   //   signed in    the ID, the beacon, people, the inbox
-  //   signed out   the ID, the beacon, people — Everyone only, and only on a
-  //                copy with a directory (2026-10-07)
+  //   signed out   the ID, the beacon
   //
   // The desk is not in either. It is still in the markup and still the spine's
   // second page on a desktop, where there is no band to reach the other rooms
@@ -534,10 +532,9 @@ export default function HomeNav() {
   // lock answers. Every effect that lists it re-runs then and re-attaches to
   // the panes that now exist, which is exactly right and is why they list it.
   const paneRefs = useMemo(
-    // A visitor's is the card and home since 2026-10-22: People moved to the
-    // commons, so a visitor's row has no words and the rail no People pane
-    // (DECISIONS, the frame). It held Everyone, wherever there was a
-    // directory, from 2026-10-07.
+    // A visitor's is the card and home: People is in the commons, so a
+    // visitor's row has no words and the rail no People pane (DECISIONS, the
+    // frame).
     () => (authed ? [cardRef, homeRef, friendsRef, inboxRef] : [cardRef, homeRef]),
     [authed]
   );
@@ -569,28 +566,19 @@ export default function HomeNav() {
 
   const router = useRouter();
 
-  // ── The drop, 2026-09-24 ─────────────────────────────────────────────────
+  // ── The drop ─────────────────────────────────────────────────────────────
   // A listen becomes an entry, and the sheet it was written on goes back down
   // the way it came up — onto the journal, which is already underneath it,
   // with the record filing into the top of it.
   //
-  // Miyel, after a full session: "Down to the journal still isn't smooth.
-  // Maybe rework it. We can make it simpler for now. Instead of a whole
-  // cutaway, maybe it just drops down. I do love the cutaway, but if it's
-  // not going to be seamless, I would rather not have it for now." Offered
-  // three shapes, she took this one.
+  // Not a round trip — a scroll a floor down to the wall and back up to the
+  // drafts. A scroll run a frame at a time from here goes unevenly on a
+  // phone, and a wall that measures itself for the filing while it is still
+  // display: none records every cover at the top-left corner, so the whole
+  // wall springs out of that corner when the record lands.
   //
-  // What it replaced was a round trip: the sheet cut out in a single frame,
-  // the pane scrolled a floor down over 1.2s, held the wall while the record
-  // filed in, and scrolled back up over another 1.2s to the drafts. Both
-  // scrolls were run a frame at a time from here, which a phone does
-  // unevenly — and the wall measured itself for the filing while it was
-  // still display: none, so every cover was recorded at the top-left corner
-  // and the whole wall sprang out of that corner when the record landed,
-  // rather than stepping over by one.
-  //
-  // Now nothing scrolls where anybody can see it. It is the rule picking a
-  // record already follows — "you don't see the transition" (2026-09-18) —
+  // So nothing scrolls where anybody can see it. It is the rule picking a
+  // record follows — you don't see the transition —
   // run the other way: while the sheet still covers the screen the wall goes
   // back to its own top and the pane goes to the wall,
   // and then the sheet drops. What it uncovers is already the place you are
@@ -608,9 +596,9 @@ export default function HomeNav() {
   useEffect(() => {
     const onSaved = event => {
       const record = event.detail || {};
-      // Asked for now, applied once the sheet is out of the way — see the
-      // effect below. It was asked for on arrival at the wall until
-      // 2026-09-18, and the pane sat there for about a second waiting.
+      // Fetched now, applied once the sheet is out of the way — see the
+      // effect below. Fetched on arrival at the wall instead, the pane sits
+      // there for about a second waiting.
       onTheWay.current = fetchEntries().catch(() => null);
       setFiling(record);
     };
@@ -630,8 +618,7 @@ export default function HomeNav() {
     // The wall on its own top, then the pane on the wall — exactly where the
     // chevron's press puts it. A wall left scrolled down would mean arriving
     // in the middle of the journal with the record filing in somewhere above
-    // the fold (2026-09-18: the same wall is 1464px tall at four across and
-    // 5928 at two).
+    // the fold (a wall 1464px tall at four across is 5928 at two).
     //
     // Only when the beacon's pane is the one under the sheet. A listen started
     // from the inbox opens over the inbox and drops back onto it, and the
@@ -641,7 +628,7 @@ export default function HomeNav() {
     const wall = floorRef.current;
     const rail = railRef.current;
     const onTheRail = window.matchMedia('(max-width: 768px)').matches && rail;
-    const underTheSheet = !onTheRail || Math.round(rail.scrollLeft / (rail.clientWidth || 1)) + RAIL_FROM === HOME;
+    const underTheSheet = !onTheRail || Math.round(rail.scrollLeft / (rail.clientWidth || 1)) + railFrom() === HOME;
     if (underTheSheet) {
       if (wall && getComputedStyle(wall).overflowY === 'auto') wall.scrollTop = 0;
       if (pane) pane.scrollTop = floorTwo(pane);
@@ -685,8 +672,8 @@ export default function HomeNav() {
     onTheWay.current = null;
     Promise.all([waiting, gone]).then(([list]) => {
       if (!alive) return;
-      // Not urgent, 2026-09-22: the new list redraws the whole cross, and in
-      // one piece it stalled a laptop for 61ms. As a transition React can do
+      // Not urgent: the new list redraws the whole cross, and in
+      // one piece it can stall a laptop for 61ms. As a transition React can do
       // it between frames.
       if (list) startTransition(() => { setEntries(list); setLoading(false); });
       // The bar comes back once the record has been on the wall a moment.
@@ -710,8 +697,8 @@ export default function HomeNav() {
 
 
   const [pane, setPane] = useState(HOME);
-  // Whether the card is open over the page, on a phone (the frame,
-  // 2026-10-22). The face opens it and closes it again, and any of the three
+  // Whether the card is open over the page, on a phone (DECISIONS, the
+  // frame). The face opens it and closes it again, and any of the three
   // rooms puts it away on the way there; so does Escape.
   const [cardOpen, setCardOpen] = useState(false);
   useEffect(() => {
@@ -722,7 +709,7 @@ export default function HomeNav() {
   }, [cardOpen]);
   // Coming away from the inbox asks again what is new — leaving its pane on a
   // phone, or its sheet closing over the desk — so the dot on Inbox goes once
-  // what it was for has been opened (2026-10-20).
+  // what it was for has been opened.
   const path = usePathname();
   const wasHere = useRef({ pane, path });
   useEffect(() => {
@@ -761,19 +748,14 @@ export default function HomeNav() {
   // already down there. Both are measured, never declared.
   const [deep, setDeep] = useState([false, false, false]);
   const [down, setDown] = useState([false, false, false]);
-  // ── The mark becomes the header, 2026-09-20 ─────────────────────────────
-  // Miyel: "I want the big logo to slowly transform into the small one that
-  // becomes the header for the journal — kind of the same way the beacon
-  // transforms into the smaller version when you press log listen. Right now
-  // if I drag and hold I can see two logos; the big one just disappears under
-  // the header of the small one, but it doesn't transform."
-  //
-  // Two marks were exactly what it was: the crown scrolling away and the
-  // bar's own small one fading in behind it, and on a slow drag you catch
-  // them both. One mark now. The crown travels to where the small one stood,
-  // shrinking as it goes, and stays there — so the header of the journal is
-  // the thing that was the crown rather than a second copy of it, and nothing
-  // has to cross-fade with anything.
+  // ── The mark becomes the header ─────────────────────────────────────────
+  // The big mark slowly becomes the small one that heads the journal, the way
+  // the beacon becomes its smaller self when a listen starts. Not two marks —
+  // the crown scrolling away and the bar's own small one fading in behind it,
+  // which a slow drag catches both of. One mark: the crown travels to where
+  // the small one stands, shrinking as it goes, and stays there — so the
+  // header of the journal is the thing that was the crown rather than a second
+  // copy of it, and nothing has to cross-fade with anything.
   //
   // Driven off the pane's own scroll, straight onto the element: it changes
   // every frame of a drag and is no business of React's. Nothing about the
@@ -785,14 +767,14 @@ export default function HomeNav() {
   // read null on every render while the element was plainly on the page — and
   // there is exactly one crown, inside the pane this effect already has.
   //
-  // ── Why this is state and not a class the effect writes, 2026-09-20 ──────
-  // It was `classList.add('hn--morph')` for a day, and that is a class on an
-  // element React renders the className of. Every re-render rewrites the whole
-  // class attribute, so the first time any *other* flag on the cross moved —
-  // scrolling the book down to the feed, opening the picker — React wrote its
-  // own list back over this one and the flag was gone. The small mark, which
-  // that flag is the only thing hiding, came back: a logo standing on top of
-  // the address book's own header. Anything the cross wears goes in the list
+  // ── Why this is state and not a class the effect writes ──────────────────
+  // `classList.add('hn--morph')` is a class on an element React renders the
+  // className of. Every re-render rewrites the whole class attribute, so the
+  // first time any *other* flag on the cross moves — scrolling the book down
+  // to the feed, opening the picker — React writes its own list back over
+  // this one and the flag is gone. The small mark, which that flag is the
+  // only thing hiding, comes back: a logo standing on top of the address
+  // book's own header. Anything the cross wears goes in the list
   // below, where React can see it.
   const [morphing, setMorphing] = useState(false);
   useEffect(() => {
@@ -807,31 +789,16 @@ export default function HomeNav() {
     const mark = cross?.querySelector('.hn-bar-crown');
     if (!bar || !mark) return undefined;
 
-    // ── How long the journey is, 2026-09-20 ────────────────────────────
-    // Miyel, off a real phone: "it flies out the top pretty fast, because the
-    // scroll can happen really fast. When I slow down my thumb it kind of
-    // leaves into the header, but it disappears into nothing — it's like
-    // disappearing but not becoming small."
+    // ── How long the journey is ────────────────────────────────────────
+    // Not the mark's own natural distance: that is about seventy pixels on a
+    // phone — the gap between where the crown stands and where the bar's line
+    // is — and seventy pixels of scroll is one flick, which flies the mark
+    // out of the top. A morph nobody can see is a cut.
     //
-    // The first half is the distance. It travelled its own natural distance,
-    // which is about seventy pixels on a phone — the gap between where the
-    // crown stands and where the bar's line is — and seventy pixels of scroll
-    // is one flick. A morph nobody can see is a cut. So the journey is
-    // stretched over a good part of a screen and the mark *lags*: the page
-    // goes up at the speed of the thumb and the mark goes up more slowly,
-    // which is the whole of what makes it read as a transformation rather
-    // than a thing scrolling away.
-    //
-    // ── And then it stopped being a distance at all, 2026-09-20 ────────────
-    // 70 to 180 to 250, each time on her asking to see it slower, and the
-    // same thing wrong underneath every one of them: whatever the number is,
-    // the mark is already small while the beacon is still on screen, and by
-    // the time the wall of covers arrives — the thing it is becoming a header
-    // *for* — it has been sitting up there for half a screen.
-    //
-    // Miyel: "the big logo should stay where it's at. It'll stay large until
-    // you get to the actual first album in the grid, and then that's when it
-    // shrinks. Not on the way down."
+    // Nor any longer distance of scroll: whatever the number, the mark is
+    // already small while the beacon is still on screen, and by the time the
+    // wall of covers arrives — the thing it is becoming a header *for* — it
+    // has been sitting up there for half a screen.
     //
     // So it does not scroll away and it does not shrink on the way down. It
     // holds its place on the screen at full size for the whole of the beacon,
@@ -844,9 +811,8 @@ export default function HomeNav() {
     // how much scrolling it takes.
     const JOURNEY = 250;
     // The air between the foot of the mark and the foot of the header — the
-    // line everything disappears under. Sixteen to begin with and six from
-    // 2026-09-20, on her asking for it closer to the logo: the header should
-    // read as the mark's own ground rather than as a band the mark happens
+    // line everything disappears under. Close to the mark, so the header
+    // reads as the mark's own ground rather than as a band the mark happens
     // to be standing in.
     const GROUND = 6;
     const ground = cross?.querySelector('.hn-bar-ground');
@@ -860,19 +826,17 @@ export default function HomeNav() {
     // and where the bar's line falls on a phone with a notch.
     let base = null;
     const measure = () => {
-      // ── Not while the crown is moving, 2026-09-21 ──────────────────────
-      // It folded away while a record was chosen on the beacon (gone,
-      // 2026-10-21) and took 0.7s to grow back, and the half-grown answers
-      // the observer took landed the mark on the header's line for a beat.
-      // A transform on the crown means it is still moving, and a rect read
-      // off a moving box is not a measurement.
+      // ── Not while the crown is moving ──────────────────────────────────
+      // A transform on the crown means it is still moving — growing back over
+      // 0.7s, say — and a rect read off a moving box is not a measurement: a
+      // half-grown answer lands the mark on the header's line for a beat.
       //
       // `draw` rather than a bare return, so the band behind the header is
       // kept true to the base we are holding. Skipping the measurement must
       // not also skip what the measurement was writing — see the gotcha.
       if (crown && getComputedStyle(crown).transform !== 'none') { draw(); return; }
-      // And not where there is no crown to leave, 2026-10-22: the phone's
-      // top row is the head of the page now and the big mark is not drawn
+      // And not where there is no crown to leave: the phone's
+      // top row is the head of the page and the big mark is not drawn
       // over it (nav.css), so there is nothing to travel — the desk's answer.
       if (!window.matchMedia('(max-width: 768px)').matches || !place.offsetWidth) {
         mark.style.transform = '';
@@ -884,10 +848,9 @@ export default function HomeNav() {
       const m = place.getBoundingClientRect();
       const b = bar.getBoundingClientRect();
       // ── And if it cannot run, the bar keeps its own mark ──────────────
-      // The second half of what she saw: with the small mark hidden and the
-      // morph not happening, the crown scrolls off and *nothing arrives* —
-      // "it disappears into nothing". Whatever the reason for the morph not
-      // running on a given screen, the answer must not be a header with no
+      // With the small mark hidden and the morph not happening, the crown
+      // scrolls off and *nothing arrives*. Whatever the reason for the morph
+      // not running on a given screen, the answer must not be a header with no
       // mark in it. So the crown says out loud that it is handling this, and
       // the stylesheet only hides the small one while it is.
       if (!m.height) {
@@ -909,12 +872,10 @@ export default function HomeNav() {
       // header, because the caret is the last thing on floor one and the wall
       // starts where it stops.
       //
-      // `begins` is the ring arriving at the foot of the header — "it'll
-      // shrink as Log a listen passes it". It moved to the caret for an hour,
-      // on "it can happen closer to the albums", and came straight back the
-      // moment the entry's own collapse was given a short distance of its
-      // own: the two are the same gesture on two screens and they should not
-      // disagree about when a thing starts becoming a header.
+      // `begins` is the ring arriving at the foot of the header: the mark
+      // shrinks as Log a listen passes it. Not the caret — the entry's own
+      // collapse is the same gesture on another screen, and the two should
+      // not disagree about when a thing starts becoming a header.
       const wall = pane.querySelector('.hn-floor--wall');
       const last = pane.querySelector('.hn-go');
       const w = wall && wall.getBoundingClientRect();
@@ -989,25 +950,24 @@ export default function HomeNav() {
     // a dozen pixels above the line and leaves it there, which is what
     // "doesn't stay in the header" was.
     watch.observe(bar);
-    // ── And the floor the landmarks stand on, 2026-09-20 ──────────────────
+    // ── And the floor the landmarks stand on ──────────────────────────────
     // The pane is the height of the screen and never changes, so watching it
     // says nothing about the beacon settling underneath. Floor one does
     // change: the cover arrives, the title wraps or does not, the column of
     // earlier covers fills in. Every one of those moves the ring, and a ring
-    // measured before them put the shrink 250px early — it had already begun
-    // while the record was still on screen, which is the thing this was
-    // written to stop.
+    // measured before them puts the shrink 250px early — begun while the
+    // record is still on screen, which is the thing this is written to stop.
     const beacon = pane.querySelector('.hn-floor--beacon');
     if (beacon) watch.observe(beacon);
     // A picture finishing is the common one and it does not resize anything
     // that is being watched: the cover has its box from the start and fills
     // it in. `load` does not bubble, so this listens on the way down.
     pane.addEventListener('load', measure, true);
-    // ── And the crown finishing its way back up, 2026-09-21 ───────────────
+    // ── And the crown finishing its way back up ───────────────────────────
     // Leaving a listen grows the crown back over 0.7s. The observer above
     // hears the height in that, because height is layout — but the scale is
     // not, and a ResizeObserver says nothing about a transform. So its last
-    // word came while the box was still a fraction of itself, and there was
+    // word comes while the box is still a fraction of itself, and there is
     // nothing after it to correct the record. The transition saying it has
     // ended is the exact frame the measurement is good again.
     const stood = event => {
@@ -1029,8 +989,8 @@ export default function HomeNav() {
 
   // ── The Board, read as People opens ─────────────────────────────────────
   // Its first screen, once a visit. Nothing on People draws it — People is
-  // the keeper's friends alone since 2026-10-24 (PeopleScreen.js) — and it is
-  // still asked for: a look at the Board is what sets off the directory's
+  // the keeper's friends alone (PeopleScreen.js) — and it is
+  // still read: a look at the Board is what sets off the directory's
   // refresh (DECISIONS, The Board refreshes itself when it is looked at), and
   // keepers opening People are most of the looking until the Board has a
   // place of its own on the phone. Taken out, the Board's lists and the
@@ -1039,7 +999,7 @@ export default function HomeNav() {
   useEffect(() => {
     if ((pane === BOOK || pane === INBOX) && DIRECTORY_URL && !everyonePage) readEveryone();
   }, [pane, everyonePage]);
-  // ── On the Board by default, 2026-10-08 ─────────────────────────────────
+  // ── On the Board by default ─────────────────────────────────────────────
   // Once the lock says the keeper is here, the journal asks its own listing
   // route, which puts it on the Board if it is meant to be and is not yet —
   // after setup, or the first time after the update — and takes it off if
@@ -1055,8 +1015,7 @@ export default function HomeNav() {
   // *layout* viewport and not to the part of it you can actually see. Open the
   // keyboard and Safari scrolls the layout viewport up to bring the field into
   // view; the bar goes up with it, out from under the notch, and lands over
-  // the clock and the battery (Miyel, on a phone, 2026-09-17: "the logo is
-  // kind of blocked by the floating thing on my iPhone").
+  // the clock and the battery.
   //
   // visualViewport.offsetTop is exactly how far it has been pushed, so the bar
   // is pushed back by the same amount. Zero when no keyboard is up, which is
@@ -1071,12 +1030,11 @@ export default function HomeNav() {
     if (!vv) return undefined;
     const root = railRef.current?.closest('.hn');
     if (!root) return undefined;
-    // And the second half, which is the one that was actually moving the
+    // And the second half, which is the one that actually moves the
     // screen. The cross is 100dvh tall — the whole window — so with a keyboard
     // over the bottom half of it, most of the pane is somewhere you cannot
     // see. iOS answers that by scrolling the pane to bring the field into
-    // view, which takes the cover off the top (Miyel, 2026-09-18: "everything
-    // still is too high up when the keyboard is open").
+    // view, which takes the cover off the top.
     //
     // Telling it not to scroll is not an option worth having. What is: make
     // the cross as tall as the part you can see, so the arrangement is laid
@@ -1091,12 +1049,11 @@ export default function HomeNav() {
     // somebody back to the top while they scrolled results with the keyboard
     // still up.
     //
-    // But not for the wall's own search, 2026-10-23. Home is one page now,
-    // the record over the wall, and everything on it is sized from the
-    // cross's height, so the cross made as tall as the part above the keys
-    // shrank the record and walked it up the screen while somebody searched
-    // the wall under it (Miyel: "why does search make the beacon smaller?").
-    // And putting the pane back at its top threw them off the wall they were
+    // But not for the wall's own search. Home is one page, the record over
+    // the wall, and everything on it is sized from the cross's height, so the
+    // cross made as tall as the part above the keys shrinks the record and
+    // walks it up the screen while somebody searches the wall under it. And
+    // putting the pane back at its top throws them off the wall they are
     // searching. For that field only the home pane is held to what you can
     // see (--hn-seen-h), so the results still scroll above the keys, and
     // nothing on the page moves.
@@ -1127,14 +1084,13 @@ export default function HomeNav() {
     };
   }, [paneRefs]);
 
-  // ── And the four doors step down while you are typing, 2026-09-21 ────────
+  // ── And the four doors step down while you are typing ────────────────────
   // Straight out of the effect above. The cross is made as tall as the part of
   // the window you can see, which is the cure for everything sliding up when a
   // keyboard opens — and the band is held against the cross's bottom edge, so
   // shrinking the cross walks the four doors up the screen until they are
-  // sitting in the gap between what you are typing and the keys. Miyel,
-  // 2026-09-21, filtering her journal: "I shouldn't see the footer between the
-  // keyboard again." Again, because the send sheet had it first (hn--sending).
+  // sitting in the gap between what you are typing and the keys. The send
+  // sheet meets the same thing with a rule of its own (hn--sending).
   //
   // This one is the general answer rather than a third named case: while a
   // field anywhere in the cross has the focus, the band is not what you are
@@ -1148,16 +1104,15 @@ export default function HomeNav() {
   // business knowing about.
   //
   // A tick behind the event: `focusin` fires while the focus is still moving
-  // and activeElement can still be the element being left — the same trap
-  // LayerEntry's data-typing is written around, recorded there.
-  // State and not classList, which is the rule this file already learned the
-  // hard way for the morph: the cross's class attribute is React's, rewritten
-  // whole on every render, so a class put on from the outside survives exactly
-  // until any other flag here moves. Anything the cross wears goes in the list
-  // at the bottom of this file. The two flags written from outside it — the
-  // send sheet's and the card's — cannot use that list, so they are attributes
-  // instead, which React never touches. Both were classes and both were being
-  // wiped; see the notes in SendSheet.js and About.js.
+  // and activeElement can still be the element being left.
+  // State and not classList, for the reason given at the morph: the cross's
+  // class attribute is React's, rewritten whole on every render, so a class
+  // put on from the outside survives exactly until any other flag here moves.
+  // Anything the cross wears goes in the list at the bottom of this file. The
+  // two flags written from outside it — the send sheet's and the card's —
+  // cannot use that list, so they are attributes instead, which React never
+  // touches. As classes both are wiped; see the notes in SendSheet.js and
+  // About.js.
   const [typing, setTyping] = useState(false);
   useEffect(() => {
     const root = railRef.current?.closest('.hn');
@@ -1210,7 +1165,9 @@ export default function HomeNav() {
     const params = new URLSearchParams(window.location.search);
     // At home: the rail's first place since the card left it (RAIL_FROM).
     // /?edit=card opens the card over it instead of scrolling to a pane.
-    el.scrollLeft = 0;
+    // On a phone that is the profile; a search lands on the archive.
+    el.scrollLeft = railFrom() === PROFILE && params.get('q') ? el.clientWidth : 0;
+    if (railFrom() === PROFILE && !params.get('q')) setPane(PROFILE);
     if (params.get('edit') === 'card') setCardOpen(true);
     if (params.get('q')) {
       const home = paneRefs[HOME].current;
@@ -1228,7 +1185,7 @@ export default function HomeNav() {
     if (!el) return;
     const onScroll = () => {
       const width = el.clientWidth || 1;
-      const here = Math.round(el.scrollLeft / width) + RAIL_FROM;
+      const here = Math.round(el.scrollLeft / width) + railFrom();
       setPane(here);
       stir();
     };
@@ -1261,9 +1218,9 @@ export default function HomeNav() {
     // A tile plays its own 0.5s arrival — translateX(-14px) scale(0.85) to
     // nothing, `hp-recent-arrive` — and a rect taken while that is running is
     // the box it is passing through rather than the box it is coming to rest
-    // in. Aimed at one of those, the record landed 10px left of the tile and
-    // 9px too small, and sat there for a frame before the tile caught up
-    // underneath it. Measured 2026-09-19.
+    // in. Aimed at one of those, the record lands 10px left of the tile and
+    // 9px too small, and sits there for a frame before the tile catches up
+    // underneath it. Measured.
     //
     // `offsetLeft` and `offsetWidth` are layout, and a transform is not
     // layout: they answer where the tile *is* however it is being drawn this
@@ -1337,10 +1294,10 @@ export default function HomeNav() {
   // this layout deliberately does not have. Down is a cover, and the card is
   // not one.
   //
-  // paneRefs is a dependency and was not, which was harmless until the list
-  // stopped being fixed on 2026-09-19: a callback made once holds the list the
-  // first render gave it, and the first render of a keeper's cross is always
-  // the signed-out shape because the lock has not answered yet.
+  // paneRefs is a dependency because the list is not fixed: a callback made
+  // once holds the list the first render gave it, and the first render of a
+  // keeper's cross is always the signed-out shape because the lock has not
+  // answered yet.
   const measure = useCallback(() => {
     setDeep(paneRefs.map((ref, i) => {
       if (i !== HOME) return false;
@@ -1399,15 +1356,14 @@ export default function HomeNav() {
     // while they move, and a `down` that never changes for them.
   }, [stir, paneRefs]);
 
-  // ── The wash, 2026-10-23 ──────────────────────────────────────────────────
+  // ── The wash ──────────────────────────────────────────────────────────────
   // On a phone the head of home takes the record's colour, washed down from
   // the top of the glass and faded into the page by the record's name, so it
-  // feels the record without cropping it (Miyel, picking her beacon mockups:
-  // "the album wash coming down … makes it feel a little bit more alive").
+  // feels the record, and alive, without cropping it.
   // The colour is the one the wall's By color reads off the same cover
   // (readArtColor), so one cover is one colour; a cover with hardly any
   // colour, or one that will not be read, has no wash. Kept apart from the
-  // cover's own bars, so it can go on its own if she does not like it built.
+  // cover's own drawing, so it can be taken out on its own.
   const [washOf, setWashOf] = useState({ art: '', color: '' });
   useEffect(() => {
     if (!onAir || washOf.art === onAir) return undefined;
@@ -1419,7 +1375,7 @@ export default function HomeNav() {
   }, [onAir, washOf.art]);
   const wash = onAir && washOf.art === onAir ? washOf.color : '';
 
-  // ── The wash under the top row, 2026-10-23 ──────────────────────────────
+  // ── The wash under the top row ──────────────────────────────────────────
   // The top row stands on a ground of the page's colour, so what scrolls up
   // under it disappears — which would draw a strip of page across the top of
   // the wash. So while home has a wash the ground wears the slice of the wash
@@ -1430,23 +1386,21 @@ export default function HomeNav() {
   // and only on a phone, where the wash is drawn.
   //
   // And the brow under the clock wears it too (base.css, .ln-brow), so the
-  // colour reaches the top of the glass (Miyel: "all the way towards the top
-  // of the screen, even behind the time"). The brow stands over everything,
-  // so this is home's address only: an entry laid over home has the brow of
-  // the page's colour it always had.
+  // colour reaches the top of the glass, behind the time. The brow stands over
+  // everything, so this is home's address only: an entry laid over home has
+  // the brow of the page's colour it always had.
   //
-  // ── And the listen's sheet, 2026-11-02 ──────────────────────────────────
+  // ── And the listen's sheet ──────────────────────────────────────────────
   // The listen is a sheet that stops short of the top, so home shows over it
-  // (entry.css, .lay--sheet) — but it has an address of its own, and the
-  // rule above put the top row back on page colour the moment it rose: a
-  // white row over a sliver of the wash, over the sheet. Miyel: "can we make
-  // that stay the color of the album and have it continue color into session
-  // page as well?" So /session keeps the row on the wash, and while the
-  // record is live the sheet carries the wash on down: its top edge the
+  // (entry.css, .lay--sheet) — but it has an address of its own, and the rule
+  // above would put the top row back on page colour the moment it rises: a
+  // white row over a sliver of the wash, over the sheet. So the album's colour
+  // carries on into the listen: /session keeps the row on the wash, and while
+  // the record is live the sheet carries the wash on down: its top edge the
   // colour of the wash just above it, reaching the page's colour where the
-  // wash does (entry.css, the sheet carries the wash). Not while the picker
-  // is up and nothing is live: the wash is then the last record, which is
-  // home's, not the listen's.
+  // wash does (entry.css, the sheet carries the wash). Not while the picker is
+  // up and nothing is live: the wash is then the last record, which is home's,
+  // not the listen's.
   useEffect(() => {
     const home = paneRefs[HOME]?.current;
     const root = document.documentElement;
@@ -1489,8 +1443,8 @@ export default function HomeNav() {
     // The sheet comes in with the address; if it is not drawn yet, a frame on.
     // And Day or Night: the wash is copied with the page's colour already in
     // it, so the switch copies it again, a frame on, once the page has turned
-    // (Lightswitch sets it after this runs). Before, the top row kept the old
-    // colour until the page was scrolled (Miyel, 2026-11-07).
+    // (Lightswitch sets it after this runs). Without it the top row keeps the
+    // old colour until the page is scrolled.
     const late = requestAnimationFrame(place);
     home.addEventListener('scroll', place, { passive: true });
     window.addEventListener('resize', place);
@@ -1506,12 +1460,143 @@ export default function HomeNav() {
     };
   }, [paneRefs, pane, cardOpen, wash, isLive, path, theme]);
 
+  // The journal's page is the canvas, up under the clock too (base.css,
+  // html[data-canvas]).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-canvas', '');
+    return () => root.removeAttribute('data-canvas');
+  }, []);
+
+  // An entry open under the top row (entry.css, the header stays) is put
+  // away by any press in the row, the way the browser's back would: the row
+  // is the journal's, and pressing it means the journal. True when one was.
+  function putEntryAway() {
+    if (!path || !path.startsWith('/entries/')) return false;
+    router.back();
+    return true;
+  }
+
+  // The face's flight: as the card comes up like a shelf, the face on the
+  // place rises with it in one motion and lands as the card's square; as the
+  // card goes down it flies back. A copy of the picture does the flying,
+  // the square stays empty until it lands. The keeper's phone only, where
+  // the place is drawn; the circle elsewhere is the stylesheet's.
+  const flownOnce = useRef(false);
+  useLayoutEffect(() => {
+    if (!flownOnce.current) { flownOnce.current = true; return undefined; }
+    const card = cardRef.current;
+    const foot = [...document.querySelectorAll('.hn--keeper .hdr .hdr-face')].find(f => f.offsetWidth);
+    // The landing's portrait, or the card's while it is being edited.
+    const square = card ? [...card.querySelectorAll('.ld-face, .idc-portrait')].find(e => e.offsetWidth) : null;
+    const picture = square?.querySelector('img');
+    if (!authed || !foot || !square || !picture) return undefined;
+    if (!window.matchMedia('(max-width: 768px)').matches) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (cardOpen) card.scrollTop = 0;
+    const face = foot.getBoundingClientRect();
+    const box = square.getBoundingClientRect();
+    // Where the square stands once the card is all the way up: the card's
+    // own top is 0 there, whatever it is mid-slide now.
+    const top = box.top - card.getBoundingClientRect().top;
+    const rest = { left: `${box.left}px`, top: `${top}px`, width: `${box.width}px`, height: `${box.height}px`, borderRadius: getComputedStyle(square).borderRadius };
+    const dot = { left: `${face.left}px`, top: `${face.top}px`, width: `${face.width}px`, height: `${face.height}px`, borderRadius: '50%' };
+    const flier = document.createElement('img');
+    flier.src = picture.currentSrc || picture.src;
+    flier.alt = '';
+    flier.className = 'hn-flight';
+    flier.style.objectPosition = getComputedStyle(picture).objectPosition;
+    Object.assign(flier.style, cardOpen ? dot : { ...rest, top: `${box.top}px` });
+    document.body.appendChild(flier);
+    square.style.visibility = 'hidden';
+    const run = flier.animate(
+      cardOpen ? [dot, rest] : [{ ...rest, top: `${box.top}px` }, dot],
+      cardOpen
+        ? { duration: 460, easing: 'cubic-bezier(0.22, 0.61, 0.36, 1)', fill: 'forwards' }
+        : { duration: 360, easing: 'cubic-bezier(0.4, 0, 0.7, 0.2)', fill: 'forwards' },
+    );
+    const land = () => { clearTimeout(late); flier.remove(); square.style.visibility = ''; };
+    // A page in the background runs no frames, so its finish may never come.
+    const late = setTimeout(land, (cardOpen ? 460 : 360) + 60);
+    run.onfinish = land;
+    return () => { run.cancel(); land(); };
+  }, [cardOpen, authed]);
+
+  // ── Choosing a pin ─────────────────────────────────────────────────────
+  // An empty place on the landing opens the wall as a screen of its own:
+  // "Choose an album" and an X where the top row was (Landing.js). An album
+  // pinned, or the X, ends it and puts the landing back up.
+  const pinning = usePinning();
+  useEffect(() => {
+    if (!pinning) return undefined;
+    const pinned = () => { setPinning(false); setCardOpen(true); };
+    window.addEventListener(PINNED_EVENT, pinned);
+    return () => window.removeEventListener(PINNED_EVENT, pinned);
+  }, [pinning]);
+
+  // ── The screensaver ────────────────────────────────────────────────────
+  // It is the profile, the first page on a phone (Place.js, Screensaver), and
+  // the row comes back to it after a while untouched (below).
+  // A visitor pressed Compare or Add and this browser does not know their
+  // journal (Landing.js, AskJournal).
+  const [askingHome, setAskingHome] = useState(false);
+  // The album logged last, at the foot of the profile's card.
+  const lastOne = entries.find(e => e.album_art) || null;
+  // The listen, opened from the profile over the whole screen.
+  const [listening, setListening] = useState(false);
+  // Friends logging now, for the profile's wallpaper: asked once when the
+  // profile is on screen and again when the app comes back, never on a clock
+  // (hooks/useFriendsBeacons.js). Three at most, shuffled once per answer.
+  const { friends: beaconRows } = useFriendsBeacons(authed && pane === PROFILE);
+  const passing = useMemo(() => {
+    const live = beaconRows.filter(f => f.state === 'logging' && f.address);
+    for (let i = live.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [live[i], live[j]] = [live[j], live[i]];
+    }
+    return live.slice(0, 3);
+  }, [beaconRows]);
+  const listenRef = useRef(null);
+  useHoldStill(listenRef, listening);
+  useEffect(() => {
+    if (authed && entries.length) rememberCovers(entries);
+  }, [authed, entries]);
+  // A while untouched, the row goes back to the profile, the screensaver it
+  // is — never while a listen is in hand, a post is open or something is
+  // being typed.
+  const paneNow = useRef(pane);
+  paneNow.current = pane;
+  useEffect(() => {
+    if (!authed || path !== '/' || inHand || pinning) return undefined;
+    let t = 0;
+    const later = () => {
+      window.clearTimeout(t);
+      t = window.setTimeout(() => {
+        const el = document.activeElement;
+        if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || el.isContentEditable)) { later(); return; }
+        if (document.visibilityState === 'visible' && railFrom() === PROFILE && paneNow.current !== PROFILE) { setCardOpen(false); railRef.current?.scrollTo({ left: 0, behavior: 'smooth' }); }
+      }, IDLE_MS);
+    };
+    later();
+    const kinds = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+    kinds.forEach(k => document.addEventListener(k, later, { capture: true, passive: true }));
+    document.addEventListener('scroll', later, { capture: true, passive: true });
+    return () => {
+      window.clearTimeout(t);
+      kinds.forEach(k => document.removeEventListener(k, later, { capture: true }));
+      document.removeEventListener('scroll', later, { capture: true });
+    };
+  }, [authed, path, inHand, pinning]);
+
+
   function goTo(index) {
     const el = railRef.current;
     if (!el) return;
-    // A room pressed puts the card away on the way there.
+    // A room pressed puts the card away on the way there, and the listen
+    // down (kept, as Back keeps it).
     setCardOpen(false);
-    el.scrollTo({ left: (index - RAIL_FROM) * el.clientWidth, behavior: ease() });
+    setListening(false);
+    el.scrollTo({ left: (index - railFrom()) * el.clientWidth, behavior: ease() });
   }
 
   // Back to the top of whichever pane you are in. The band across the top of a
@@ -1533,14 +1618,13 @@ export default function HomeNav() {
     }
   }
 
-  // ── The band's stop you are already on, pressed, 2026-10-06 ─────────────
+  // ── The band's stop you are already on, pressed ─────────────────────────
   // Once goes back to the top of the floor you are on — down the feed, to
   // the head of the feed; down the wall, to the head of the wall. Twice
   // inside half a second goes to floor one, the first screen of the pane:
   // the beacon, the book. The Franklin's sibling of pulling down to
   // refresh, and the same family of gesture: a thing you already have under
-  // your thumb, pressed again, means "take me back". (Footer.js promised
-  // this in a comment for three weeks before it was true.)
+  // your thumb, pressed again, means "take me back".
   const lastHere = useRef(0);
   function goBack(index) {
     const el = paneRefs[index]?.current;
@@ -1560,16 +1644,16 @@ export default function HomeNav() {
   // down, because a first floor that had to grow past the screen on a short
   // phone puts the second one lower than that.
   //
-  // Less the bar, 2026-09-20. Both second floors carry `scroll-margin-top` of
+  // Less the bar. Both second floors carry `scroll-margin-top` of
   // exactly that, so the first record lands under the mark rather than behind
   // it, and their own top is a bar's-worth further down than where the scroll
-  // should stop. The snap used to correct for it on arrival; it is proximity
-  // now and will not, so the number has to be right when it is asked for.
+  // should stop. The snap is proximity and will not correct for it on
+  // arrival, so the number has to be right when it is read.
   // Read off the floor's own scroll-margin rather than written down twice.
   // A custom property comes back unresolved — `calc(80px + max(...))`, which
   // parseFloat reads as 80 on a phone with no notch and 80 on one with —
   // where scrollMarginTop comes back in pixels with the safe area already in
-  // it. The one number, asked for in the one place it is true.
+  // it. The one number, read in the one place it is true.
   // Where a pane's second floor comes to rest — the wall under the beacon.
   // Nothing on a pane of one floor (People, the inbox), so a press there goes
   // to the top rather than a screen down a page with nothing there.
@@ -1581,12 +1665,11 @@ export default function HomeNav() {
     return Math.max(0, secondFloorTop(el) - clear);
   }
 
-  // ── Two floors, two stops, retired 2026-10-23 ─────────────────────────
-  // Let go part way down the book and the pane finished the journey to its
-  // second floor, the feed. People is one screen now, info at the top and a
-  // wall under it, as home is, and the carry took a thumb a whole screen
-  // down a page with no floor there (Miyel: "there is no top and bottom to
-  // this page anymore"). The entry keeps its own (FullPostPage).
+  // ── No two floors, no two stops ───────────────────────────────────────
+  // People is one screen, info at the top and a wall under it, as home is,
+  // so letting go part way down the book carries nothing anywhere: a carry to
+  // a second floor would take a thumb a whole screen down a page with no
+  // floor there. The entry keeps its own (FullPostPage).
 
   // ── The one row that sits over all three panes ────────────────────────────
   // The lights, and nothing else. There was a small mark in the corner here
@@ -1622,20 +1705,21 @@ export default function HomeNav() {
   );
 
 
-  // The light switch is back in this row and only on the beacon (Miyel,
-  // 2026-09-15). It left for Settings on the argument that it is a preference
-  // and not an action, which is true and cost a visitor any way of changing
-  // it — Settings is behind the password. On the beacon it is public again,
-  // and on the one pane where it is not sitting over somebody's reading. The
-  // stylesheet hides it on the turning pane; on a desk this row is over the
-  // journal, which is the beacon, so it simply stays.
-  // The sun and the moon. Drawn as a switch on a wall for an hour, on the
-  // grounds that the component is called Lightswitch; the file name was the
-  // whole argument and it was not enough (Miyel, 2026-09-15). Drawn once and
-  // placed twice: the bar's right end on a desk, beside the face in the
-  // phone's top row (Header.js, 2026-10-22 — her mockup's place for it, to
-  // settle in place).
-  const lights = (
+  // The light switch is in this row and only on the beacon. Not in Settings:
+  // it is a preference and not an action, but Settings is behind the
+  // password and a visitor would have no way of changing it. On the beacon
+  // it is public, and on the one pane where it is not sitting over
+  // somebody's reading. The stylesheet hides it on the turning pane; on a
+  // desk this row is over the journal, which is the beacon, so it simply
+  // stays.
+  // The sun and the moon — not a switch on a wall, whatever the component is
+  // called. Drawn once and placed twice: the bar's right end on a desk,
+  // beside the face in the phone's top row (Header.js).
+  // And the sound beside it: on, a post plays a song as it opens; off, it
+  // keeps quiet (hooks/useSnippet.js, Quiet). The same classes as the moon, so
+  // it stands and stands down where the moon does.
+  const quiet = useQuiet();
+  const themeSwitch = (
     <button className="hp-icon-btn hn-lights" onClick={toggleTheme} aria-label="Toggle theme">
       {theme === 'dark' ? (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
@@ -1644,43 +1728,47 @@ export default function HomeNav() {
       )}
     </button>
   );
+  const soundSwitch = (
+    <button className="hp-icon-btn hn-lights hn-sound" onClick={toggleQuiet} aria-label={quiet ? 'Sound off: songs open quietly' : 'Sound on: songs play as they open'} aria-pressed={!quiet}>
+      {quiet ? <SpeakerSlash size={18} weight="regular" aria-hidden="true" /> : <SpeakerHigh size={18} weight="regular" aria-hidden="true" />}
+    </button>
+  );
 
-  // ── The top row's stops, 2026-10-22 ─────────────────────────────────────
-  // The keeper's three rooms, at the panes they are on the rail; a visitor
-  // has none — the row carries the mark instead (Header.js). People's word
-  // is Friends since 2026-10-27 (her Friends brief); the key stays. Inbox
-  // retired the same day, and its pane is Community — the Board for now,
-  // until Community's own brief — on a copy that has a Board at all.
-  const stops = authed ? [
-    { key: 'home', word: 'Home', at: HOME },
-    { key: 'people', word: 'Friends', at: BOOK },
-    ...(DIRECTORY_URL ? [{ key: 'community', word: 'Community', at: INBOX }] : []),
-  ] : [];
+  // ── The top row's pages ─────────────────────────────────────────────────
+  // A dot each in the top row (Header.js), in the order the row swipes: the
+  // profile and the archive for everybody, Friends and Community the
+  // keeper's. People's word is Friends; the key stays `people`. Community
+  // sits on the inbox's old pane, on a copy that has a publication at all.
+  const pages = [
+    { key: 'profile', word: 'Profile', at: PROFILE },
+    { key: 'home', word: 'Archive', at: HOME },
+    ...(authed ? [{ key: 'people', word: 'Friends', at: BOOK }] : []),
+    ...(authed && PUBLICATION_URL ? [{ key: 'community', word: 'Community', at: INBOX }] : []),
+  ];
 
   const header = (
     <div className={'hn-bar' + (down[cardOpen ? 0 : pane] ? ' hn-bar--scrolled' : '')}>
-      {/* The phone's top row, over everything else the bar holds: the face,
-          the light switch, and the three rooms (Header.js). The face opens
-          the card over the page and closes it again; while it is open none of
-          the three is lit, because none of them is what you are looking at. */}
+      {/* The phone's top row, over everything else the bar holds (Header.js).
+          While the card is open over the page no dot is lit, because no page
+          is what you are looking at. */}
       <Header
         pane={cardOpen ? -1 : pane}
-        cardOpen={cardOpen}
-        stops={stops}
-        goTo={goTo}
-        onHere={goBack}
-        onTop={() => { if (!cardOpen) goUp(pane); }}
-        onFace={() => setCardOpen(open => !open)}
+        pages={pages}
+        goTo={i => { putEntryAway(); if (i === pane) goBack(i); else goTo(i); }}
+        onTop={() => { if (listening) { setListening(false); return; } if (putEntryAway()) return; if (!cardOpen) goUp(pane); }}
         news={{ people: waiting?.friends === true }}
-        lights={lights}
+        sound={soundSwitch}
+        theme={themeSwitch}
         mark={mark('hdr-mark-svg')}
+        backToListen={authed && isLive && inHand ? `Back to ${inHand.album}` : null}
+        doors={checked && !authed ? VISITOR_DOORS.map(d => ({ ...d, onPress: () => { if (!visitTheirs()) { setAskingHome(true); goTo(HOME); goUp(HOME); } } })) : null}
       />
-      {/* ── The ground the header stands on, 2026-09-20 ──────────────────
+      {/* ── The ground the header stands on ──────────────────────────────
           The bar is 80px of opaque page colour and the crown hangs below it,
-          which made the crown a logo *floating over* the beacon: the record
-          slid visibly behind it on its way up. Miyel: "think of it like it's
-          already one very large header, where you can't see behind it, and
-          it ends right under the logo. Everything should disappear behind it."
+          which alone makes the crown a logo *floating over* the beacon: the
+          record slides visibly behind it on its way up. The header should be
+          one very large header you cannot see behind, ending right under the
+          mark, with everything disappearing behind it.
 
           So the header has a floor that reaches to just under whatever size
           the mark currently is, and it collapses onto the bar as the mark
@@ -1691,13 +1779,11 @@ export default function HomeNav() {
           It is the bar's first child, so the lights and the small mark draw
           on top of it, and .hn-crown is above the whole bar already. */}
       <div className="hn-bar-ground" aria-hidden="true" />
-      {/* ── And the big mark is the header's too, 2026-09-20 ─────────────
-          It was the crown's, at the head of the pane, and on a phone that
-          does not work: the pane paints *under* this row. Miyel, twice —
-          "the big one just disappears under the header of the small one",
-          and then, with the ground above, "I don't even see the logo any
-          more". Both are the same fact. A thing that has to be drawn over
-          this row cannot live in the pane.
+      {/* ── And the big mark is the header's too ─────────────────────────
+          Not the crown's, at the head of the pane: on a phone the pane paints
+          *under* this row, so the big mark disappears under the header, or
+          behind the ground above. A thing that has to be drawn over this row
+          cannot live in the pane.
 
           So the header draws it. The crown stays where it is, holding its
           space in the layout so the record starts where it always did, and
@@ -1726,7 +1812,7 @@ export default function HomeNav() {
       <button type="button" className="hn-bar-mark" onClick={() => goUp(pane)} aria-label="Back to the top">
         {mark('hn-bar-svg')}
       </button>
-      {lights}
+      {themeSwitch}{soundSwitch}
     </div>
   );
 
@@ -1739,20 +1825,19 @@ export default function HomeNav() {
   // portrait on the left, an album on the centre. Only what is under those two
   // changes as you move.
   //
-  // It is also what retired the card's measured photo-lift. That code existed
-  // to drop the portrait down the column until it landed on the same line as
-  // the beacon's art on the other face of the cover; with a crown of fixed
-  // height above both squares they line up by construction, and arithmetic
-  // that has become a constant should be a constant.
+  // It is also why the card needs no measured photo-lift to drop the portrait
+  // down the column onto the same line as the beacon's art on the other face
+  // of the cover: with a crown of fixed height above both squares they line
+  // up by construction, and arithmetic that has become a constant should be
+  // a constant.
   //
   // Written once and rendered three times rather than passed into each pane:
   // it belongs to the cross, not to About, Dashboard or Pitch, none of which
   // should have to know they are sitting in one.
   const crown = (
     <div className="hn-crown">
-      {/* The mark re-centres the cross and does nothing else. It counted
-          taps for a while — three opened a password panel here, then went to
-          Settings — and does not any more: the way in is on the right pane,
+      {/* The mark re-centres the cross and does nothing else — it counts no
+          taps to open a way in: the way in is on the right pane,
           the pitch's sign-in line or the desk, and a mark that is secretly a
           door is a mark somebody will open by accident. */}
       <Link href="/" className="hn-crown-mark" aria-label={cover_name} onClick={e => { e.preventDefault(); goTo(HOME); }}>
@@ -1766,24 +1851,21 @@ export default function HomeNav() {
   // dimmed because they are the past, and one tap opens the entry, which is
   // what stops the row being decoration.
   //
-  // **Real listens, published or not, 2026-09-15.** They used to be the last
-  // three albums off the Last.fm history, which meant they were whatever
-  // happened to autoplay and the listens that mattered got buried underneath
-  // it. They come out of this journal now — an entry is a listen that was
+  // **Real listens, published or not.** Not a scrobble history, which is
+  // whatever happened to autoplay with the listens that matter buried under
+  // it. They come out of this journal — an entry is a listen that was
   // posted and a draft is one that is still being written — so somebody who
   // sent you a record can see you sat with it, which is the loop the send
   // flow exists to close. A draft has no page to open yet and draws plain.
   //
   // Assembled on the server (library/needle.js) rather than matched here
   // against the wall's entries: the drafts half is not in anything the
-  // browser holds, and the matching it replaces existed only to guess which
-  // entry a scrobble was about.
+  // browser holds.
   const recentRow = before.length > 0 && (
     <div className="hp-recent-set">
-      {/* No label over or under them. It read "Before that" until 2026-09-18
-          and went with the side-by-side layout: a column of covers standing
-          beside the record is already what came before it, and a caption
-          saying so was a third voice on a screen with two. */}
+      {/* No label over or under them: a column of covers standing beside the
+          record is already what came before it, and a caption saying so is
+          a third voice on a screen with two. */}
       <div className="hp-recent">
       {before.map(record => {
         const label = `${record.album} — ${record.artist}`;
@@ -1807,38 +1889,44 @@ export default function HomeNav() {
     </div>
   );
 
-  // ── And nothing, for anybody else, 2026-09-27 ───────────────────────────
-  // A visitor's slot held the keeper's face with Add and Send either side of
-  // it from 2026-09-19 (CallingCard.js, gone). Neither word could do what it
-  // said — a page served by this copy cannot write to a reader's address book
-  // or post a send for them — and the face was the keeper turning up on a
-  // floor that is the record's. So below the record a visitor's slot is empty,
-  // and it stays empty: nothing fills it (Miyel's brief, 2026-09-26, and her
-  // call on the face, 2026-09-27). The keeper is on the card, one pane left,
-  // and nowhere else; an address travels by copy and paste from the card's
-  // code (DECISIONS, The network). What the room went to, the same day: a
-  // visitor's floor stops short by the peek and the wall's first covers show
-  // under the chevron, the way the feed shows under the faces (nav.css,
-  // .hn--visitor). The keeper's floor is full and keeps no peek.
+  // ── And nothing, for anybody else ───────────────────────────────────────
+  // Below the record a visitor's slot is empty, and it stays empty. Not the
+  // keeper's face with Add and Send either side of it: neither word can do
+  // what it says — a page served by this copy cannot write to a reader's
+  // address book or post a send for them — and the face is the keeper
+  // turning up on a floor that is the record's. The keeper is on the card,
+  // one pane left, and nowhere else; an address travels by copy and paste
+  // from the card's code (DECISIONS, The network). Instead a visitor's floor
+  // stops short by the peek and the wall's first covers show under it, the
+  // way the feed shows under the faces (nav.css, .hn--visitor). The keeper's
+  // floor is full and keeps no peek.
 
-  // "+ Start a listen" and "Messages" used to sit under the beacon, from when
-  // the cover was the only screen an owner had and the writing had to be
-  // reachable from it. The desk is one swipe right and carries both, with the
-  // same unread count on the same door — so this was the same two controls
-  // twice, a hundred pixels apart, on a screen whose whole job is one record.
+  // No "+ Start a listen" or "Messages" under the beacon: both have doors of
+  // their own, and here they would be the same controls twice on a screen
+  // whose whole job is one record.
 
-  // Compare, Submit and Surprise sat at the foot of the wall for a day, as the
-  // last of the dot row's destinations looking for a home. They are off it: the
-  // foot of the archive is where somebody has finished looking, and three links
-  // to elsewhere is the site asking them to leave. Each still has its own
+  // No Compare, Submit or Surprise at the foot of the wall: the foot of the
+  // archive is where somebody has finished looking, and three links to
+  // elsewhere is the site asking them to leave. Each still has its own
   // address and nothing in the interface currently points at any of them.
-  // That is written down rather than solved.
 
   // The record the card shows. Found here rather than fetched, because this
   // already holds every entry — the wall needs them — and asking the server for
   // one row it has already sent would be a second request for a copy of
   // something in memory.
   const pinned = entries.find(e => e.id === pinned_entry_id) || null;
+
+  // ── A visitor's beacon by what is happening ─────────────────────────────
+  // On a phone a visitor sees the beacon only while the keeper is live; when
+  // they are not, the record pinned on the card, with no words over it; and
+  // with nothing pinned, no beacon at all and no empty slot. A grey
+  // last-logged cover is not shown to anybody. The stylesheet keeps a desk
+  // as it was (nav.css).
+  const visitor = checked && !authed;
+  // The landing (Landing.js: the card, the lamp, the pinned albums, then the
+  // wall) is not drawn on this floor: the profile is the screensaver's
+  // (Landing.js, over everything).
+  const landing = false;
 
 
   // The one divider on a desk, as a grip: the fold between the two pages. A
@@ -1861,14 +1949,13 @@ export default function HomeNav() {
 
   // ── What turns the pane ───────────────────────────────────────────────────
   // At the left end of the header's own line, opposite the pencil, with the
-  // mark between them. DECISIONS has said since the header was drawn that it
-  // is a mark centred with one control each side; the left side has been empty
-  // ever since, and this is what goes in it (Miyel's brief, 2026-09-15).
+  // mark between them. DECISIONS says the header is a mark centred with one
+  // control each side, and this is what goes in the left side.
   //
   // A turn glyph and the name of the face it lands on — "Desk", "Card",
   // "About" — which is enough to read as pressable without a label explaining
-  // it. It was a segmented CARD | DESK switch at the top of the spine and a
-  // band across the foot of the phone; one control in one place is both.
+  // it. One control in one place, rather than a segmented CARD | DESK switch
+  // at the top of the spine and a band across the foot of the phone.
   //
   // Fixed to the window rather than put inside either header, because there
   // are two headers — the card's and the desk's — and one control that
@@ -1892,7 +1979,7 @@ export default function HomeNav() {
     </div>
   ) : null;
 
-  return (
+  return (<>
     <div
       className={
         /* A visitor's leaf has one face, whatever this browser remembered
@@ -1904,21 +1991,21 @@ export default function HomeNav() {
            from the markup. */
         + (authed ? ' hn--keeper' : '')
         /* And its counterpart, once the check has said so: a visitor's beacon
-           floor stops short so the wall shows under it, 2026-09-27. */
+           floor stops short so the wall shows under it. */
         + (checked && !authed ? ' hn--visitor' : '')
         + (turning ? ' hn--turning' : '')
         + (spine.dragging ? ' hn--dragging' : '')
         /* The card open over the page, on a phone (nav.css, .hn--card). */
         + (cardOpen ? ' hn--card' : '')
+        + (pinning ? ' hn--pinning' : '')
         + (filing ? ' hn--filing' : '')
         /* The crown is travelling into the bar on this screen, so the bar's
            own small mark stays out of its way. See the morph effect. */
         + (morphing ? ' hn--morph' : '')
         /* Whether the pane you are looking at has moved. The way down is an
            offer, and an offer you have already taken is a thing in the way:
-           "when you start swiping I'd like the down carets to disappear —
-           I'm already scrolling down, I don't need it to be there" (Miyel,
-           2026-09-20, and sitewide). */
+           once somebody is scrolling down, the down carets go, here and
+           sitewide. */
         + (down[pane] ? ' hn--moved' : '')
         /* A field in the cross has the focus, so the four doors are out of the
            way of the keyboard. See the effect beside the bar's own. */
@@ -1927,8 +2014,103 @@ export default function HomeNav() {
       data-pane={pane}
     >
       {header}
+      {pinning && (
+        <div className="pin-pick-bar">
+          <span className="pin-pick-words">Choose an album</span>
+          <button type="button" className="pin-pick-x" onClick={() => { setPinning(false); setCardOpen(true); }} aria-label="Back">
+            <X size={22} weight="regular" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       <div className="hn-rail" ref={railRef}>
+        {/* The profile, the first page on a phone (PROFILE, above): the
+            day's wallpaper with the keeper's card at its foot, and a dot for
+            each page under the mark. Its mark goes to the archive. While a
+            listen is on, the wallpaper is the album playing. */}
+        <section className="hn-pane hn-pane--profile" aria-label="Profile">
+          <Screensaver
+            entries={entries}
+            inPane
+            logo={mark('saver-mark-svg')}
+            onEnter={() => goTo(HOME)}
+            live={isLive && onAir ? onAir : null}
+          >
+            {/* Friends logging right now pass across the wallpaper behind
+                the card, one at a time, now and then (Miyel, 2026-12-03:
+                friends logging drift past). A face is a way to Friends. */}
+            {authed && passing.length > 0 && (
+              <div className="pl-drift" aria-hidden="true">
+                {passing.map((f, i) => (
+                  <button
+                    key={f.address}
+                    type="button"
+                    tabIndex={-1}
+                    className="pl-drifter"
+                    style={{ '--drift-delay': `${i * 12 + 4}s`, '--drift-top': `${[18, 66, 34][i]}%` }}
+                    onClick={() => goTo(BOOK)}
+                  >
+                    <span className="pl-drifter-face">
+                      <img src={`${journalUrl(f.address)}/api/portrait`} alt="" draggable={false} onError={ev => { ev.currentTarget.style.visibility = 'hidden'; }} />
+                      <i className="pl-drifter-live" />
+                    </span>
+                    <span className="pl-drifter-name">{f.name}</span>
+                    {f.album && <span className="pl-drifter-album">{f.album}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+            {/* The card in the middle (Landing.js): at its
+                foot the last listen and the keeper's Listen; while logging,
+                the record playing on top, with a round door back into it. */}
+            <Landing
+              stamps={stamps}
+              keeper={authed}
+              onEdit={() => setCardOpen(true)}
+              record={isLive && onAir ? { art: onAir, album: onAirAlbum, artist: onAirArtist, track: onAirTrack } : null}
+              door={authed ? (
+                <button type="button" className="ld-door ld-door--round" onClick={() => setListening(true)} aria-label={inHand ? `Back to ${inHand.album}` : 'Start a listen'}>
+                  <Plus size={22} weight="regular" aria-hidden="true" />
+                  <span className="ld-door-word">{inHand ? 'Listening' : 'Listen'}</span>
+                </button>
+              ) : null}
+              foot={(lastOne || authed) ? (
+                <div className="ld-foot">
+                  {lastOne ? (
+                    <div className="ld-last">
+                      {lastOne.album_art ? <img src={lastOne.album_art} alt="" /> : <span />}
+                      <span className="ld-last-said">
+                        <span className="ld-last-word">Last</span>
+                        <span className="ld-last-album">{lastOne.album}</span>
+                      </span>
+                    </div>
+                  ) : <span />}
+                  {authed && (
+                    <button type="button" className="ld-door" onClick={() => setListening(true)} aria-label={inHand ? `Back to ${inHand.album}` : 'Start a listen'}>
+                      {inHand
+                        ? (inHand.artUrl ? <img className="ld-door-art" src={inHand.artUrl} alt="" /> : <Plus size={24} weight="regular" aria-hidden="true" />)
+                        : <Plus size={24} weight="regular" aria-hidden="true" />}
+                      <span className="ld-door-word">{inHand ? 'Listening' : 'Listen'}</span>
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            />
+          </Screensaver>
+        </section>
+        {/* The listen, slid up from the foot to the top row, which stays
+            over it (Miyel, 2026-12-03: it should come up to the header
+            always). Nothing behind it moves while it is up (useHoldStill),
+            and it goes down by the caret at its top, a dot or the mark,
+            the listen kept in hand. */}
+        {authed && listening && (
+          <div className="pl-listen" ref={listenRef}>
+            <button type="button" className="pl-listen-down" onClick={() => setListening(false)} aria-label="Put the listen down">
+              <CaretDown size={22} weight="regular" aria-hidden="true" />
+            </button>
+            <MiniSession full held={inHand} onClose={() => setListening(false)} />
+          </div>
+        )}
         {/* ── The ID and the desk ──────────────────────────────────────
             Two panes on a phone, with the beacon between them on the rail; the
             spine's two pages on a desk, where one is shown at a time and the
@@ -1943,26 +2125,27 @@ export default function HomeNav() {
         <div className="hn-pane hn-pane--turn">
           <div className="hn-leaf">
           <section className="hn-pane hn-face hn-face--card" ref={cardRef} aria-label="About this journal">
+            {/* The card, to read and to edit: the keeper reaches it from their
+                face on the profile (Landing.js, onEdit). */}
             <About stamps={stamps} authed={authed} pinned={pinned} entries={entries} onSignedIn={letIn} />
           </section>
 
-          {/* The desk — the keeper's, and empty for anybody else. It was the
-              About pane signed out, a page about the software, from
-              2026-08-28 to 2026-09-28: a visited journal is a card, a beacon
-              and entries now, and what that pane owed a visitor (the source
-              line, the version, the lock) stands at the foot of the card. The
-              section stays in the markup for the leaf's geometry on a desk;
-              the stylesheet keeps it off the phone's rail. */}
+          {/* The desk — the keeper's, and empty for anybody else: a visited
+              journal is a card, a beacon and entries, and what a visitor is
+              owed (the source line, the version, the lock) stands at the foot
+              of the card. The section stays in the markup for the leaf's
+              geometry on a desk; the stylesheet keeps it off the phone's
+              rail. */}
           <section
             className="hn-pane hn-face hn-face--desk"
             ref={deskRef}
             aria-label="Your desk"
           >
             {authed && (
-              /* The desk, and nothing under it. The feed used to run on
-                 straight down this same scroll; it is a row and a page of
-                 its own now, which is what lets this pane be a hero and its
-                 rows and stop there (Miyel's brief, 2026-09-15). The small
+              /* The desk, and nothing under it. The feed is a row and a page
+                 of its own, not a run straight down this same scroll, which
+                 is what lets this pane be a hero and its rows and stop
+                 there. The small
                  mark goes down from here — the cross owns the one mark this
                  site has, and the beacon keeps the large one. */
               <Dashboard waiting={waiting} mark={mark('db-mark-svg')} />
@@ -1989,23 +2172,26 @@ export default function HomeNav() {
           aria-label="The beacon and the journal"
         >
           {/* Pulled down, home asks again — the lamp and the wall — since
-              nothing asks on a clock any more (useListeningBeacon). */}
+              nothing asks on a clock (useListeningBeacon). */}
           <PullDown scroller={homeRef} onPull={() => Promise.all([refreshBeacon(), fetchEntries().then(list => { setEntries(list); }).catch(() => {})])} mark={mark('ln-pull-svg')} />
           {/* Two floors, always. There is no version of this pane without a
-              beacon on it (Miyel, 2026-09-16): a journal showing a record it
-              sat with months ago is not a beacon failing, that IS the signal,
-              and a copy on its first afternoon gets a blank one standing in.
+              beacon on it: a journal showing a record it sat with months ago
+              is not a beacon failing, that IS the signal, and a copy on its
+              first afternoon gets a blank one standing in.
 
-              It used to ask whether anything had ever been logged here and, if
-              nothing had, drop the floors entirely and put the wall straight
-              under the crown. That made the pane change shape on a fact about
-              the journal, which is the thing a fixed band at the foot cannot
-              afford — and it cost two EXISTS subqueries on every page render
-              to ask. Both went. */}
+              Not dropping the floors where nothing has ever been logged: that
+              makes the pane change shape on a fact about the journal, which
+              is the thing a fixed band at the foot cannot afford — and it
+              costs two EXISTS subqueries on every page render to ask. */}
           {/* Floor one — the crown, the record with its caption, and what
               came before. On a phone it is exactly one screen tall, so the
               snap has one place to land; on a desk it is a wrapper. */}
-          <div className="hn-floor hn-floor--beacon">
+          {/* A visitor never sees the beacon inside: a
+              listen shows on the profile, where you might catch it
+              (Landing.js), and the wall starts under the top row
+              (nav.css, .hn-floor--off). */}
+          <div className={'hn-floor hn-floor--beacon' + (landing ? ' hn-floor--landing' : '') + (visitor ? ' hn-floor--off' : '')}>
+            {landing && <Landing stamps={stamps} />}
             {wash && (
               <div
                 className={'beacon-wash' + (isLive ? '' : ' beacon-wash--quiet')}
@@ -2018,61 +2204,34 @@ export default function HomeNav() {
                 children lie in one row — the cover and its words, and
                 what came before at the far right on the cover's baseline.
 
-                On the page colour, and nothing behind it. The record was
-                blurred across it under a wash of page colour from
-                2026-09-13, bled to the page's edges the way a print's
-                ground is, and Miyel took it out on 2026-09-15: a panel of
-                somebody else's colour across the top of the journal reads
-                as a thing stuck on rather than the head of the page. The
-                art is 88px away in the cover, which is where it belongs.
-                The markup went with the rule — a ground nothing draws is
-                still an image the browser fetches. */}
-            {/* No month's prompt on home for now (Miyel, 2026-11-13: "keep it
-                off the wall page until I have it squared away, submission
-                happens on Community"). MonthPrompt.js is kept for then. */}
+                On the page colour, and nothing behind it — not the record
+                blurred across it: a panel of somebody else's colour across
+                the top of the journal reads as a thing stuck on rather than
+                the head of the page. The art is 88px away in the cover,
+                which is where it belongs. No markup for it either — a ground
+                nothing draws is still an image the browser fetches. */}
+            {/* No month's prompt on home for now: submission happens on
+                Community. The bubble it was, LN. saying it over the beacon,
+                is MonthPrompt.js's default, kept for later. */}
             <div className="hn-screen hn-band">
               <div className="hp-dashboard">
                 <div className="hp-dash-cell hp-dash-beacon">
                   <ListeningBeacon emptied={false} />
                 </div>
               </div>
-              {/* What came before. The picker took this room while a record
-                  was chosen on the beacon itself, until the session became a
-                  sheet raised from the Listen bar (2026-10-21). */}
+              {/* What came before. */}
               {recentRow}
             </div>
-            {/* ── The way down, in the flow ────────────────────────────
-                The same thing the book has, and Miyel asked for it here:
-                "the beacon should have the same effect." A word and a
-                chevron at the foot of the floor, with the top of the wall
-                showing under them.
-
-                It replaces the caret that floated above the band. That one
-                said there is more that way; this says what is down there,
-                and it does it over the edge of the thing itself. The mark
-                above had to come down in size to pay for the room — see
-                --hn-crown in nav.css. */}
-            {/* ── A chevron, larger, breathing, 2026-09-20 ─────────────────
-                Miyel: "those down carets on feed and journal can just be
-                larger and bob up and down to show there's more vs having more
-                text." The word over it named the floor below, which is worth
-                saying once — and it was being said at the foot of every screen
-                that has one, in the caption face, next to a mark that already
-                means *down*. A chevron that moves says there is more that way
-                better than a word does, and the feed's name still arrives in
-                the header once you are on it, which is where a name belongs.
-
-                The name stays on the label, for anybody the movement does not
-                reach. */}
-            {/* No way down and no bar here any more, 2026-10-22: home is one
-                page — the record, then the wall, in one scroll — and the
-                Listen bar is the frame's, at the foot of every page (below).
-                The chevron went with the ring for the keeper on 2026-10-21
-                and for a visitor now; the floors went with both. */}
+            {/* No way down and no bar here: home is one page — the record,
+                then the wall, in one scroll — and the Listen bar is the
+                frame's, at the foot of every page (below). */}
           </div>
           {/* Floor two — the wall, scrolling inside a box of its own, so
               the pane only ever has two stops. The entry's second screen,
               in the cross. */}
+          {/* A visitor's Compare or Add, when this browser does not know
+              their journal: asked once, over the wall (Landing.js, AskJournal). */}
+          {visitor && askingHome && <AskJournal />}
           <div className="hn-floor hn-floor--wall">
             <div className="hn-floor-scroll" ref={floorRef}>
               <div className="hn-under">
@@ -2082,6 +2241,19 @@ export default function HomeNav() {
                   loading={loading}
                   scroller={wallScroller}
                   printable={authed}
+                  first={null}
+                  /* The version and the source at the end of the wall, where
+                     the scrolling stops: every copy shows a visitor these and
+                     none may switch them off (AGENTS, Never). On a phone they
+                     are here rather than on the profile; a desk's card keeps
+                     its own. */
+                  foot={(
+                    <p className="hn-wall-foot">
+                      <a href={RELEASE_URL} target="_blank" rel="noopener noreferrer">{VERSION}</a>
+                      {' · '}
+                      <a href={SOURCE_URL} target="_blank" rel="noopener noreferrer">Source</a>
+                    </p>
+                  )}
                 />
               </div>
             </div>
@@ -2089,14 +2261,13 @@ export default function HomeNav() {
         </section>
 
         {/* ── The inbox, and the book ───────────────────────────────────
-            Two stops of their own from 2026-09-19, where they were rows on a
-            desk. Both are rooms you stand in rather than corridors you pass
-            through, which is the whole argument for the band having four
-            words on it instead of three and a page of doors behind one of
-            them (Miyel's friends brief).
+            Two stops of their own, not rows on a desk. Both are rooms you
+            stand in rather than corridors you pass through, which is the
+            whole argument for each having a stop rather than a page of doors
+            behind one.
 
             Owner-only, and drawn only once the lock has said so, which is
-            also what keeps the rail three panes wide for a visitor. They are
+            also what keeps them off a visitor's rail. They are
             not drawn at all on a desktop — see nav.css — because a desktop
             has no band to reach them with and opens both on the spine, the
             way it always has.
@@ -2107,14 +2278,13 @@ export default function HomeNav() {
             is at the address is what is here. */}
         {authed && (
           <section className="hn-pane hn-pane--inbox" ref={inboxRef} aria-label="Community">
-            {/* Community, 2026-10-27: where the inbox was (her Friends brief
-                retires it; anything from a person waits on their face now).
-                The Board, as /directory draws it, until Community's own
-                brief says what else it holds. Coming soon while the Board
-                is being worked on (BOARD_OPEN, library/version.js). */}
-            {visited[INBOX] && DIRECTORY_URL && (BOARD_OPEN ? (
-              <div className="hn-community"><Everyone keeper /></div>
-            ) : (
+            {/* Community, in the inbox's pane: there is no inbox, and
+                anything from a person waits on their face. */}
+            {/* The issue: the month's prompt and the records keepers sent
+                to it, which is what Community is (Issue.js). */}
+            {/* Coming soon while it is finished (COMMUNITY_OPEN,
+                library/version.js); everything under it is kept. */}
+            {visited[INBOX] && PUBLICATION_URL && (COMMUNITY_OPEN ? <Issue keeper /> : (
               <div className="hn-soon">
                 <Globe size={22} weight="regular" aria-hidden="true" />
                 <span>Coming soon</span>
@@ -2123,12 +2293,10 @@ export default function HomeNav() {
           </section>
         )}
 
-        {/* ── People, one screen, 2026-10-23 ─────────────────────────
-            Miyel's People brief: other people's beacons, a shelf line and a
-            wall of their records, in one scroll, the way home is one page
-            (PeopleScreen.js). It replaced two floors that snapped — a shelf
-            of the book's faces, and the feed under it — and the Board as the
-            bar's second word. The keeper's alone. */}
+        {/* ── People, one screen ─────────────────────────────────────
+            Other people's beacons, a shelf line and a wall of their records,
+            in one scroll, the way home is one page (PeopleScreen.js) — not
+            two floors that snap. The keeper's alone. */}
         {authed && (
           <section
             className="hn-pane hn-pane--friends"
@@ -2150,17 +2318,17 @@ export default function HomeNav() {
 
       {/* The fold, and the turn. Neither is drawn on a phone by the
           stylesheet's own reckoning — the fold at all, the turn as a band at
-          the foot, which is where it used to be. */}
+          the foot. */}
       {grip}
       {turnLine}
 
-      {/* The band at the foot — Card · Beacon · People · Inbox — went on
-          2026-10-22 for the top row (Header.js, in the bar above): the foot
-          is the Listen bar's now (DECISIONS, the frame). It is the frame's,
+      {/* No band of rooms at the foot — they are in the top row (Header.js,
+          in the bar above): the foot is the Listen bar's (DECISIONS, the
+          frame). It is the frame's,
           not a pane's: it stays at the foot of the screen on every pane and
           over an entry opened on the journal, and steps down when anything
           else owns the foot (ListenBar.js). The keeper's alone. */}
-      {authed && <ListenBar held={inHand} live={isLive} />}
+      {authed && <ListenBar held={inHand} live={isLive} on={pane === HOME ? 'home' : pane === INBOX ? 'community' : 'other'} />}
     </div>
-  );
+  </>);
 }

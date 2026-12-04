@@ -41,7 +41,7 @@ export async function POST(request) {
   const body = await request.json().catch(() => null);
   if (!body) return Response.json({ error: 'Nothing readable was sent.' }, { status: 400 });
 
-  // ── A wave, 2026-09-23 ──────────────────────────────────────────────────
+  // ── A wave ──────────────────────────────────────────────────────────────
   // Somebody just added, told so: `wave` and who, and nothing else. The same
   // answer shape as a send, for the same reason — the sheet says what
   // happened either way — plus `old` when their journal is too old to take
@@ -52,7 +52,7 @@ export async function POST(request) {
       if (!person) return Response.json({ error: 'They are not in your address book.' }, { status: 404 });
       const result = await send_wave({ to: person.address });
       if (!result.ok) return Response.json({ ok: false, old: result.old === true, error: result.error });
-      // A wave of theirs waiting here is answered by this one (2026-10-26).
+      // A wave of theirs waiting here is answered by this one.
       await waved_back(person.address).catch(() => null);
       return Response.json({ ok: true });
     } catch (error) {
@@ -60,14 +60,14 @@ export async function POST(request) {
     }
   }
 
-  // ── A message, 2026-09-29 ───────────────────────────────────────────────
+  // ── A message ───────────────────────────────────────────────────────────
   // Words, to another keeper: a reply, where `reply_to` names a message
   // here, and who it goes to, what it is about and what it answers are all
   // read off that row, so a page says only which message and what to say;
-  // or, since 2026-10-28, words started on a friend's entry (below). There is no writing to somebody out of
-  // the address book — a message starts on an entry (Miyel, 2026-09-29:
-  // "messaging happens only on posts"), which is on the other journal's own
-  // page, and this is the way back. The same answer shape as a send and a
+  // or words started on a friend's entry (below). There is no writing to
+  // somebody out of the address book — messaging happens only on posts: a
+  // message starts on an entry, which is on the other journal's own page,
+  // and this is the way back. The same answer shape as a send and a
   // wave: the form prints what happened and keeps what was written.
   if (body.message === true) {
     const said = String(body.said ?? '').trim();
@@ -78,7 +78,7 @@ export async function POST(request) {
         { status: 400 },
       );
     }
-    // ── Words on a friend's entry, 2026-10-28 ───────────────────────────
+    // ── Words on a friend's entry ───────────────────────────────────────
     // A friend's entry read inside this journal (app/dashboard/people/[id]/
     // [slug]) is where a message to them starts now, as their own page was:
     // messaging still happens only on posts. Who it goes to is the book's
@@ -133,8 +133,8 @@ export async function POST(request) {
       // It landed, so the message says it was answered. A reply that has
       // gone is not undone by this failing: the row simply does not say so.
       const marked = await mark_replied(row.id).catch(() => null);
-      // And the words themselves, kept on this side for Words (2026-10-27,
-      // migrations/045): what was said back, to whom, about what. After the
+      // And the words themselves, kept on this side for Words
+      // (migrations/045): what was said back, to whom, about what. After the
       // reply and never in its way — a failure costs Words a bubble.
       const kept = await save_said_back({
         to_journal: row.from_journal,

@@ -13,26 +13,37 @@
 :root {
   --sb-width: 260px;
 
-  /* How much further down every fixed thing across the top of the page has
-     to start. In a Safari tab this is 0px and the whole site lands exactly
-     where it always did — the toolbar already sits above the page, so
-     safe-area-inset-top reports 0 there. Added to a home screen it is not:
-     black-translucent runs the page under the clock, and anything pinned at
-     a hardcoded top lands inside the Dynamic Island.
+  /* How much further down every fixed thing across the top of the page has to
+     start. In a Safari tab this is 0px — the toolbar already sits above the
+     page, so safe-area-inset-top reports 0 there. Added to a home screen it is
+     not: black-translucent runs the page under the clock, and anything pinned
+     at a hardcoded top lands inside the Dynamic Island.
 
      The 38px subtracted is the 22px .sitenav-row already sits at plus the
      16px of extra buffer Apple builds into the inset. Landing on inset-16
      is what makes the fixed row come to rest in the same place as the
-     homepage's screen two, which pads itself by the same amount and is the
-     one screen that already felt right installed. */
+     homepage's screen two, which pads itself by the same amount. */
   --safe-top: max(0px, calc(env(safe-area-inset-top) - 38px));
   /* How tall the fixed bar over a page is: the band is 80px plus the notch
-     allowance. It lived on .hn alone, which is why every page outside the
-     cross — the feed, and anything else clearing the bar — fell back to a
-     hardcoded 104px that was 24px too tall and knew nothing about a notch.
-     Stated once, here, and .hn restates the same number for the floors that
-     read it off their own pane. */
+     allowance. Stated once, here, so every page outside the cross — the
+     feed, and anything else clearing the bar — reads it rather than a
+     hardcoded number that knows nothing about a notch. .hn restates the
+     same number for the floors that read it off their own pane. */
   --hn-bar-h: calc(80px + var(--safe-top));
+
+  /* ── White panels ─────────────────────────────────────────────────────
+     A near-white canvas with floating white panels, beside the cream
+     tokens below until every surface has moved, then those go in one
+     commit. Named apart from them: the white panel is --card, because
+     --panel is still the frosted glass. */
+  --canvas:   #f4f4f2;
+  --card:     #ffffff;
+  --hair:     rgba(20, 20, 15, 0.08);
+  --panel-r:  20px;
+  --tile-r:   12px;
+  --lift-1:   0 4px 14px rgba(0, 0, 0, 0.07);
+  --lift-2:   0 8px 22px rgba(0, 0, 0, 0.14);
+  --lift-3:   0 10px 28px rgba(0, 0, 0, 0.22);
 
   /* Redesign tokens — cream / frosted glass */
   --bg:           #eef0ec;  /* matches the private dashboard's base background */
@@ -55,12 +66,11 @@
   --border:       rgba(26, 26, 26, 0.08);
   --gold:         #E8B84B;
   /* The favourite red, shared by every heart on the site — the marks on an
-     archive card, the track rows, and both horizons. Was hardcoded in
-     .ln-mark--fav while the hearts elsewhere were gold, which is how the two
-     drifted apart. */
+     archive card, the track rows, and both horizons. One token, so no heart
+     drifts to a colour of its own. */
   --fav:          #f0484f;
-  /* The masterpiece blue, paired with --fav on the same hue wheel. Lived only
-     inside .ln-mark--mp while the session and the CMS drew a gold ✦ and ★. */
+  /* The masterpiece blue, paired with --fav on the same hue wheel, and one
+     token for the same reason. */
   --mp:           #4a9bf0;
   /* Formative — the third mark on a record, and the third of this set. Green,
      but deliberately not --live's mint below: that one means something is
@@ -101,23 +111,20 @@
   --r-lg: 20px;
   --r-xl: 28px;
   --font-serif: var(--font-nunito), sans-serif;
-  /* DM Mono, and the name is true again. It was an alias for Nunito from
-     the day the serif came out, so every button on the site — Save, Next,
-     Send it, Change password, the pills — was the body face in small caps
-     with its letters pushed apart, pretending. The label face is what the
-     small caps everywhere else are set in, and what the buttons were always
-     meant to match. Miyel's call, 2026-09-22, off a mockup drawn in it. */
+  /* DM Mono: the label face. The small caps everywhere are set in it, and
+     so is every button on the site — Save, Next, Send it, Change password,
+     the pills. Pointed at Nunito, each would be the body face in small caps
+     with its letters pushed apart, pretending. */
   --font-mono:  var(--font-dm-mono), 'DM Mono', monospace;
   --font-sans:  var(--font-nunito), sans-serif;
-  /* The title face. Nunito at 700 — the weight the listening beacon already
-     sets a song title in — rather than the DM Serif Display this used to be.
-     One family carries the whole site now, so the step from body copy to a
-     title is a change of weight, not a change of voice.
+  /* The title face. Nunito at 700 — the weight the listening beacon sets a
+     song title in — and not a serif: one family carries the whole site, so
+     the step from body copy to a title is a change of weight, not a change
+     of voice.
 
-     The weight has to travel with the family: every title on the site was
-     written `font-weight: 400` because the old face shipped one weight and
-     400 was it. Left alone they'd all come back as regular Nunito and read
-     as body copy, so they ask for this token instead of a number. */
+     The weight has to travel with the family, so a title asks for this
+     token instead of a number: at `font-weight: 400` it comes out as
+     regular Nunito and reads as body copy. */
   --font-display: var(--font-nunito), sans-serif;
   --font-display-weight: 700;
   --font-label:   var(--font-dm-mono), 'DM Mono', monospace;
@@ -125,6 +132,12 @@
 }
 
 [data-theme='dark'] {
+  --canvas:   #0e0e0e;
+  --card:     #1a1a1a;
+  --hair:     rgba(255, 255, 255, 0.08);
+  --lift-1:   0 4px 14px rgba(0, 0, 0, 0.35);
+  --lift-2:   0 8px 22px rgba(0, 0, 0, 0.45);
+  --lift-3:   0 10px 28px rgba(0, 0, 0, 0.55);
   --bg:           #0e0e0e;
   --bg-warm:      #161616;
   --panel:        rgba(20, 20, 20, 0.45);
@@ -212,16 +225,14 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
 /* ── .ln-pill — the standard page-action button ───────────────────────────
    One definition for the outlined pill that closes a page out: "All entries"
    and "Back to top" at the foot of an album, "Back home" on Archive, About
-   and Compare. These were four near-copies of the same inline style that had
-   already drifted apart on font and size; this is the version they agree on.
-   Works as either a <Link> or a <button> — nothing here assumes which. */
+   and Compare. One definition, because near-copies of one inline style
+   drift apart on font and size. Works as either a <Link> or a <button> —
+   nothing here assumes which. */
 /* ── The way into a listen ────────────────────────────────────────────────
-   Under the recents, in the captions' own voice. It was Nunito bold with an
-   arrow, standing under the artist inside the beacon's own column, and Miyel's
-   brief took it off on 2026-09-18 for two reasons that are both right: "every
-   other control on this screen is either an icon or a mono caption — a bold
-   sans button with an arrow is the only thing in a different voice, and it
-   sits where the artwork needs to travel upward."
+   Under the recents, in the captions' own voice. Every other control on
+   this screen is an icon or a mono caption; a bold sans button with an
+   arrow would be the only thing in a different voice, and would sit where
+   the artwork needs to travel upward.
 
    So: the caption face, at the caption's size and tracking. What separates it
    from LAST LOGGED and BEFORE THAT is not its shape but its weight of colour —
@@ -230,14 +241,7 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
 
    44px of height out of padding rather than a box: a thumb needs the target
    and the eye should get a line of type. No border, no pill, no background — a
-   control on this site is the mark, not a mark in a container (DECISIONS,
-   2026-09-17).
-
-   `.ln-onward--aside` was a second, quieter line under this one and has been
-   unused since the day it was written; it goes here rather than sitting in the
-   stylesheet waiting for a caller that is not coming.
-
-   NAME: .ln-onward is a placeholder for Miyel to overrule (AGENTS.md). */
+   control on this site is the mark, not a mark in a container (DECISIONS). */
 .ln-onward {
   display: inline-flex;
   align-items: center;
@@ -318,12 +322,10 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
 /* ── .ln-copied — "Copied — paste it anywhere" ─────────────────────────────
    Said over the picture that was just turned into a code: a pill in the
    middle of it that rises for a moment and fades. The card's portrait and
-   the entry's cover both say it, so it is one definition (it was the card's
-   alone, as .idc-copied, until 2026-09-12). Absolute inside the box, so
-   nothing under it moves; no pointer events, so a second press still turns
-   the picture back. The component holds it 1.8s (2.6 until 2026-09-12,
-   on Miyel's call: a bit shorter); this is the fade either
-   way. */
+   the entry's cover both say it, so it is one definition. Absolute inside
+   the box, so nothing under it moves; no pointer events, so a second press
+   still turns the picture back. The component holds it 1.8s; this is the
+   fade. */
 .ln-copied {
   position: absolute; left: 50%; top: 50%;
   transform: translate(-50%, -50%) translateY(8px);
@@ -344,8 +346,7 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
    A small tile in the bottom-left corner of a picture that becomes a code
    when pressed: a code glyph on the picture, and on the code the glyph for
    what it turns back into. The card's portrait and the entry's cover both
-   wear it (it was the card's alone, as .idc-portrait-badge, until
-   2026-09-12). Bottom-left because that corner is nearly always the
+   wear it. Bottom-left because that corner is nearly always the
    quietest part of a photograph of a person. Once the picture is bare —
    the code with the page showing through — it steps just off the corner,
    on a tile of page colour, because there is no plate left to sit on. */
@@ -361,22 +362,21 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
 }
 .ln-turn-badge--drop { left: auto; right: 7px; cursor: pointer; }
 
-/* ── The page, 2026-09-24 ───────────────────────────────────────────────────
+/* ── The page ───────────────────────────────────────────────────────────────
    A song rather than a record is a page: the top right corner of the cover
    folded over, the way a file looks in Finder. On a track note's card, on a
    record the wall knows only by its songs, on the record's own page, and on
    a friend's track note in the feed — the same mark at every size, sized by
-   the cover it is on. (More than one entry was a folder, with a tab in the
-   same colours, until 2026-10-13; the tab went with it.)
+   the cover it is on.
 
-   Flat, on Miyel's call: a first version drew a curling corner with a crease
-   and a fan of shadowed edges, and it read as 3D and barely read at all. So
-   the corner is cut clean off the cover (.ln-fold) and the flap folded over
-   it is a flat triangle (.ln-fold-flap) — and the flap is the album's own
-   colour: the cover itself, blurred down to its colours, a shade darker,
-   with a little of the page's ink over it so a black record's flap still
-   stands off a black page. The element holding the cover carries .ln-fold;
-   the flap is a span inside it holding the same picture. */
+   Flat: a curling corner with a crease and a fan of shadowed edges reads as 3D
+   and barely reads at all at these sizes. So the corner is cut clean off the
+   cover (.ln-fold) and the flap folded over it is a flat triangle
+   (.ln-fold-flap) — and the flap is the album's own colour: the cover itself,
+   blurred down to its colours, a shade darker, with a little of the page's ink
+   over it so a black record's flap still stands off a black page. The element
+   holding the cover carries .ln-fold; the flap is a span inside it holding the
+   same picture. */
 .ln-fold { position: relative; clip-path: polygon(0 0, 68% 0, 100% 32%, 100% 100%, 0 100%); }
 .ln-fold-flap {
   overflow: hidden;
@@ -391,12 +391,11 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
   z-index: 1;
   clip-path: polygon(0 0, 0 100%, 100% 100%);
 }
-/* The blur is the cover's size, not a fixed number, 2026-09-26: 9px on a
-   wall tile, and less wherever the flap is small. Nine pixels over a flap
-   fifteen wide blurs the picture out to nearly nothing, and what showed
-   through was the grey ground under it — Miyel: "why are the track icons
-   just grey folded tab and not matching color like on the wall." A small
-   cover says --fold-blur for itself (session.css, nav.css, journal.css). */
+/* The blur is the cover's size, not a fixed number: 9px on a wall tile,
+   and less wherever the flap is small. Nine pixels over a flap fifteen wide
+   blurs the picture out to nearly nothing, and the flap shows the grey
+   ground under it instead of the cover's colours. A small cover says
+   --fold-blur for itself (session.css, nav.css, journal.css). */
 .ln-fold-flap img {
   display: block;
   width: 100%; height: 100%;
@@ -526,16 +525,16 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
   /* Except a field that is already bigger than 16px, which needs no
      protecting — Safari zooms when the text is *under* sixteen, never over.
      The album's title is the heading of the page it is on, and forcing it to
-     16px was the loudest part of "the fonts change when I edit" (Miyel,
-     2026-09-17). max(16px, 1em) says: take the size of the thing you are
-     standing in, but never go below the floor. */
+     16px makes the type visibly change the moment editing starts.
+     max(16px, 1em) says: take the size of the thing you are standing in,
+     but never go below the floor. */
   .ln-field--title {
     font-size: max(16px, 1em) !important;
   }
 }
 
 /* ── The address book as a strip of faces ───────────────────────────────────
-   MiniAddressBook. Shared, 2026-09-15: the entry editor asks who sent a
+   MiniAddressBook. Shared: the entry editor asks who sent a
    record under Sent by, and the inbox asks it again on a send that arrived
    before its sender kept a journal. One row that scrolls sideways, so three
    people and forty are the same shape and the difference is how far it
@@ -608,16 +607,13 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
    a checkbox — the label still works, the keyboard still works, and
    role="switch" is what tells a screen reader it is on or off rather than
    ticked. appearance: none is what lets the box become a track. */
-/* 38 by 22, down from 46 by 28 on 2026-09-19. It was drawn before the
-   surfaces it sits on lost their boxes, and beside 12px type on a sheet of
-   hairlines it was the heaviest object on the screen after the send button.
-   Smaller everywhere rather than smaller here: it is one control answering
-   one question on three surfaces, and a switch that is two sizes is two
-   switches.
+/* 38 by 22: beside 12px type on a sheet of hairlines, anything bigger is
+   the heaviest object on the screen after the send button. One size
+   everywhere: it is one control answering one question on three surfaces,
+   and a switch that is two sizes is two switches.
 
-   The proportions are the same ones scaled — a knob three pixels inside the
-   track on every side, travelling the rest — so it reads as the same object,
-   not a different one that happens to be smaller. */
+   A knob three pixels inside the track on every side, travelling the
+   rest. */
 .ln-switch {
   appearance: none; -webkit-appearance: none;
   position: relative; flex-shrink: 0; margin: 0; cursor: pointer;
@@ -635,29 +631,28 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
 .ln-switch:checked::after { transform: translateX(16px); background: var(--bg); }
 .ln-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
-/* Moved here from entry.css on 2026-09-21, the day it stopped being the
-   entry's: it is on the identity card, on crediting a send, on the session
-   preview and under every comment now. Shared pieces live in this sheet. The
-   note below still says "that bar" — it means the editing bar (EditingBar.js). */
+/* Here rather than in entry.css: it is on the identity card, on crediting
+   a send, on the session preview and under every comment. Shared pieces
+   live in this sheet. "That bar" below means the editing bar
+   (EditingBar.js). */
 /* ── The word ───────────────────────────────────────────────────────────────
-   What Save and Cancel are on that bar, since 2026-09-20. They were pills —
-   an outline and a filled one — and a pill is the shape this site uses for a
-   thing you could turn on: a filter, a pin, a keeper. Editing is not a thing
-   you turn on from here. You are already in it, the bar exists to say so, and
-   the only question left is which of two words ends it. Miyel picked this out
-   of five, 2026-09-20: words on a rule.
+   What Save and Cancel are on that bar: words on a rule. Not pills — a pill
+   is the shape this site uses for a thing you could turn on: a filter, a
+   pin, a keeper. Editing is not a thing you turn on from here. You are
+   already in it, the bar exists to say so, and the only question left is
+   which of two words ends it.
 
-   The rule under the live word is the whole of the state, the way the pill's
-   fill was — underlined is the one that commits, and colour is the only other
-   thing separating them.
+   The rule under the live word is the whole of the state — underlined is
+   the one that commits, and colour is the only other thing separating
+   them.
 
    No glyph. A tick and a cross earn their place on a control you meet in a row
    of other controls; here there are two words and a label, and the words are
-   quicker to read than the shapes are. SessionPreview.js made that argument
-   for its own bar in September and it holds for all four of them.
+   quicker to read than the shapes are. SessionPreview.js makes that argument
+   for its own bar and it holds for all four of them.
 
-   line-height is set by hand, and set to exactly the height the pills came out
-   at: 4px either side of a 13px glyph, plus the two borders. The editing bar,
+   line-height is set by hand, to exactly the height of a pill: 4px either
+   side of a 13px glyph, plus the two borders. The editing bar,
    the trouble band and the preview band are deliberately one band, and the
    height is what makes them read as one. Changing the controls inside it is
    not a licence to move it. */
@@ -687,10 +682,10 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
 .ln-word:disabled { opacity: 0.45; cursor: default; }
 .ln-word:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 3px; }
 
-/* ── New, 2026-10-27 ─────────────────────────────────────────────────────────
-   The one mark for the whole app (Miyel's Friends brief): the word New on a
-   pill, and never a dot, a ring, a folded corner or a number. A label, not
-   a control — the one pill the site allows. Inverted here; each place it
+/* ── New ─────────────────────────────────────────────────────────────────────
+   The one mark for the whole app: the word New on a pill, and never a dot,
+   a ring, a folded corner or a number. A label, not a control — the one
+   pill the site allows. Inverted here; each place it
    stands (a face, a record, a stop) sets where and on what. */
 .ln-new {
   display: inline-flex; align-items: center;
@@ -707,28 +702,34 @@ button { cursor: pointer; background: none; border: none; font: inherit; color: 
    the last thing on top. No height at all where there is no inset. */
 .ln-brow {
   position: fixed; top: 0; left: 0; right: 0;
-  /* Sixteen short of the inset, which is where this site has always started
-     its fixed rows: --safe-top, above, lands them at inset minus 16 — the
-     buffer Apple builds into the number — so a band the inset's full height
-     cut the top off every one of them (Miyel's screenshot of an entry,
-     2026-09-30: the cover in the pinned strip with its head under the band).
-     The band ends exactly where those rows begin. */
+  /* Sixteen short of the inset, which is where this site starts its fixed
+     rows: --safe-top, above, lands them at inset minus 16 — the buffer
+     Apple builds into the number — so a band the inset's full height cuts
+     the top off every one of them (an entry's cover in the pinned strip
+     loses its head under it). The band ends exactly where those rows
+     begin. */
   height: max(0px, calc(env(safe-area-inset-top, 0px) - 16px));
   z-index: 1000;
   pointer-events: none;
   /* Solid, the page's colour, and no edge of its own — no blur and no
-     hairline (Miyel). It is the page continuing up under the clock. */
+     hairline. It is the page continuing up under the clock. */
   background: var(--bg);
 }
+/* On the journal the page is the canvas (journal.css, .hn), so the ground
+   behind it and the strip under the clock are too — otherwise the top row
+   is the canvas and the strip and page a shade apart in Day. The colour
+   alone, so a post's wash or home's still paints over it. HomeNav says
+   when. */
+html[data-canvas] .ln-brow { background-color: var(--canvas); }
+html[data-canvas] > body { background-color: var(--canvas); }
 
-/* ── The sandbox's mark, 2026-10-17 ──────────────────────────────────────
+/* ── The sandbox's mark ──────────────────────────────────────────────────
    SANDBOX in the top-left corner of every page of a preview built as one
    (library/version.js), in the one colour this site uses for nothing else,
    so the sandbox is never taken for the journal it was copied from. Just
    under the clock, above everything, and inert: a tap goes through it. */
-/* And a glow round the whole screen, 2026-10-19 (Miyel: "a violet border
-   that feels like a glow around the screen no matter where I am on the
-   page"): fixed to the window rather than the page, so no scroll moves it —
+/* And a glow round the whole screen, so it shows wherever you are on the
+   page: fixed to the window rather than the page, so no scroll moves it —
    a hairline at the very edge and a soft light falling inward from it. It
    sits under the word and over everything else, and takes no taps. */
 .ln-sandbox-glow {

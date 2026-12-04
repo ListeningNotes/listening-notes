@@ -95,7 +95,7 @@ export const DOORS = {
   // A problem written in from another copy's desk. A person writes one and
   // maybe a second; a script writing hundreds is the thing to stop.
   report:     { tries: 3,  windowMs: 10 * 60_000 },
-  // Asking the directory to list a journal, or to take it off, 2026-10-07.
+  // Asking the directory to list a journal, or to take it off.
   // Counted against the journal named, since the request comes from that
   // journal's server rather than a person's browser: a keeper pressing the
   // switch a few times is fine, a script trying every address is not.
@@ -105,13 +105,13 @@ export const DOORS = {
   // round the door above. Counted for everybody at once, so the directory
   // can never be made into a way of knocking on other people's servers.
   directory:  { tries: 120, windowMs: 10 * 60_000 },
-  // The Board's quoted lines, 2026-10-08: each ask makes this server read a
-  // few entries off other journals (app/api/board), so it is counted against
-  // whoever is asking. A person opening record after record is well inside
-  // it; a script trying to turn this copy into its crawler is not.
+  // The Board's quoted lines: each ask makes this server read a few entries
+  // off other journals (app/api/board), so it is counted against whoever is
+  // asking. A person opening record after record is well inside it; a script
+  // trying to turn this copy into its crawler is not.
   board:      { tries: 60, windowMs: 10 * 60_000 },
-  // ── The two doors a send from home comes through, 2026-09-16 ────────────
-  // A keeper can now send a record from their own copy, which means the
+  // ── The two doors a send from home comes through ────────────────────────
+  // A keeper can send a record from their own copy, which means the
   // request arrives from their *server* rather than from their browser. That
   // breaks the assumption every other door here rests on: the caller's address
   // identifies the caller.
@@ -138,7 +138,7 @@ export const DOORS = {
   // solely so that one machine cannot make this one fetch faster than that.
   // The counting that means anything is `send` above.
   relay:      { tries: 60, windowMs: 60_000 },
-  // ── The front door, 2026-10-20 ──────────────────────────────────────────
+  // ── The front door ──────────────────────────────────────────────────────
   // Starting a journal (library/front_door.js): a few an hour from one
   // place, so nobody can spend the hundred places by themselves. And asking
   // whether an address is free, as a person types it: loose, because a
@@ -146,13 +146,13 @@ export const DOORS = {
   // the hosting directory every name in the dictionary at speed.
   start:      { tries: 3,  windowMs: 60 * 60_000 },
   address:    { tries: 120, windowMs: 60_000 },
-  // ── A wave, 2026-09-23 ──────────────────────────────────────────────────
+  // ── A wave ──────────────────────────────────────────────────────────────
   // The second thing one journal may put in another's inbox, and it arrives
   // the way a send from home does: from a server, from the same few machines
   // every copy leaves from. So it is counted like `send`, against the journal
   // it says it is from — five in ten minutes is more hello than anybody means.
   wave:       { tries: 5,  windowMs: 10 * 60_000 },
-  // ── A message, 2026-09-28 ───────────────────────────────────────────────
+  // ── A message ───────────────────────────────────────────────────────────
   // The third thing one journal may put in another's inbox, and the one
   // thing anybody may write to a keeper from an entry. One door for both
   // callers and the key says which: a person on a page is counted by the
@@ -171,11 +171,11 @@ export const DOORS = {
 // would let somebody hammer away as long as they kept getting it right, which
 // is not a thing that happens on a login but is exactly what a flood of
 // messages looks like.
-// Async since 2026-10-20, and every count filed under the journal it was
-// made at: on a deployment that hosts many, a stranger hammering one
-// journal's lock must not shut another's keeper out, and one journal's sends
-// must not spend another's allowance (library/hosting_directory.js). On a
-// copy that hosts one, the journal is '' and the counts are as they were.
+// Async, and every count filed under the journal it was made at: on a
+// deployment that hosts many, a stranger hammering one journal's lock must not
+// shut another's keeper out, and one journal's sends must not spend another's
+// allowance (library/hosting_directory.js). On a copy that hosts one, the
+// journal is '' and there is one set of counts.
 export async function mayKnock(door, caller) {
   const rule = DOORS[door];
   if (!rule) return { allowed: true, retryAfter: 0 };

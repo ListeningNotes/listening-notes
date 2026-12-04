@@ -4,7 +4,7 @@
 // Get your copy: ten steps, then the button — for somebody a keeper gave
 // the link to.
 //
-// ── Handed out, not downloaded, 2026-09-28 ─────────────────────────────────
+// ── Handed out, not downloaded ─────────────────────────────────────────────
 // The steps draw only when the link carries a gift (`?gift=<the giver's
 // journal>`, which is what Give's code and a giver's link say). Without one
 // the page is two lines and the Instagram, and nothing else: no form, no
@@ -14,25 +14,23 @@
 // the new keeper a reason to open it the next day. The repo stays public and
 // AGPL — anyone determined can fork it — so this is a gate on the front door
 // and not a rewrite; it comes off by deleting the one condition below when
-// the install is ready for strangers (Miyel's brief, handed out, §1).
+// the install is ready for strangers.
 //
 // Anybody past the gate has already decided — they were handed this by
 // somebody with a journal — so there is no pitch on this page. What is left
 // is instructions and a button.
 //
-// ── The button is at the foot, 2026-09-22 ──────────────────────────────────
+// ── The button is at the foot ──────────────────────────────────────────────
 // After step ten, not at the top. People read what is above a button before
 // they reach it: a button at the top gets pressed before the Neon step is
 // read, and the Neon step is where installs break. Step two says where it
-// is, so nobody hunts for it (Miyel's brief, About, /get and Give, §2).
+// is, so nobody hunts for it.
 //
-// It replaced a door with three links — the steps at /get/install, the story,
-// and "It didn't work". The steps are this page now and /get/install is gone.
-// The other two came off the same day, on Miyel's call. The story keeps its
-// own address, /get/story, and is linked from nowhere for now — bringing it
-// back is a link at the foot of this page. The holding pages a new copy can
-// stop on still carry "It didn't work" (ComingSoon.js), which is where
-// somebody is when it has not worked.
+// No door of links before the steps. The story keeps its own address,
+// /get/story, and is linked from nowhere for now — bringing it back is a
+// link at the foot of this page. The holding pages a new copy can stop on
+// carry "It didn't work" (ComingSoon.js), which is where somebody is when it
+// has not worked.
 //
 // Screenshot slots read from public/install/ and draw only when the file
 // exists, so the page reads correctly before the pictures are taken and they
@@ -41,15 +39,15 @@
 //
 // The drawer rule: a copy that has not written the essay 404s here rather
 // than serving a door to somebody else's software under its own address.
-// `/get` is Miyel's page on Miyel's copy.
+// `/get` is the canonical copy's page.
 //
-// ── A gift, 2026-09-22 ─────────────────────────────────────────────────────
+// ── A gift ─────────────────────────────────────────────────────────────────
 // Somebody who arrives through Give's code arrives with `?gift=<the giver's
 // journal>`, and the page asks that journal what its keeper is called — the
 // same question filing an address asks (ask_journal_name). If it answers, a
 // card under the mark says whose gift this is, with their face; if it does
-// not, nothing — never a broken card and never the raw address (Miyel's
-// brief, About, /get and Give, §4). Nothing here writes, logs or counts it.
+// not, nothing — never a broken card and never the raw address. Nothing
+// here writes, logs or counts it.
 //
 // The question is an outbound request this copy makes because a link said
 // to, from a public page, so it goes through the doorman's relay door — the
@@ -58,15 +56,15 @@
 // stranger is looking at a page that waits on it. A gift from this journal
 // itself is answered from its own settings, with no request at all.
 //
-// ── The gift rides in the button, 2026-09-23 ───────────────────────────────
+// ── The gift rides in the button ───────────────────────────────────────────
 // When the card shows, the deploy button carries the giver too: Vercel puts
 // a GIFT_FROM box on its database screen, above Deploy, already filled in,
 // and the new journal's setup reads it after the claim and offers to add
 // them (DECISIONS). Only when the card shows — a journal that answered — so
 // the button carries exactly whose gift the page said it was, and a made-up
-// address never reaches somebody's deploy. Seen through a real install on
-// Miyel's phone the same evening. A sign-in partway drops the whole link, and
-// pressing the button again brings the gift back with it.
+// address never reaches somebody's deploy. Tried through a real install: a
+// sign-in partway drops the whole link, and pressing the button again brings
+// the gift back with it.
 
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -93,10 +91,9 @@ export async function generateMetadata({ searchParams }) {
   if (!giver) return { title: titleName(settings) };
   const title = `Get your copy · ${titleName(settings)}`;
 
-  // An invite link's preview, 2026-09-23: "Invited by" them ("A gift from"
-  // until 2026-10-21), over the card /get shows, drawn by ./gift-preview.
-  // Asked the same way the page
-  // asks below, and only when the giver's journal answers — otherwise the
+  // An invite link's preview: "Invited by" them, over the card /get shows,
+  // drawn by ./gift-preview. Asked the same way the page asks below, and
+  // only when the giver's journal answers — otherwise the
   // plain preview, as every other address on the site has. Set whole,
   // because a page's openGraph replaces the layout's rather than adding to
   // it; and by the journal's own address, since there is no metadataBase.
@@ -130,14 +127,13 @@ export default async function GetPage({ searchParams }) {
   const settings = await pull_settings();
   if (!settings.why_essay?.trim()) notFound();
 
-  // Who invited them, when the link came from Invite (Give, before
-  // 2026-10-21). See the notes above.
+  // Who invited them, when the link came from Invite (or from Give, its
+  // older name, whose links say `?gift=`). See the notes above.
   const giver = inviterIn(await searchParams);
 
   // ── The gate ─────────────────────────────────────────────────────────────
   // No gift in the link, no steps. The mark, then two lines, in the middle
-  // of the screen (Miyel, 2026-09-28: "centered on the page", "bring the
-  // logo with it") — the nav row that carries the mark everywhere else is
+  // of the screen — the nav row that carries the mark everywhere else is
   // left out of this page by app/get/layout.js, and the mark drawn here is
   // the row's own, a link home like the row's. The second line ends on the
   // Instagram as a handle in the sentence ("or visit us on instagram
@@ -207,10 +203,10 @@ export default async function GetPage({ searchParams }) {
         {/* The giver's card: their face over a plain mark, which is what
             shows if their journal has no portrait — the address book's
             faces work the same way — then who it is from, and the gift.
-            It opens their journal in a new tab, 2026-09-23: somebody handed
-            a gift by text may never have seen one, and the best pitch there
-            is is the giver's own journal — so the page stays the steps
-            (Miyel's call, over a pitch before them). */}
+            It opens their journal in a new tab: somebody handed a gift by
+            text may never have seen one, and the best pitch there is is the
+            giver's own journal — so the page stays the steps, with no pitch
+            before them. */}
         {giverName && (
           <a
             href={journalUrl(giver)}
@@ -240,11 +236,11 @@ export default async function GetPage({ searchParams }) {
       <InstallSteps shots={shots} />
 
       {/* Square corners and filled, the one thing on this page a person came
-          to press, in the page's own words and face — no arrow (Miyel,
-          2026-09-22). The caption says Vercel because Vercel is what opens.
-          A new tab since 2026-09-23 — it was the same tab, so that a phone
-          mid-install would not juggle two, but a sign-up can end on GitHub's
-          or Vercel's own home page and Back does not always find the way.
+          to press, in the page's own words and face — no arrow. The caption
+          says Vercel because Vercel is what opens. A new tab, though it
+          leaves a phone mid-install juggling two: a sign-up can end on
+          GitHub's or Vercel's own home page and Back does not always find
+          the way.
           In a tab of its own, this page is still here to press again, and
           the line under the caption says so. */}
       <div className="get-act">

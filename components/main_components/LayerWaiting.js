@@ -59,30 +59,30 @@ export default function LayerWaiting({ slug, authed = false }) {
   // This screen exists so a swipe has something to look at while the record
   // it went to is fetched, and what it draws is that record's first screen —
   // the album, large. Which is right when you swiped from the album and
-  // exactly wrong when you did not: Miyel, "full card still loads in when
-  // swiping from a mini card state; it should load in mini instantly with no
-  // view of the full card."
+  // exactly wrong when you did not: a swipe from the notes would flash the
+  // full card before the small one it is going to.
   //
   // So when the swipe came from the notes, the wait is the header the record
   // is about to draw and nothing else. Asked without spending the answer —
-  // this draws first and the record is the one that needs it.
-  // Looked at once and without spending it — the record is the one that
-  // needs the answer. The mark's strength is said at the same moment, so the
-  // row this draws is already wearing it on its first frame.
+  // this draws first and the record is the one that needs it. The mark's
+  // strength is said at the same moment, so the row this draws is already
+  // wearing it on its first frame.
   const [onward] = useState(stillReadingOn);
   useLayoutEffect(() => {
     if (!headerSlot) return;
     headerSlot.setAttribute('class', 'lay-header ln-entry'
-      + (onward ? ' ln-entry--scrolled ln-entry--crowning' : ''));
+      + (onward ? ' ln-entry--scrolled ln-entry--crowning' : '')
+      // A post arrives as its card, with no row over it on a phone
+      // (FullPostPage, The post as one card).
+      + ' ln-entry--carded');
     // Where the handover stands, for the row this is about to draw and for
     // the swipe that may leave from it.
     if (onward) document.documentElement.style.setProperty('--ln-turn', '1');
-  }, [headerSlot, onward]);
-  // A page of a folder, turned to from the page beside it, carries the
-  // folder with it, so the tabs stay at the foot of the screen while it
-  // loads, already on the page they are turning to, rather than blinking out
-  // for the length of the fetch (2026-09-25). Drawn still: the page itself
-  // makes them pressable.
+  }, [headerSlot, onward, known]);
+  // A page of a folder, turned to from the page beside it, carries the folder
+  // with it, so the tabs stay at the foot of the screen while it loads,
+  // already on the page they are turning to, rather than blinking out for the
+  // length of the fetch. Drawn still: the page itself makes them pressable.
   const tabs = known?.folder?.length > 1 ? <FolderFooter folder={known.folder} slug={slug} /> : null;
   const header = headerSlot
     ? createPortal(
@@ -140,15 +140,14 @@ export default function LayerWaiting({ slug, authed = false }) {
             headerSlot,
           )
         : null}
-      {/* And nothing under it. Three ruled lines stood in for the notes here
-          for an hour and read as exactly what they were — Miyel: "it swipes
-          off the screen with these weird glyphs." A blank page for the length
-          of a prefetched fetch is the quieter wrong answer. */}
+      {/* And nothing under it. Not ruled lines standing in for the notes:
+          they swipe off the screen as strange glyphs. A blank page for the
+          length of a prefetched fetch is the quieter wrong answer. */}
       <div className="ln-screens" aria-hidden="true" />
     </>);
   }
 
-  // A track note is a small card, not a record's first screen, 2026-09-24:
+  // A track note is a small card, not a record's first screen:
   // drawing the album large while it loads would be a page that shrinks into
   // a different page when it lands. The header holds still and the card
   // arrives into an empty sheet.
@@ -165,6 +164,20 @@ export default function LayerWaiting({ slug, authed = false }) {
     </>);
   }
 
+  return (<>
+    {header}
+    <RecordScreen known={known} />
+  </>);
+}
+
+// ── The record's first screen, drawn from what the wall knew ─────────────────
+// The wait's own screen, and the neighbour's too: the layer keeps the
+// records either side drawn beside the one you are reading, so a swipe pulls
+// the next one into view rather than a blank page. One drawing for both, so
+// the two cannot disagree.
+export function RecordScreen({ known }) {
+  // The same expression FullPostPage uses for the title's size.
+  const titleSize = `clamp(1.25rem, ${(300 / ((known.album || '').length || 1)).toFixed(2)}vw, 2.1rem)`;
   // The real first screen's classes, not lookalikes. If these drift the swap
   // becomes a flicker, and the whole value of this is that nothing moves.
   // The same three lines FullPostPage derives, off the same fields.
@@ -174,47 +187,83 @@ export default function LayerWaiting({ slug, authed = false }) {
     ? new Date(known.posted_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
     : null;
 
-  return (<>
-    {header}
-    <div className="ln-screens">
-      <section className="ln-screen-one">
-        {known.album_art && (
-          <div className="ln-screen-one-art">
-            <img src={known.album_art} alt="" />
-          </div>
-        )}
-        <h1 className="ln-screen-one-title" style={{ fontSize: titleSize }}>{known.album}</h1>
-        <div className="ln-screen-one-artist">
-          {known.artist}{known.year ? ' · ' + known.year : ''}
+  return (
+    <div className="ln-screens ln-carded">
+    {/* On a phone the post is one card (FullPostPage), so what stands in
+        for it while it loads is that card's top: the cover beside its
+        facts. Not the big cover: a big photo that turns into the smaller
+        card as it lands is two pages where there should be one. */}
+    <article className="ln-card">
+      <div className="ln-card-album">
+        {known.album_art && <div className="ln-card-cover"><img src={known.album_art} alt="" /></div>}
+        <div className="ln-card-facts">
+          <h1 className="ln-card-title">{known.album}</h1>
+          <div className="ln-card-byline">{known.artist}{known.year ? ' · ' + known.year : ''}</div>
+          {displayRating > 0 && (
+            <div className="ln-card-rate">
+              <StarRating rating={displayRating} size={17} glow={isMasterpiece} />
+              <span className="ln-card-marks">
+                {known.favorite && <Heart size={17} weight="fill" color="var(--fav)" />}
+                {isMasterpiece && <SketchLogo size={17} weight="fill" color="var(--mp)" />}
+                {known.formative && <Fingerprint size={17} weight="bold" color="var(--formative)" />}
+              </span>
+            </div>
+          )}
         </div>
-        {displayRating > 0 && (
-          /* No animate and no burst. Those are the rating arriving, and it has
-             not arrived — it was already known before the layer opened. A
-             flourish here would replay itself the moment the entry landed. */
+      </div>
+    </article>
+    <section className="ln-screen-one">
+      {/* The print card's two wrappers, as the post has them, so the new
+          look's rules lay this out exactly as the post will be — the cover
+          at the post's width, not a smaller one that grows when it lands. */}
+      <div className="ln-print-stack">
+      <div className="ln-print-card">
+      {known.album_art && (
+        <div className="ln-screen-one-art">
+          <img src={known.album_art} alt="" />
+        </div>
+      )}
+      <h1 className="ln-screen-one-title" style={{ fontSize: titleSize }}>{known.album}</h1>
+      <div className="ln-screen-one-artist">
+        {known.artist}{known.year ? ' · ' + known.year : ''}
+      </div>
+      {displayRating > 0 && (
+        /* No animate and no burst. Those are the rating arriving, and it has
+           not arrived — it was already known before the layer opened. A
+           flourish here would replay itself the moment the entry landed. */
+        <div className="ln-rate-row" style={{ display: 'flex', justifyContent: 'center' }}>
           <StarRating rating={displayRating} size={24} glow={isMasterpiece} />
-        )}
-        <div className="ln-screen-one-chips">
-          {/* The chip only where the line below cannot be drawn, which is the
-              rule the entry itself follows — both ask creditOn, so the two
-              can never disagree and the row cannot change shape when the
-              entry lands (SentBy.js, 2026-09-15). */}
-          {known.entry_type === 'Submission' && known.credit_by_hand !== true && !creditOn(known) && <Chip>Submission</Chip>}
-          {known.favorite && <Chip tone="fav">Favorite</Chip>}
-          {isMasterpiece && <Chip tone="mp">Masterpiece</Chip>}
+          <span className="ln-mark-dots">
+            {known.favorite && <Heart size={22} weight="fill" color="var(--fav)" />}
+            {isMasterpiece && <SketchLogo size={22} weight="fill" color="var(--mp)" />}
+            {known.formative && <Fingerprint size={22} weight="bold" color="var(--formative)" />}
+          </span>
         </div>
-        {/* The real component, drawn from what the wall handed over. The face
-            and the name were already known; the trail behind them is handed no
-            walk here, because it belongs to the entry about to land. Which
-            leaves the +2 pill as the one thing on this screen that does arrive
-            late — it cannot be known without asking somebody's journal — and
-            it grows off the end of the line rather than reflowing anything. */}
-        <SentBy entry={known} />
-        {postedOn && (
-          <div style={{ fontFamily: fonts.mono, fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-faint)' }}>
-            Posted {postedOn}
-          </div>
-        )}
-      </section>
-    </div>
-  </>);
+      )}
+      <div className="ln-screen-one-chips">
+        {/* The chip only where the line below cannot be drawn, which is the
+            rule the entry itself follows — both ask creditOn, so the two
+            can never disagree and the row cannot change shape when the
+            entry lands (SentBy.js). */}
+        {known.entry_type === 'Submission' && known.credit_by_hand !== true && !creditOn(known) && <Chip>Submission</Chip>}
+        {known.favorite && <Chip tone="fav">Favorite</Chip>}
+        {isMasterpiece && <Chip tone="mp">Masterpiece</Chip>}
+      </div>
+      {/* The real component, drawn from what the wall handed over. The face
+          and the name were already known; the trail behind them is handed no
+          walk here, because it belongs to the entry about to land. Which
+          leaves the +2 pill as the one thing on this screen that does arrive
+          late — it cannot be known without asking somebody's journal — and
+          it grows off the end of the line rather than reflowing anything. */}
+      <SentBy entry={known} />
+      {postedOn && (
+        <div className="ln-screen-one-posted" style={{ fontFamily: fonts.mono, fontSize: '9px', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--ink-faint)' }}>
+          Posted {postedOn}
+        </div>
+      )}
+      </div>
+      </div>
+    </section>
+  </div>
+  );
 }

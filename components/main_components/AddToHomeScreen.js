@@ -12,20 +12,18 @@
 // prompt, and where it does this presses it.
 //
 // ── Where it shows ────────────────────────────────────────────────────────
-// The last screen of setup, right after the journal has started working —
-// the moment somebody has just named the thing and it is in front of them —
-// and again in Settings for whoever tapped past it. Same component both
-// places; only the words around it differ. The why is Settings' alone
-// (`explain`), the way UpdateSwitch does it: setup's question says enough —
-// the screen once said the why twice, and then once, and now not at all.
+// The last screen of setup, right after the journal has started working — the
+// moment somebody has just named the thing and it is in front of them — and
+// again in Settings for whoever tapped past it. Same component both places;
+// only the words around it differ. The why is Settings' alone (`explain`),
+// the way UpdateSwitch does it: setup's question says enough.
 //
 // The emblem is Settings' too. In setup the mark at the top of the page
 // turns into the app icon on this screen (app/setup/page.js), and an icon
-// here as well said it twice. It stands alone where it shows: it had the
-// keeper's name beside it, which was the ornamented name off the card — not
-// the label a phone actually puts under the icon, which is the plain one
-// (app/manifest.js) — and it read as a signature rather than a preview
-// (Miyel, 2026-09-23).
+// here as well would say it twice. It stands alone where it shows: not with
+// the keeper's ornamented name off the card beside it, which is not the
+// label a phone actually puts under the icon — that is the plain one
+// (app/manifest.js) — and reads as a signature rather than a preview.
 //
 // ── What it detects ───────────────────────────────────────────────────────
 // Already installed: nothing to say, and it says so. iOS: the share-sheet
@@ -36,14 +34,14 @@
 // own prompt, which this site does not ship — and otherwise the menu route,
 // which works without one since Chrome 108.
 //
-// ── How it says it, 2026-09-23 ────────────────────────────────────────────
+// ── How it says it ────────────────────────────────────────────────────────
 // Three tiles in the shape of /get's install steps — a number, what to press
-// in bold, a line at most — where there were five paragraphs (Miyel: calmer,
-// like the install steps). Where a button is hard to find by its name, the
-// tile draws it: the share glyph, the row in the share sheet, the menu's
-// dots. Drawn rather than photographed, because a screenshot is one phone's
-// theme on one version of iOS, and a drawing takes the page's light or dark
-// and does not go out of date.
+// in bold, a line at most — not paragraphs: calmer, like the install steps.
+// Where a button is hard to find by its name, the tile draws it: the share
+// glyph, the row in the share sheet, the menu's dots. Drawn rather than
+// photographed, because a screenshot is one phone's theme on one version of
+// iOS, and a drawing takes the page's light or dark and does not go out of
+// date.
 
 'use client';
 
@@ -102,8 +100,7 @@ const STEPS = {
       text: 'Open the menu and look for Install.' },
     { head: 'In Safari on a Mac',
       text: 'File, then Add to Dock.' },
-    // The phone's two buttons, drawn, for somebody finishing on a computer
-    // (Miyel, 2026-09-23).
+    // The phone's two buttons, drawn, for somebody finishing on a computer.
     { head: 'On your phone',
       look: <><span className="a2h-key"><Export size={21} /></span><span className="a2h-key a2h-key--row"><PlusSquare size={21} />Add to Home Screen</span></>,
       text: 'Share, then Add to Home Screen — or on Android, the ⋮\u00a0menu.' },

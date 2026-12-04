@@ -55,10 +55,10 @@ export default async function StoryPage() {
 
   return (
     <article className="get-wrap">
-      {/* One way back, and it is a caret at the top, 2026-09-22. The foot
-          carried two pills as well — back to /get and to the journal — and
-          the story rises as a sheet a pull down closes, so they were a third
-          and a fourth way out of one page (Miyel). On the sheet it closes the
+      {/* One way back, and it is a caret at the top. No pills at the foot
+          back to /get and to the journal: the story rises as a sheet a pull
+          down closes, so they would be a third and a fourth way out of one
+          page. On the sheet it closes the
           sheet the way the pull does (data-layer-back, LayerEntry); opened
           cold it is a link to /get. On a desk the sheet draws its own caret
           and this one stands down (get.css). */}

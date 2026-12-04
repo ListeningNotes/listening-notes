@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // app/api/tickets/route.js
 // A ticket to start a journal at the front door, for the keeper's Invite
-// (components/main_components/InviteSheet.js; Miyel's word, 2026-10-22).
+// (components/main_components/InviteSheet.js).
 //
 //   POST    a new ticket from this journal: the link that carries it, to
 //           the front door's Choose your address

@@ -83,11 +83,10 @@
 /* The foot of the preview: the way back and the way on, over a soft fade so
    the writing dissolves under them rather than ending on a line.
 
-   Side by side, not stacked (Miyel, 2026-09-18). One above the other puts a
-   question with two answers in a column and makes the lower one look like the
-   consequence of the upper. They are two directions out of the same moment —
-   go back to it, or send it — and a row asks that outright. Still the quiet
-   links they were: no pills. */
+   Side by side, not stacked. One above the other puts a question with two
+   answers in a column and makes the lower one look like the consequence of
+   the upper. They are two directions out of the same moment — go back to it,
+   or send it — and a row asks that outright. Quiet links: no pills. */
 .ses-preview-bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 220;
   display: flex;
@@ -102,31 +101,28 @@
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
-/* Two words since "Previewing" left, 2026-10-17: the session foot's own
-   spacing, so the press that leads here and the one that posts read as the
-   same band. */
+/* Two words: the session foot's own spacing, so the press that leads here and
+   the one that posts read as the same band. */
 .ses-preview-bar:not(.ses-preview-bar--done) { gap: 26px; }
 /* Post?, the press that posts, in the green this site keeps for live — the
-   other end of Discard?'s red (Miyel, 2026-10-17: "the button can turn green
-   and say post?"). The deep one: the mint is a glow, and nine-pixel capitals
-   in it on a pale page all but vanish. Its line is the same green. */
+   other end of Discard?'s red. The deep one: the mint is a glow, and
+   nine-pixel capitals in it on a pale page all but vanish. Its line is the
+   same green. */
 .ln-word.ses-post,
 .ln-word.ses-post:hover:not(:disabled) { color: var(--live-deep); }
 /* Saved, there are three: the word, the way to the entry and the way to the
    next record. Nothing else changes — same bar, same spacing. */
-/* "Read it" is a link rather than a button, because it goes somewhere. It had
-   its underline taken off here while these were pills, so that the one anchor
-   on the bar did not arrive wearing a line the buttons beside it had no way to
-   grow. Since 2026-09-20 the line IS the state - see .ln-word in entry.css -
-   and "Read it" is the word that commits, so the browser's own underline is
-   the right one and there is nothing left to override. Restore nothing here. */
+/* "Read it" is a link rather than a button, because it goes somewhere. The
+   line IS the state - see .ln-word in base.css - and "Read it" is the word
+   that commits, so the browser's own underline is the right one: do not take
+   it off here. */
 /* ── Trouble ───────────────────────────────────────────────────────────────
    The same band, in the same place, when something has gone wrong — see
-   components/session_components/Trouble.js for what it replaced and why it is
-   a band rather than a box in the middle of the screen.
+   components/session_components/Trouble.js for why it is a band rather than a
+   box in the middle of the screen.
 
-   The red is the line across the top and nothing else. It was going to be the
-   message, and the message is half reassurance — your writing is safe — which
+   The red is the line across the top and nothing else. Not the message: the
+   message is half reassurance — your writing is safe — which
    is not a sentence to set in the colour of alarm. So the signal is red and
    the words are ink: you know what kind of thing it is before you have read
    it, and then you read it calmly. Same red the hearts are, which is the only
@@ -156,12 +152,9 @@
 }
 .ses-trouble .ln-pin { line-height: 13px; }
 
-/* The height these had on the entry's bar was kept by hand here: a pin got its
-   line box from its 13px glyph, nothing on this bar carried one, and without
-   the override the band came out two pixels thinner than the identical band on
-   an entry — which is the one thing the borrowing was for. .ln-word sets that
-   height itself, in one place, for every bar that uses it, so the hand-keeping
-   is gone. */
+/* No height kept by hand here: .ln-word sets the band's height itself, in
+   one place, for every bar that uses it, so this band and the identical one
+   on an entry cannot drift apart. */
 
 /* The reason the save is dim, placed the way .ln-trouble is over the editing
    bar: above it, centred, in the label face. */
@@ -172,7 +165,7 @@
   letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint);
 }
 
-/* ── The stars stood up over the thumb, 2026-10-17 ─────────────────────────
+/* ── The stars stood up over the thumb ─────────────────────────────────────
    components/session_components/StarRating.js. The five stars large, on a
    piece of page lifted off the page, while a finger is on a row of stars on
    a touch screen. It arrives from the row's direction on the site's curve,
@@ -192,7 +185,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .ses-loupe { animation: none; } }
 
-/* ── No stars, no save: the screen shakes no, 2026-10-17 ───────────────────
+/* ── No stars, no save: the screen shakes no ───────────────────────────────
    Save to journal on a record with no stars (SessionPreview.js). The sheet
    moves by its own left and right rather than by a transform: a transform
    on it would make it the frame its fixed bar is drawn against, and the bar
@@ -237,21 +230,18 @@
 .ses-quiet:hover { color: var(--ink-soft); }
 
 /* ── The field, inline on the beacon pane ──────────────────────────────────
-   A hairline and a magnifier, no border but the underline (Miyel's beacon
-   brief, 2026-09-17). A box round a search field is right on a page that is
-   *only* the picker, where the box is what says "this is the thing to use".
-   On the beacon pane the whole floor has just become the picker and said it
-   already, and a panel there would be a second object on a screen whose one
-   object is a cover.
+   A hairline and a magnifier, no border but the underline. A box round a
+   search field is right on a page that is *only* the picker, where the box is
+   what says "this is the thing to use". On the beacon pane the whole floor has
+   just become the picker and said it already, and a panel there would be a
+   second object on a screen whose one object is a cover.
 
    The label is the row, so the magnifier and the rule are part of the tap
    target — which is what a field with no box round it otherwise loses. */
-/* The box IS the row. It was `display: block` with the magnifier an inline
-   thing before the field, which was fine while the box lived on the field and
-   the row was only a hairline — and became a glyph adrift above the box when
-   the box came back on 2026-09-18 ("the search bar got weird with the search
-   glyph placement"). The border, the fill and the radius move up here and the
-   field inside is bare, so the mark sits in the box with the words. */
+/* The box IS the row: the border, the fill and the radius are here and the
+   field inside is bare, so the mark sits in the box with the words. With the
+   box on the field, a magnifier inline before it is a glyph adrift above the
+   box. */
 .ses-search {
   display: flex; align-items: center; gap: 10px;
   padding: 0 12px;
@@ -271,7 +261,7 @@
   font-size: max(16px, 1rem);
 }
 .ses-search .ses-input:focus { border: 0; }
-/* The field gives up the room its clear button needs, 2026-09-26. */
+/* The field gives up the room its clear button needs. */
 .ses-search .ses-input { flex: 1; min-width: 0; }
 /* Clear, at the end of the field: the mark iOS puts there, in the field's own
    quiet ink, a thumb's reach of padding given back in margin so the box does
@@ -287,11 +277,11 @@
   -webkit-tap-highlight-color: transparent;
 }
 .ses-clear:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: -4px; border-radius: 50%; }
-/* ── Recent searches, 2026-09-26 ──
+/* ── Recent searches ──
    Under the field while it is empty and in use (AlbumPicker): the heading's
    own face, a Clear at its end, and a row per search — the mark for "again"
    and the words, the height of a track row without its cover. */
-/* It opens and folds, 2026-09-26: the row the list sits in grows from
+/* It opens and folds: the row the list sits in grows from
    nothing to its full height and back — a grid row going from 0fr to 1fr is
    the one height CSS can move between without being told a number — and the
    list fades a touch behind it, so what is under it slides down to make room
@@ -336,12 +326,12 @@
 .ses-recent-row svg { flex-shrink: 0; color: var(--ink-faint); }
 .ses-recent-row span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* Three covers to a row, the mockup's count, and said outright rather than
-   left to auto-fill. The session's own picker fills to a 96px minimum, which
-   on the pane's 34px gutters works out at two — 3 × 96 plus two gaps is 316
-   against 307 of room, so it drops a column by nine pixels. Three is the
-   right number here: the grid is under a cover rather than filling a page,
-   and a row of two reads as a list of big things instead of a shelf. */
+/* Three covers to a row, said outright rather than left to auto-fill. The
+   session's own picker fills to a 96px minimum, which on the pane's 34px
+   gutters works out at two — 3 × 96 plus two gaps is 316 against 307 of room,
+   so it drops a column by nine pixels. Three is the right number here: the
+   grid is under a cover rather than filling a page, and a row of two reads as
+   a list of big things instead of a shelf. */
 .ses-picker--inline .ses-grid {
   grid-template-columns: repeat(3, 1fr);
   gap: 16px 10px;
@@ -365,7 +355,7 @@
    start is most of the reason somebody writes a listen up on a laptop. It
    still grows as you type; this is only where it begins. */
 @media (min-width: 769px) { .ses-textarea { min-height: 168px; } }
-/* ── A note that grows without being measured, 2026-09-22 ────────────────
+/* ── A note that grows without being measured ────────────────────────────
    The textarea and an invisible copy of what is written in it share one grid
    cell, and the cell is as tall as the taller of the two — the box's own rows
    at first, the writing once there is more of it. The box stretches to the
@@ -392,8 +382,8 @@
 /* The copy follows the field's type exactly, or the box is a line short of
    its writing. The field is 16px on a touch screen (above) and also in any
    window under 769px, where base.css sets every field to 16px to stop iOS
-   zooming — so a narrow window with a mouse, which is a preview pane, got a
-   16px field over a 15px copy and lost its last line. */
+   zooming — so a narrow window with a mouse, which is a preview pane, would
+   get a 16px field over a 15px copy and lose its last line. */
 @media (pointer: coarse), (max-width: 768px) { .ses-grow::after { font-size: 16px; } }
 .ses-field { display: flex; flex-direction: column; gap: 7px; }
 .ses-field--year { max-width: 150px; }
@@ -458,15 +448,13 @@
   color: var(--ink-faint); transition: color 0.15s;
 }
 
-/* ── The session, one screen, 2026-09-29 ───────────────────────────────────
-   Miyel's brief *the session becomes one screen*: laid out as the entry is —
-   the record, its note, the tracks under the horizon they build — so the
-   session is the page being filled in. The four screens it replaces, and
-   the styles that drew them (the strip, one track at a time, the contents
-   screen, the album screen), are in the history at 1.39.0. */
-/* Under the phone's status bar, not behind it: the header that used to
-   carry that inset is gone, so the page carries it now. Seen on Miyel's
-   phone, 2026-09-29 — the cover sat under the clock. */
+/* ── The session, one screen ───────────────────────────────────────────────
+   Laid out as the entry is — the record, its note, the tracks under the
+   horizon they build — so the session is the page being filled in. Not four
+   screens (the strip, one track at a time, the contents screen, the album
+   screen); their styles are in the history at 1.39.0. */
+/* Under the phone's status bar, not behind it: no header carries that
+   inset, so the page does — or the cover sits under the clock. */
 .ses-body--page {
   padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
@@ -489,10 +477,9 @@
   color: var(--ink); text-wrap: balance; overflow-wrap: break-word; max-width: 30ch;
 }
 .ses-record-by { font-size: 15px; line-height: 1.4; color: var(--ink-soft); margin: 4px 0 0; }
-/* The stars on the centre line, and under them the marks as the old album
-   screen had them — a glyph over a word each, the one shape this software
-   uses to mean *here is something you can do* (Miyel, 2026-09-29: "let's
-   label favorite and formative"). Set, the mark fills and takes its own
+/* The stars on the centre line, and under them the marks — a glyph over a
+   word each, the one shape this software uses to mean *here is something you
+   can do*. Set, the mark fills and takes its own
    colour and the word goes to ink; unset, both are faint. */
 .ses-record-marks { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 18px; }
 /* The eye, at the right of the stars: shut, faint; open, in soft ink with
@@ -510,22 +497,20 @@
 /* ── The three marks ───────────────────────────────────────────────────────
    A glyph over a word, which is the one shape this software uses to mean
    "here is something you can do" — an entry's ···, the address book's doors,
-   the band at the foot of the cross. They were pills at 12px until
-   2026-09-18, and a small glyph inside a bordered lozenge reads as a *tag*,
-   something describing the record, rather than as something to press. Miyel
-   was skipping them.
+   the band at the foot of the cross. Not pills: a small glyph inside a
+   bordered lozenge reads as a *tag*, something describing the record, rather
+   than as something to press.
 
-   No container: a control is the mark, not a mark in a container (DECISIONS,
-   2026-09-17). What grew is the mark itself, from 12px to 24, and the row
-   still fits three on a 320px phone — 3 × 72 is 216 of 288. Measured.
+   No container: a control is the mark, not a mark in a container (DECISIONS).
+   The mark itself is 24px, and the row still fits three on a 320px phone —
+   3 × 72 is 216 of 288. Measured.
 
    Set, the mark fills and takes its own colour and the word goes to ink;
    unset, both are faint. So the difference between a record you marked and
    one you did not is a colour arriving, not a border changing weight. */
-/* Close under the stars, because they are one statement and not two. The row
-   read thin at 22px of air above it — two marks adrift in the middle of a
-   screen (Miyel, 2026-09-18: "it does look a little bit light"). The answer
-   was not a third mark to fill it out: what is above them is the score, and
+/* Close under the stars, because they are one statement and not two: at
+   22px of air above it the row reads as marks adrift in the middle of a
+   screen. What is above them is the score, and
    what they are is the rest of the same sentence about the same record, so
    they sit with it. Everything below still gets the rule and the full gap. */
 .ses-marks {
@@ -533,10 +518,9 @@
   justify-content: center;
   align-items: flex-start;
   gap: 8px;
-  /* The one gap between the score and the marks. It read as 48px until
-     2026-09-18 because three margins were stacking — this one, the reveal's,
-     and the horizon block's own bottom margin — then 26 for an hour, which
-     was still a held breath. The three of them are one thought: this is what
+  /* The one gap between the score and the marks — not three margins
+     stacking (this one, the reveal's, and the horizon block's own bottom
+     margin). The three of them are one thought: this is what
      I gave it, this is what the tracks said, this is what it was to me. They
      sit as one block. */
   margin-top: 14px;
@@ -593,12 +577,14 @@
 .ses-album-box { margin-top: 24px; }
 
 /* A track's note: the same box, under the whole row. The row wraps to make
-   the room. */
-.ses-row-box { margin: 0 0 4px; }
+   the room. On the lit row's green the box's own ground and hairline go
+   missing, and nothing says where the writing is: so the page's colour and a
+   line you can see, plainly the place you are typing. */
+.ses-row-box { margin: 0 0 4px; background: var(--bg); border-color: var(--ink-faint); }
 
 /* The pencil's slot, on every row: as wide as the pencil, empty but on the
    lit track, so a row's stars stand where they stand whether it is lit or
-   not (2026-10-21). The padding is the pencil's touch target and the margin
+   not. The padding is the pencil's touch target and the margin
    gives the room back, the way the heart's does. */
 .ses-row-pen { flex: 0 0 auto; width: 21px; margin-left: -4px; display: flex; justify-content: flex-end; }
 .ses-pen {
@@ -676,7 +662,7 @@
 }
 .ses-bar-discard { color: var(--ink-faint); }
 /* Over the word's own hover rule, which a phone keeps lit after a tap and
-   which was turning the question back to ink. */
+   which would turn the question back to ink. */
 .ln-word.ses-bar-discard--armed,
 .ln-word.ses-bar-discard--armed:hover { color: var(--fav); }
 
@@ -704,14 +690,13 @@
   justify-content: flex-end;
 }
 .ses { position: relative; }
-/* ── In a sheet, the three words are a row under the grip, 2026-10-22 ──────
-   Miyel: "make discard, draft, and post more visible at the top", picked over
-   keeping them at the foot. On a phone and a desk alike — one shape — stuck
-   just under the grip's band however far the listen is scrolled, the writing
-   going under it as it goes under the band. The cost, said when she chose:
-   a longer reach for a thumb than the foot was (2026-10-17). At the top it is
-   out of the keyboard's way, so it no longer steps down while a note is
-   written. A listen opened cold keeps the foot, and a desk's corner row. */
+/* ── In a sheet, the three words are a row under the grip ──────────────────
+   More visible at the top than at the foot. On a phone and a desk alike — one
+   shape — stuck just under the grip's band however far the listen is scrolled,
+   the writing going under it as it goes under the band. The cost is a longer
+   reach for a thumb than the foot. At the top it is out of the keyboard's way,
+   so it does not step down while a note is written. A listen opened cold keeps
+   the foot, and a desk's corner row. */
 .lay.lay--sheet .ses-bar,
 .lay.lay--sheet .ses--wide .ses-bar {
   position: sticky;
@@ -744,8 +729,8 @@
   --ses-bleed: 20px;
 }
 .lay--scrolls .ses-picker { padding-top: 18px; }
-/* The picker's question, 2026-10-21: the sheet's first words, in the display
-   face and centred over the field (her mockup). */
+/* The picker's question: the sheet's first words, in the display face and
+   centred over the field. */
 .ses-ask {
   margin: 14px 0 18px;
   font-family: var(--font-display); font-weight: var(--font-display-weight);
@@ -762,21 +747,20 @@
 .ses-picker--inline {
   max-width: none;
   /* The screen it sits in is a centred flex column, which sizes its children
-     to their contents rather than stretching them — the picker came out two
-     covers wide on a phone that had room for three. It has to claim the
+     to their contents rather than stretching them — the picker would come out
+     two covers wide on a phone that has room for three. It has to claim the
      width, and the gutter is already the screen's, so this adds none of its
      own. */
   align-self: stretch;
   width: 100%;
-  /* No top of its own, 2026-09-26: the pane has already cleared the bar, and
-     the 10px here was the last of three gaps stacked between the bar and the
-     field that Miyel called too much. */
+  /* No top of its own: the pane has already cleared the bar, and a gap here
+     stacks on the others between the bar and the field. */
   padding: 0;
   /* The pane's own gutter (.hn-screen), which is this picker's edge. */
   --ses-bleed: 24px;
 }
-/* Drawn only when it has something to say (AlbumPicker), so it no longer
-   holds a line open under the field. */
+/* Drawn only when it has something to say (AlbumPicker), so it does not
+   hold a line open under the field. */
 .ses-under { display: flex; align-items: baseline; gap: 14px; margin-top: 12px; }
 /* The way round the search — Manual entry — sits at the far end of this row
    and is the one quiet button on the site that is smaller than the rest. It is
@@ -811,10 +795,9 @@
 .ses-tile-art {
   display: block; width: 100%; aspect-ratio: 1; border-radius: 6px; overflow: hidden;
   /* The containing block for the question that comes down over it. Without
-     this, .ses-tile-sure's `inset: 0` reached past the art to the whole tile
-     and the red field covered the record's name and its artist as well —
-     measured 2026-09-18 at 174x214 over a 174x174 cover, which is exactly the
-     "over just the art, not the text" Miyel was asking for. */
+     this, .ses-tile-sure's `inset: 0` reaches past the art to the whole tile
+     and the red field covers the record's name and its artist as well
+     (174x214 over a 174x174 cover). The red is for the art, not the text. */
   position: relative;
   background: var(--panel); box-shadow: 0 4px 18px rgba(0,0,0,0.16); margin-bottom: 6px;
   transition: transform 0.2s cubic-bezier(0.34, 1.2, 0.64, 1);
@@ -829,31 +812,31 @@
   font-family: var(--font-label); font-size: 9px; color: var(--ink-faint);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-/* ── The end of the line stays, 2026-09-26 ──
+/* ── The end of the line stays ──
    A second line is a name, a dot and a date — the year, or how long ago a
-   draft was left. Cut as one string, a long name took the date with it:
-   "Fontaines D.C. · 20…" on every cover, with the grid in date order (Miyel).
-   The name is what gives way now; the dot and what follows it never do, and
+   draft was left. Cut as one string, a long name takes the date with it:
+   "Fontaines D.C. · 20…" on every cover, with the grid in date order.
+   The name is what gives way; the dot and what follows it never do, and
    the line is still one line. */
 .ses-split { display: flex; min-width: 0; }
 .ses-split-by { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ses-split-end { flex-shrink: 0; white-space: nowrap; }
 
 /* ── Tracks, under the albums ───────────────────────────────────────────────
-   2026-09-24, the track-notes brief. A song pressed here starts a track note.
+   A song pressed here starts a track note.
    It is a row — its cover, its title, and the album it is on — because a row
    can say which album, and a cover alone would read as the album itself. The
    cover wears the folded corner a track note wears on the wall (.ln-fold,
-   base.css), from 2026-09-26. Albums keep the grid above and are named only
+   base.css). Albums keep the grid above and are named only
    when tracks are there too. */
 .ses-kind { margin: 16px 0 0; }
 .ses-kind--tracks { margin-top: 26px; }
 .ses-songs { display: flex; flex-direction: column; }
 
-/* ── Pages, on a phone, 2026-09-26 ───────────────────────────────────────────
+/* ── Pages, on a phone ───────────────────────────────────────────────────────
    Each list is a row of pages you swipe through — two or three rows of covers
    to a page, five tracks to a page — with its "1 of 3" under it in the
-   heading's face (Miyel; the counts are in AlbumPicker). The row runs to the
+   heading's face (the counts are in AlbumPicker). The row runs to the
    screen's edges and each page puts the gutter back inside itself, so the
    covers line up with the field and the page leaving takes its margin with
    it. One page to a swipe, however hard the flick. The shadows under the
@@ -935,12 +918,10 @@
 }
 
 /* ── A draft is the same tile a search result is ──────────────────────────
-   .ses-drafts, .ses-draft, .ses-draft-open, .ses-draft-art, .ses-draft-album,
-   .ses-draft-meta and .ses-draft-x all went on 2026-09-18: a list beside a
-   grid was two shapes for one act, and a draft now draws as .ses-tile like
-   everything else. What is left is the one thing a draft has that a record
-   has not — a way to throw it away — and it lives on the art so the tile
-   measures the same. See the note in AlbumPicker.js. */
+   A list beside a grid is two shapes for one act, so a draft draws as
+   .ses-tile like everything else. What is here is the one thing a draft has
+   that a record has not — a way to throw it away — and it lives on the art so
+   the tile measures the same. See the note in AlbumPicker.js. */
 .ses-tile--draft {
   position: relative;
   /* The gesture is ours: no iOS callout menu and no text selection starting
@@ -952,16 +933,14 @@
    Red, and the record goes under it rather than beside it — the tile becomes
    the question instead of growing a control that asks one. The line that said
    how long ago says what the next press does, because that is the only thing
-   worth knowing while this is up. Miyel, 2026-09-18: "maybe they turn red or
-   something."
+   worth knowing while this is up.
    Pressing any other tile answers no, so this can be loud without being a
    trap. */
 .ses-tile--armed .ses-tile-art { box-shadow: 0 4px 18px color-mix(in srgb, var(--fav) 40%, transparent); }
 .ses-tile--armed .ses-tile-art img { filter: grayscale(70%) brightness(0.55); }
-/* The name and the artist stay exactly as they are. They turned red with the
-   art until 2026-09-18 and the whole tile became the question; the record's
-   name is still its name while something is being asked about it. Miyel: "a
-   red field over just the art, not the text." */
+/* The name and the artist stay exactly as they are, not red with the art:
+   the record's name is still its name while something is being asked about
+   it. */
 /* ── The question, over the record ────────────────────────────────────────
    A glyph over a word, which is the one shape this software uses for
    something you can press — an entry's ···, the address book's doors, the
@@ -978,12 +957,10 @@
   font-family: var(--font-label); font-size: 10px;
   letter-spacing: 0.16em; text-transform: uppercase;
   border-radius: inherit;
-  /* SURE? → DELETE DRAFT? → DELETE, all on 2026-09-18. The middle one was for
-     being unambiguous and the last for being short, and the trash above it is
-     what makes both work at once: the glyph says what, so the word only has to
-     confirm it. Centred and allowed to wrap even so — a cover is 96px on a
-     phone's three-across grid, and a longer word here would be cut off rather
-     than widen the tile. */
+  /* DELETE, short and unambiguous at once because of the trash above it: the
+     glyph says what, so the word only has to confirm it. Centred and allowed
+     to wrap even so — a cover is 96px on a phone's three-across grid, and a
+     longer word here would be cut off rather than widen the tile. */
   padding: 0 6px;
   text-align: center; line-height: 1.35; text-wrap: balance;
 }
@@ -992,21 +969,15 @@
   background: none; border: none; padding: 0; text-align: left; cursor: pointer;
   color: inherit;
 }
-/* .ses-tile-x was the × in the corner of every draft. It went on 2026-09-18
-   for a press and hold: a grid of album art is a wall of somebody's record
-   covers, and a row of little crosses over them is the software asking, on
-   every one, whether you meant to keep it. */
+/* No × in the corner of a draft — a press and hold instead: a grid of album
+   art is a wall of somebody's record covers, and a row of little crosses over
+   them is the software asking, on every one, whether you meant to keep it. */
 
-/* ── The head, as her session redesign draws it, 2026-10-23 ──────────────
+/* ── The head ────────────────────────────────────────────────────────────
    On a phone: the cover at the left, and beside it, from its edge, the
    record's name, the artist and year, and the stars; under that row the
-   marks; then the writing, straight on the page (Miyel: "album art be left
-   aligned with data to the right like in screenshot of session redesign",
-   and at the end of an evening of other arrangements — centred words, the
-   marks beside the cover, the marks heading a card — "I hate the title it
-   feels so busy, the album notes field looks disjointed"). On a desk the row
-   and its column are no boxes at all, and the head stands in its column as
-   it always did. */
+   marks; then the writing, straight on the page. On a desk the row and its
+   column are no boxes at all, and the head stands in its column. */
 .ses-record-head {
   display: flex;
   align-items: center;
@@ -1033,17 +1004,15 @@
   color: var(--ink-faint);
 }
 .ses:not(.ses--wide) .ses-record-head .ses-record-marks { justify-content: flex-start; margin-top: 8px; gap: 10px; flex-wrap: nowrap; }
-/* The average beside the stars, the number alone: with its word it did not
-   fit the room the cover leaves and broke onto two lines (Miyel: "average
-   cuts off into two rows"). */
+/* The average beside the stars, the number alone: with its word it does not
+   fit the room the cover leaves and breaks onto two lines. */
 .ses:not(.ses--wide) .ses-record-head .ses-eye-avg { display: none; }
 /* The marks under the row, close to it, as one block with it. */
 .ses:not(.ses--wide) .ses-record-head + .ses-marks { margin-top: 16px; }
-/* And the writing on the page, under the marks, with no box round it: the
-   box was what made it read as apart. Its question still stands in it until
+/* And the writing on the page, under the marks, with no box round it: a
+   box makes it read as apart. Its question still stands in it until
    something is written. A track's note the same, written straight under its
-   row (Miyel: "take away the box around track notes when typing, it can
-   just match album notes"). */
+   row. */
 .ses:not(.ses--wide) .ses-album-box,
 .ses:not(.ses--wide) .ses-row-box {
   padding: 0 2px;
@@ -1054,19 +1023,18 @@
 .ses--wide .ses-record-head,
 .ses--wide .ses-record-says { display: contents; }
 
-/* ── Doors at the foot, 2026-10-23 ────────────────────────────────────────
+/* ── Doors at the foot ────────────────────────────────────────────────────
    On a phone, Discard · Save draft · Post are a raised bar at the foot in the
    Listen bar's shape — 14 in from the sides, rounded all round, on the home
-   bar's line — each a glyph over one word (Miyel's pick of three: "it's easy
-   to miss"). It steps down while a note is written, out of the keyboard's
+   bar's line — each a glyph over one word, so it is hard to miss. It steps
+   down while a note is written, out of the keyboard's
    way, and the listen ends far enough above it to scroll clear. A desk keeps
    its row.
 
-   ── Every bar of a listen, 2026-11-07 ──────────────────────────────────
-   It was the sheet's alone, so a listen opened as a page of its own (a
-   reload, a link) and the Post? screen after it still wore the old band of
-   small words (Miyel: "sometimes I land on the old footer page"). Now the
-   listen's bar wherever it opens, and the Post? screen's, are this one. */
+   ── Every bar of a listen ──────────────────────────────────────────────
+   Not the sheet's alone: the listen's bar wherever it opens — a page of its
+   own too (a reload, a link) — and the Post? screen's after it, are this
+   one. */
 .ses-bar-glyph { display: none; }
 @media (max-width: 768px) {
   .ses:not(.ses--wide) .ses-bar,
@@ -1104,7 +1072,7 @@
   .ses:not(.ses--wide) .ses-bar-glyph,
   .ses-preview-bar .ses-bar-glyph { display: block; }
   /* While a note is written it goes down off the foot, out of the keys'
-     way, as the foot always has. */
+     way. */
   .ses--typing:not(.ses--wide) .ses-bar {
     transform: translateY(calc(100% + 40px));
     pointer-events: none;
@@ -1120,3 +1088,282 @@
    them (app/session/page.js, post). */
 .ln-word.ses-bar-post--refused { animation: ses-no 0.42s ease-out; }
 @media (prefers-reduced-motion: reduce) { .ln-word.ses-bar-post--refused { animation: none; } }
+
+/* ── Echo ──────────────────────────────────────────────────────────────────
+   The wall gathered into a dot of covers at the top of a new listen, on a
+   phone (components/session_components/Echo.js). The slot is the room the
+   dot sits in, so it scrolls with the picker; the canvas is fixed over the
+   sheet and only draws the pieces, so a press goes through it. The rest of
+   the picker comes up from below, slowly, while the dot gathers. */
+.echo-slot { height: 268px; margin: 22px 0 14px; }
+.echo {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 3;
+}
+.ses--echo .ses-picker > :not(.echo-slot):not(.echo) {
+  animation: echo-rise 1.1s cubic-bezier(0.25, 0.1, 0.2, 1) 0.25s both;
+}
+@keyframes echo-rise {
+  from { transform: translateY(72vh); }
+  to   { transform: none; }
+}
+/* The listen's search, softer: no rule round it, a
+   faint fill and a rounder box, so the sphere is what you look at. Only in
+   the listen; the send sheet's picker keeps its box. */
+.ses .ses-search {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+  border-radius: 14px;
+}
+.ses .ses-search:focus-within { border-color: transparent; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+
+/* ── Drafts and Sent to you, side by side ──────────────────────────────────
+   Two words over two pages you swipe between, drafts first (AlbumPicker),
+   centred, a dot for each. */
+.ses-shelf-words { display: flex; justify-content: center; gap: 6px; margin: 2px 0 12px; }
+/* A dot under each word, an open ring until its page is the one showing,
+   then filled with ink. */
+.ses-shelf-word {
+  background: none; border: 0; padding: 8px; cursor: pointer;
+  color: var(--ink-faint);
+  display: flex; flex-direction: column; align-items: center;
+}
+.ses-shelf-word::after {
+  content: ''; width: 7px; height: 7px; border-radius: 50%;
+  box-sizing: border-box; border: 1.2px solid currentColor;
+}
+.ses-shelf-word--on { color: var(--ink); }
+.ses-shelf-word--on::after { background: currentColor; }
+.ses-shelf-pages {
+  display: flex; overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  overflow-anchor: none; align-items: flex-start;
+  scrollbar-width: none;
+}
+.ses-shelf-pages::-webkit-scrollbar { display: none; }
+.ses-shelf-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.ses-shelf-page .ses-grid { margin-top: 0; }
+.ses-shelf-title { margin: 0 0 12px; text-align: center; }
+
+/* The listen's squares are the wall's size on a phone, so one can go back
+   into the other. The wall's gutter, gap and columns are read off the
+   wall when the listen opens (app/session/page.js); these are its usual. */
+@media (max-width: 768px) {
+  .ses--echo .ses-picker {
+    padding-left: var(--wall-pad, 14px); padding-right: var(--wall-pad, 14px);
+    --ses-bleed: var(--wall-pad, 14px);
+  }
+  .ses--echo .ses-grid {
+    grid-template-columns: repeat(var(--wall-cols, 3), minmax(0, 1fr));
+    gap: 16px var(--wall-gap, 9px);
+  }
+}
+
+/* ── The album formed where the sphere was ─────────────────────────────────
+   On a phone over the wall, the listen's cover stands large and centred at
+   the top — the size the sphere was, where Echo forms it — with the record's
+   name, artist and stars under it, so the listen starts right where the
+   album formed. It bends the head's row (the cover at the left with the
+   words beside it), which is about fitting the words in; here the album just
+   made is what you are looking at. Opened cold, or on a desk, the row
+   stands. */
+@media (max-width: 768px) {
+  .ses--echo:not(.ses--wide) .ses-record-head {
+    flex-direction: column; align-items: center; text-align: center; gap: 16px;
+    margin-top: 22px;
+  }
+  .ses--echo:not(.ses--wide) .ses-record-head .ses-record-cover {
+    width: min(248px, 66vw); height: min(248px, 66vw); border-radius: 12px;
+  }
+  .ses--echo:not(.ses--wide) .ses-record-says { align-items: center; text-align: center; }
+  .ses--echo:not(.ses--wide) .ses-record-head .ses-record-marks { justify-content: center; }
+}
+/* While Echo is forming it, the box is only a place: its picture, its ground
+   and its shadow wait for the last piece. */
+.ses--forming .ses-record-cover { background: none; box-shadow: none; }
+.ses--forming .ses-record-cover img { visibility: hidden; }
+/* And what is under the cover comes up from below as the album forms. */
+.ses--formed-here .ses-record-says,
+.ses--formed-here .ses-record-head ~ *,
+.ses--formed-here .ses-tracks {
+  animation: echo-rise 1.2s cubic-bezier(0.25, 0.1, 0.2, 1) 0.9s both;
+}
+
+/* ── Choosing in the + Listen box ───────────────────────────────────────────
+   (MiniSession.js, SquareChoose.) The box grows taller where it stands and
+   pushes the wall down: the field at its top, and under it what you started
+   and what was sent, swiped sideways, or, typing, one grid of albums. */
+/* Choosing, the box is as tall as MiniSession sets it, not a square. */
+.ms.ms--choosing { aspect-ratio: auto; }
+.msc { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.msc[inert] { pointer-events: none; }
+.msc-top { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px; }
+.msc-field { flex: 1; min-width: 0; }
+.msc-x {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.msc-body {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: 4px 12px 16px;
+}
+.msc-body::-webkit-scrollbar { display: none; }
+.msc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; margin-top: 4px; }
+.msc-tile .ses-tile-art { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.msc-recent { display: flex; flex-direction: column; }
+.msc-said { margin: 18px 0 0; text-align: center; }
+.msc-shelf { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.msc-shelf[hidden] { display: none; }
+.msc-shelf .ses-picker--squared { padding-top: 2px; }
+
+/* ── The cover's colour ─────────────────────────────────────────────────────
+   (MiniSession.js, useCoverHue.) As an opened post is coloured (.ft-widget,
+   journal.css): one hue from the cover, the ground light and soft by day and
+   deep by night, the words the same hue run dark (or light); a cover with
+   hardly any colour, the plain grey. On the album opened in the box and on
+   the listen alike. */
+.ms-tint {
+  --w-ground: hsl(var(--w-hue, 40) 40% 86%);
+  --w-deep: hsl(var(--w-hue, 40) 55% 21%);
+  --w-soft: color-mix(in srgb, var(--w-deep) 62%, transparent);
+  --w-line: color-mix(in srgb, var(--w-deep) 16%, transparent);
+}
+[data-theme='dark'] .ms-tint {
+  --w-ground: hsl(var(--w-hue, 40) 26% 17%);
+  --w-deep: hsl(var(--w-hue, 40) 45% 87%);
+}
+.ms-tint--plain { --w-ground: color-mix(in srgb, var(--ink) 7%, var(--bg)); --w-deep: var(--ink); }
+[data-theme='dark'] .ms-tint--plain { --w-ground: color-mix(in srgb, var(--ink) 9%, var(--bg)); --w-deep: var(--ink); }
+
+/* ── An album opened in the box (OpenAlbum) ──────────────────────────────────
+   As a widget: the album's colour fills the box, the cover
+   at the left, its name beside it, a round play button, the songs under it. */
+.msa {
+  position: absolute; inset: 0; z-index: 3; overflow: hidden;
+  background: var(--w-ground); color: var(--w-deep);
+  transition: clip-path 340ms cubic-bezier(0.22, 0.61, 0.36, 1), -webkit-clip-path 340ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+.msa--leaving { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .msa { transition: none; } }
+.msa-in {
+  position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding: 14px 16px 22px;
+}
+.msa-in::-webkit-scrollbar { display: none; }
+.ms-tint .ses-label { color: var(--w-soft); }
+.msa-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 2px; border: 0; background: none; color: var(--w-deep); cursor: pointer;
+  font: inherit; -webkit-tap-highlight-color: transparent;
+}
+.msa-back .ses-label { color: inherit; }
+.msa-head {
+  display: grid; grid-template-columns: 40% minmax(0, 1fr) auto; gap: 14px; align-items: center;
+  margin-top: 10px;
+}
+.msa-cover, .msl-cover {
+  display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px;
+  background: var(--w-line);
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+}
+.msa-said { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.msa-name {
+  margin: 0; font-family: var(--font-display); font-weight: var(--font-display-weight, 700);
+  font-size: 19px; line-height: 1.2; color: var(--w-deep);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.msa-by { font-size: 14px; font-weight: 700; opacity: 0.85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msa-facts { font-size: 11px; }
+/* The whole album: a round button in the deep colour, the ground's colour
+   on it. */
+.msa-play {
+  width: 56px; height: 56px; border-radius: 50%; padding: 0; cursor: pointer;
+  display: grid; place-items: center; border: 0;
+  background: var(--w-deep); color: var(--w-ground);
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.35);
+  -webkit-tap-highlight-color: transparent;
+}
+.msa-play svg { margin-left: 3px; }
+.msa-quiet { margin: 22px 0 0; text-align: center; }
+.msa-songs { list-style: none; margin: 18px 0 0; padding: 0; }
+.msa-song {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 11px 2px; border: 0; border-bottom: 1px solid var(--w-line);
+  background: none; color: var(--w-deep); font: inherit; font-size: 15px; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.msa-song-n { width: 18px; flex-shrink: 0; text-align: right; font-size: 13px; color: var(--w-soft); }
+.msa-song-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msa-song-len { flex-shrink: 0; font-size: 13px; color: var(--w-soft); }
+.msa-song-pen { flex-shrink: 0; color: var(--w-soft); }
+.msa-song--lit .msa-song-title { font-weight: 700; }
+.msa-song--lit .msa-song-pen { color: var(--w-deep); }
+
+/* ── The listen in the box, like a player ───────────────────────────────────
+   (MiniSession.js, SquareListen.) The cover's colour as the ground, a smaller
+   cover at the left with what is on beside it, the horizon under it as the
+   way to the next song, the stars, and a row of buttons along the foot —
+   Back, Favorite, Note; on the album, the average and Post. These win over
+   the first square's rules in nav.css; the box is at least a square and grows
+   if what is in it needs the room. */
+.ms.ms--playing.ms-tint { background: var(--w-ground); color: var(--w-deep); }
+.ms.ms--playing .msl {
+  position: relative; inset: auto; flex: 1;
+  display: flex; flex-direction: column;
+  padding: 0 0 6px; overflow: hidden;
+}
+.ms.ms--playing .msl-top { display: flex; justify-content: flex-end; padding: 6px 6px 0; min-height: 44px; }
+.ms.ms--playing .msl-end { position: static; color: var(--w-deep); filter: none; }
+.ms.ms--playing .msl-end--asking { color: #d4493a; }
+.msl-head {
+  display: grid; grid-template-columns: 34% minmax(0, 1fr); gap: 14px; align-items: center;
+  padding: 0 16px; margin-top: -6px;
+}
+.msl-now { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ms.ms--playing .msl-at { display: inline-flex; align-items: center; gap: 7px; color: var(--w-soft); font-size: 9.5px; }
+.msl-live { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #3fcf68; animation: hp-logo-dot-pulse 2.5s ease-in-out infinite; }
+.ms.ms--playing .msl-name {
+  margin: 0; font-size: 20px; line-height: 1.15; color: var(--w-deep); white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ms.ms--playing .msl-by { margin: 0; font-size: 13px; font-weight: 700; color: var(--w-deep); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ms.ms--playing .msl-panel { position: relative; left: auto; right: auto; bottom: auto; margin-top: auto; padding: 14px 0 0; }
+/* The horizon in the cover's colour: no gold, the album's bar only wider. */
+.ms.ms--playing .msl-bar { background: color-mix(in srgb, var(--w-deep) 24%, transparent); }
+.ms.ms--playing .msl-bar--on { background: var(--w-deep); }
+.ms.ms--playing .msl-bar--album { background: color-mix(in srgb, var(--w-deep) 24%, transparent); }
+.ms.ms--playing .msl-bar--album.msl-bar--on { background: var(--w-deep); }
+.ms.ms--playing .msl-row { justify-content: center; min-height: 40px; }
+.ms.ms--playing .msl-page { padding: 0 16px; text-align: center; }
+.ms.ms--playing .msl-tags { justify-content: center; }
+.ms.ms--playing .msl-tag { border-color: color-mix(in srgb, var(--w-deep) 35%, transparent); color: var(--w-deep); }
+.ms.ms--playing .msl-tag--on { border-color: transparent; background: var(--w-deep); color: var(--w-ground); }
+.ms.ms--playing .msl-said { text-align: center; -webkit-line-clamp: 1; color: var(--w-deep); }
+.ms.ms--playing .msl-eye-n { margin-left: 6px; color: var(--w-deep); }
+/* The foot: a glyph over one word each, as a player's bar. */
+.msl-bar-row {
+  display: flex; justify-content: space-around; align-items: flex-start;
+  margin-top: 12px; padding: 10px 8px 4px;
+  border-top: 1px solid var(--w-line);
+}
+.msl-door {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 4px 0; border: 0; background: none; color: var(--w-deep); cursor: pointer;
+  font: inherit; -webkit-tap-highlight-color: transparent;
+}
+.ms-tint .msl-door .ses-label { color: inherit; font-size: 9px; }
+.msl-door:disabled { opacity: 0.5; }
+.msl-door--loved { color: var(--fav); }
+.msl-door--ready { color: #2f9e55; }
+[data-theme='dark'] .msl-door--ready { color: #7cff9b; }
+/* Writing, the note under the player in the same colour. */
+.ms.ms-tint .msl-sheet { background: var(--w-ground); color: var(--w-deep); }
+.ms.ms-tint .msl-sheet-for .ses-label { color: var(--w-soft); }
+.ms.ms-tint .msl-sheet-done { color: var(--w-deep); }
+.ms.ms-tint .msl-sheet-field { color: var(--w-deep); }
+.ms.ms-tint .msl-sheet-field::placeholder { color: var(--w-soft); }
+.ms.ms-tint .msl-sheet-field::selection { background: color-mix(in srgb, var(--w-deep) 22%, transparent); color: var(--w-deep); }

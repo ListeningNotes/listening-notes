@@ -70,11 +70,9 @@ async function Entry({ slug }) {
   return <PostClient entry={entry} references={references} authed={authed} layered folder={folder} />;
 }
 
-// It grows out of the tile that was pressed, which is what this layer has
-// always done. It rose from the foot of the screen for an evening — Miyel
-// asked to see it — and her verdict after living with it was "I prefer the
-// record to open from where you click it, almost like the album art grows
-// into the next screen and the rest of the page loads around that."
+// It grows out of the tile that was pressed — the album art grows into the
+// next screen and the rest of the page loads around it. Not from the foot of
+// the screen: a record opens from where it was pressed.
 export default function EntryOverTheJournal({ params }) {
   return (
     <LayerEntry over="journal">

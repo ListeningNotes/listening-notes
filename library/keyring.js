@@ -5,15 +5,14 @@
 // ceremonies — making a key on a device, and opening the door with one.
 //
 // ── What a passkey is, here ───────────────────────────────────────────────
-// The way in with Face ID, Touch ID or a phone's fingerprint (Miyel's brief,
-// passkeys, 2026-10-17). The device makes a pair of keys and keeps the
-// private one in its own secure chip; this journal keeps only the public
-// half, which opens nothing on its own, so a stolen copy of the table is
-// worth nothing. Opening the door hands out the same wristband a password
-// does (library/wristband.js), so nothing past the door knows which way
-// somebody came in — and the password stays, as the second door. The
-// checking is @simplewebauthn/server's, a maintained library: no
-// cryptography is written here.
+// The way in with Face ID, Touch ID or a phone's fingerprint. The device makes
+// a pair of keys and keeps the private one in its own secure chip; this
+// journal keeps only the public half, which opens nothing on its own, so a
+// stolen copy of the table is worth nothing. Opening the door hands out the
+// same wristband a password does (library/wristband.js), so nothing past the
+// door knows which way somebody came in — and the password stays, as the
+// second door. The checking is @simplewebauthn/server's, a maintained library:
+// no cryptography is written here.
 //
 // One row per device's key in `keyring` (migrations/036_keyring.sql), read
 // and written here and nowhere else, and never alongside settings.
@@ -170,10 +169,9 @@ export async function begin_adding(request) {
   return { options, cookie: await seal('add', options.challenge, rpID) };
 }
 
-// ── At the claim, 2026-10-20 ──────────────────────────────────────────────
-// A journal can be claimed with a key and no password (Miyel's brief: "a
-// new journal is claimed with a passkey and no password"; her pick, Face ID
-// first at setup). Whoever reaches a copy before it is claimed can put a key
+// ── At the claim ──────────────────────────────────────────────────────────
+// A journal can be claimed with a key and no password (setup offers Face ID
+// first). Whoever reaches a copy before it is claimed can put a key
 // on its ring, so the claim keeps only the keys it was made with — the ones
 // the claiming browser made a moment before and names — and drops the
 // rest. `holds_any` is how a claim without a password proves it has a key.
@@ -235,11 +233,10 @@ export async function finish_adding(request, response, device) {
 // keys belong to this address, which is what a key made with residentKey
 // allows.
 //
-// Keys made at another address do not count, 2026-10-27: a key opens only
-// the address it was made at, so they were an Unlock that could not work —
-// on the dev copy, which reads the sandbox's database, Unlock came first and
-// the spare key under it (Miyel: "it prompts for spare key before
-// password"). A key whose address was never written down still counts.
+// Keys made at another address do not count: a key opens only the address
+// it was made at, so counting them offers an Unlock that cannot work — a dev
+// copy reading a preview's database would put Unlock first and the spare key
+// under it. A key whose address was never written down still counts.
 export async function begin_unlocking(request) {
   const { rpID } = addressOf(request);
   const [{ n }] = await database`

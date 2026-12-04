@@ -6,23 +6,21 @@ import { BookOpen, PaperPlaneTilt, VinylRecord, X } from '@phosphor-icons/react'
 import { journalUrl, tidyJournal } from '../../library/return_address';
 
 // The records this journal has sent that have not come back
-// (library/sent_actions.js), behind the Sent door at the top of the inbox
-// (Miyel, 2026-10-14: "a way to see the records you've sent ... waiting to be
-// returned, basically"). Drawn in the inbox's own row classes, so it reads as
-// a page of the same book.
+// (library/sent_actions.js), behind the Sent door at the top of the inbox:
+// what you sent that is still waiting to be returned. Drawn in the inbox's
+// own row classes, so it reads as a page of the same book.
 //
 // A row is the record and who it went to. Open, it is what was said with it
 // and two doors: Visit their journal, and Remove — asked once, since a
 // removed row is gone. A row also goes by itself when the record comes back,
 // and then it is in the inbox as Came back. No count, no age, no reminder.
 //
-// ── One person's, 2026-10-26 ──────────────────────────────────────────────
+// ── One person's ──────────────────────────────────────────────────────────
 // `journal` narrows it to what went to one journal, for the foot of a
-// friend's journal page (Miyel's Friends answers: "onto the person's page,
-// under the wall"). There it is under `title` when anything is out and
-// nothing at all when nothing is, since that page is about them and not
-// about the list; a row says only its day, and has no Visit, because their
-// journal is the page it is on.
+// friend's journal page, under their wall. There it is under `title` when
+// anything is out and nothing at all when nothing is, since that page is
+// about them and not about the list; a row says only its day, and has no
+// Visit, because their journal is the page it is on.
 
 function shortDay(value) {
   const day = new Date(value);

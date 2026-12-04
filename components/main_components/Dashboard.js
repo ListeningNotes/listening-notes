@@ -10,11 +10,8 @@
 // that already do, and a row of identical squares said they were equal choices
 // when they never have been. What you came to do is listen.
 //
-// It is a band now, not a square, 2026-09-15. A 180px square is a third of a
-// phone screen spent on one door, and the doors under it were being pushed
-// off the first screen by it — the thing it was sized to be, the third square
-// of a cross whose other two were a portrait and an album, is not a shape this
-// layout has any more.
+// It is a band, not a square: a 180px square is a third of a phone screen
+// spent on one door, and pushes the doors under it off the first screen.
 //
 // The desk is a page and pages scroll: the feed follows straight on below,
 // with no second floor and nothing to arrive at. Down is cover-then-contents
@@ -36,52 +33,38 @@ import { useListeningBeacon } from '../../hooks/useListeningBeacon';
 import { PENDING_EVENT } from '../../hooks/useListeningSession';
 import { VERSION, RELEASE_URL } from '../../library/version';
 
-// Everything but the first: messages, which are what you open the journal to
-// check; the address book, which is where the people you read live; and the
-// machinery. Under them, the one line about the software: the version, a
-// newer one when there is one, and Report a problem (2026-09-13) — a box on
-// a sheet that sends what was written to the one copy the software comes
-// from, the bug button every keeper has, without leaving Listening Notes.
+// Everything but the first: Friends, where the people you read live and what
+// they send waits; and the machinery. Under them, the one line about the
+// software: the version, a newer one when there is one, and Report a problem
+// — a box on a sheet that sends what was written to the one copy the software
+// comes from, the bug button every keeper has, without leaving Listening Notes.
 //
-// There was a Share door here too, opening the Instagram slide exporter, with
-// a note promising the card printer that never merged. Sharing happens from
-// an entry's own page and from the card now, so the door and the page went
-// together, 2026-09-06.
-//
-// There was a third — Entries, a table of everything with an edit form behind
-// each row. It is gone, and so is the door: correcting an entry happens on the
-// entry now, which means the way to reach the form is to be reading the thing
-// it corrects. A list of all your writing already exists and is called the
-// journal; a second one that only its owner could see was a CMS grown beside a
-// site that did not need one.
+// No Share door: sharing happens from an entry's own page and from the card.
+// No Entries door, a table of everything with an edit form behind each row:
+// an entry is corrected on the entry, so the way to reach the form is to be
+// reading the thing it corrects. A list of all your writing already exists
+// and is called the journal; a second one only its owner could see is a CMS
+// grown beside a site that does not need one.
 const DOORS = [
-  // The Inbox had the first row here until it retired with Miyel's Friends
-  // brief, 2026-10-27: what a person sends waits on their face in Friends,
-  // the row below, and /dashboard/inbox forwards there (next.config.mjs).
-  // The Feed had a row here from 2026-09-15 until it was retired with
-  // Miyel's People brief, 2026-10-23: what the people in the book logged is
-  // People's wall now, on a phone. /dashboard/feed forwards to the address
-  // book (next.config.mjs).
-  // The journals this keeper reads, by address. A place, not a filter
-  // inside the feed: it is what the feed and comparing are built from, and
-  // it exists before either does (2026-09-12).
-  // Friends since 2026-10-27, and the Friends screen behind it.
+  // No Inbox or Feed row: what a person sends waits on their face in
+  // Friends, and what the people in the book logged is People's wall;
+  // /dashboard/inbox and /dashboard/feed forward to the address book
+  // (next.config.mjs).
+  // The journals this keeper reads, by address, called Friends. A place, not
+  // a filter inside the feed: it is what the feed and comparing are built
+  // from, and it exists before either does.
   { href: '/dashboard/people',  label: 'Friends', note: 'What your friends logged, and what waits from them', Icon: AddressBook, fresh: w => w?.friends },
-  // Drafts had a row here for a day. The picker is already where they live —
-  // it lists them with a Resume and a discard the moment you start a listen —
-  // so the row was a signpost to a place you pass through anyway (Miyel,
-  // 2026-09-15). It was never an interface, only a number, and the number was
-  // a database COUNT on every poll of /api/waiting; that went with it.
-  // *Your card* was a row here for an evening, while the ID pane had no
-  // control of its own. It has a ··· now, in the same corner an entry keeps
-  // its own in, so the card is corrected on the card — which is the rule this
-  // repo keeps everywhere else: everything editable is edited where it prints
-  // (Miyel, 2026-09-15). `/?edit=card` still works and still lands on the card
-  // with the correction open; it is an address now rather than a door.
-  // The machinery: the key, the password, the beacon, the address. A row
-  // again, and for the same reason — it was a gear in this pane's header for
-  // an hour and headers hold no icons. Last.fm was named here until
-  // 2026-09-16, when it came out of the software.
+  // No Drafts row: the picker already lists them, with a Resume and a
+  // discard, the moment you start a listen, so a row would be a signpost to
+  // a place you pass through anyway — and its number a database COUNT on
+  // every poll of /api/waiting.
+  // No *Your card* row: the card has a ··· in the same corner an entry keeps
+  // its own in, so the card is corrected on the card — the rule this repo
+  // keeps everywhere: everything editable is edited where it prints.
+  // `/?edit=card` still lands on the card with the correction open; it is an
+  // address rather than a door.
+  // The machinery: the key, the password, the beacon, the address. A row,
+  // not a gear in this pane's header: headers hold no icons.
   { href: '/settings', label: 'Settings', note: 'The key, password, beacon, address', Icon: GearSix },
 ];
 
@@ -147,7 +130,7 @@ export default function Dashboard({ waiting, mark = null }) {
   usePathname();
   const inHand = useSyncExternalStore(subscribeHeld, heldNow, () => null);
   // ── Why this door is green, and when ──────────────────────────────────────
-  // Two different things, on one control, 2026-09-16 (Miyel).
+  // Two different things, on one control.
   //
   // The WORDS are about the record on your desk: "Listening now" and its name,
   // for as long as there is one, because pressing this is how you get back to
@@ -157,7 +140,7 @@ export default function Dashboard({ waiting, mark = null }) {
   // live, and this is where an owner sees it — so it is lit exactly while the
   // journal is telling the world something, and dark the moment it stops. That
   // is what makes it readable as "you are broadcasting" rather than "you have
-  // something open", which is what Miyel was already reading it as.
+  // something open".
   //
   // They come apart, deliberately. Leave the listen and walk away: the door
   // still says Listening now, because the record is still on the desk and this
@@ -234,7 +217,7 @@ export default function Dashboard({ waiting, mark = null }) {
                     zero on the way to a number. */}
                 {n > 0 && <span className="db-count">{n}</span>}
                 {/* And where no count stands, a dot when something there is
-                    new — a letter, a message, a wave (2026-10-20). */}
+                    new — a letter, a message, a wave. */}
                 {n === 0 && isNew && <span className="db-fresh" aria-label="Something new" />}
               </Link>
             );
@@ -255,7 +238,7 @@ export default function Dashboard({ waiting, mark = null }) {
               <span className="pt-colophon-dot" aria-hidden="true">·</span>
               {/* In ink, not faint: it is only ever here when it is true,
                   and a line that appears once in a while can afford to be
-                  seen — the Inbox count's rule (Miyel, 2026-09-13). */}
+                  seen — the Inbox count's rule. */}
               <a
                 className="db-update db-update--newer"
                 href={update.page}

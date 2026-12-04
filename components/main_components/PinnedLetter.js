@@ -2,18 +2,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use client';
 // components/main_components/PinnedLetter.js
-// An LN. Admin letter, pinned over the keeper's own wall.
-//
-// It stood at the top of the inbox (2026-10-20). The inbox retires with
-// Miyel's Friends brief (step six), and her answers of 2026-10-26 give the
-// letter its home: "LN. Admin letters and the month's prompt → pinned on my
-// own Home wall." The prompt was already there (MonthPrompt.js); this puts
-// the letter beside it, as the inbox drew it — the LN. mark where a face
-// would be, the name, the words, the line no letter can leave off (the
-// software never asks for a secret), and its own X, one press. There is
-// only ever one (library/letterhead.js), nobody to reply to, and nothing
-// about it goes back. On screen is read, so it is marked seen as it is
-// drawn. Its own brief is still to come; this is the inbox's card, moved.
+// An LN. Admin letter, pinned over the keeper's own wall, beside the month's
+// prompt (MonthPrompt.js): the LN. mark where a face would be, the name, the
+// words, the line no letter can leave off (the software never asks for a
+// secret), and its own X, one press. There is only ever one
+// (library/letterhead.js), nobody to reply to, and nothing about it goes
+// back. On screen is read, so it is marked seen as it is drawn.
 //
 // The letter a journal writes itself, asking for a copy, carries the one
 // door a letter has: Make a copy, to Back up your journal in Settings.
@@ -58,9 +52,9 @@ export default function PinnedLetter({ authed = false, again = null }) {
     }).catch(() => {});
   }, [unseen]);
 
-  // Put away: it rises and is gone, the space under it closing as it goes
-  // (Miyel, 2026-10-20: "disappearing up not to the right"). Deleted on the
-  // server as it goes; a delete that fails brings it back.
+  // Put away: it rises and is gone — up, not off to the right — the space
+  // under it closing as it goes. Deleted on the server as it goes; a delete
+  // that fails brings it back.
   async function putAway() {
     if (going || !letter) return;
     const box = room.current;

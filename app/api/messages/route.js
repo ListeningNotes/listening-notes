@@ -69,7 +69,7 @@ export async function POST(request) {
     return Response.json({ error: 'Nothing readable was sent.' }, { status: 400 });
   }
 
-  // ── An LN. Admin letter, 2026-10-20 ──────────────────────────────────
+  // ── An LN. Admin letter ──────────────────────────────────────────────
   // Through this same door, and kept only when its seal is the canonical
   // keeper's and it is for this journal (library/letterhead.js). Counted by
   // the loose door, so a flood of bad seals costs its sender, not this copy.
@@ -138,8 +138,8 @@ export async function POST(request) {
       if (!name) return Response.json({ error: 'A name is required.' }, { status: 400 });
     }
 
-    // Somebody not in the book: one thing at a time, none once let go
-    // (2026-10-27). A friend's words are never held back.
+    // Somebody not in the book: one thing at a time, none once let go. A
+    // friend's words are never held back.
     const refused = await arrival_refused(journal, 'words');
     if (refused) return Response.json({ error: refused }, { status: 409 });
 
@@ -163,11 +163,11 @@ export async function GET(request) {
   const blocked = await requireWristband(request);
   if (blocked) return blocked;
   try {
-    // The letter alone, for home (`?letter=1`, 2026-10-27).
+    // The letter alone, for home (`?letter=1`).
     if (new URL(request.url).searchParams.get('letter')) {
       return Response.json({ letter: await pull_letter() });
     }
-    // Words with one person, 2026-10-27: `?person=<id>` from the book —
+    // Words with one person: `?person=<id>` from the book —
     // both sides, oldest first, and when this copy began keeping its own.
     const id = Number(new URL(request.url).searchParams.get('person'));
     if (Number.isInteger(id) && id > 0) {
@@ -183,7 +183,7 @@ export async function GET(request) {
 }
 
 // Opened, or with `kept`, kept without a reply (Keep only, on a friend's
-// face, 2026-10-27).
+// face).
 export async function PATCH(request) {
   const blocked = await requireWristband(request);
   if (blocked) return blocked;
@@ -195,7 +195,7 @@ export async function PATCH(request) {
       const kept = await keep_message(id);
       if (!kept) return Response.json({ error: 'No such message.' }, { status: 404 });
       // Kept without a reply from somebody not in the book is let go, and
-      // their door closes behind it (2026-10-27).
+      // their door closes behind it.
       await close_if_stranger(kept.from_journal, kept.from_name).catch(() => null);
       return Response.json({ ok: true, kept_at: kept.kept_at });
     }

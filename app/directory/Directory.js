@@ -7,19 +7,18 @@
 // The second word in the People tab's bar, and the title of this page.
 // `Everyone` in the code — what it is, as the beacon is still the needle.
 //
-// ── From Miyel's Board brief, 2026-10-08 ───────────────────────────────────
-// Nearest first: who is logging right now, community-wide, as the same band
-// the Friends room draws; then strangers who logged the
-// keeper's records, with their stars, marks and a line of what they wrote;
-// then a wall of what is being logged everywhere; then everybody else,
-// shuffled, a dozen at a time. Search at the top. Being on the Board is the
+// ── Nearest first ──────────────────────────────────────────────────────────
+// Who is logging right now, community-wide, as the same band the Friends
+// room draws; then strangers who logged the keeper's records, with their
+// stars, marks and a line of what they wrote; then a wall of what is being
+// logged everywhere; then everybody else, shuffled, a dozen at a time. Search at the top. Being on the Board is the
 // default for everyone; the switch is in Settings, and the keeper meets one
 // note here until they dismiss it.
 //
 // Everything it draws comes through one door on this journal, /api/board,
-// the way the friends' beacons come through /api/friends/beacons (Miyel,
-// 2026-10-08: "keep the fan-out behind a single route"). Behind it today is
-// the directory's answer and a line read from each keeper's own journal; it
+// the way the friends' beacons come through /api/friends/beacons: the
+// fan-out stays behind a single route. Behind it today is the directory's
+// answer and a line read from each keeper's own journal; it
 // can become one cached crawl on a server without this file changing. Never
 // a beacon asked of a journal from here: the registry keeps the last beacon
 // it saw from each, so a reader never waits on a fetch. If the Board cannot
@@ -29,12 +28,11 @@
 // Drawn on the cross for the keeper and for anybody visiting, and again at
 // this page's own address for a stranger who was handed the link. For the
 // keeper a press on somebody opens their doors, Visit, Compare and Add, the
-// way a face in Friends opens its own — Compare for a stranger too
-// (2026-10-24), and somebody already in the book wears a check. A
-// visitor gets the Board and nothing of the keeper's: no note, no checks,
+// way a face in Friends opens its own — Compare for a stranger too — and
+// somebody already in the book wears a check. A visitor gets the Board and nothing of the keeper's: no note, no checks,
 // nothing ordered around the keeper — a row is simply the way to a journal.
 //
-// The rules, pinned first in the brief (AGENTS, Never): no journal address is
+// The rules (AGENTS, Never): no journal address is
 // printed — it lives in the link; no number beside a person — a count may sit
 // on a record or on the community, never beside a name; nothing is ordered by
 // how much anybody logs — where there is no better order, shuffle; and
@@ -68,8 +66,7 @@ const NOTE_KEY = 'ln-board-note';
 
 // ── One reading of the Board, shared ───────────────────────────────────────
 // The first screen and the count beside the word in the People tab's bar come
-// from the same answer (Miyel, 2026-10-07: "can count be next to everyone?"),
-// so they are read once into this module and drawn from here: the bar asks
+// from the same answer, so they are read once into this module and drawn from here: the bar asks
 // when People opens, the Board asks again when it is drawn, on a pull, and on
 // Shuffle. A failed ask keeps whatever was read before — a Board on the
 // screen is not taken away because the registry was slow a second time — and
@@ -120,11 +117,11 @@ export function useEveryone() {
   return useSyncExternalStore(subscribe, () => reading, () => NOTHING_YET);
 }
 
-// ── Records, piece three, 2026-10-08 ───────────────────────────────────────
+// ── Records ────────────────────────────────────────────────────────────────
 // Everything below reads through this journal's own /api/board — never the
 // directory, never another journal — so what stands behind that one door can
-// change without this file knowing (Miyel: "keep the fan-out behind a single
-// route, the way /api/friends/beacons already is").
+// change without this file knowing, as /api/friends/beacons is for the
+// friends' beacons.
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -363,8 +360,8 @@ function Inside({ journal, inBook = false }) {
 }
 
 // ── The note ───────────────────────────────────────────────────────────────
-// What being on the Board means, said once to the keeper on the Board itself
-// (the brief: "say so plainly"), with the way off — which is the switch in
+// What being on the Board means, said once and plainly to the keeper on the
+// Board itself, with the way off — which is the switch in
 // Settings — and a cross that puts it away for good in this browser. Only
 // while they are on the Board.
 function BoardNote() {
@@ -404,16 +401,15 @@ function BoardNote() {
 
 // The marks an entry wears, beside its stars, as marks and not words — the
 // strip at the head of an entry draws the three flags this way (MiniCard),
-// and a row is a glance (Miyel, 2026-09-13: the icon, not the tag's name).
-// Sent gets an envelope in faint ink, the inbox's own mark. The feed's until
-// it was retired (2026-10-23); the Board's rows are what draw it now, and
-// home's List (AlbumTile.js, 2026-10-29).
+// and a row is a glance: the icon, not the mark's name. Sent gets an
+// envelope in faint ink, the inbox's own mark. Drawn by the Board's rows and
+// by home's List (AlbumTile.js).
 export function Marks({ entry, size = 12 }) {
   const fav = entry.favorite === true || entry.favorite === 'true';
   const mp = entry.masterpiece === true || entry.masterpiece === 'true';
   const formative = entry.formative === true || entry.formative === 'true';
   // Sent, not credited by hand: the envelope is for a record somebody
-  // actually sent (credit_by_hand, 2026-09-22).
+  // actually sent (credit_by_hand).
   const sent = entry.entry_type === 'Submission' && entry.credit_by_hand !== true;
   if (!fav && !mp && !formative && !sent) return null;
   return (
@@ -540,7 +536,7 @@ export function Everyone({ keeper = false, refreshRef = null }) {
   // Files somebody in the book, the same write the + in Friends makes. The
   // book on the Friends side hears of it (Friends.js listens for
   // `ln-book-filed`), and somebody new is offered a wave, as adding anybody
-  // anywhere offers one (2026-09-23).
+  // anywhere offers one.
   async function add(journal) {
     setAdding(journal.address);
     setSaid('');
@@ -563,9 +559,9 @@ export function Everyone({ keeper = false, refreshRef = null }) {
   }
 
   // Your page about them (app/dashboard/people/[id]), for anybody on the
-  // Board and not only the people in your book (Miyel, 2026-10-24: "even if
-  // its a stranger"): by their number in the book when they are in it, by
-  // their address when they are not. Only the keeper has the door.
+  // Board, a stranger too, and not only the people in your book: by their
+  // number in the book when they are in it, by their address when they are
+  // not. Only the keeper has the door.
   function compareWith(address) {
     const known = book.get(address);
     return `/dashboard/people/${known?.id ?? encodeURIComponent(address)}`;

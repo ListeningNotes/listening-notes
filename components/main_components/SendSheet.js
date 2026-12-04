@@ -5,15 +5,12 @@
 // One send sheet: a thing, an arrow, a person.
 //
 // ── Why one ───────────────────────────────────────────────────────────────
-// There were four or five send screens and they all looked different — a
-// sheet from a record's tools, a sheet from a friend's doors, each a two-step
-// wizard rising from the foot with a chooser of its own. Miyel's brief of
-// 2026-09-26 replaces them with one popup and three doors: an entry's tools,
-// a track row in the middle of a listen, and a person in the book. Nothing
-// about the sheet varies by door except which square starts full — which is
-// also what absorbed the friends-tab send bug: under this shape a send from
-// a person is just "the right square arrives full", not a screen of its own
-// with a pre-filled state of its own.
+// One popup and three doors: an entry's tools, a track row in the middle of
+// a listen, and a person in the book — not a send screen per door, each
+// looking different with a chooser of its own. Nothing about the sheet
+// varies by door except which square starts full: a send from a person is
+// just "the right square arrives full", not a screen of its own with a
+// pre-filled state of its own.
 //
 // ── The shape ─────────────────────────────────────────────────────────────
 // Two squares with an arrow between them, centred on the screen:
@@ -47,17 +44,17 @@
 // sendable from every door, the friends pane included; restricting songs in
 // one place would be the inconsistency this whole change deletes. Right
 // square blank: the book as a grid of faces, four across, scrolling when it
-// is long, a count line at its foot. Both full: the message, the quiet
-// switch and the button — the existing pieces, reused rather than rebuilt.
+// is long, a count line at its foot. Both full: the message, the quiet switch
+// and the button — the existing pieces, reused rather than rebuilt.
 //
 // ── The letter ────────────────────────────────────────────────────────────
 // Pressing Send replaces the popup with a letter seen from the front: the
 // record as a perforated stamp, the address block, and no way to dismiss it.
-// It holds for a beat and slides down off the screen on its own. **No
-// journal address ever appears on it** — the shape will invite one forever,
-// and it does not get one (DECISIONS, 2026-09-12: no address is ever printed
-// on a page). This is the only place the envelope appears in the flow: during
-// the choosing it would be decoration; at the moment of sending it is true.
+// It holds for a beat and slides down off the screen on its own. **No journal
+// address ever appears on it** — the shape will invite one forever, and it
+// does not get one (DECISIONS: no address is ever printed on a page). This is
+// the only place the envelope appears in the flow: during the choosing it
+// would be decoration; at the moment of sending it is true.
 //
 // ── Nothing typed is ever lost ────────────────────────────────────────────
 // The message is kept in the browser and put back when the sheet opens again,
@@ -79,8 +76,8 @@ const DRAFT_KEY = 'ln-outbox-draft';
 
 // How long the letter holds before it goes, and how long the going takes —
 // .sn-letter--going in forms.css keeps the second number.
-const LETTER_HOLD_MS = 1500;
-const LETTER_GO_MS = 520;
+export const LETTER_HOLD_MS = 1500;
+export const LETTER_GO_MS = 520;
 
 // A thing to send, read into one shape from wherever it came — an entry's
 // row, the session's record, or either of the picker's two answers — rather
@@ -117,7 +114,7 @@ function asPerson(person) {
 // with square corners. The address block is written across the middle left,
 // stacked the way an address is: ON ITS WAY TO, the name large, the record.
 // Nothing to press; it leaves on its own.
-function SentLetter({ to, thing, going }) {
+export function SentLetter({ to, thing, going }) {
   // A mask needs an id and React's carry punctuation a `url(#…)` cannot.
   const maskId = 'sn-stamp-' + useId().replace(/[^a-zA-Z0-9_-]/g, '');
   // Nine notches a side on a 104-unit square: one every 104/9 units, the
@@ -190,9 +187,9 @@ export default function SendSheet({ open, onClose, person = null, record = null,
   // ── What the door handed in ─────────────────────────────────────────────
   // Read on the way in, and only then: the squares are state from here so a
   // handed-in thing can be tapped away like any other. Quiet starts off every
-  // time (Miyel, 2026-09-19: a quiet send that remembered itself made every
-  // later send quiet until it was noticed) — public credit is the default and
-  // quiet is a decision about one send. The note is work, and is kept.
+  // time: a quiet send that remembered itself would make every later send
+  // quiet until somebody noticed — public credit is the default and quiet is
+  // a decision about one send. The note is work, and is kept.
   useEffect(() => {
     if (!open) return;
     setThing(asThing(record));
@@ -268,8 +265,8 @@ export default function SendSheet({ open, onClose, person = null, record = null,
   // The cross sizes itself to the part of the window you can see, so a
   // keyboard walks the four doors up the screen until they are sitting between
   // this and the keys. An attribute and not a class: the cross's class
-  // attribute is React's and is rewritten whole on every render of HomeNav
-  // (2026-09-21); an attribute React does not render is never touched.
+  // attribute is React's and is rewritten whole on every render of HomeNav;
+  // an attribute React does not render is never touched.
   useEffect(() => {
     if (!open) return undefined;
     const cross = document.querySelector('.hn');
@@ -322,7 +319,7 @@ export default function SendSheet({ open, onClose, person = null, record = null,
   // write. A layout effect, because iOS only raises the keyboard for a focus
   // that happens inside the tap that caused it — press a face and the browser
   // allows the page a moment; an ordinary effect runs after the paint, which
-  // is outside it (Miyel, 2026-09-21: the keyboard should already be ready).
+  // is outside it.
   // Once per opening, so tapping a square away and refilling it does not
   // steal the cursor while you are still looking at the covers.
   useLayoutEffect(() => {
@@ -519,10 +516,9 @@ export default function SendSheet({ open, onClose, person = null, record = null,
               </div>
             ) : (
               // ── Both full: the message, the switch, the button ──────────
-              // Miyel's wording, 2026-09-26. The switch and the button are
-              // the pieces that already existed (.ln-switch, .sn-send) and
-              // stay exactly as built: full width, black, an envelope, the
-              // name in it.
+              // The switch and the button are the shared pieces
+              // (.ln-switch, .sn-send), exactly as built elsewhere: full
+              // width, black, an envelope, the name in it.
               <form className="sn-form" onSubmit={send}>
                 <label className="sn-group">
                   <span className="sn-ask">Add a message?</span>

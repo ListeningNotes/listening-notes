@@ -10,16 +10,16 @@ import { SignJWT, jwtVerify } from 'jose';
 import { sessionSecret } from './secrets.js';
 import { hosting } from './hosting_directory.js';
 
-// ── Locked to this address, 2026-10-20 ────────────────────────────────────
+// ── Locked to this address ────────────────────────────────────────────────
 // In production the band is `__Host-ln_session`. A browser keeps a cookie
 // with that prefix only when it was set by this exact address, over https,
 // for the whole site and for no wider domain — so no other journal under the
 // same domain, and no page anywhere but this one, can plant one or replace
-// it (Miyel's pick, learned from Tumblr, whose blogs could steal visitors'
-// cookies). A plain-http dev server cannot hold one, so there it stays
-// `ln_session`. A copy that serves one journal still reads a band under the
-// old name, so nobody is signed out by the change, and the next check moves
-// it to the new one (app/api/auth/check).
+// it (the lesson of Tumblr, whose blogs could steal visitors' cookies). A
+// plain-http dev server cannot hold one, so there it stays `ln_session`. A
+// copy that serves one journal still reads a band under the old name, so
+// nobody is signed out by the change, and the next check moves it to the new
+// one (app/api/auth/check).
 const LOCKED = '__Host-ln_session';
 const PLAIN = 'ln_session';
 const SECURE = process.env.NODE_ENV === 'production';
@@ -36,16 +36,15 @@ export function wornUnderOldName(request) {
   return COOKIE_NAME !== PLAIN && !request.cookies.get(COOKIE_NAME)?.value && Boolean(request.cookies.get(PLAIN)?.value);
 }
 
-// ── Only from its own pages, 2026-10-20 ───────────────────────────────────
+// ── Only from its own pages ───────────────────────────────────────────────
 // Every browser marks a request with where it came from (Sec-Fetch-Site).
 // On a deployment that hosts journals, every other journal's page counts as
 // the same site as this one — near enough that a signed-in keeper's browser
 // would carry this journal's wristband on a request another journal's page
 // made. So a band is only read off a request from this journal's own pages
-// or the address bar, and a button pressed anywhere else opens nothing
-// (Miyel's pick, learned from Tumblr). A browser that does not say falls
-// back to Origin; a request with neither is not a browser, and so is not
-// carrying anybody's wristband.
+// or the address bar, and a button pressed anywhere else opens nothing. A
+// browser that does not say falls back to Origin; a request with neither is
+// not a browser, and so is not carrying anybody's wristband.
 export function fromItsOwnPages(request) {
   const site = request.headers.get('sec-fetch-site');
   if (site) return site === 'same-origin' || site === 'none';
@@ -96,15 +95,14 @@ async function getSecret() {
   return await sessionSecret();
 }
 
-// ── Proved just now, 2026-10-20 ───────────────────────────────────────────
+// ── Proved just now ───────────────────────────────────────────────────────
 // A band says when its wearer last proved they were the keeper — with the
 // password, Face ID, the spare key or the claim — as `proved`, a second. The
 // changes that make or take away a way in ask for that to be recent
 // (requireRecentProof): a phone left signed in, in somebody else's hand, can
 // read and write as ever, but cannot make itself a way in that outlasts the
-// keeper taking the phone back (Miyel, 2026-10-20: "it's so easy to change
-// the password"). Renewing a band proves nothing, so a renewed band carries
-// the old `proved` along (app/api/auth/check). Five minutes, Miyel's pick.
+// keeper taking the phone back. Renewing a band proves nothing, so a renewed
+// band carries the old `proved` along (app/api/auth/check). Five minutes.
 export const PROOF_SECONDS = 5 * 60;
 
 // Stamps a fresh wristband. Returns the signed token string. `proved` is
@@ -131,7 +129,7 @@ export function proofLeft(band) {
 // only want a yes/no should use checkWristband below — this one exists because
 // renewal needs to know how old the band is, which a boolean throws away.
 //
-// ── A wristband says it is one, 2026-10-20 ──
+// ── A wristband says it is one ──
 // The seal alone is not enough: anything signed with this key would pass,
 // and once a second token existed — a passkey ceremony's, signed on the way
 // to a sign-in that anybody may start — one could be worn as the other. So
@@ -203,7 +201,6 @@ export async function requireWristband(request) {
 // the password first (Keyring.js). `exempt` is for a journal still being set
 // up, whose keeper proved it with the claim and may take longer than the
 // window over the name, the photo and the prompts before reaching the keys.
-// The words are Miyel's (2026-10-20).
 export async function requireRecentProof(request, { exempt = false } = {}) {
   const band = await readWristband(request);
   if (!band) return Response.json({ error: 'Unauthorized' }, { status: 401 });

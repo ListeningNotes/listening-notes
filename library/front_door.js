@@ -2,37 +2,33 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // library/front_door.js
 // The front door: the address a deployment that hosts journals answers at
-// itself, where somebody starts a journal or finds theirs (hosted journals,
-// step 4; Miyel's name, 2026-10-20 — her roadmap's word for what
-// listeningnotes.blog becomes).
+// itself, where somebody starts a journal or finds theirs.
 //
 // ── Starting a journal ────────────────────────────────────────────────────
 // Choose an address, and the front door asks Neon for a database of its own,
 // brings it up to date, writes the address onto it, and places it in the
 // hosting directory — about twenty seconds, with no GitHub, no Vercel and no
-// build log (the brief). Then it hands the new journal over: the browser goes
+// build log. Then it hands the new journal over: the browser goes
 // to the journal's own address with its claim code in the part of a link
 // that no server is sent, and the setup there opens with it. The key is made
 // at the journal's own address (Face ID belongs to one address), so the
-// front door holds nobody's way in, ever (Miyel, 2026-10-20: "keep the lock
-// on each journal").
+// front door holds nobody's way in, ever: the lock stays on each journal.
 //
 // ── Places ────────────────────────────────────────────────────────────────
 // A hundred to start (HOSTED_JOURNALS_MOST raises it), because hosting is
-// built never to grow past what its keeper can pay for (ROADMAP, the end
-// goal). The places left are said while there are some — a count on the
-// community, never on anybody — and "We're full for now" once there are
-// none (her pick: "a mix of both").
+// built never to grow past what its keeper can pay for. The places left are
+// said while there are some — a count on the community, never on anybody —
+// and "We're full for now" once there are none.
 //
 // ── What keeps a place from being wasted ──────────────────────────────────
 // Each place a request comes from can start a few journals an hour (the
 // doorman's `start` door), and a journal the front door made that nobody set
 // up, with nothing written in it, is cleared after an hour — its database
 // and its row — so abandoned starts never hold a place, and nobody can sit on
-// a name they will not use (Miyel, 2026-10-22: it was a day). The address is
-// free again at once, and its page says the setup timed out (ComingSoon.js,
-// app/setup). Nothing else is ever cleared: a journal placed by hand, or set
-// up, or written in, stays, however long it goes without a post.
+// a name they will not use. The address is free again at once, and its page
+// says the setup timed out (ComingSoon.js, app/setup). Nothing else is ever
+// cleared: a journal placed by hand, or set up, or written in, stays, however
+// long it goes without a post.
 
 import { cache } from 'react';
 import { neon } from '@neondatabase/serverless';
@@ -47,19 +43,18 @@ import { SEARCH_HEADER } from '../proxy.js';
 import { ask_directory_read } from './outbox.js';
 import { sizedAlbumArt } from './music_data_api.js';
 
-// ── Who invited them, and whether they may start, 2026-10-22 ─────────────
-// While it is her and her friends, the front door is by invitation: Start a
-// journal makes one only for somebody holding a good ticket from a friend's
-// Invite (library/hosting_directory.js, tickets), and says to anybody else,
-// in her words of 2026-09-28, that Listening Notes is handed out by people
-// who have one. OPEN_DOOR (her name) lets anybody start, the day she opens
-// it; a ticket still says who invited them then.
+// ── Who invited them, and whether they may start ─────────────────────────
+// Until OPEN_DOOR is set, the front door is by invitation: Start a journal
+// makes one only for somebody holding a good ticket from a friend's Invite
+// (library/hosting_directory.js, tickets), and says to anybody else that
+// Listening Notes is handed out by people who have one. OPEN_DOOR lets
+// anybody start; a ticket still says who invited them then.
 //
 // Who invited them is read off the ticket and nothing else — never an
-// address in the link, which anybody could write in (her ask, "guard it as
-// well against address overwriting"). Their name is asked of their journal
-// through the doorman's relay door, as before: this page makes this server
-// fetch another. Once a request, shared by the page and its link preview.
+// address in the link, which anybody could write in. Their name is asked of
+// their journal through the doorman's relay door, as before: this page makes
+// this server fetch another. Once a request, shared by the page and its link
+// preview.
 export function openDoor() {
   return /^(1|true|yes|on)$/i.test(String(process.env.OPEN_DOOR || '').trim());
 }
@@ -76,7 +71,7 @@ export const ticketAtTheDoor = cache(async () => {
   return { code, state: said.state, inviter: { address: said.inviter, name } };
 });
 
-// ── The covers over the front door, 2026-10-22 ────────────────────────────
+// ── The covers over the front door ────────────────────────────────────────
 // What keepers on the Board have logged lately, asked of the Board's own list
 // (DIRECTORY_URL, ?covers) — covers only, never who — for the record wall
 // under the front door's masthead. Kept ten minutes, so a busy front door
@@ -113,7 +108,6 @@ export async function frontDoorMetadata() {
   const host = (asked.get('x-forwarded-host') || asked.get('host') || '').split(',')[0].trim();
   const proto = (asked.get('x-forwarded-proto') || '').split(',')[0].trim()
     || (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) ? 'http' : 'https');
-  // Miyel's words, 2026-10-21, over "A gift from".
   const said = `Invited by ${invite.name}`;
   return {
     ...plain,
@@ -133,9 +127,9 @@ export async function frontDoorMetadata() {
 }
 
 // ── The front door's own address ──────────────────────────────────────────
-// HOSTED_DOMAIN (her name): the domain the journals live under, whose bare
-// name and www. are the front door. `localhost` on a dev server, so the front
-// door is localhost and the journals are name.localhost.
+// HOSTED_DOMAIN: the domain the journals live under, whose bare name and www.
+// are the front door. `localhost` on a dev server, so the front door is
+// localhost and the journals are name.localhost.
 export function hostedDomain() {
   return tidyHost(process.env.HOSTED_DOMAIN || '');
 }
@@ -173,15 +167,15 @@ export const KEPT_NAMES = new Set([
   'get', 'start', 'find', 'new', 'board', 'directory', 'people', 'keepers',
   'journal', 'journals', 'listening', 'notes', 'listeningnotes', 'ln',
   'team', 'staff', 'moderator', 'mod',
-  // Miyel's, 2026-10-21: the names she wants held, and the ones a fake
-  // journal could use to pass as her or as the publication — its issues,
-  // the commons' candidate names, the donations and events she has planned.
+  // Names held for the people who make the software, and the ones a fake
+  // journal could use to pass as them or as the publication — its issues,
+  // and names held for what may come: donations, events.
   'founder', 'owner', 'creator', 'editor',
   'publication', 'issue', 'issues', 'question', 'monthly', 'annual',
   'commons', 'counter', 'listeningroom',
   'donate', 'donations', 'events', 'tickets',
-  // Hers, 2026-10-22: where Listening Notes is made — the publication's own
-  // journal (STUDIO_ADDRESS), shown to nobody.
+  // Where Listening Notes is made — the publication's own journal
+  // (STUDIO_ADDRESS), shown to nobody.
   'studio',
 ]);
 
@@ -221,8 +215,7 @@ export async function placesLeft() {
 // Where it is made (NEON_REGION) belongs beside where the deployment's
 // functions run, because a page asks its database many times and its reader
 // once: the default sits beside Vercel's default, Washington (iad1), and a
-// deployment whose functions run in Portland (pdx1) sets aws-us-west-2, as
-// Miyel's does from 2026-10-20 ("most friends … chose oregon"). And on
+// deployment whose functions run in Portland (pdx1) sets aws-us-west-2. And on
 // Postgres 17, the version every journal so far has run its migrations on;
 // a newer one is a choice made on purpose, not Neon's default moving.
 const NEON_API = () => process.env.NEON_API_URL || 'https://console.neon.tech/api/v2';
@@ -278,8 +271,7 @@ async function untilItAnswers(way) {
 // never holds a place or a name.
 //
 // `onStep` is told each step as it really finishes — 'database', 'pages',
-// 'address' — so the page can tick it off (Miyel's pick, 2026-10-20: "steps
-// that tick off, as each really finishes").
+// 'address' — so the page can tick it off as each really finishes.
 export async function make_journal(value, { onStep = () => {} } = {}) {
   const name = tidyName(value);
   const host = journalHostFor(name);

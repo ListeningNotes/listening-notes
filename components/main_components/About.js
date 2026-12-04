@@ -5,29 +5,24 @@
 // the desk, or the colophon signed out; a switch at the foot turns between
 // them, and the journal beside them does not move when it does.
 //
-// This is the about page. Not a link to one — the page itself, sitting where
-// the card used to have to be turned over to reach. The flip is gone: a card
-// with a front and a back meant the same object existed in two places and
-// neither was the canonical one, and the pane it turned into is a place you
-// can be, which the back of a sheet never was.
+// This is the about page. Not a link to one — the page itself, and not the
+// back of a card that turns over: a card with a front and a back means the
+// same object exists in two places and neither is the canonical one, and a
+// pane is a place you can be, which the back of a sheet never is.
 //
 // The card leads and the writing follows it. That order is the whole argument
 // for the pane: a card is a glance and prose is a sit-down, and on one screen
 // you had to choose which of the two the page was for. Down the pane, the
 // glance comes first and the sit-down is there for whoever wants it.
 //
-// Two things left this pane and are worth knowing where they went. The key —
-// the legend for every mark in the journal — belongs on the entries where
-// those marks are actually printed, so a reader meets a definition at the
-// moment they meet the thing it defines rather than by remembering there is a
-// page about it. And the source line moved to the pitch pane, which is the
-// public page about the software rather than the public page about a person;
-// see the note there, because that line is a licence obligation and not
-// decoration.
+// The key — the legend for every mark in the journal — is not on this pane:
+// it belongs on the entries where those marks are actually printed, so a
+// reader meets a definition at the moment they meet the thing it defines
+// rather than by remembering there is a page about it.
 //
 // The writing here is three finished sentences rather than a paragraph. The
-// long essay went to /get, which is the address every copy's pitch pane points
-// at, and the free-text bio went with it: a blank box asking somebody to
+// long essay is at /get, which is the address every copy's pitch pane points
+// at, and there is no free-text bio: a blank box asking somebody to
 // describe themselves gets a paragraph about the project, where an opening
 // like "I can never skip —" gets two words worth reading. See
 // library/bioprompt.js for the nine and why they are fixed.
@@ -62,15 +57,14 @@ import { VERSION, RELEASE_URL, SOURCE_URL } from '../../library/version';
 // makes the band follow the bar back up rather than cross it is there too.
 const EDIT_BAR_MS = 300;
 
-// The openings carry a trailing em dash of their own (bioprompt.js), put there
-// when the question and the answer shared a line and it had to separate them.
-// They have not shared a line since 2026-09-15 — two lines in two faces, which
-// separate themselves — and the dash was being taken off at the print and left
-// on everywhere else: on the line you press to change an opening, and on all
-// nine in the list under it, where a column of sentences each ending in a dash
-// reads as nine unfinished thoughts. Taken off at the render rather than out of
-// the nine strings, because it is the typography that made it redundant and
-// the typography is the thing most likely to change again.
+// The openings carry a trailing em dash of their own (bioprompt.js), to
+// separate the question from the answer on one line. They are on two lines in
+// two faces, which separate themselves, so the dash comes off everywhere they
+// print: on the line you press to change an opening, and on all nine in the
+// list under it, where a column of sentences each ending in a dash reads as
+// nine unfinished thoughts. Taken off at the render rather than out of the
+// nine strings, because it is the typography that makes it redundant and the
+// typography is the thing most likely to change again.
 const noDash = text => text.replace(/\s*[—–-]\s*$/, '');
 
 
@@ -79,10 +73,10 @@ const noDash = text => text.replace(/\s*[—–-]\s*$/, '');
 // glance and a row of nine reads as a footer.
 const LINK_LIMIT = 3;
 
-// The links are retired from view, 2026-09-02, on the keeper's call: not
-// shown anywhere, not asked for at setup, not edited on the pane. The column
-// and its rows stay — it is somebody's data and the schema is still a draft —
-// so flipping this back is the whole of un-retiring them.
+// The links are retired from view: not shown anywhere, not asked at setup, not
+// edited on the pane. The column and its rows stay — it is somebody's data and
+// the schema is still a draft — so flipping this back is the whole of
+// un-retiring them.
 const LINKS_SHOWN = false;
 
 // How many records the pin's search shows at once. Enough to scroll a little
@@ -97,7 +91,7 @@ const PIN_RESULTS = 40;
 // should be solved together.
 export default function About({ stamps, authed = false, pinned = null, entries = [], onSignedIn = null }) {
   const settings = useBookplate();
-  // ── Somebody else's card, 2026-10-29 ────────────────────────────────────
+  // ── Somebody else's card ────────────────────────────────────────────────
   // A friend's card opened from their face on their page here (app/dashboard/
   // people/[id]): their records open as their posts inside this journal, and
   // the foot carries their version rather than this copy's, with no lock.
@@ -105,20 +99,12 @@ export default function About({ stamps, authed = false, pinned = null, entries =
   const entryAt = slug => (visiting ? `${visiting.page}/${encodeURIComponent(slug)}` : `/entries/${slug}`);
   const { bioanswers, keeper_name, rig: rigRows, social_links } = settings;
 
-  // Whose voice the answers are in, and what the journal actually listens to.
-  // The name rather than a pronoun: every copy has a different somebody in it,
-  // and "In Miyel's own words" reads where "In their own words" has to cover
-  // everyone. No name yet — a copy claimed an hour ago — and it falls back to
-  // the pronoun, which is the one case where covering everyone is right.
-  // Top genres is the card's again (IdentityCard), under the counts: it is the
-  // last of the counted things, not part of the reading. It printed down here
-  // for an hour on the argument that it is neither a count nor something
-  // anybody wrote, and the first half of that is wrong — it is counted.
+  // Top genres is the card's (IdentityCard), under the counts, not down here
+  // with the reading: it is counted, the last of the counted things.
 
-  // One edit session for the pane, owned here and handed to the card. The card
-  // used to make its own, which was fine while everything editable was printed
-  // on it; the prompts print below it now, and two instances of the hook would
-  // be two drafts of the same page with one save button between them.
+  // One edit session for the pane, owned here and handed to the card: the
+  // prompts print below the card, and two instances of the hook would be two
+  // drafts of the same page with one save button between them.
   const edit = useIdentificationCardEditor(settings);
 
   // ── The band and the editing bar change places ──────────────────────────
@@ -132,17 +118,17 @@ export default function About({ stamps, authed = false, pinned = null, entries =
   // and back down. The DOM write is this file's own: it puts the class on and
   // takes it off, including if the pane goes away mid-correction.
   //
-  // ── Worked out while drawing, not set from an effect, 2026-09-29 ─────────
+  // ── Worked out while drawing, not set from an effect ─────────────────────
   // Whether the bar is up is not a fact of its own: it is up while a
   // correction is open and for the length of its way out afterwards. So the
   // only thing kept is the way out, `barGoing`, and it is turned on in the
   // same pass that notices the correction has just closed — by comparing
   // against what editing was the last time this drew, which is the shape
-  // React gives for a value that follows another. It used to be two pieces
-  // of state set from two effects, a frame after the fact, and the lint rule
-  // that refuses a setState in an effect's body is what flagged it
-  // (NOTES, Gotchas). What is on screen is the same: the bar rises the moment
-  // a correction opens, sinks when it closes, and is gone once it has sunk.
+  // React gives for a value that follows another — not state set from
+  // effects a frame after the fact, which the lint rule that refuses a
+  // setState in an effect's body flags (NOTES, Gotchas). The bar rises the
+  // moment a correction opens, sinks when it closes, and is gone once it has
+  // sunk.
   const [wasEditing, setWasEditing] = useState(edit.editing);
   const [barGoing, setBarGoing] = useState(false);
   if (wasEditing !== edit.editing) {
@@ -159,10 +145,10 @@ export default function About({ stamps, authed = false, pinned = null, entries =
     }
     // An attribute, not a class — see the same change in SendSheet.js. The
     // cross's class attribute belongs to React and is rewritten whole on
-    // every render of HomeNav, so this was being wiped whenever anything
-    // else on the cross moved, and the editing bar came up over the band it
-    // was supposed to be replacing. Since 2026-09-20 and not noticed,
-    // because it only shows when the two happen to coincide.
+    // every render of HomeNav, so a class is wiped whenever anything else on
+    // the cross moves, and the editing bar comes up over the band it is
+    // supposed to be replacing — easy to miss, because it only shows when
+    // the two happen to coincide.
     cross?.toggleAttribute('data-editing', true);
     return () => cross?.removeAttribute('data-editing');
   }, [edit.editing]);
@@ -202,10 +188,10 @@ export default function About({ stamps, authed = false, pinned = null, entries =
   // ── The count windows ─────────────────────────────────────────────────────
   // Which of the two flag counts is open, if either. A window of covers and
   // nothing else — no search, no filter, no sort — because this is a glance
-  // and browsing is the wall's job (Miyel's brief, 2026-09-15). Owned here
-  // rather than in the card for the same reason the pin's search is: the sheet
-  // covers the pane, and a fixed panel drawn from inside the card would belong
-  // to the thing it is sitting on top of.
+  // and browsing is the wall's job. Owned here rather than in the card for the
+  // same reason the pin's search is: the sheet covers the pane, and a fixed
+  // panel drawn from inside the card would belong to the thing it is sitting
+  // on top of.
   const [openCount, setOpenCount] = useState(null);
   // The drag that puts it away, the shape the archive's filter sheet uses
   // (JournalFilters): pointer events, so one pair of handlers drives a finger
@@ -217,10 +203,9 @@ export default function About({ stamps, authed = false, pinned = null, entries =
   const [countDrag, setCountDrag] = useState(0);
   const [countSettling, setCountSettling] = useState(false);
 
-  // Nothing behind the window moves while it is open. It held nothing still
-  // at all until 2026-09-15, so the portrait and the writing under it carried
-  // on scrolling behind a grid of covers — see hooks/useHoldStill.js, which
-  // the archive's filter sheet shares.
+  // Nothing behind the window moves while it is open, or the portrait and
+  // the writing under it scroll on behind a grid of covers — see
+  // hooks/useHoldStill.js, which the archive's filter sheet shares.
   useHoldStill(countScrimRef, !!openCount);
 
   const shutCount = useCallback(() => {
@@ -229,8 +214,8 @@ export default function About({ stamps, authed = false, pinned = null, entries =
     setCountSettling(false);
   }, []);
 
-  // The pull that puts the window away. Out of the grip's markup since
-  // 2026-09-15 so the scrim can carry the same three handlers: with the page
+  // The pull that puts the window away. Out of the grip's markup so the
+  // scrim can carry the same three handlers: with the page
   // behind held still a downward drag over the portrait had nothing left to
   // do, and putting the window away is plainly what it is reaching for.
   function onCountDown(e) {
@@ -257,13 +242,13 @@ export default function About({ stamps, authed = false, pinned = null, entries =
   // What is in the open window: the rows the card counted, so the number in
   // the header is the number on the card. Both flags are counted on album
   // listens only (/api/public/stamps, `song IS NULL`): a track note marked
-  // Formative, which it can be since 2026-09-30, is in the Songs total and
-  // nowhere else on the card (DECISIONS, A track note is its own entry).
-  // The window had no such test until 2026-10-06, so a journal with three
-  // formative records and one formative song said 3 on the card and 4 here.
-  // The wall's filter reads a record's listens the same way (Journal.js),
-  // so the three cannot disagree about what counts. Masterpiece was a
-  // rating before it was a column, which is why the first test asks twice.
+  // Formative is in the Songs total and nowhere else on the card (DECISIONS, A
+  // track note is its own entry). Without the same test here, a journal with
+  // three formative records and one formative song says 3 on the card and 4
+  // here. The wall's filter reads a record's listens the same way
+  // (Journal.js), so the three cannot disagree about what counts. Masterpiece
+  // was a rating before it was a column, which is why the first test asks
+  // twice.
   const inWindow = useMemo(() => {
     if (!openCount) return [];
     return entries.filter(e => !e.song && (openCount === 'masterpieces'
@@ -317,10 +302,9 @@ export default function About({ stamps, authed = false, pinned = null, entries =
   // happen twice.
   const openSlot = edit.editing ? picking : null;
 
-  // All three, here. One of them used to be promoted onto the card and dropped
-  // from this list so it did not print twice — the card is the counted facts
-  // and a record now, and the writing all sits together on the screen below it,
-  // which is what the pane is for.
+  // All three, here, none promoted onto the card: the card is the counted
+  // facts and a record, and the writing all sits together on the screen
+  // below it, which is what the pane is for.
   const answered = readBioAnswers(bioanswers);
   // Same filter the card applies, for the same reason: a row with no name is a
   // row somebody started and abandoned in the editor, and it should not print.
@@ -332,8 +316,8 @@ export default function About({ stamps, authed = false, pinned = null, entries =
   // editing, so pressing a new mark changes the heading under your thumb
   // rather than after a save.
 
-  // Where else this person can be found. They used to be marks in the row
-  // beside "Send an album" on the card, which put "here is somebody's Instagram"
+  // Where else this person can be found. Not marks in the row beside "Send
+  // an album" on the card, which would put "here is somebody's Instagram"
   // next to the one thing the card is actually for. At the foot of the reading
   // they answer the question the reading has just raised: having read about
   // somebody, you might want to go and find them. De-duplicated on the href.
@@ -359,11 +343,9 @@ export default function About({ stamps, authed = false, pinned = null, entries =
   // record, or a song, they already have in mind, not browsing, and matching
   // notes as well would put an album in the results for a sentence written
   // about a different one.
-  // Records and songs, 2026-10-01. The track notes were left out on
-  // 2026-09-24 — the pin was the one record the card points at, and a song
-  // had its own address, not a place here — and came in with Miyel's brief: a
-  // song can be the thing somebody is pointing at as readily as a record
-  // (DECISIONS, Structure; the argument it replaced is in the archive).
+  // Records and songs: a song can be the thing somebody is pointing at as
+  // readily as a record (DECISIONS, Structure; the argument it replaced is
+  // in the archive).
   const pinResults = useMemo(() => {
     const q = pinQuery.trim().toLowerCase();
     const rows = q
@@ -489,17 +471,14 @@ export default function About({ stamps, authed = false, pinned = null, entries =
           for the same reason: the controls that started it are at the top of
           a page you are three screens down by the time you are rewriting an
           answer, and once the portrait has scrolled off nothing else on the
-          screen says you are editing at all. Miyel, 2026-09-20: "edit ID page
-          should take same look as edit mode in entry with same footer to end
-          editing."
+          screen says you are editing at all.
 
-          It does not cover the band: the two change places. Miyel,
-          2026-09-20 — "we can have the nav bar leave out the screen down and
-          the edit toolbar come up; when finishing editing that one exits down
-          and the nav bar comes back up." An entry has no band to swap with,
-          which is why the bar simply appears there and why it looked wrong
-          here: two rows stacked at the foot of the screen, one of them four
-          doors out of a correction you have not decided what to do with.
+          It does not cover the band: the two change places, the band leaving
+          down as the bar comes up, and back again when the correction ends.
+          An entry has no band to swap with, which is why the bar simply
+          appears there; here that would be two rows stacked at the foot of
+          the screen, one of them four doors out of a correction you have
+          not decided what to do with.
 
           The band is HomeNav's and this is About's, so the two are joined by
           an attribute on the cross rather than by a prop — see the effect
@@ -511,7 +490,7 @@ export default function About({ stamps, authed = false, pinned = null, entries =
         <EditingBar onSave={edit.save} onCancel={edit.cancel} saving={edit.saving} held={edit.busy} going={barGoing} />
       )}
       {edit.trouble && <p className="ln-trouble">{edit.trouble}</p>}
-      {/* No floors, and no crown, since 2026-09-15. The card is a page and
+      {/* No floors, and no crown. The card is a page and
           pages scroll: the glance is at the top, the reading continues down
           the same scroll, and there is nothing to arrive at. Down means
           cover-then-contents and only the beacon and an entry have that shape
@@ -619,15 +598,14 @@ export default function About({ stamps, authed = false, pinned = null, entries =
               />
             </div>
 
-            {/* ── Covers, not rows, 2026-09-20 ───────────────────────────
-                Miyel: "the selection should be grid of albums not list." A
-                row spends most of its width on words and gives the record a
+            {/* ── Covers, not rows ───────────────────────────────────────
+                A row spends most of its width on words and gives the record a
                 40px thumbnail, and a record is a picture: you know the one
                 you are looking for by its cover long before you have read its
                 title. It is also the shape the rest of this site picks
                 records in — the wall on the beacon, the window a count
-                opens, the archive — so this stops being the one place that
-                asks you to read a list.
+                opens, the archive — so this is not the one place that asks
+                you to read a list.
 
                 The artist goes. Three across a phone leaves room for one line
                 under the art, and between the cover and the title the artist
@@ -645,8 +623,8 @@ export default function About({ stamps, authed = false, pinned = null, entries =
                   title={row.song ? `${row.song} — ${row.album} \u00b7 ${row.artist}` : `${row.album} — ${row.artist}`}
                 >
                   {/* A song is a page, its corner folded over in the album's
-                      colour, the way it is on the wall and in the feed
-                      (2026-10-01), and the one line under it is the song. */}
+                      colour, the way it is on the wall and in the feed,
+                      and the one line under it is the song. */}
                   <span className={'ab-pin-one-art' + (row.song ? ' ln-fold' : '')}>
                     {row.album_art
                       ? <img src={row.album_art} alt="" />
@@ -670,13 +648,11 @@ export default function About({ stamps, authed = false, pinned = null, entries =
               )}
             </div>
 
-            {/* ── One quiet line, 2026-09-20 ─────────────────────────────
-                Two pills sat here, Pin nothing and Done, and Miyel took both:
-                "pin nothing and done don't like the pills". Done was already
-                saying nothing — pressing a cover chooses it and closes the
-                sheet, and the screen above the sheet closes it without
-                choosing — so a button whose whole job is the thing that
-                happens anyway is a button in the way.
+            {/* ── One quiet line ─────────────────────────────────────────
+                No pills, and no Done: Done would say nothing — pressing a
+                cover chooses it and closes the sheet, and the screen above
+                the sheet closes it without choosing — so a button whose whole
+                job is the thing that happens anyway is a button in the way.
 
                 Clearing it stays, because it is a thing somebody means to do
                 rather than the absence of a choice. As a line and not a pill:
@@ -684,10 +660,10 @@ export default function About({ stamps, authed = false, pinned = null, entries =
                 screen has (DECISIONS), and on a sheet whose primary action is
                 forty covers this is neither.
 
-                "Remove pin" and not "Pin nothing" (Miyel, 2026-09-20). The
-                old wording named the outcome, which is a state; this names the
-                act, which is what a control is for — and the row it acts on
-                says UPDATE PIN, so the two are the same object said twice. */}
+                "Remove pin" and not "Pin nothing": that wording names the
+                outcome, which is a state; this names the act, which is what a
+                control is for — and the row it acts on says UPDATE PIN, so
+                the two are the same object said twice. */}
             <button type="button" className="ab-pin-none" onClick={() => choosePin(null)}>
               Remove pin
             </button>
@@ -747,9 +723,9 @@ export default function About({ stamps, authed = false, pinned = null, entries =
                     <CaretDown size={11} weight="bold" aria-hidden="true" />
                   </button>
 
-                  {/* Folded open and shut rather than appearing (Miyel, 2026-10-20:
-                      "more like a smooth animation than just appearing"), as in
-                      setup: drawn always, eased open, out of reach while shut. */}
+                  {/* Folded open and shut, smoothly, rather than appearing, as
+                      in setup: drawn always, eased open, out of reach while
+                      shut. */}
                   <div className={'ab-prompt-fold' + (open ? ' ab-prompt-fold--open' : '')} inert={!open}>
                     <div className="ab-prompt-fold-in">
                       <div className="ab-prompt-menu" role="group" aria-label="Prompts">
@@ -803,16 +779,15 @@ export default function About({ stamps, authed = false, pinned = null, entries =
           </section>
         ) : answered.length > 0 && (
           <section className="ab-block ab-block--prompts">
-            {/* No heading. It said "In Miyel's own words" for an hour and did
-                not need to: a question in one voice with an answer in another
-                already says which of the two you are reading (Miyel,
-                2026-09-15). */}
+            {/* No heading such as "In [name]'s own words": a question in one
+                voice with an answer in another already says which of the two
+                you are reading. */}
             {/* The opening carries its own trailing em dash (bioprompt.js),
-                which was there to separate the question from the answer on one
-                line. They are on two lines in two faces now, so the dash is
+                there to separate the question from the answer on one line.
+                They are on two lines in two faces, so the dash would be
                 separating things that separate themselves — taken off at the
                 render rather than out of the nine strings, because it is the
-                typography that made it redundant and the typography is the
+                typography that makes it redundant and the typography is the
                 thing most likely to change again. */}
             {answered.map(row => (
               <div className="ab-prompt" key={row.key}>
@@ -823,35 +798,31 @@ export default function About({ stamps, authed = false, pinned = null, entries =
           </section>
         )}
 
-        {/* The free-text bio used to print here and does not. A blank box is a
-            hard question badly phrased: asked to describe yourself you write a
-            paragraph about the project, asked what you can never skip you
-            write two words worth reading. The column that held it is gone, and
-            an optional free-text field alongside the prompts is a later decision, because
-            it is much easier to add one than to take one away once people have
-            filled it in. */}
+        {/* No free-text bio. A blank box is a hard question badly phrased:
+            asked to describe yourself you write a paragraph about the
+            project, asked what you can never skip you write two words worth
+            reading. An optional free-text field alongside the prompts is a
+            later decision, because it is much easier to add one than to take
+            one away once people have filled it in. */}
 
         {(rigList.length > 0 || edit.editing) && (
           <section className="ab-block">
-            {/* The rig used to come up from the bottom of the card in a
-                drawer, which was the right answer while the card was the whole
-                page and the wrong one the moment the page could scroll. A
-                drawer is what you build when there is nowhere to put
-                something. There is somewhere now.
+            {/* The rig in the page, not in a drawer from the bottom of the
+                card: a drawer is what you build when there is nowhere to put
+                something, and a page that scrolls has somewhere.
 
-                The rows and nothing else. There were once several hundred
-                words under these about why any of it matters, and they are
-                staying out: what is worth saying here is what the thing is
-                and what it does, and the rest is the journal. Hardcoded they
-                would also be one person's essay shipped inside everybody's
-                copy — see the note on the rig column in migrations/001_initial.sql. */}
-            {/* Two words and no glyph (Miyel, 2026-09-15). The mark that was
-                here was the rig's chosen one — see the note by `chosenRig`
-                below: choosing it is still offered in the editor and this was
-                the only place it printed, so that choice currently changes
-                nothing. It is left offered rather than quietly removed,
-                because taking a setting away is a decision and this was a
-                note about a glyph. */}
+                The rows and nothing else — no essay under them about why any
+                of it matters: what is worth saying here is what the thing is
+                and what it does, and the rest is the journal. Hardcoded, an
+                essay would also be one person's writing shipped inside
+                everybody's copy — see the note on the rig column in
+                migrations/001_initial.sql. */}
+            {/* Two words and no glyph. The rig's chosen mark — see the note
+                by `chosenRig` below — is still offered in the editor, and this
+                heading would be the only place it printed, so that choice
+                currently changes nothing. It is left offered rather than
+                quietly removed, because taking a setting away is a
+                decision. */}
             <h2 className="ab-subhead">Rig setup</h2>
             {edit.editing ? (
               <div className="idc-links">
@@ -1066,22 +1037,16 @@ export default function About({ stamps, authed = false, pinned = null, entries =
       </div>
       )}
 
-      {/* ── The machinery, at the foot of the card, 2026-09-19 ────────────
-          The desk was a page of doors and it is gone; three of its four went
-          to the band and this is the fourth, with the software's own line
-          under it. Here rather than anywhere else because the card is the
-          page about this journal and Settings is where the journal's own
-          facts are kept — the address, the beacon, the key, the password.
+      {/* ── The machinery, at the foot of the card ────────────────────────
           The rest of the card is what a visitor reads; this is the part only
           its keeper can see, at the bottom, where you go looking for it
           rather than past it.
 
-          The door is gone from it, 2026-09-20. Settings went up into the ···
-          at the head of this pane, where everything else you can do to this
-          page already is — Miyel, "settings on ID card should live in the
-          toolbar" — and a single door standing on its own down here was one
-          the keeper had to remember the position of rather than one place to
-          look. What is left is the line about the software, which is not a
+          No Settings door down here: Settings is in the ··· at the head of
+          this pane, where everything else you can do to this page already
+          is, and a single door standing on its own down here would be one
+          the keeper has to remember the position of rather than one place to
+          look. What is here is the line about the software, which is not a
           door and is not the keeper's business alone: it says which version
           this copy is running. */}
       {authed && (
@@ -1089,7 +1054,7 @@ export default function About({ stamps, authed = false, pinned = null, entries =
           {/* Use Face ID next time? — once, for a keeper already signed in on
               a device that could, who would otherwise not see the lock for
               months — and then the spare key, when there is none or it has
-              been used (Miyel, 2026-10-20). One question a visit; nothing
+              been used. One question a visit; nothing
               drawn when there is nothing to ask. */}
           <KeeperFoot />
           {/* The one line about the software rather than the journal: which
@@ -1116,19 +1081,17 @@ export default function About({ stamps, authed = false, pinned = null, entries =
           </p>
         </section>
       )}
-      {/* ── And a visitor's foot: the lock, then the software's line, 2026-09-28
-          What stood at the foot of the About pane until that pane went (Miyel's
-          brief, handed out, §4: a visited journal is a card, a beacon and
-          entries). Source is a licence obligation — AGPL §13 offers the
+      {/* ── And a visitor's foot: the lock, then the software's line
+          A visited journal is a card, a beacon and entries, so a visitor's
+          foot is here. Source is a licence obligation — AGPL §13 offers the
           corresponding source to anyone using the software over a network — and
           it is owed to visitors, so it stands where a visitor is and not on the
           keeper's half above. The version beside it says at a glance which copy
           a friend is running. The lock is the keeper's way in on their own
           phone; a visitor sees a lock and nothing happens (WritingAccess.js). */}
-      {/* A friend's card read here carries their version, not this copy's
-          (Miyel, 2026-10-29: "having it at the foot of their card, what
-          version they're running, is good") — and no lock, which would be
-          this journal's. A journal too old to say its version has no foot. */}
+      {/* A friend's card read here carries their version at its foot, not
+          this copy's — and no lock, which would be this journal's. A journal
+          too old to say its version has no foot. */}
       {!authed && (!visiting || visiting.version) && (
         <section className="ab-keep ab-keep--visitor" aria-label="This software">
           {!visiting && <WritingAccess onSignedIn={onSignedIn} />}

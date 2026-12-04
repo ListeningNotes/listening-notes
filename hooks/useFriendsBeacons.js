@@ -9,14 +9,13 @@
 //   'unknown'), album, artist, art, track, and `at`: when, from a journal new
 //   enough to say (an older copy never sends it, and the row says null).
 //
-// ── The sibling of useListeningBeacon, on a slower clock ──────────────────
-// The same shape exactly: one timer in the module, started by the first
-// component that asks and stopped by the last, skipped while the tab is
-// hidden, re-asked the moment the tab comes back. The clock is sixty seconds
-// rather than fifteen, because these are other people's journals and nobody
-// changes records that often — and because the pull down to refresh
-// (`refreshFriends`) lets whoever actually cares in the moment ask now,
-// which is what buys the slow tier (Miyel's friends-room brief, 2026-10-06).
+// ── The sibling of useListeningBeacon ─────────────────────────────────────
+// The same shape: one read shared in the module, started by the first
+// component that asks and dropped by the last, skipped while the tab is
+// hidden, re-asked the moment the tab comes back. There is no clock (see
+// below): these are other people's journals and nobody changes records that
+// often, and the pull down to refresh (`refreshFriends`) lets whoever cares
+// in the moment ask now.
 //
 // The browser makes one request, to this copy, whatever the size of the
 // book. The route fans out and keeps its round for a minute; see
@@ -87,7 +86,7 @@ function row(f) {
   };
 }
 
-// `how` is '' for the timer's ask — the first thirty in the book — 'all' for
+// `how` is '' for the ordinary ask — the first thirty in the book — 'all' for
 // the whole grid opening, and 'fresh' for a pull down, which asks everyone
 // now (app/api/friends/beacons/route.js).
 async function poll(how = '') {
@@ -117,11 +116,11 @@ async function poll(how = '') {
   publish(friends.length === 0 ? EMPTY : { friends });
 }
 
-// ── No clock, 2026-11-25 (her brief, the wall as home) ─────────────────
-// It asked once a minute while the room was on screen, which kept this
-// journal's database and every friend's awake. It asks now when the room
-// opens, when the app comes back into view and on the pull down — the
-// friends' faces still say who is live, read when somebody looks.
+// ── No clock ────────────────────────────────────────────────────────────
+// Asking once a minute while the room is on screen keeps this journal's
+// database and every friend's awake. So it asks when the room opens, when
+// the app comes back into view and on the pull down — the friends' faces
+// still say who is live, read when somebody looks.
 function wake() {
   if (document.visibilityState !== 'visible' || room.listeners.size === 0) return;
   poll();
@@ -150,8 +149,8 @@ export function refreshFriends() {
 }
 
 // The whole grid has opened: everyone past the first thirty is asked once,
-// unless everyone was asked within the minute. The timer goes on asking
-// thirty (Miyel, 2026-10-07).
+// unless everyone was asked within the minute. Every other ask stays at
+// the first thirty.
 export function fillFriends() {
   if (room.listeners.size === 0) return Promise.resolve();
   return poll('all');

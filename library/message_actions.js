@@ -95,9 +95,9 @@ export async function pull_messages() {
 // said, read off the row on the server so a page is never trusted with
 // where a reply goes (app/api/outbox/route.js).
 // Whether a message — a person's, or an LN. Admin letter — has not been
-// opened yet (app/api/waiting, 2026-10-20).
+// opened yet (app/api/waiting).
 // Somebody's words not opened yet — not a letter, which is pinned on home
-// and not anybody's to wait on a face (2026-10-27).
+// and not anybody's to wait on a face.
 export async function any_unseen_messages() {
   const [row] = await database`SELECT EXISTS (SELECT 1 FROM messages WHERE seen_at IS NULL AND NOT admin) AS any`;
   return row?.any === true;
@@ -208,8 +208,8 @@ export async function see_message(id) {
 }
 
 // Dismissed: the row goes, and that is how a message ends. There is no
-// archive to put it in (Miyel's brief, 2026-09-28) — what matters enough to
-// keep, a keeper quotes in their own writing.
+// archive to put it in — what matters enough to keep, a keeper quotes in their
+// own writing.
 //
 // A message that was a comment takes the comment with it. Nothing draws the
 // `comments` table any more, so a row left behind there would be somebody's
@@ -226,7 +226,7 @@ export async function remove_message(id) {
   return { id: row.id };
 }
 
-// ── Words, 2026-10-27 ─────────────────────────────────────────────────────
+// ── Words ─────────────────────────────────────────────────────────────────
 // Your side, written once a reply has landed (migrations/045_said_back.sql;
 // app/api/outbox/route.js). `about` is the message's own subject as this
 // copy keeps it: its journal empty when the record is one of this
@@ -288,14 +288,14 @@ export async function pull_words(address) {
 
 // When this copy began keeping what its keeper writes back: its first
 // reply kept, or null before there is one. Words says so, since nothing
-// earlier was kept (her answers, 2026-10-26).
+// earlier was kept.
 export async function said_back_since() {
   const [row] = await database`SELECT min(sent_at) AS since FROM said_back`;
   return row?.since || null;
 }
 
 // The LN. Admin letter, the one there is, for its place on home
-// (PinnedLetter.js, 2026-10-27): the inbox read it out of everything.
+// (PinnedLetter.js), read on its own rather than out of every message.
 export async function pull_letter() {
   const [row] = await database`
     SELECT id, said, door, arrived_at, seen_at

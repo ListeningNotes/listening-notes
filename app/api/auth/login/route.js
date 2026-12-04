@@ -64,7 +64,7 @@ export async function POST(request) {
 
     const { password, spare } = await request.json();
 
-    // The spare key, 2026-10-20: the floor, through this same door and
+    // The spare key: the floor, through this same door and
     // counted by the same doorman. It opens once, and opening spends it
     // (library/secrets.js).
     if (spare !== undefined) {

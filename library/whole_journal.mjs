@@ -4,19 +4,17 @@
 // What a journal is made of, asked of its database every time.
 //
 // The backup (scripts/backup.mjs), the export (app/api/export/route.js) and
-// the restore (scripts/restore.mjs) each used to carry a hand-written list of
-// seven tables, and nobody added to them as tables arrived. By 2026-09-22
-// seven more were in no backup and no export — the address book among them —
-// so a restore brought a journal back with nobody in its book. A list kept by
-// hand is a list that falls behind. So there is no list: the database says
-// what it holds, and a table a migration adds next month is in that night's
-// backup without anybody remembering this file exists.
+// the restore (scripts/restore.mjs) carry no list of tables. A list kept by
+// hand falls behind: tables arrive, nobody adds them, and a restore brings a
+// journal back with, say, nobody in its address book. So there is no list: the
+// database says what it holds, and a table a migration adds next month is in
+// that night's backup without anybody remembering this file exists.
 //
 // Two things live here because the backup and the export have to agree on
 // both — one format, both paths (DECISIONS). What each of them leaves out is
 // theirs to say, not this file's: the backup takes everything, and the export
-// leaves the vault behind. A third since 2026-10-20: that a copy was made at
-// all, written down the same way by both (copy_begins, below).
+// leaves the vault behind. And a third: that a copy was made at all, written
+// down the same way by both (copy_begins, below).
 //
 // .mjs where the rest of library/ is .js, because the nightly backup is plain
 // Node rather than Next: handed a .js file, Node has to guess which kind of
@@ -58,7 +56,7 @@ export async function pull_table(query, table) {
   return rows.map(r => r.row);
 }
 
-// ── A copy being made, 2026-10-20 ─────────────────────────────────────────
+// ── A copy being made ─────────────────────────────────────────────────────
 // The export and the nightly backup are both copies of the whole journal,
 // and the journal keeps when the last one was made, so it knows when to ask
 // for another (library/letterhead.js, ask_for_copy) — a third thing the two

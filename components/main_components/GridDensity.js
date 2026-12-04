@@ -16,16 +16,15 @@
 import { Rows } from '@phosphor-icons/react';
 
 export const DENSITIES = ['large', 'medium', 'small'];
-// ── And on the Friends wall, two more, 2026-10-29 ─────────────────────────
+// ── And on the Friends wall, two more ─────────────────────────────────────
 // The retired feed's two looks come back as sizes of the wall: Feed, one
 // record at a time at the wall's full width, first; List, the feed's rows,
-// last, on the feed's old Rows glyph (Miyel: "feed is one square, (first in
-// list) list button can be old button. that goes last"). Only that wall
-// draws them (PeopleScreen.js), so home's control keeps its three.
+// last, on the feed's old Rows glyph. Only that wall draws them
+// (PeopleScreen.js), so home's control keeps its three.
 export const FRIENDS_DENSITIES = ['feed', ...DENSITIES, 'list'];
-// And home's own wall has List too (2026-10-29, her ask), last, with the
-// record's stars and marks where the Friends wall has faces (AlbumTile.js).
-export const HOME_DENSITIES = [...DENSITIES, 'list'];
+// Home's own wall has no List; its sizes are a pinch. A browser that
+// remembered List from an older version opens on the default size.
+export const HOME_DENSITIES = [...DENSITIES];
 export const DEFAULT_DENSITY = 'medium';
 const STORAGE_KEY = 'ln-archive-density';
 

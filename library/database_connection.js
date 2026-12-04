@@ -4,10 +4,10 @@
 // The one handle everything reads and writes through.
 //
 // ── Opened on first use, not on import ────────────────────────────────────
-// neon() throws the moment it is called with no connection string, and this
-// module used to call it at the top — so a copy deployed without DATABASE_URL
-// failed while *building*, and its owner read "your deployment failed" in a
-// dashboard instead of a page saying what was missing. The build has no
+// neon() throws the moment it is called with no connection string, so called
+// at the top of this module it makes a copy deployed without DATABASE_URL
+// fail while *building*, and its owner reads "your deployment failed" in a
+// dashboard instead of a page saying what is missing. The build has no
 // business needing a database: every page here is dynamic and reads at
 // request time. So the client is made the first time something asks for it,
 // and a copy with nothing to connect to still builds, still starts, and
@@ -16,16 +16,15 @@
 // The shape is preserved: `database` is callable as a tagged template and
 // carries .query, which is the whole of what the callers use.
 //
-// ── Whose database, 2026-10-20 ────────────────────────────────────────────
+// ── Whose database ────────────────────────────────────────────────────────
 // On a copy that hosts many journals (library/hosting_directory.js) the
 // handle works out which journal a request is for from the address it was
 // made to, and opens that journal's database — so the hundred and more
-// queries written against `database` stay exactly as they are (Miyel,
-// 2026-10-08). A journal is brought up to date the first time a server
-// instance opens it, rather than at the build: a deployment that hosts many
-// journals has no one database to migrate at start, and a journal that
-// fails to migrate fails alone. On a copy that hosts one, it is
-// DATABASE_URL, as it always was.
+// queries written against `database` stay exactly as they are. A journal is
+// brought up to date the first time a server instance opens it, rather than at
+// the build: a deployment that hosts many journals has no one database to
+// migrate at start, and a journal that fails to migrate fails alone. On a copy
+// that hosts one, it is DATABASE_URL, as it always was.
 
 import { neon } from '@neondatabase/serverless';
 import { hosting, journalHere } from './hosting_directory.js';
@@ -78,8 +77,8 @@ async function connect() {
 
 const database = (...args) => connect().then(client => client(...args));
 database.query = (...args) => connect().then(client => client.query(...args));
-// Several statements as one, all or none (2026-10-21, a friend's move taken
-// whole): `build` is handed this journal's own handle, writes its statements
+// Several statements as one, all or none (a friend's move is taken whole):
+// `build` is handed this journal's own handle, writes its statements
 // with it, and they go over together.
 database.transaction = build => connect().then(client => client.transaction(build(client)));
 

@@ -5,14 +5,11 @@
 // The band at the foot that says what you are in the middle of, and the two
 // words that end it.
 //
-// ── Why it is a component now, 2026-09-21 ─────────────────────────────────
-// It was the same fifteen lines written out by hand in three files: an entry
-// being corrected, the identity card being corrected, and a send being
-// credited. They shared a stylesheet and nothing else, and the cost of that
-// showed up twice in one day — turning the pills into words was the same edit
-// made three times, and the session preview, which borrows this band under its
-// own name, had quietly drifted into having no glyphs while the other three
-// still did. Miyel: "yes make it one component."
+// ── Why it is a component ─────────────────────────────────────────────────
+// The same band stands in three places: an entry being corrected, the
+// identity card being corrected, and a send being credited. Written out by
+// hand in each, three copies share a stylesheet and nothing else: one change
+// has to be made three times, and a copy drifts quietly out of step.
 //
 // ── What it owns ──────────────────────────────────────────────────────────
 // All of it, including Save and Cancel, because all three said exactly that

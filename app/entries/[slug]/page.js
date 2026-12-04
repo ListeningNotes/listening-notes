@@ -31,7 +31,7 @@ export async function generateMetadata({ params }) {
   // an entry link is what gets pasted into a message.
   const e = result[0];
   // A track note is named for its song, with the record after it: the song
-  // is what the entry is about (2026-09-24).
+  // is what the entry is about.
   const named = e.song ? `${e.song} — ${e.artist}` : `${e.album} — ${e.artist}`;
   const title = `${named} | ${titleName(settings)}`;
   // What a preview says under the picture it draws (see opengraph-image.js
@@ -74,13 +74,13 @@ export default async function PostPage({ params }) {
   // props are serialised into the HTML, so it has to come off before this point
   // rather than being left to whatever does the rendering.
   // The folder this entry is a page of, when its record has more than one
-  // entry: the record's entries, oldest first, for the tabs and the swipe
-  // (2026-09-25). A record whose key folds away to nothing is never one.
+  // entry: the record's entries, oldest first, for the tabs and the swipe.
+  // A record whose key folds away to nothing is never one.
   const record = entry.album_key ? await pull_album(entry.album_key, entry.year) : [];
   const folder = record.length > 1 ? [...record].reverse() : null;
 
-  // A track note is its own card, not a shorter album entry (the track-notes
-  // brief). Same address, same read, same owner check.
+  // A track note is its own card, not a shorter album entry. Same address,
+  // same read, same owner check.
   if (entry.song) return <TrackNotePage entry={entry} authed={authed} folder={folder} />;
   return <PostClient entry={entry} references={references} authed={authed} folder={folder} />;
 }

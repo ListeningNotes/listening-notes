@@ -5,33 +5,30 @@
 // components/main_components/Friends.js
 // The journals this keeper reads, as faces.
 //
-// From Miyel's friends brief of 2026-09-17, mock-ups f1, f2 and f4. It
-// replaces the list of rows the address book has drawn since 2026-09-13: the
-// same people, the same three things you can do about each of them, arranged
-// so that the page is who you read rather than a table of addresses.
+// Not a list of rows: the same people, the same three things you can do
+// about each of them, arranged so that the page is who you read rather than
+// a table of addresses.
 //
 // ── Why faces and not rows ────────────────────────────────────────────────
 // A row spends its width on controls — an envelope, Visit, remove — and gives
-// the person whatever is left, which on a phone was 54px for a face and a
+// the person whatever is left, which on a phone is 54px for a face and a
 // name. A grid gives every person the same square and puts the controls away
-// until one is chosen. It also scales: the brief's number is thirty people,
-// and thirty rows is a scroll where thirty faces is a page.
+// until one is chosen. It also scales: thirty rows is a scroll where thirty
+// faces is a page.
 //
 // ── One open at a time, and it opens in place ─────────────────────────────
 // Pressing a face does not navigate. The three doors unfold directly under
 // the row that face is in, between two hairlines, and pressing the same face
-// again closes them. Under *its* row rather than under the whole grid: the
-// brief says under the pinned row and there is no pinned row yet, and a door
-// twelve faces away from the face that opened it is a door about nothing.
+// again closes them. Under *its* row rather than under the whole grid: a
+// door twelve faces away from the face that opened it is a door about
+// nothing.
 //
 // ── No pinning ────────────────────────────────────────────────────────────
-// Pinned people had a row of their own above everyone from 2026-09-20, and
-// it went on 2026-10-26 with Pin (Miyel: "Drop Pin entirely. Not needed.").
-// The column stays, as every column does, and nothing reads it.
+// No row of pinned people above everyone, and no Pin. The column stays, as
+// every column does, and nothing reads it.
 //
 // ── The address is never printed ──────────────────────────────────────────
-// A person is a face and a name, which is the rule from 2026-09-12 and the
-// one thing the old rows nearly broke. The one place an address shows is the
+// A person is a face and a name. The one place an address shows is the
 // offer below, where it is the fact being confirmed.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -51,26 +48,23 @@ import { DIRECTORY_URL } from '../../library/version';
 // one. Said twice — here and in pull_people — because the page re-sorts
 // after a write rather than asking again, and a page that sorted differently
 // from the server would put somebody in one place now and another on the
-// next load. Pinned people came first until 2026-10-26, when Pin went
-// (Miyel: "Drop Pin entirely. Not needed.").
+// next load.
 function inOrder(people) {
   const called = p => (p.name || p.address).toLowerCase();
   return [...people].sort((a, b) => called(a).localeCompare(called(b)));
 }
 
 // ── How many across ───────────────────────────────────────────────────────
-// "Roughly: four across up to a dozen people, five across beyond that" (the
-// brief). A dozen is where a grid stops being a glance.
+// Four across up to a dozen people, five across beyond that. A dozen is
+// where a grid stops being a glance.
 //
-// The brief hung the find field on this number too, and it does not any more:
-// searching is the top of the page from the first person (Miyel, 2026-09-19),
-// because the field is also where the + puts the address box, and a slot that
-// only exists past twelve people is a slot the + has nowhere to open into.
+// The find field on the floor hangs on this number too (below, Where the
+// search field lives).
 const A_DOZEN = 12;
 
 // ── A shelf, not the library ──────────────────────────────────────────────
-// Miyel, 2026-09-19: "as many others as fit on one screen, then a quiet line:
-// See all 100." The floor is one screen because the feed has to be exactly
+// As many as fit on one screen, then a quiet line: See all 100. The floor
+// is one screen because the feed has to be exactly
 // one scroll away whether the book holds six people or a hundred — the same
 // bargain the beacon makes, where the cover and three recents stand for a
 // journal of four hundred records.
@@ -97,8 +91,8 @@ const DOORS_MS = 340;
 // the doors ("Last logged · yesterday") — the friend's own beacon's `at`,
 // which only a copy new enough to send it carries. Never a clock face: an
 // absence is read, not measured. And nothing past a week: "43 days ago" is
-// the absence counted, which is the guilt meter the brief rules out, so the
-// line then names the record and leaves the time off.
+// the absence counted, a guilt meter, so the line then names the record and
+// leaves the time off.
 export function since(iso) {
   const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
   if (!Number.isFinite(mins) || mins < 0) return '';
@@ -112,15 +106,13 @@ export function since(iso) {
   return days < 7 ? `${days} days ago` : '';
 }
 
-// ── The top band, 2026-10-23 ──────────────────────────────────────────────
-// Miyel's People brief: one slot, two states, never both. While anybody in
+// ── The top band ──────────────────────────────────────────────────────────
+// One slot, two states, never both. While anybody in
 // the book is logging, a strip of their faces, each with its name and the
 // record under it — only the live, which is why it is three and not a
 // hundred. While nobody is, one line in the same slot at the same height:
 // the last thing that happened, the most recent "logged" among the friends
-// whose copy says when. No heading and no empty state. It replaced a row of
-// cards under LOGGING RIGHT NOW (2026-10-06); the Board still draws those
-// cards.
+// whose copy says when. No heading and no empty state.
 //
 // Only people still in the book, so somebody just removed does not linger
 // for the length of a round; and only those the book has a name for, since
@@ -229,10 +221,9 @@ export function TopBand({ people, beacons, open }) {
 }
 
 // ── Saying no ─────────────────────────────────────────────────────────────
-// A door with no room behind it used to be `disabled`, which meant pressing
-// it did nothing at all — and nothing at all is the one answer that does not
-// tell you anything. Miyel, 2026-09-20: "can the pin button shake like saying
-// no if 6 are already pinned."
+// A door with no room behind it is not `disabled`, which would mean pressing
+// it does nothing at all — and nothing at all is the one answer that does
+// not tell you anything. It shakes instead, like a head saying no.
 //
 // Run on the element rather than through a class, for the reason the rest of
 // this site's one-off movements are (passing, MarqueeTitle): a class has to
@@ -267,8 +258,7 @@ export function shakeNo(el) {
 // Pinning re-sorts the page, so the face you pressed is drawn somewhere else
 // on the very next frame — up into the pinned row, or back down among the
 // rest — and without this it is simply gone from one place and present in
-// another. Miyel, 2026-09-20: "can there be an animation that takes a pfp
-// from the group up to the pin and vice versa."
+// another.
 //
 // First, Last, Invert, Play, which is the oldest trick there is: measure
 // where every face is, let React draw the new order, measure again, put each
@@ -340,10 +330,10 @@ function travel(box, was) {
 // `onScreen` is whether this pane is the one on screen, from the cross; off
 // the shelf it is left true. See the hook: the room listens for beacons only
 // while somebody could be looking at it. `away` is whether the People tab is
-// showing Everyone instead (2026-10-07): the book stays mounted underneath,
+// showing Everyone instead: the book stays mounted underneath,
 // keeping what it has read, but its header leaves the bar to the two words.
 //
-// `inPeople` is the whole book opened on People by See all (2026-10-24):
+// `inPeople` is the whole book opened on People by See all:
 // the search and the faces with their doors, and no header or band, because
 // People has its own add, invite and row of faces above it. `onBook` is told
 // the book whenever it changes here — a pin, a removal — so that row keeps up.
@@ -357,18 +347,18 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(null);      // the id of the person showing their doors
 
-  // ── Everyone's beacon, 2026-10-06 ───────────────────────────────────────
-  // What each journal in the book is logging, through one shared poll of
-  // this copy's own fan-out route (hooks/useFriendsBeacons.js — the brief's
-  // "one hop, not ten"). Keyed by address, which is what the book files a
+  // ── Everyone's beacon ───────────────────────────────────────────────────
+  // What each journal in the book is logging, through one shared read of
+  // this copy's own fan-out route (hooks/useFriendsBeacons.js — one hop, not
+  // ten). Keyed by address, which is what the book files a
   // person under. A friend whose beacon says `logging` wears a lit ring and
   // a dot on their face; nothing is drawn for `unknown`, a journal that has
   // not answered yet, because a dark dot would be a claim too. Nothing here
   // is stored: read when the pane is looked at, gone when it is not.
   //
-  // The timer asks the first thirty in the book. The whole grid — this
-  // page off the shelf, where everyone is drawn — asks for the rest once,
-  // as it opens (Miyel, 2026-10-07).
+  // An ordinary ask is for the first thirty in the book. The whole grid —
+  // this page off the shelf, where everyone is drawn — asks for the rest
+  // once, as it opens.
   const { friends: beacons } = useFriendsBeacons(!shelf || onScreen);
   const beaconOf = useMemo(() => new Map(beacons.map(b => [b.address, b])), [beacons]);
   useEffect(() => { if (!shelf) fillFriends(); }, [shelf]);
@@ -406,9 +396,8 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
   // An address that arrived in a link, held rather than filed — see the note
   // in the offer below.
   const [offered, setOffered] = useState('');
-  // Whether the bin has been pressed once. Miyel, 2026-09-19: "we can use the
-  // trashcan and remove with the double check that we do for deleting an
-  // entry." That is KeeperTools' shape exactly — the first press arms it and
+  // Whether the bin has been pressed once: the same double check as deleting
+  // an entry, which is KeeperTools' shape exactly — the first press arms it and
   // the word turns into the question, the second press does it — and it is
   // also how a draft is discarded in the picker, so it is not a third thing
   // to learn.
@@ -425,11 +414,10 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
   const flight = useRef(null);
 
   // ── The + goes up into the bar with the name ────────────────────────────
-  // Miyel, 2026-09-20: "the + and address book becomes a header that passes
-  // itself off to the next header — it's a relay, if it needs a title or a
-  // name." So the two halves of this floor's header are the bar's while the
-  // shelf is what you are on, and the feed's name and its toggle take them
-  // over a floor down. The same slot trick the card's tools use
+  // The + and the book's name are a header that passes itself off to the next
+  // header, a relay. So the two halves of this floor's header are the bar's
+  // while the shelf is what you are on, and the feed's name and its toggle
+  // take them over a floor down. The same slot trick the card's tools use
   // (IdentityCard.js): an element of this component's making, put in the bar
   // and drawn into from here.
   //
@@ -458,7 +446,7 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
       const had = d.people || [];
       setPeople(had);
       setLoading(false);
-      // Anyone filed without a name is asked for it again now — the same
+      // Anyone filed without a name is asked its name again now — the same
       // write as adding them, which is not an error the second time and keeps
       // the name if one comes back.
       for (const p of had.filter(q => !q.name)) {
@@ -473,7 +461,7 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
     }).catch(() => setLoading(false));
   }, []);
 
-  // ── Somebody added from Everyone, 2026-10-07 ────────────────────────────
+  // ── Somebody added from Everyone ────────────────────────────────────────
   // The same write as the + here (app/directory/Directory.js files them),
   // told to the book by an event so the faces and the count on the word
   // Friends are right the moment you come back, without reading the book
@@ -489,10 +477,9 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
 
   // ── An address that arrived in the link ─────────────────────────────────
   // Somebody reading another journal pressed Add there — a door copies on
-  // 1.36.0 and earlier still have at the foot of their beacon (gone from
-  // this copy 2026-09-27). That journal cannot write to this copy, so it
-  // sends the reader home with the address in hand and this files it. Kept
-  // because those links still arrive.
+  // 1.36.0 and earlier still have at the foot of their beacon. That journal
+  // cannot write to this copy, so it sends the reader home with the address in
+  // hand and this files it. Kept because those links still arrive.
   //
   // Offered, not filed: a link that writes the moment it opens is a link
   // anybody could send you, and the one promise this book makes is that a
@@ -535,7 +522,7 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
       setSaid(d.reached ? '' : "Added, but that journal isn't answering just now, so there's no name yet.");
       // Somebody new to the book, however they arrived — a paste, a scan, the
       // offer from a link home — so the wave is offered. Only somebody new:
-      // filing an address already here is not adding anybody (2026-09-23).
+      // filing an address already here is not adding anybody.
       if (d.fresh) setWavingTo(d.person);
     } catch {
       setSaid('That could not be added.');
@@ -569,17 +556,12 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
   }
 
   // ── The + does not open the keyboard ────────────────────────────────────
-  // It did, on the reasoning that a + which opens a box you then have to tap
-  // is two presses for one act. Miyel, 2026-09-19, off a real phone: "this can
-  // open not in typing mode. most people will scan."
-  //
-  // She is right twice. Typing a journal's address out is the fallback — the
-  // camera is the way in, and Scan a code is sitting right there — so the
-  // keyboard was answering the rarer half. And on iOS it did more than
+  // Most people will scan. Typing a journal's address out is the fallback —
+  // the camera is the way in, and Scan a code is sitting right there — so the
+  // keyboard would be answering the rarer half. And on iOS it does more than
   // appear: focusing a field near the top of a pane makes the system scroll
-  // the page to clear the keyboard, which lifted the whole floor up behind
-  // the status bar. Her "the placement is off" is that scroll, and this is
-  // what was causing it.
+  // the page to clear the keyboard, which lifts the whole floor up behind
+  // the status bar.
   //
   // The field is still the first thing under your thumb if you do want to
   // type. It just waits to be asked.
@@ -603,10 +585,9 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
   useEffect(() => { setSure(false); }, [open]);
 
   // ── Doors opened off the bottom of the shelf ────────────────────────────
-  // Miyel, 2026-09-19: "opening bottom row of friends is cut off." On the
-  // floor the faces are clipped to a box, and pressing somebody in the last
-  // row unfolds 150px of doors below them — past the edge of it. The shelf
-  // has always been able to scroll to them; nothing said so, which is the
+  // On the floor the faces are clipped to a box, and pressing somebody in the
+  // last row unfolds 150px of doors below them — past the edge of it, cut
+  // off. The shelf can scroll to them, but nothing says so, which is the
   // same as not being able to.
   //
   // So the shelf goes to them, once they have finished opening, and only by
@@ -626,10 +607,9 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
   }, [shelf, open]);
 
   // ── Anywhere else closes the doors ──────────────────────────────────────
-  // Miyel, 2026-09-19: "clicking away should close." Pressing the face again
-  // closes it and always did, but that asks you to find the thing you
-  // pressed; everywhere else on this site a press outside an open thing puts
-  // it away, and this was the exception.
+  // Pressing the face again closes it, but that asks you to find the thing
+  // you pressed; everywhere else on this site a press outside an open thing
+  // puts it away, and so does this.
   //
   // A face and the doors themselves are excepted — one is how you move to
   // somebody else, the other is the thing you opened. Everything outside,
@@ -711,16 +691,7 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
   const narrowed = Boolean(finding.trim());
 
   // ── Pinned, and everybody else ──────────────────────────────────────────
-  // Brief 1 asked for this on 2026-09-17, Miyel held it back the same week,
-  // and asked for it back on 2026-09-20 once the pane had a shelf and a
-  // header and looked empty under them. Three across and larger, above the
-  // rest, in the order they were pinned — see migrations/021, where the stamp
-  // is the order as well as the fact.
-  //
-  // Not while a search is narrowing the book: searching is one flat list of
-  // whoever matches, and a pinned section that answered a search would be
-  // telling you where somebody sits rather than that they are there.
-  // The pinned row stood here from 2026-09-20 until Pin went, 2026-10-26.
+  // No pinned section above the rest: everybody is one list.
   const loose = shown;
 
   const onShow = useMemo(
@@ -730,10 +701,9 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
   const held = shelf && !narrowed && loose.length > onShow.length;
 
   // ── Where the search field lives ────────────────────────────────────────
-  // Miyel, 2026-09-19: "the search field lives in the full view. On the floor
-  // it appears only once the book passes about a dozen." Which is the brief's
-  // original rule, reinstated: a field over eight faces you can already see
-  // is a box asking you to type the name of somebody you are looking at.
+  // In the full view; on the floor only once the book passes about a dozen:
+  // a field over eight faces you can already see is a box asking you to type
+  // the name of somebody you are looking at.
   //
   // Never over an empty book, in either view. A search box on a page with
   // nothing to search is the emptiest thing you can put on a first screen,
@@ -741,15 +711,14 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
   const searchable = people.length > 0 && (!shelf || people.length > A_DOZEN);
   // ── The header knows when a field is in it ──────────────────────────────
   // The book's name is drawn by the cross, absolutely centred on the bar's
-  // row, and a field opening in the same row has to have that row: Miyel,
-  // 2026-09-20, "the clicking and opening... needs to open and replace
-  // address book text." So the fact travels up the way the count does and
-  // the cross takes its word down. See barSays in HomeNav.js.
+  // row, and a field opening in the same row has to have that row, replacing
+  // the name. So the fact travels up the way the count does and the cross
+  // takes its word down.
   //
-  // Since 2026-10-07 the middle of that row is the People tab's two words,
-  // Friends · Board, and a search field sitting there for good once the book
-  // passed a dozen hid them — a keeper with thirteen friends could not get to
-  // the Board. So on the cross the search stands at the top of this floor
+  // The middle of that row is the People tab's two words, Friends · Board,
+  // and a search field sitting there for good once the book passes a dozen
+  // would hide them — a keeper with thirteen friends could not get to the
+  // Board. So on the cross the search stands at the top of this floor
   // (below), and only the + takes the row, while its field is open.
   useEffect(() => {
     if (shelf) onBusy?.(adding);
@@ -776,15 +745,14 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
     </button>
   );
 
-  // ── Invite, opposite Add, 2026-09-22 ────────────────────────────────────
-  // Add is for people who have a journal; Invite is for the ones who do not
-  // (Miyel's brief, About, /get and Give; Give became Invite, and its gift a
-  // ticket, 2026-10-21). The left-hand control where Add is the right: one
-  // each side, as every header on this site has — a pair of them side by
-  // side in one corner was a toolbar, and "we don't do that on any other
-  // page" (Miyel). A bare mark, like the + it faces. It steps aside while
-  // the address field is open, when the left is the camera's, and comes
-  // back as the field goes rather than blinking. Its classes are Give's.
+  // ── Invite, opposite Add ────────────────────────────────────────────────
+  // Add is for people who have a journal; Invite is for the ones who do not.
+  // The left-hand control where Add is the right: one each side, as every
+  // header on this site has — a pair of them side by side in one corner is a
+  // toolbar, which no other page has. A bare mark, like the + it faces. It
+  // steps aside while the address field is open, when the left is the
+  // camera's, and comes back as the field goes rather than blinking. Its
+  // classes are Give's.
   const invite = (
     <button
       type="button"
@@ -800,20 +768,18 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
 
   // ── The book's whole header, drawn in one of two places ─────────────────
   // On the cross it is the cross's bar: the name is already up there and a
-  // field that opens has to open in the same row, not seventy pixels under it
-  // (Miyel, 2026-09-20). At the book's own address there is no bar, so it
+  // field that opens has to open in the same row, not seventy pixels under
+  // it. At the book's own address there is no bar, so it
   // stays at the top of the page where it was.
   const head = (
     <div className="fr-head">
-      {/* ── One mark either side, 2026-09-20 ────────────────────────────
+      {/* ── One mark either side ────────────────────────────────────────
           Scanning is the other way to say the same address, and it stands to
           the left of the field while the way out stands to the right — which
           is what lets the field be centred on the row rather than on what is
-          left of it. Miyel offered the choice: "shorten placeholder to
-          Address so it can center, or the camera can be left of the search
-          bar and search bar can be centered." This is the second, because the
-          first pays for the centring with the sentence that explains the
-          camera, and the camera is the thing the sentence is there for.
+          left of it. Not a placeholder shortened so it can centre: that pays
+          for the centring with the sentence that explains the camera, and
+          the camera is the thing the sentence is there for.
 
           Only while the field is open: a camera on a page of faces is a
           camera pointed at nothing. The rest of the time the left is Invite's. */}
@@ -831,8 +797,8 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
       )}
       <div className="fr-slot">
         {/* ── What the book is called, when nothing is being typed ─────
-            Miyel, 2026-09-20: "let's bring back the address book title at
-            the top and a count of how many people you have in your book."
+            The address book's title, and a count of how many people are in
+            it.
 
             In the slot rather than on a row of its own, because a row of
             its own is 48px of header over a page whose whole argument is
@@ -840,10 +806,9 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
             things and shows one; this is the third, and it leaves the
             same way the search does — clipped off to the left as the
             address field arrives from the right. */}
-        {/* ── Not on the shelf, 2026-09-20 ─────────────────────────
+        {/* ── Not on the shelf ─────────────────────────────────────
             On the cross the name is in the bar, where the feed's name
-            also is — Miyel: "center address book · #, so basically that
-            gets replaced by recent listens once you hit the feed." One
+            also is, replacing it once you reach the feed. One
             header with two names in it, one floor apart, rather than a
             title on the floor and a different title in the bar ten pixels
             above it. HomeNav draws it, off the count this component hands
@@ -865,19 +830,17 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
             spellCheck={false}
           />
         </label>
-        {/* ── The placeholder is the hint, 2026-09-20 ────────────────────
-            Miyel: "maybe placeholder text can be the hint." Better than
-            `Enter journal address` was, because the camera is sitting beside
-            the field and nothing said what it was for. An empty field is the
-            one place on a screen where a sentence costs nothing: it is gone
-            the moment anybody acts on it.
+        {/* ── The placeholder is the hint ────────────────────────────────
+            Not `Enter journal address`: the camera is sitting beside the
+            field and that says nothing of what it is for. An empty field is
+            the one place on a screen where a sentence costs nothing: it is
+            gone the moment anybody acts on it.
 
-            Scan first, then type — "I want to encourage scanning, and the
-            camera is on the left now anyway." Both halves of that are the
-            same reason: the camera is the first thing on the row, so it
-            should be the first thing in the sentence, and the order of the
-            two words is the order of the two ways in. Typing a journal's
-            address out was always the fallback; the code is the way in. */}
+            Scan first, then type, to encourage scanning: the camera is the
+            first thing on the row, so it should be the first thing in the
+            sentence, and the order of the two words is the order of the two
+            ways in. Typing a journal's address out is the fallback; the code
+            is the way in. */}
         <label className={'fr-field fr-field--address' + (adding ? '' : ' fr-field--waiting')} inert={adding ? undefined : true}>
           <input
             ref={fieldRef}
@@ -891,13 +854,8 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
             spellCheck={false}
           />
           {/* ── The Add button, at the end of the line it acts on ──────────
-              A row of two buttons used to hang under this field — Add and
-              Scan a code — and Miyel took against it: "I'm not a huge fan of
-              add and scan being under, but I have no idea where else to put
-              them", and then "there needs to be an actual add button but I
-              also don't really like pills."
-
-              So Add is a mark at the end of the field, which is where the
+              Not a row of buttons under this field, and not a pill: Add is
+              a mark at the end of the field, which is where the
               sentence it commits ends. It is a control that is the mark and
               not a mark in a container (DECISIONS), and it is only there once
               there is something to add — at rest the row is a field and two
@@ -950,45 +908,24 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
     <>
       <div className={'fr' + (who ? ' fr--open' : '')}>
         {/* ── One slot at the top, two fields ─────────────────────────────
-            Miyel, 2026-09-19: "there should be a search feature at the top,
-            search address book instead of EVERYONE 9. When clicking add, the
-            search can replace the search bar with address bar and add / scan
-            a code."
-
-            So the head is a field and a +, and the + swaps which field it
-            is. Not two boxes stacked — a page whose top is a search box and
-            an address box at the same time is a page asking you which one
-            you meant before you have done anything.
-
-            The count went with the label. It was a fact about the page
-            rather than something you needed, and a number beside a search
-            box reads as a result rather than a total. The faces are the
-            count: you can see how many there are. */}
+            The head is a field and a +, and the + swaps which field it is:
+            a search of the book, or an address to add. Not two boxes
+            stacked — a page whose top is a search box and an address box at
+            the same time is a page asking you which one you meant before
+            you have done anything. */}
         {/* ── One slot, two fields, and they cross ────────────────────────
-            Miyel, 2026-09-19: "there should be a search feature at the top,
-            search address book instead of EVERYONE 9. When clicking add, the
-            search can replace the search bar with address bar and add / scan
-            a code" — and then: "I want an animation, like the search bar
-            disappears left as the journal search opens right from the x, and
-            make the + turn into the x. Every animation fluid and moves, not
-            just appears."
-
-            So both fields are always here, in one grid cell, and the swap is
+            Both fields are always here, in one grid cell, and the swap is
             the two of them passing: the search leaves to the left while the
-            address arrives from the right, out of the button that asked for
-            it. Neither is mounted or unmounted — a thing that appears cannot
+            address arrives from the right, out of the + as it turns into the
+            ×. Neither is mounted or unmounted — a thing that appears cannot
             move, and React would give us the appearing version for free.
 
             `inert` on whichever one is away, so the keyboard and a screen
             reader only ever meet the field that is actually there. */}
         {inPeople ? null : barSlot ? (away ? null : createPortal(head, barSlot)) : head}
 
-        {/* The Add / Scan row that stood here is gone, 2026-09-20. Both of
-            them are in the header now — Add as a mark at the end of the
-            field, Scan as a camera beside the way out — which is what Miyel
-            was asking for without a place to put it: "I'm not a huge fan of
-            add and scan being under, but I have no idea where else to put
-            them." */}
+        {/* No Add / Scan row here: both are in the header — Add as a mark
+            at the end of the field, Scan as a camera beside the way out. */}
         {scanning && <CodeScanner onRead={read} onClose={() => setScanning(false)} />}
 
         {offered && !scanning && (
@@ -1016,9 +953,9 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
             past what the shelf holds opens the whole book instead. Above the
             shelf rather than in it, so the shelf's own count of what fits
             (reckon) stays true. */}
-        {/* The book's search on the cross, 2026-10-08: at the top of the
-            floor, in the Board's own field, once the book passes a dozen —
-            the bar's middle is the two words now (see onBusy, above). */}
+        {/* The book's search on the cross: at the top of the floor, in the
+            Board's own field, once the book passes a dozen — the bar's
+            middle is the two words (see onBusy, above). */}
         {(shelf || inPeople) && searchable && (
           <label className="dir-search fr-floor-find">
             <MagnifyingGlass size={16} weight="regular" aria-hidden="true" />
@@ -1143,27 +1080,12 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
                   })}
                 </div>
 
-                {/* ── The three doors ──────────────────────────────────────
+                {/* ── The doors ────────────────────────────────────────────
                     Under the row the face is in, between two hairlines, in
-                    the band's pattern: glyph over word. Journal leaves the
-                    site, Compare is your page about them — which *is* the
-                    compare, so it needs no second link — and Send is the
-                    sheet with the person already chosen.
-
-                    Remove is the fourth of them and not a footnote under
-                    them. It sat on its own line for an hour, on the grounds
-                    that the mock-up draws three and the brief says a fourth
-                    is where this row starts needing a rethink — and Miyel's
-                    answer, 2026-09-19, is that it "can be the same as all
-                    the other glyphs on the row, not a separate entity."
-
-                    Which is the better reading of her own rule: the four are
-                    everything you can do about one person, and singling one
-                    out by drawing it differently makes the row three things
-                    and a warning. What keeps it from being pressed by
-                    accident is the second press, not a smaller typeface —
-                    that is the whole reason the second press exists. It goes
-                    red only once it has been asked. */}
+                    the band's pattern: glyph over word. Visit is your page
+                    about them, which holds the compare, and Send is the
+                    sheet with the person already chosen. Remove is not one
+                    of them (below). */}
                 {/* Always here, collapsed to nothing, in every row. That is
                     what lets it open and close rather than appear: a panel
                     mounted with its open state already on it has no frame to
@@ -1174,11 +1096,11 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
                     + (mine && ['logging', 'logged'].includes(beaconOf.get(mine.address)?.state) ? ' fr-doors--beacon' : '')}
                   inert={holdsOpen ? undefined : true}
                 >
-                  {/* Their beacon, above the doors, 2026-10-06: the record
+                  {/* Their beacon, above the doors: the record
                       small, and NOW LOGGING or LAST LOGGED · when, as the
                       beacon pane says it of the keeper. Nothing for a
                       journal that has not answered or has nothing to say;
-                      the doors stand as they did. */}
+                      the doors stand alone. */}
                   {mine && (() => {
                     const b = beaconOf.get(mine.address);
                     if (!b || (b.state !== 'logging' && b.state !== 'logged')) return null;
@@ -1202,10 +1124,9 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
                   })()}
                   {mine && (
                   <div className="fr-doors-row">
-                    {/* Visit is their journal page on this copy, 2026-10-26,
-                        and Compare opens there now (Miyel's Friends answers);
-                        it left for their own site until then. Compare's
-                        Shuffle went with it into that page's strip. */}
+                    {/* Visit is their journal page on this copy, and
+                        Compare opens there, its Shuffle in that page's
+                        strip. */}
                     <Link className="fr-door" href={`/dashboard/people/${mine.id}`}>
                       <BookOpen size={22} weight="regular" aria-hidden="true" />
                       Visit
@@ -1218,21 +1139,16 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
                   )}
 
                   {/* ── And Remove, which is not one of them ──────────────
-                      Miyel, 2026-09-19, changing her own earlier call: it
-                      "sits below as a quiet mono line, in muted ink. It
-                      undoes the relationship and shouldn't be one mis-tap
-                      from Send."
-
-                      She is right and it is the stronger rule: the three
-                      above are things you do *with* somebody, and this is the
-                      end of there being a somebody. A row of four evenly
-                      spaced doors says they are four of a kind, and the
-                      thumb believes the row.
+                      A quiet mono line below, in muted ink: it undoes the
+                      relationship, so it is never one mis-tap from Send.
+                      The doors above are things you do *with* somebody, and
+                      this is the end of there being a somebody. A row of
+                      evenly spaced doors says they are all of a kind, and
+                      the thumb believes the row.
 
                       Still two presses, still red on the second, still put
                       back by a press anywhere else — the shape the entry's
-                      Delete and the picker's discard already have. What
-                      changed is where it sits, not how it behaves. */}
+                      Delete and the picker's discard already have. */}
                   {mine && (
                     <div className="fr-quiets">
                       <button
@@ -1256,7 +1172,7 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
         </div>
 
         {/* ── The line out to the whole book ──────────────────────────────
-            Miyel, 2026-09-19: "a quiet line: See all 100." It is the only
+            A quiet line: See all 100. It is the only
             thing on the floor that is a number, and it earns it — the point
             of the line is that there are more of them than this.
 
@@ -1269,9 +1185,8 @@ export default function Friends({ shelf = false, onCount = null, onBusy = null, 
             See all {people.length}
           </Link>
         )}
-        {/* "Find more journals" stood under the grid for an evening,
-            2026-10-07. Everyone is the other word at the top of this tab
-            now, one press away, so the line went. */}
+        {/* No "Find more journals" under the grid: Everyone is the other
+            word at the top of this tab, one press away. */}
       </div>
 
       {/* One sheet for the page, told who it is for. Mounted outside the grid

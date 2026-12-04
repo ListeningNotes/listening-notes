@@ -7,22 +7,19 @@
 // Setup offers to skip almost everything, and Skip has to mean later rather
 // than never — so every field it can skip needs a home. This is that home
 // for the things that are not printed anywhere: the key, the password and the
-// address. Whether the beacon broadcasts was one of them from 2026-09-16 until
-// 2026-09-24, when every journal came to broadcast and the switch came out;
-// Last.fm was one until 2026-09-16, when it came out of the software altogether. The starting theme and the wording of the key
-// were here for an afternoon and came off (2026-09-01) — parked, not
-// rejected; the theme column and the definitions column both still exist.
-// Light or dark came back for an hour on 2026-09-15 and went again the same
-// evening: it has one home, the top right of the beacon, and a preference
-// with two homes is a preference somebody has to find twice.
+// address. No switch for whether the beacon broadcasts: every journal does.
+// No starting theme or wording of the key — parked, not rejected; the theme
+// column and the definitions column both still exist. No light or dark: it
+// has one home, the top right of the beacon, and a preference with two homes
+// is a preference somebody has to find twice.
 //
 // The card's own fields — the name, the photo, the prompts, the links, the
 // rig, the pinned record — are not edited here. Everything editable is
 // edited where it prints, which is a decision this repo made once and keeps
-// making: two editors for one field means neither is the real one. A list of
-// doors to the card sat at the foot of this page for a day and came off,
-// 2026-09-02 — the pencil on the card is the way, and a list of rows saying
-// "not here" was the page apologising for it.
+// making: two editors for one field means neither is the real one. No list
+// of doors to the card at the foot of this page either: the pencil on the
+// card is the way, and a list of rows saying "not here" is the page
+// apologising for it.
 //
 // ── Secrets go in and never come back out ─────────────────────────────────
 // The password is written through /api/secrets, from Your keys (Keyring.js),
@@ -91,8 +88,8 @@ function Section({ title, note, onSave, children, saveLabel = 'Save' }) {
   );
 }
 
-// ── On the Board, 2026-10-08 ───────────────────────────────────────────────
-// Being on the Board is the default for everyone (Miyel's Board brief), and
+// ── On the Board ───────────────────────────────────────────────────────────
+// Being on the Board is the default for everyone, and
 // this is the one switch that takes a journal off — off every board,
 // friends' included. What it means is said before the switch, not after.
 // The switch moves only once the registry has answered, so it never says
@@ -175,7 +172,7 @@ export default function SettingsPage({ layered = false }) {
   const [hosted, setHosted] = useState(false);
 
   const [address, setAddress] = useState('');
-  // Where the journal lives now, if it moved (2026-10-21).
+  // Where the journal lives now, if it moved.
   const [movedTo, setMovedTo] = useState('');
 
   const load = useCallback(async () => {
@@ -197,7 +194,7 @@ export default function SettingsPage({ layered = false }) {
       .catch(() => setChecking(false));
   }, [load]);
 
-  // Opened at #back-up, 2026-10-20 — the door on the letter a journal writes
+  // Opened at #back-up — the door on the letter a journal writes
   // when it wants a copy of itself (library/letterhead.js) — Settings starts
   // at Back up your journal rather than at its top. The section is drawn only
   // once the sign-in check has answered, too late for the browser's own jump
@@ -263,9 +260,8 @@ export default function SettingsPage({ layered = false }) {
           <p className="st-kicker">The machinery behind your journal.</p>
         </header>
 
-        {/* Not on a hosted journal (2026-10-20): its address is the hosting
-            directory's, and moving to a domain of its own is a step of its
-            own (hosted journals, step 7). */}
+        {/* Not on a hosted journal: its address is the hosting directory's,
+            and moving it to a domain of its own is not done from here. */}
         {!hosted && (
           <Section
             title="This journal’s address"
@@ -282,11 +278,9 @@ export default function SettingsPage({ layered = false }) {
           </Section>
         )}
 
-        {/* The Board, after the address it lists. The switch was here on
-            2026-10-07 as "Be findable", went to the head of the list that
-            evening, and came back on 2026-10-08 as the way off a Board
-            everybody is on by default (Miyel's Board brief: "put the switch
-            in Settings"). Not drawn on a copy with no directory. */}
+        {/* The Board, after the address it lists: the way off a Board
+            everybody is on by default. Not drawn on a copy with no
+            directory. */}
         {DIRECTORY_URL && (
           <div className="st-section">
             <h2 className="st-h">The board</h2>
@@ -294,33 +288,25 @@ export default function SettingsPage({ layered = false }) {
           </div>
         )}
 
-        {/* "Your beacon" was here from 2026-09-16 to 2026-09-24: Now logging
-            or Quiet. Every journal broadcasts now (Miyel), and a copy that
-            had chosen Quiet broadcasts again after the update. */}
-
-        {/* "Optional: AI assistance" was here until 2026-09-18 — an Anthropic
-            key, and a paragraph describing the two things it turned on inside
-            a listen. Both came out of the software that day, and a settings
-            row asking for a key that nothing reads is worse than no row: it
-            would have had three beta testers pasting in a key and paying for
-            nothing.
+        {/* No AI key here: nothing in the software reads one, and a row
+            asking for a key that nothing reads is worse than no row — a
+            keeper pastes one in and pays for nothing.
 
             The vault still knows the column and library/secrets.js still
             resolves it, because the schema is additive-only and because that
             is what a retirement is — the plumbing stays, nothing is connected
             to it. */}
 
-        {/* Your keys, 2026-10-20: every way into this journal in one place —
-            the passkeys and Add this device, then the password and the spare
+        {/* Your keys: every way into this journal in one place — the
+            passkeys and Add this device, then the password and the spare
             key, each a row with its word at the end
-            (components/main_components/Keyring.js). The password was a
-            section of its own under it until it was folded in the same day. */}
+            (components/main_components/Keyring.js). */}
         <div className="st-section">
           <h2 className="st-h">Your keys</h2>
           <Keyring />
         </div>
 
-        {/* The export, which nothing led to until 2026-09-23. Two presses —
+        {/* The export. Two presses —
             make a copy, then hand it over — and JournalCopy says why. */}
         <div className="st-section" id="back-up">
           <h2 className="st-h">Back up your journal</h2>
@@ -329,9 +315,9 @@ export default function SettingsPage({ layered = false }) {
 
         {/* Here as well as in setup, for anyone who skipped it there, and
             for a copy whose updater was switched off or never arrived. It
-            says so itself when it is already on. Not on a hosted journal
-            (2026-10-20), which is updated with every release and has no
-            repository of its own to run an updater on. */}
+            says so itself when it is already on. Not on a hosted journal,
+            which is updated with every release and has no repository of its
+            own to run an updater on. */}
         {!hosted && (
           <div className="st-section">
             <h2 className="st-h">Automatic updates</h2>
@@ -344,9 +330,9 @@ export default function SettingsPage({ layered = false }) {
           <AddToHomeScreen explain />
         </div>
 
-        {/* This journal moved, 2026-10-21 (Miyel's words for the title): for a
-            journal that now lives at another address — a copy moved onto
-            the hosted site, or a hosted journal moved out. Its beacon says
+        {/* This journal moved: for a journal that now lives at another
+            address — a copy moved onto the hosted site, or a hosted
+            journal moved out. Its beacon says
             where it went, so friends' journals offer their keepers the new
             address, and visitors are sent on (app/layout.js); its keeper,
             signed in, still sees it, and an empty field undoes it. */}

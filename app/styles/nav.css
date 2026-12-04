@@ -50,10 +50,9 @@
    whatever is in them, which is what keeps the mark on the centre line of the
    page instead of on the centre line of whatever is left over.
 
-   The row is 58px tall whether or not either side has anything in it. That
-   number is inherited — it used to come from the beacon slot's min-height, and
-   several pages pad their content to clear a header of about this size. It
-   stays until the tools land and the whole band gets measured on purpose. */
+   The row is 58px tall whether or not either side has anything in it.
+   Several pages pad their content to clear a header of about this size, so
+   it changes only with the whole band measured on purpose. */
 .sitenav-row {
   position: fixed;
   top: calc(22px + var(--safe-top));
@@ -67,14 +66,13 @@
   padding: 0 28px;
   min-height: 58px;
 }
-/* The bar behind the fixed header once the page has scrolled: the page
-   colour, flush, ending on the same 80px line every page clears. A fade used
-   to do this and dissolved the covers into the logo; it then had a hairline
-   under it for five days, and that came off too (2026-09-20). z-index -1 puts it behind this
-   row's own logo/tools/toggle, while the row's stacking context keeps it
-   above the page. translateZ(0) forces it onto its own compositing layer —
-   the archive grid's tiles carry a perspective and would paint over an
-   unpromoted band. */
+/* The bar behind the fixed header once the page has scrolled: the page colour,
+   flush, ending on the same 80px line every page clears. Not a fade, which
+   dissolves the covers into the logo, and no hairline under it. z-index -1
+   puts it behind this row's own logo/tools/toggle, while the row's stacking
+   context keeps it above the page. translateZ(0) forces it onto its own
+   compositing layer — the archive grid's tiles carry a perspective and would
+   paint over an unpromoted band. */
 .sitenav-row::before {
   content: '';
   position: fixed;
@@ -109,9 +107,9 @@
    So this is scoped to .lay--scrolls and not to .lay, and the difference is
    exactly the one that matters. An entry is the other kind: it does its own
    scrolling in .ln-screens and leaves the sheet still, so its header stays
-   fixed and is right. Scoped to .lay it pushed .ln-screens 80px down the
-   sheet, which put the whole entry 80px past the bottom of a screen it is
-   sized to exactly fill.
+   fixed and is right. Scoped to .lay it would push .ln-screens 80px down the
+   sheet, and the whole entry 80px past the bottom of a screen it is sized to
+   exactly fill.
 
    Where it does apply, the row goes into the sheet's flow exactly as it does
    on the homepage, and loses its band for the same reason — nothing can scroll
@@ -119,8 +117,8 @@
    offsets itself by moves from `top` to a margin, so the mark sits on the same
    line either way and the row takes the same 80px the pages above reserve for
    it. A margin and not padding: the row carries min-height: 58px and
-   box-sizing is border-box everywhere, so padding would have been absorbed
-   into that 58 rather than added to it. */
+   box-sizing is border-box everywhere, so padding would be absorbed into
+   that 58 rather than added to it. */
 .lay--scrolls .sitenav-row {
   position: relative;
   top: auto;
@@ -133,7 +131,7 @@
 }
 
 .sitenav-side { display: flex; align-items: center; gap: 2px; min-width: 0; }
-/* A friend's post, read inside this journal (2026-10-28): their face on the
+/* A friend's post, read inside this journal: their face on the
    left, a circle as every face is, to their page; Compare on the right, a
    glyph with its word worn while it is on. */
 .sitenav-who {
@@ -155,14 +153,12 @@
 .sitenav-compare--on .sitenav-compare-word { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .sitenav-compare:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: -2px; border-radius: 8px; }
 /* Nothing in it. It is a spacer that keeps the mark on the middle of the row
-   now that the tools have gone to the other end. */
-/* ── Each side in its own column, 2026-09-20 ──────────────────────────────
-   Named columns rather than left to fall where they land. The mark stopped
-   being drawn on every page but entries yesterday, and the middle column it
-   was filling did not stop existing — so on a page with tools and no mark
-   the two children auto-placed into columns one and two, and the tools sat
-   in the middle of the row. It showed the moment the feed put a control up
-   here; the person's page had been doing it since the mark came off. */
+   with the tools at the other end. */
+/* ── Each side in its own column ──────────────────────────────────────────
+   Named columns rather than left to fall where they land. On a page with
+   tools and no mark the middle column still exists, so auto-placed, the two
+   children land in columns one and two and the tools sit in the middle of
+   the row. */
 .sitenav-side--left { justify-content: flex-start; grid-column: 1; }
 .sitenav-side--right { justify-content: flex-end; grid-column: 3; }
 /* An open ··· takes the row. Three tools and a door reach further back than
@@ -196,26 +192,25 @@
 .kt-tool--end:hover { color: var(--fav); background: color-mix(in srgb, var(--fav) 12%, transparent); }
 /* Delete, pressed once. The word under the bin is "Sure?" and the box behind
    it is filled rather than outlined — the second press has to look like a
-   different button from the first, or two presses is only one press repeated
-   (Miyel, 2026-09-18). It disarms when the drawer shuts, so this is never
-   found waiting. */
+   different button from the first, or two presses is only one press
+   repeated. It disarms when the drawer shuts, so this is never found
+   waiting. */
 .kt-tool--sure {
   color: #fff;
   background: var(--fav);
 }
 .kt-tool--sure:hover { color: #fff; background: var(--fav); }
 
-/* ── Five tools, each a glyph over a word, 2026-09-16 ──────────────────────
+/* ── Five tools, each a glyph over a word ──────────────────────────────────
    Three icons in a corner are learned in one press. Five are not, so at five
    each says what it is — the same glyph-over-a-word the band at the foot of
    the phone uses, which means nobody has to learn a second vocabulary. The
    count decides it, not the surface: the card's two stay glyphs.
 
    46px is what makes SIX of them plus the door fit a 375px row once the mark
-   is out of the way. It was 54px for five, measured at 318px with 47px to
-   spare; a sixth at that width came to 374px against 355px of room, so the
-   boxes lost 8px each rather than the row losing a tool. The words still hold
-   one line — "Correct" is the longest at 33px. Measured, not guessed. */
+   is out of the way. At 54px six come to 374px against 355px of room, so the
+   boxes give up 8px each rather than the row losing a tool. The words still
+   hold one line — "Correct" is the longest at 33px. Measured, not guessed. */
 .kt-tool--said {
   --kt-box: 48px;
   flex-direction: column; gap: 2px;
@@ -226,12 +221,10 @@
   font-weight: var(--font-display-weight); letter-spacing: 0.01em;
   white-space: nowrap;
 }
-/* The longest word is what decides this, and it changed twice on 2026-09-17.
-   "Log again" measured 44px inside a 46px box — two pixels of slack across
-   both sides, which never wrapped (these never wrap) but would have touched
-   its neighbours on a device rendering Nunito a hair wider. "Revisit" is
-   about 32px, so the room came back and the half point with it. Keep an eye
-   on this if a longer word ever arrives. */
+/* The longest word decides this size. A word of 44px leaves two pixels of
+   slack in a 46px box — it never wraps (these never wrap) but touches its
+   neighbours on a device rendering Nunito a hair wider. Keep an eye on this
+   if a longer word ever arrives. */
 /* The mark is already hidden while the tools are out; this takes its column
    with it, so the row is not still holding a gap the width of a logo. The
    side padding drops at the same time, because 28px either side is the
@@ -241,9 +234,9 @@
   padding: 0 10px;
   /* And no gaps, because there is nothing left to put one between. The row is
      three grid tracks and while the tools are out the first two are zero wide
-     — but the two 10px gaps were still being counted, which on a 320px phone
-     pushed the tools ten pixels past the padding and flush against the edge
-     of the screen. Measured there; it never showed at 375. */
+     — but the two 10px gaps are still counted, which on a 320px phone pushes
+     the tools ten pixels past the padding and flush against the edge of the
+     screen. It never shows at 375. */
   column-gap: 0;
 }
 .sitenav-row[data-tooling] .sitenav-logo { width: 0; overflow: hidden; }
@@ -264,11 +257,10 @@
    one; nothing else would change. */
 .kt-tools {
   --kt-dir: -1;
-  /* How far one tool is from the next, which is also how far it travels out
-     of the door. It was written into the keyframes as 38px when every tool
-     was a 36px square; a tool with a word under it is wider, so the number
-     is a variable the labelled ones raise. Get these two out of step and the
-     tools stop appearing to come from behind the mark. */
+  /* How far one tool is from the next, which is also how far it travels out of
+     the door. 38px suits a 36px square; a tool with a word under it is wider,
+     so the number is a variable the labelled ones raise. Get these two out of
+     step and the tools stop appearing to come from behind the mark. */
   --kt-box: 38px;
   display: flex; flex-direction: row-reverse; align-items: center; gap: 2px;
 }
@@ -338,7 +330,7 @@
 }
 .sitenav-logo { display: block; justify-self: center; }
 
-/* ── A folder's tabs (FolderFooter.js), 2026-09-25 ────────────────────────
+/* ── A folder's tabs (FolderFooter.js) ────────────────────────────────────
    At the foot of an entry that is a page of a folder, drawn the way the
    cross draws its own band (.hn-foot, below): the page's ground with a soft
    top edge, a glyph over a word, the one you are on in ink and the rest
@@ -482,22 +474,17 @@
   width: 180px;
   height: 180px;
   /* A proportion, not a number, so the record is the same shape at every size
-     it is ever drawn (Miyel, 2026-09-18: "let the mini session beacon art be
-     the same shape as the large beacon so it doesn't change on move"). 18px on
-     180 is a tenth, and a tenth of 44 is four and a half — which is what the
-     bar's mini and the session's header now carry. Written as a number it was
-     14 on 44, a third, and the record went from a square with soft corners to
-     a lozenge on its way up the screen. */
+     it is ever drawn and does not change as it moves. 18px on 180 is a tenth,
+     and a tenth of 44 is four and a half — which is what the bar's mini and
+     the session's header carry. Written as a number it would be 14 on 44, a
+     third, and the record would go from a square with soft corners to a
+     lozenge on its way up the screen. */
   border-radius: 10%;
   overflow: hidden;
   box-shadow: 0 18px 44px rgba(0,0,0,0.16);
   /* Overridden further down — see the .beacon-art-wrap rule under One clock,
-     which has carried the size and opacity transitions since the picker was
-     built.
-     Size was added here too for an hour on 2026-09-18 on the belief that the
-     slot popped between 180px and 132px, and it never did; this declaration
-     was dead the moment it was written, because a later one replaces the
-     whole shorthand. Left as it was. */
+     which carries the size and opacity transitions. A later declaration
+     replaces the whole shorthand, so this one does nothing. */
   transition: box-shadow 0.4s, transform 0.4s;
 }
 .beacon-card:hover .beacon-art-wrap {
@@ -544,18 +531,16 @@
 }
 
 /* ── The caption, written on the greyed cover ──────────────────────────────
-   OUT OF SESSION was here and is gone; LAST LOGGED took its place (Miyel,
-   2026-09-17). The two of them together were one fact said twice — a stamp
-   over the art and a caption under it — and the half worth keeping turned out
-   to be this one. The scrim, the grey and the word are one object saying one
-   thing; a line under the picture repeating what the picture says is not.
+   LAST LOGGED, and no OUT OF SESSION beside it: the two together are one fact
+   said twice — a stamp over the art and a caption under it. The scrim, the
+   grey and the word are one object saying one thing; a line under the
+   picture repeating what the picture says is not.
 
    Drawn only while the art is grey. Lit, the caption is under the record with
    its dot, and there is no scrim over a cover that is meant to be in colour.
 
-   Set in the label face, because it *is* the caption now and not a stamp —
-   .beacon-status in another position, at the same size and tracking. It was
-   Nunito at 0.65rem while it was its own thing. */
+   Set in the label face, because it *is* the caption and not a stamp —
+   .beacon-status in another position, at the same size and tracking. */
 .beacon-idle-overlay {
   position: absolute;
   inset: 0;
@@ -603,11 +588,8 @@
   white-space: nowrap;
   transition: opacity 0.5s ease;
 }
-/* The beacon's title wraps rather than scrolling. It used to scroll, in a
-   fixed-width lane with a trailing copy that made the loop seamless, and all
-   of that machinery is gone: the only place a marquee was the right answer was
-   the compact beacon in the nav row, and that beacon no longer exists. A title
-   that scrolls has to be waited for; two lines can simply be read. */
+/* The beacon's title wraps rather than scrolling. A title that scrolls has
+   to be waited for; two lines can simply be read. */
 .beacon-track--wrap {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -646,8 +628,8 @@
 
 /* Wide screens read the hero instead; this shape is the phone's. It sits out
    here with the rest of them so that the layer's stand-in obeys it too — left
-   in the entry page's own stylesheet, a fallback on a wide window drew a full
-   phone screen nobody asked for. */
+   in the entry page's own stylesheet, a fallback on a wide window would draw a
+   full phone screen. */
 .ln-screen-one { display: none; }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -660,12 +642,6 @@
    Above 769px it becomes an open book: two of the three panes stacked in a
    narrow left-hand column that turns between them — the spine — and the
    journal across the rest. No gesture, the same components, said differently.
-
-   The old .hp-mobile-screens / .hp-screen--one / .hp-screen--two rules were
-   deleted on 2026-09-03: nothing had rendered those class names for a while.
-   Four of them did real work and were restated here against .hn before the
-   deletion — the beacon's height, its status dot, the panel reset on
-   .hp-dashboard, and the two-column grid the wall is drawn in.
    ══════════════════════════════════════════════════════════════════════════ */
 
 .hn {
@@ -686,9 +662,9 @@
      it so that crown plus landing still comes to one screen.
      Scaled to the window rather than fixed, because a tall phone can carry the
      mark further down than a short one and a short one has none to spare.
-     Raised from 24dvh once the card was seen on a real screen: the pane was
-     reading top-heavy, with the mark and the photograph carrying the weight
-     and the slack pooling under the button. The ceiling is still the card —
+     More than 24dvh: at that the pane reads top-heavy, with the mark and the
+     photograph carrying the weight and the slack pooling under the button.
+     The ceiling is the card —
      everything here is spending the same 290-odd pixels the crown, the square
      and the down caret have to share. */
   --hn-crown: clamp(150px, calc(var(--hn-h) * 0.28), 248px);
@@ -696,8 +672,7 @@
      panes: the card's portrait and the beacon's album art are the same 180px
      square in the same frame, and the whole point of a fixed crown is that
      they land on the same line — which they only do while they are both
-     offset from it by the same amount. This is the constant that replaced the
-     measured lift the card used to carry.
+     offset from it by the same amount.
      Half the slack, rather than a fixed number or a flat fraction of the
      screen. What is spent here is whatever is left once the crown, the card
      and the down caret have taken theirs — 568px for the last two — and
@@ -709,7 +684,7 @@
   --hn-square-top: clamp(16px, calc((var(--hn-h) - var(--hn-crown) - 568px) / 2), 80px);
   /* ── One screen ──────────────────────────────────────────────────────────
      Everything on the cross that means "one screen tall" reads this, and in a
-     browser it is 100dvh exactly as it always was. The installed app is where
+     browser it is plain 100dvh. The installed app is where
      it earns its keep — see the standalone block near the band. */
   --hn-h: 100dvh;
   position: relative;
@@ -739,14 +714,14 @@
   /* The entry header's geometry, exactly: the band is 80px plus the notch
      allowance, and the row inside it starts 22px below that allowance and is
      58px tall, so the small mark and the lights sit on the same line here as
-     they do over an entry. It used to be 12px shorter and sat the mark under
-     the notch. --hn-bar-h is set on .hn so the floors can read it. */
+     they do over an entry; any shorter and the mark sits under the notch.
+     --hn-bar-h is set on .hn so the floors can read it. */
   height: var(--hn-bar-h);
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  /* One control, on the right. The mark that used to sit opposite it is gone:
-     the crown at the head of every pane already is the mark, and a small copy
+  /* One control, on the right, and no mark opposite it: the crown at the
+     head of every pane already is the mark, and a small copy
      in the corner is a second one whether or not the two are ever on screen
      together. */
   justify-content: flex-end;
@@ -754,17 +729,12 @@
   pointer-events: none;
 }
 .hn-bar > * { pointer-events: auto; }
-/* ── The wall starts under the bar, not a bar further down, 2026-09-20 ──
-   This was a bar's height plus sixteen, on the reasoning that the wall
-   begins one screen down, which is exactly where the bar is, and the bar is
-   opaque — so without it the first row of covers starts underneath it.
-
-   That reasoning was overtaken by .hn-floor--wall's scroll-margin-top, which
+/* ── The wall starts under the bar, not a bar further down ───────────────
+   Not a bar's height plus sixteen. The wall begins one screen down, which is
+   where the opaque bar is, but .hn-floor--wall's scroll-margin-top already
    stops the snap a bar's-worth short so the floor comes to rest *below* the
-   bar rather than behind it. Both were clearing the same bar, so the wall
-   came to rest with ninety-six pixels of nothing above its first row —
-   Miyel: "clicking the caret leaves a strange gap, it should bring the
-   albums all the way up to the top of the header."
+   bar rather than behind it. Clearing the same bar twice leaves ninety-six
+   pixels of nothing above the first row when the caret brings the wall up.
 
    Eight, which is the gap between the covers themselves: the first row sits
    off the header by the same air that sits between it and the second. */
@@ -789,38 +759,34 @@
 }
 
 /* Once the pane under it has moved, the row becomes a bar: the page colour,
-   flush, with one hairline under it and the small mark in the middle. It used
-   to be a fade — a gradient the covers dissolved into — and a fade is a
-   smear; a line is an edge. The landing screen of every pane still runs
-   clean to the top of the window, because the bar only appears once the
-   crown has scrolled away, so the big mark and the small one are never on
-   screen together. translateZ(0) is not decoration — the archive tiles carry
-   a perspective and are on their own compositing layers, which paint over an
-   unpromoted bar no matter what its z-index says. */
-/* ── No rule under it, 2026-09-20 ─────────────────────────────────────────
-   Miyel: "do we even need the hairline?" It replaced a fade on 2026-09-15 on
-   the grounds that a fade is a smear and an edge is what a header is — and
-   the header has since become a thing with a name in the middle of it and a
-   control at the end, which says header without a line having to. What the
-   line was doing beyond that is marking where content goes under the bar,
-   and the bar is the page colour, so a cover or a paragraph passing under it
-   simply stops. That is the one thing to look at on a real phone: the wall on
-   the beacon and the writing on the card are what pass under this. */
+   flush, with the small mark in the middle. Not a fade — a gradient the covers
+   dissolve into is a smear, and a header is an edge. The landing screen of
+   every pane still runs clean to the top of the window, because the bar only
+   appears once the crown has scrolled away, so the big mark and the small one
+   are never on screen together. translateZ(0) is not decoration — the archive
+   tiles carry a perspective and are on their own compositing layers, which
+   paint over an unpromoted bar no matter what its z-index says. */
+/* ── No rule under it ─────────────────────────────────────────────────────
+   The header has a name in the middle of it and a control at the end, which
+   says header without a line having to. A line would mark where content goes
+   under the bar, and the bar is the page colour, so a cover or a paragraph
+   passing under it simply stops. That is the one thing to look at on a real
+   phone: the wall on the beacon and the writing on the card are what pass
+   under this. */
 .hn-bar--scrolled {
   background: var(--bg);
   transform: translateZ(0);
 }
-/* ── The header's floor, 2026-09-20 ─────────────────────────────────────
+/* ── The header's floor ───────────────────────────────────────────────────
    The bar's own opaque ground, drawn as a child so it can reach below the
    80px row. On the beacon the morph writes --ground on it every frame: the
    foot of the crown at whatever size it currently is, plus a little air. So
    the header is as tall as the mark in it, everything scrolls *under* it
    rather than past it, and it collapses onto the row as the mark shrinks.
 
-   Everywhere else it is exactly the bar, which is what it already was. The
-   pane gate matters because this row is one row over all of the panes: a
-   ground measured against the beacon would otherwise hang over the address
-   book's faces on the swipe across.
+   Everywhere else it is exactly the bar. The pane gate matters because this
+   row is one row over all of the panes: a ground measured against the beacon
+   would otherwise hang over the address book's faces on the swipe across.
 
    It does not take taps. The bar hands pointer events to its children and
    this one is a floor, not a control — .hn-totop is the tap strip. */
@@ -834,21 +800,20 @@
   pointer-events: none;
   /* Zero and not auto. An absolutely positioned child paints over a static
      sibling whatever the order, and the lights are static — so the ground
-     put the moon out on its first evening. Everything in this row that has
-     to be seen sits at 1. */
+     would put the moon out. Everything in this row that has to be seen sits
+     at 1. */
   z-index: 0;
 }
 .hn[data-pane="1"] .hn-bar-ground { height: var(--ground, var(--hn-bar-h)); }
 /* Only the static ones need lifting; everything else in this row is absolute
    already and later in the order, which is enough. Written as names rather
-   than as `> :not(.hn-bar-ground)`, which was a wider net than it looked: it
-   set `position: relative` on the big mark as well and dropped it back into
+   than as `> :not(.hn-bar-ground)`, which is a wider net than it looks: it
+   sets `position: relative` on the big mark as well and drops it back into
    the flex row at the far right.
 
-   **The list is the whole list.** The feed's density toggle was missed for a
-   day because it is only in this row on one floor of one pane, so it is the
-   one you will not see go — and it did go, straight behind the floor, the
-   same way the moon did. Anything put in this row from now on goes here. */
+   **The list is the whole list.** A control that is in this row on only one
+   floor of one pane, like the feed's density toggle, is the one you will not
+   see go straight behind the floor. Anything put in this row goes here. */
 .hn-lights,
 .hn-bar-tools { position: relative; z-index: 1; }
 
@@ -890,19 +855,18 @@
   line-height: 0;
 }
 /* 28px, which is what .sitenav-logo-mark, .hp-logo-mark and the card's own
-   header mark are. It was 22 and was the only undersized copy on the site —
-   which showed on the ID pane, where the page's mark scrolls away and this
-   one fades in behind it: at two sizes it read as a header resizing itself
-   rather than a mark that stays put (Miyel, 2026-09-15). Same size and the
-   same centre now, so scrolling the pane leaves it where it was. */
+   header mark are. On the ID pane the page's mark scrolls away and this one
+   fades in behind it: at two sizes it reads as a header resizing itself
+   rather than a mark that stays put. Same size and the same centre, so
+   scrolling the pane leaves it where it was. */
 .hn-bar-svg { height: 28px; width: auto; display: block; }
 .hn-bar-svg path { fill: var(--ink); }
 
 /* Its dot turns, rather than switching, when a listen starts and ends. */
 .hn-mark-dot { fill: var(--ink); transition: fill 0.6s ease; }
-/* The live indicator, and the only green on the site. Same keyframe the old
-   cover used — the mark is on every pane now, so the one thing always on
-   screen is also the one thing that has to say whether anything is playing. */
+/* The live indicator, and the only green on the site. The mark is on every
+   pane, so the one thing always on screen is also the one thing that has to
+   say whether anything is playing. */
 .hn-mark-dot--live {
   fill: #7cff9b;
   animation: hp-logo-dot-pulse 2.5s ease-in-out infinite;
@@ -926,16 +890,14 @@
   scrollbar-width: none;
 }
 .hn-rail::-webkit-scrollbar { display: none; }
-/* There is no rail lock, and there was one for a few hours. It toggled
-   overflow-x on the rail whenever a pane passed eight pixels of scroll — a
-   change to a scroll container's own overflow, made in the middle of a scroll,
-   every time you crossed that line near the top of a pane. It stopped the
-   scroll dead, and it is why this branch scrolled worse than main did.
+/* There is no rail lock. Toggling overflow-x on the rail whenever a pane
+   passes eight pixels of scroll — a change to a scroll container's own
+   overflow, made in the middle of a scroll — stops the scroll dead.
 
-   The thing it was for — not sliding sideways out of a pane's lower half —
-   is real and still unsolved. Three attempts at it all made the cross worse
-   than leaving it alone: touch-action on the rail (ignored by Safari for a
-   container's own axis), overflow-x (this), and a hand-rolled drag in edge
+   What it would be for — not sliding sideways out of a pane's lower half —
+   is real and unsolved. Three ways at it make the cross worse than leaving
+   it alone: touch-action on the rail (ignored by Safari for a container's
+   own axis), toggling overflow-x, and a hand-rolled drag in edge
    strips (worse than the browser's own scrolling, which is the usual result
    of reimplementing momentum). It wants designing rather than patching. */
 
@@ -946,10 +908,10 @@
   scroll-snap-align: start;
   scroll-snap-stop: always;
   overflow-y: auto;
-  /* No vertical snap in the base rule. There was proximity snapping here,
-     meant to catch the reader at the line where a pane's first screen ends,
-     and what it produced was a scroll that argued with the thumb, pulling
-     back toward a boundary somebody had deliberately gone past. On a phone
+  /* No vertical snap in the base rule. Proximity snapping here, meant to
+     catch the reader at the line where a pane's first screen ends, makes a
+     scroll that argues with the thumb, pulling back toward a boundary
+     somebody has deliberately gone past. On a phone
      the centre pane snaps between two floors instead — see "Two floors"
      below: a mandatory snap over exactly two screen-tall stops, with the wall
      scrolling inside the second, which is how the entry keeps its first
@@ -968,17 +930,15 @@
 .hn-pane--home { max-height: var(--hn-seen-h, none); }
 
 /* ── The crown ──────────────────────────────────────────────────────────────
-   The mark, large and centred, at the top of every pane — the treatment the
-   old cover gave it on its one first screen, applied to all three. Its total
+   The mark, large and centred, at the top of every pane. Its total
    height is --hn-crown and every landing screen is built around that number.
    The mark sits 26px off the bottom of it, so the token alone decides how far
    down the window the whole pane begins. */
 .hn-crown {
   /* min-height, not height, so the crown can grow when the writing panel
      opens under the mark and push the pane's contents down ahead of it rather
-     than covering them. With nothing under the mark this measures exactly as
-     the fixed height did, so --hn-crown goes on being the one control the
-     comment below describes. */
+     than covering them. With nothing under the mark this measures exactly
+     --hn-crown, so that stays the one control the comment below describes. */
   min-height: var(--hn-crown);
   box-sizing: border-box;
   display: flex;
@@ -991,12 +951,9 @@
   /* The bottom padding is the air under the mark, and half of the gap down to
      the square — --hn-square-top is the other half. Narrowing it walks the
      mark *down* toward the photograph rather than pulling the photograph up
-     to it, which is what keeps everything below where it was put.
-
-     Widened from 8 to 20 on 2026-09-20 — "move the large beacon logo up just
-     a bit" — which is the surgical version of that: the mark rises by twelve
-     and the box it is in does not change, so the record and everything under
-     it stay exactly where they were put. */
+     to it, which is what keeps everything below where it was put. Widening it
+     raises the mark alone: the box it is in does not change, so the record
+     and everything under it stay where they were put. */
   padding: env(safe-area-inset-top) 16px 20px;
 }
 .hn-crown-mark {
@@ -1028,7 +985,7 @@
   flex-direction: column;
   align-items: center;
   /* flex-start, not centre — the album art has to start where the portrait
-     starts on the pane beside it, and centred it floated 70px lower on a tall
+     starts on the pane beside it, and centred it floats 70px lower on a tall
      phone and less on a short one. What is left underneath is not a hole: the
      recent records sit in it and the down caret sits below them. */
   justify-content: flex-start;
@@ -1045,8 +1002,8 @@
   flex-direction: column;
   /* What desktop uses, where the wall's bar stays at the top. On a phone the
      bar sits on the bottom edge and needs nothing from here — the row of
-     carets that this used to lift it over is hidden for as long as a pane is
-     scrolled, which is the only time the bar is on screen. */
+     carets is hidden for as long as a pane is scrolled, which is the only
+     time the bar is on screen. */
   --arc-nav-bottom: calc(env(safe-area-inset-top) + 44px);
   padding: 0 0 max(28px, env(safe-area-inset-bottom));
 }
@@ -1059,24 +1016,22 @@
    is exactly one screen, and the long thing — the wall — lives in a scroller
    of its own inside floor two, so the pane only ever has two places to rest.
    The rail is untouched and nothing here handles a gesture: WebKit decides
-   which scroller takes a thumb exactly as it does on main, and snapping is
+   which scroller takes a thumb exactly as it would anyway, and snapping is
    applied when the gesture ends, never while it is being recognised. Phone
    only, as the entry's two screens are — on a desk the floors are plain
    wrappers in a column that scrolls, and the column is the scroller. */
 @media (max-width: 768px) {
-  /* ── No vertical snap on these panes at all, 2026-09-20 ────────────────
-     Two goes at this and the phone was right both times.
-
-     `mandatory` was safe while a second floor was exactly one screen tall
+  /* ── No vertical snap on these panes at all ────────────────────────────
+     `mandatory` is safe only while a second floor is exactly one screen tall
      with its own scroller inside it: two stops, nothing between them, so
-     "must rest on a stop" was always already true. Giving those floors a peek
-     meant taking the inner scroller out, and over a feed five screens deep
-     `mandatory` spent the whole scroll pulling back to the top of it.
-     `proximity` was meant to leave you alone once you were away from the
-     boundary, and on iOS it did not — Miyel: "it still catches in the feed."
+     "must rest on a stop" is always already true. A peek means taking the
+     inner scroller out, and over a feed five screens deep `mandatory` spends
+     the whole scroll pulling back to the top of it. `proximity` is meant to
+     leave you alone once you are away from the boundary, and on iOS it does
+     not: it still catches in the feed.
 
      So: nothing. A drag scrolls, the way a long page scrolls, and the way
-     down is the press — which lands exactly and always did. The thing the
+     down is the press — which lands exactly. The thing the
      snap was for is still there without it: the first floor is one screen
      tall, the peek shows what is under it, and the row above the peek says
      what that is.
@@ -1089,7 +1044,7 @@
   /* ── How much of a second floor shows under a first ───────────────────
      One number for both panes that have one, because they are the same
      idea: the top of the thing below, under a word saying what it is. Not
-     the bar's height on top of it — that is scroll-margin's job now, or the
+     the bar's height on top of it — that is scroll-margin's job, or the
      peek would be mostly dead air. See .hn-floor--wall. */
   .hn { --hn-peek: 140px; }
   /* And the wall's bar is not drawn while you are upstairs. It sticks to the
@@ -1107,47 +1062,36 @@
      capped harder here so a tall phone spends the difference on the peek
      instead. */
 
-  /* ── The beacon's floor clears the band, 2026-09-20 ───────────────────
+  /* ── The beacon's floor clears the band ───────────────────────────────
      Not a peek — the band's own height and nothing more, so the word and the
      chevron stand on top of the four doors rather than behind them. A floor
-     of a whole screen put them under the band, which is where the record was
-     before any of this and is fine for a record: nothing of it is lost,
-     because the screen's content is measured from the top. A row at the foot
+     of a whole screen puts them under the band, which is fine for a record:
+     nothing of it is lost, because the screen's content is measured from the
+     top. A row at the foot
      is not fine, because the foot is exactly where the band is. */
   .hn-pane--home .hn-floor--beacon {
     height: calc(var(--hn-h) - var(--hn-foot-h));
     min-height: 0;
   }
 
-  /* ── And no peek under it, 2026-09-20 ─────────────────────────────────
-     It stopped a peek short for a day, so the top of the wall showed under
-     the chevron the way the feed shows under the book's. Miyel took it back:
-     "bring it back to original positioning and LN. logo size... I don't see
-     teasing of journal on my mobile." Both true at once — the sliver was
-     being paid for by a smaller mark and tighter air above the record, and
-     on a real phone it was not reading as a tease anyway.
+  /* ── And no peek under the keeper's ───────────────────────────────────
+     A peek is paid for by a smaller mark and tighter air above the record —
+     a real tease puts the mark about 30px higher — so the keeper's floor is
+     full, the ring, and stays so. The book keeps its peek: a feed is rows,
+     and forty pixels of a row is plainly a row. */
+  /* ── A visitor's floor has the peek ───────────────────────────────────
+     The wall's bar stands at the foot of the phone screen, so the wall's
+     first covers begin 8px under its top and a peek is covers from the first
+     pixel. Nothing stands under a visitor's record, which leaves the room
+     this takes: the floor stops short by the same --hn-peek the book does,
+     and the first row of the wall shows under the chevron the way the feed
+     shows under the faces. min-height rather than height, so a phone too
+     short for the record and its past grows the floor instead of running the
+     chevron into the covers.
 
-     The book keeps its peek. The difference is what is under the fold: a feed
-     is rows, and forty pixels of a row is plainly a row, where the wall's own
-     search bar holds the first 96px of its floor and forty pixels of cover
-     under it was a sliver of a sliver. */
-  /* ── A visitor's floor has the peek; the keeper's still does not, 2026-09-27
-     Two things changed since the 20th. The wall's bar stands at the foot of
-     the phone screen now, so the wall's first covers begin 8px under its top
-     and a peek is covers from the first pixel — on the 20th the sliver was
-     the bar's room and the band, which is why nothing showed. And the row
-     that stood under a visitor's record is gone (CallingCard.js, deleted),
-     which left the room this takes: the floor stops short by the same
-     --hn-peek the book does, and the first row of the wall shows under the
-     chevron the way the feed shows under the faces. min-height rather than
-     height, so a phone too short for the record and its past grows the
-     floor instead of running the chevron into the covers.
-
-     The keeper's floor is full — the ring — and stays exactly as it is:
-     Miyel's pick, 2026-09-27, over a real tease that would have put the mark
-     about 30px higher. .hn--visitor is set only once the wristband check has
-     answered (HomeNav.js), so the keeper's own floor never draws short for
-     the beat before it does. */
+     .hn--visitor is set only once the wristband check has answered
+     (HomeNav.js), so the keeper's own floor never draws short for the beat
+     before it does. */
   .hn--visitor .hn-pane--home .hn-floor--beacon {
     height: auto;
     min-height: calc(var(--hn-h) - var(--hn-peek));
@@ -1157,13 +1101,12 @@
   /* Same, and read by the same press: the way down reads scroll-margin off
      the floor to know where to stop. */
   .hn-floor--wall { scroll-margin-top: var(--hn-bar-h); }
-  /* And the wall stops being a scroller of its own on a phone. It was one so
-     the pane had only two stops; with a sliver of it showing at rest that
-     became a scroller you could reach before arriving at it, and a flick
-     over the peek slid the wall inside its own box while the pane stood
-     still. The floor is a snap area taller than the screen instead, which
-     the snap allows to rest anywhere once it covers the port — the same
-     answer the feed's floor got an hour earlier. */
+  /* And the wall stops being a scroller of its own on a phone. With a sliver
+     of it showing at rest, its own scroller is one you can reach before
+     arriving at it, and a flick over the peek slides the wall inside its own
+     box while the pane stands still. The floor is a snap area taller than the
+     screen instead, which the snap allows to rest anywhere once it covers the
+     port — the same answer as the feed's floor. */
   .hn-floor--wall .hn-floor-scroll {
     height: auto;
     overflow: visible;
@@ -1182,14 +1125,14 @@
     flex-direction: column;
   }
   /* The first screen fills what the crown leaves, instead of asking for a
-     minimum of its own — the floor is the height now; on a short phone it is
+     minimum of its own — the floor is the height; on a short phone it is
      its content's height and the floor grows to fit. */
   .hn-floor .hn-screen { flex: 1 1 auto; min-height: auto; }
   .hn-floor-scroll {
     /* One screen, stated. The floor's height is a minimum, and a flex basis
-       against a minimum resolves to the content — left to flex: 1 this grew
-       to the whole wall and stopped being a scroller, taking the sticky bar
-       off the bottom of the screen with it. */
+       against a minimum resolves to the content — left to flex: 1 this grows
+       to the whole wall and stops being a scroller, taking the sticky bar off
+       the bottom of the screen with it. */
     height: var(--hn-h);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
@@ -1202,12 +1145,11 @@
   .hn-floor-scroll .hn-under { min-height: auto; }
 }
 
-/* The wall pays no gutter of its own here. It had one — the pane's 34px, on
-   top of the 24 the wall already carries — and 58px of margin down each side of
-   a phone is a whole column of covers given away to nothing. The wall's own
-   padding is the only padding. */
+/* The wall pays no gutter of its own here. The pane's 34px on top of the 24
+   the wall already carries is 58px of margin down each side of a phone, a
+   whole column of covers given away to nothing. The wall's own padding is the
+   only padding. */
 
-/* Restated from the old .hp-mobile-screens block (since deleted) — same values, new scope. */
 /* The slot with nothing in it, for the few hundred milliseconds between the
    cover leaving the beacon and the record it became arriving back in it. The
    box keeps its size and its corner so nothing on the screen moves while one
@@ -1247,20 +1189,18 @@
 }
 
 .hn-controls { transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1); }
-/* ── Left from the beacon's own picker, 2026-09-17 to 2026-10-21 ────────────
+/* ── Left from the beacon's own picker ─────────────────────────────────────
    From here to the stage's own measurement, the transitions on the crown, the
    bar's mark, the screen, the cover, the card, the stage and the name were
-   written for the picker that opened on floor one, which folded them all on
-   one 0.7s clock. It went when the session became a sheet raised from the
-   Listen bar, and the rules that changed those sizes went with it, so these
-   sit idle. They stay because taking them out is a question about how the
-   beacon floor moves, and that is the top row's to answer (stage 3 of the
-   brief). The notes under this one describe the picker as it was. */
+   written for a picker that opened on floor one and folded them all on one
+   0.7s clock. The session is a sheet raised from the Listen bar and nothing
+   changes those sizes any more, so these sit idle. They stay because taking
+   them out is a question about how the beacon floor moves, which is the top
+   row's to answer. The notes under this one describe the picker as it was. */
 /* ── The crown standing down ───────────────────────────────────────────────
-   Not display: none, which is what it was for an hour and is what Miyel meant
-   by "it just is really disjointed" (2026-09-17, on a phone): the big mark
-   blinked out, the cover jumped to the top of the screen, and the small mark
-   appeared in the bar with nothing joining the three events.
+   Not display: none, which is disjointed: the big mark blinks out, the cover
+   jumps to the top of the screen, and the small mark appears in the bar with
+   nothing joining the three events.
 
    So it shrinks toward the bar and takes its own box with it. The min-height
    is what the whole landing screen is measured off, so animating that is what
@@ -1285,21 +1225,15 @@
    how it comes. */
 .hn-bar-mark { transition: opacity 0.3s ease 0.16s; }
 
-/* ── And so does the one the bar draws, 2026-09-21 ────────────────────────
+/* ── And so does the one the bar draws ────────────────────────────────────
    .hn-crown above is the *pane's* crown. On a phone the big mark is drawn by
    the bar instead, because the pane paints under it (see .hn-bar-crown and
-   the note beside it in HomeNav.js) — and that copy was never told to stand
-   down. It sat at full strength across the top of a session, over the mini
-   beacon, which is centred on the same 140-odd pixels of the same row. Miyel,
-   2026-09-21: "when starting a session the LN. large logo is on the screen
-   blocking minibeacon."
+   the note beside it in HomeNav.js) — and that copy has to stand down too,
+   or it sits at full strength across the top of a session, over the mini
+   beacon, which is centred on the same 140-odd pixels of the same row.
 
-   It leaves out of the top of the screen and comes back down from it. Miyel,
-   the same day: "i dont like fade outs i think the large LN. should leave out
-   the top of the screen when the minibeacon comes and come back down from top
-   when session ends." It faded for an hour before that, and a fade is the
-   thing this site keeps deciding against: something that goes should have
-   somewhere to have gone.
+   It leaves out of the top of the screen and comes back down from it rather
+   than fading: something that goes should have somewhere to have gone.
 
    ── Why the movement is on the mark and not on its box ──────────────────
    The morph writes .hn-bar-crown's own transform outright, frame by frame
@@ -1314,11 +1248,11 @@
    which stands the mark further down the screen — still clears the top edge.
    The 120 is the mark's own height with room to spare.
 
-   0.7s, up from 0.42 on her asking for it slower. Not a new number: it is the
-   one the crown underneath is folding and growing on, and the one the whole
-   pane settles on. The two are the same event seen twice — the pane's copy
-   leaving its place and the bar's copy leaving the screen — and they should
-   not disagree about how long it takes. */
+   0.7s. Not a new number: it is the one the crown underneath is folding and
+   growing on, and the one the whole pane settles on. The two are the same
+   event seen twice — the pane's copy leaving its place and the bar's copy
+   leaving the screen — and they should not disagree about how long it takes.
+   */
 .hn-bar-crown .hn-crown-svg {
   /* Coming back: the site's arriving curve, the one the editing bar rises on.
      Most of the movement early, then it settles into its place rather than
@@ -1326,21 +1260,15 @@
   transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-/* ── A saved listen drops onto the journal, 2026-09-24 ────────────────────
-   It was a cutaway until today: the wall opened under the picker, the pane
-   scrolled down to it, the record filed in and the pane scrolled back up to
-   the drafts. Miyel: "if it's not going to be seamless, I would rather not
-   have it for now." Now the pane is put on the wall behind the sheet, and the
-   sheet drops — see the drop in HomeNav.js. The floor
-   needs no opening of its own any more: with the picker folded it is simply
-   there, so the rule that held it open under the picker has gone, and so has
-   the one that took the pane's fingers and its snap for a scroll run from
-   JavaScript.
+/* ── A saved listen drops onto the journal ────────────────────────────────
+   Not a cutaway that scrolls the pane down to the wall and back up: the pane
+   is put on the wall behind the sheet, and the sheet drops — see the drop in
+   HomeNav.js. The floor needs no opening of its own: with the picker folded
+   it is simply there.
 
-   The wall still arrives with nothing on it but records. The filter bar is a
-   thing you use when you are looking for something, and nobody filing a record
-   is looking for one — Miyel, 2026-09-18: "don't show the filter bar when
-   adding, it should all be clear since there's no footer either." Opacity,
+   The wall arrives with nothing on it but records. The filter bar is a thing
+   you use when you are looking for something, and nobody filing a record is
+   looking for one; with no footer either, the wall is clear. Opacity,
    because `display` cannot be transitioned and the wall must not jump as it
    opens. */
 .hn--filing .arc-bar-wrap {
@@ -1350,9 +1278,9 @@
 .arc-bar-wrap { transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1); }
 /* On the one clock with everything else. Choosing hands this screen a 90px
    padding-top where it had none — the room the bar needs once the crown is
-   not holding it — and it arrived in a single frame, which put the cover 59px
-   DOWN before any transition had started and made the crown's collapse drag
-   it back up past where it began. Measured 2026-09-18:
+   not holding it — and arriving in a single frame it puts the cover 59px
+   DOWN before any transition has started, so the crown's collapse drags it
+   back up past where it began. Measured:
 
      t=0    card y=243   w=180
      t=24   card y=302   w=177     the padding, and nothing else yet
@@ -1371,23 +1299,22 @@
    Nothing changes position and no box is told a number. The cover's own
    width and height animate, the stage above measures whatever is in it, and
    everything below rises as the stage shrinks — one move, driven by one
-   thing. The cover's centre never shifts sideways and it never drops: that
-   was measured frame by frame after it went round a curve once (2026-09-17),
-   which it did because the card was switching between absolute and static
-   *during* the move, changing what it was measured against mid-flight.
+   thing. The cover's centre never shifts sideways and it never drops,
+   measured frame by frame. A card that switches between absolute and static
+   *during* the move sends it round a curve, changing what it is measured
+   against mid-flight.
 
    0.52s, on the curve everything on this site moves on. The entry's arrival
    is 0.42s and this is deliberately a shade behind it: that one is a page
    arriving and this is a screen rearranging itself around you, which wants
-   to be followed rather than kept up with (Miyel: "a little bit slower, I
-   want it to feel fluid"). */
+   to be followed rather than kept up with. */
 /* ── One clock ─────────────────────────────────────────────────────────────
    Everything that moves when the picker opens moves for 0.7s on this curve:
    this slot's size, the crown's collapse above it, the card's gap, the foot
-   and the caret fading. Measured on 2026-09-18 with the three of them on
-   different clocks — 0.7s, 0.52s and an instant — and the cover's position is
-   the sum of all of them, so it lurched down 54px and then climbed 207 while
-   its own width eased placidly through the middle of it:
+   and the caret fading. On different clocks — 0.7s, 0.52s and an instant —
+   the cover's position, which is the sum of all of them, lurches down 54px
+   and then climbs 207 while its own width eases placidly through the middle
+   of it. Measured:
 
      t=0    crown 227   card y=243
      t=30   crown 193   card y=297
@@ -1408,9 +1335,9 @@
    below it. */
 /* Transitioned for the same reason the slot is: this closes from 28px as the
    picker opens and back as it goes, and a gap that jumps is a record that
-   hops. It closes to nothing, 2026-09-26: while choosing, both the things it
-   sat between have folded away, and 10px of gap between two empty rows was
-   part of the space over the search Miyel called too much. */
+   hops. It closes to nothing: while choosing, both the things it sits
+   between have folded away, and 10px of gap between two empty rows is only
+   more space over the search. */
 .beacon-card { transition: gap 0.7s cubic-bezier(0.22, 0.61, 0.36, 1); }
 
 .beacon-stage {
@@ -1452,10 +1379,9 @@
    over from a layout where the beacon slid sideways when it opened. It means
    the stage has to be told in pixels how tall its contents are — and every
    line the beacon grows lands on the covers underneath instead of pushing
-   them down. That happened twice on 2026-09-18: once when the owner's line
-   arrived under the artist, and again when a record in hand added a second
-   one. Both times the fix was a bigger number, and the next state would have
-   broken it again.
+   them down — the owner's line under the artist, a second one for a record
+   in hand. A bigger number is never the fix; the next state breaks it
+   again.
 
    So the card goes back into the flow here and the stage is as tall as what
    is in it — which is exactly what the desktop band does, further down, for
@@ -1464,9 +1390,9 @@
    It costs the picker nothing. Height cannot be animated to `auto`, and does
    not have to be: the cover's own width and height are animating and the
    cover is what the stage is measuring, so the stage follows it frame by
-   frame and everything below rises with it. The curve that appeared once
-   (2026-09-17) came from the card switching between absolute and static
-   *during* the move; nothing switches now. */
+   frame and everything below rises with it. A curve comes from the card
+   switching between absolute and static *during* the move; nothing switches
+   here. */
 .hn .beacon-stage { height: auto; }
 .hn .beacon-card--main { position: static; transform: none; }
 .hn .hp-dashboard {
@@ -1476,15 +1402,15 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   padding: 0;
-  /* Six pixels, which is what the album art was landing below the portrait on
-     the pane beside it. A panel with a margin is a panel; this is not one any
-     more, so the margin goes with the border and the backdrop. */
+  /* Not six pixels, which lands the album art below the portrait on the pane
+     beside it. This is not a panel, so the margin goes with the border and
+     the backdrop. */
   margin-top: 0;
 }
 
 /* ── The row along the bottom ───────────────────────────────────────────────
    Three controls together rather than one on each edge of the window. On the
-   edges they were three marks scattered over somebody's photograph; in a row
+   edges they are three marks scattered over somebody's photograph; in a row
    they read as one control, and the middle of the bottom edge is the part of a
    phone screen that is reliably empty and reliably reachable by a thumb.
 
@@ -1499,20 +1425,19 @@
   display: flex;
   /* Tops aligned, not bottoms. The two side controls are a mark with an arrow
      beside it and the middle one is a mark with an arrow underneath, so they
-     are different heights — hung from the bottom their marks sat on three
+     are different heights — hung from the bottom their marks sit on three
      different lines. Hung from the top, the three marks read as one row and
      the down arrow is simply the thing that hangs below it. */
   align-items: flex-start;
   /* A group with room in it, rather than three glyphs touching or one control
-     pinned to each edge. Pushed to the edges they stopped reading as a row and
-     started reading as three separate things; at the gap they had before, the
-     card and the cog were close enough to press by accident. */
+     pinned to each edge. Pushed to the edges they read as three separate
+     things; too close, the card and the cog can be pressed by accident. */
   justify-content: center;
-  /* Nothing is laid out by this row any more: the dots are centred on the
-     window, each side caret is at its own edge, and the down caret is above
-     the dots. A flex row with a gap centred the dots as half of a pair with
-     whatever caret happened to be showing, which put them a third of the way
-     across the screen. */
+  /* Nothing is laid out by this row: the dots are centred on the window,
+     each side caret is at its own edge, and the down caret is above the dots.
+     A flex row with a gap centres the dots as half of a pair with whatever
+     caret happens to be showing, which puts them a third of the way across
+     the screen. */
   gap: 0;
   /* The row is a transparent strip across the whole window; only the controls
      in it take a press, or it would swallow every tap along the bottom edge. */
@@ -1522,15 +1447,14 @@
 /* Under the dots, not beside or above them: it is the other axis, and the one
    pane it appears on is the one with a whole screen and no edge to cut.
 
-   The row is lifted to make room for it. Sitting at the foot's own 14px the
-   caret hung below the window entirely — measured at 932 in a 932-tall
-   screen, which is a control nobody can see or press. */
-/* Above the band, not at the window's edge — the band owns the bottom now. */
+   The row is lifted to make room for it. At the foot's own 14px the caret
+   hangs below the window entirely — measured at 932 in a 932-tall screen,
+   which is a control nobody can see or press. */
+/* Above the band, not at the window's edge — the band owns the bottom. */
 .hn-controls { bottom: calc(var(--hn-foot-h, 0px) + 12px); }
 /* And in the frame with it, for the same reason. */
 @media (max-width: 768px) { .hn-controls { position: absolute; } }
-/* In the row, not under it. It hung 18px below while the dots were in the
-   row with it and it had to clear them; the row holds nothing else now. */
+/* In the row, not under it: the row holds nothing else for it to clear. */
 .hn-controls > * { pointer-events: auto; }
 /* Out of the way while anything is moving. These sit over the page rather than
    beside it, and a wall of album art going past under three static glyphs is
@@ -1550,11 +1474,8 @@
 
 /* ── The software's line ────────────────────────────────────────────────── */
 /* Source · version, the smallest type on the site, at the foot of the card
-   for a visitor and of the desk for the keeper (About.js). It stood at the
-   foot of the About pane — the small mark, a blurb, six tiles and GET ONE —
-   from 2026-08-28 until that pane went on 2026-09-28: a visited journal is a
-   card, a beacon and entries (DECISIONS). The .pt- prefix is that pane's
-   old name, kept so nothing else had to be renamed. */
+   for a visitor and of the desk for the keeper (About.js). The .pt- prefix
+   is the old About pane's name, kept so nothing else had to be renamed. */
 /* The smallest type on the site. AGPL §13, satisfied once, quietly. */
 .pt-source {
   margin: 0;
@@ -1567,16 +1488,13 @@
   opacity: 0.7;
 }
 .pt-source:hover { opacity: 1; text-decoration: underline; }
-/* Source and the version on one line, 2026-09-12. */
+/* Source and the version on one line. */
 .pt-colophon { display: flex; align-items: baseline; gap: 8px; margin: 0; }
 .pt-colophon-dot { font-family: var(--font-label); font-size: 0.62rem; color: var(--ink-faint); opacity: 0.6; }
 
 /* ── Right, logged in: Dashboard ────────────────────────────────────────── */
-/* A page, not a floor, since 2026-09-15: no minimum height and nothing to
-   fill, because the feed follows straight on below in the same scroll. It was
-   one screen that held still, sized so its square started where the portrait
-   and the album art started on the panes beside it — there are no three panes
-   and no three squares now. */
+/* A page, not a floor: no minimum height and nothing to fill, because the
+   feed follows straight on below in the same scroll. */
 .db-pane {
   box-sizing: border-box;
   display: flex;
@@ -1587,12 +1505,11 @@
 
 /* ── The desk's header ── the mark centred, the desk's one tool at the right.
    The card's header exactly (.ab-card .idc-head in idcard.css): the same
-   geometry, the same bleed to the window, the same 74px left for the light
-   switch — so the mark holds still when the page turns between the two faces,
-   which is the whole reason the turn reads as a turn and not as a jump.
-   Settings is the gear here rather than a fourth door: it is not somewhere
-   you go as often as the others and it was taking the same weight as them
-   (2026-09-15). */
+   geometry, so the mark holds still when the page turns between the two
+   faces, which is the whole reason the turn reads as a turn and not as a
+   jump. Settings is the gear here rather than a fourth door: it is not
+   somewhere you go as often as the others, and a door would give it the
+   same weight. */
 .db-head {
   position: relative;
   display: flex; align-items: center; justify-content: center;
@@ -1604,10 +1521,9 @@
 /* Pinned rather than centred on the row, exactly as the card's is: the row's
    height is whatever the gear happens to be, and the mark has to land on the
    bar's line — the page's 36px of padding plus 15 — so that turning between
-   the two faces, and scrolling either of them, never moves it. It bled to the
-   window and left 74px for the light switch while that switch was still in
-   the corner of the cross; it is in Settings now and there is nothing on this
-   line but the page's own. */
+   the two faces, and scrolling either of them, never moves it. The light
+   switch is in Settings, so there is nothing on this line but the page's
+   own. */
 .db-mark-svg {
   position: absolute;
   left: 50%; top: 15px;
@@ -1628,18 +1544,16 @@
   align-items: center;
   gap: 26px;
   width: 100%;
-  /* No measure of its own. It had 380px, which centred the desk three pixels
-     inside the page's gutter — invisible on its own and not invisible at all
+  /* No measure of its own. 380px centres the desk three pixels inside the
+     page's gutter — invisible on its own and not invisible at all
      when you turn to the card and everything shifts by three. Both faces of
      this pane use the page's measure. */
   max-width: none;
 }
-/* The one big thing on the pane, and a band rather than a square since
-   2026-09-15. It was 180px square — the third square of a cross whose other
-   two were a portrait and an album, matched to them in size, radius and
-   shadow — and that cross is gone. A third of a phone screen spent on one
-   door was pushing the doors under it off the first screen, which is the
-   thing the desk is for. Wide and short, it still leads by a mile. */
+/* The one big thing on the pane, and a band rather than a square. A third
+   of a phone screen spent on one door pushes the doors under it off the
+   first screen, and they are what the desk is for. Wide and short, it still
+   leads by a mile. */
 .db-hero {
   width: 100%;
   min-height: 92px;
@@ -1672,23 +1586,14 @@
   color: var(--ink-faint);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-/* Three doors under the square, in one row wider than it, each a hundred
-   tall with the mark over the word. A base under the square rather than a
-   tower: stacked at the square's width, the third door (2026-09-12) made
-   four boxes of one width in a column, and the weight sat at the bottom.
-   Two doors side by side at the square's width had read as a pyramid; three
-   across the body's width is a different shape, a plinth. They were rows
-   with a line of explanation each before that; the explanation is the
-   tile's title now, and a short pill read as a different kind of thing from
-   the square. */
-/* Rows, not a plinth of tiles. Three tiles across a phone gave each label a
+/* Rows, not a plinth of tiles. Three tiles across a phone give each label a
    third of the width and two lines to say Address book in; a row gives it the
    whole line and gives the count somewhere to sit at the end of it. */
 .db-doors { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: 100%; }
 /* The desk's colophon: the version, and — only when it is true — that a
    newer one exists. The smallest type on the desk, under the doors. */
 /* Three things can share the line — the version, a newer one, Report a
-   problem — so it wraps between them, never inside one (2026-09-13). */
+   problem — so it wraps between them, never inside one. */
 .db-colophon { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 6px 8px; margin: 22px 0 0; text-align: center; }
 .db-update {
   font-family: var(--font-label); font-size: 0.62rem; letter-spacing: 0.16em;
@@ -1716,10 +1621,10 @@
 .db-door-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; }
 .db-door-label { display: inline-flex; align-items: center; justify-content: flex-start; color: var(--ink-soft); line-height: 1.3; }
 /* The one count on the site, and the same red the favourite heart uses. */
-/* At the end of the row now rather than tucked against the label — the row
+/* At the end of the row rather than tucked against the label — the row
    has a whole line and the number belongs at the far end of it, where a
    number on a list of things always is. */
-/* Something new where no count stands, 2026-10-20: the inbox's own dot,
+/* Something new where no count stands: the inbox's own dot,
    carried onto its door. */
 .db-fresh { margin-left: auto; flex-shrink: 0; width: 7px; height: 7px; border-radius: 999px; background: var(--ink); }
 .db-count {
@@ -1738,9 +1643,8 @@
   font-size: 9px;
 }
 
-/* ── Two words in the bar, 2026-10-07 ──────────────────────────────────────
-   The inbox's Inbox · Outbox — People's Friends · Board first, until People
-   became one screen (2026-10-23) — in the middle of the row: the label
+/* ── Two words in the bar ─────────────────────────────────────────────────
+   The inbox's Inbox · Outbox, in the middle of the row: the label
    face, small and spaced, the word you are on in ink with a rule under it,
    the other in the quiet end of the ink. */
 .hn-bar-words {
@@ -1770,7 +1674,7 @@ span.hn-bar-word { cursor: default; }
 @media (hover: hover) { button.hn-bar-word:not(.hn-bar-word--on):hover { color: var(--ink-soft); } }
 
 /* ── The marks, and the compare ────────────────────────────────────────────
-   The feed's until it was retired, 2026-10-23: the Board's rows draw the
+   The Board's rows draw the
    marks (app/directory/Directory.js, Marks) and the inbox the compare
    (app/dashboard/inbox/page.js, Compared). The marks beside the stars — the
    strip's own marks, MiniCard's classes. */
@@ -1779,17 +1683,15 @@ span.hn-bar-word { cursor: default; }
    Theirs, the distance, yours, your stars, and the way to both entries. No
    panel round it: it opens underneath a record on a page with no boxes on it,
    and a card here would make the comparison a separate object from the thing
-   being compared. (Miyel's reference, 2026-09-20.) */
+   being compared. */
 /* ── It opens, and then the horizons rise ──────────────────────────────────
-   Miyel, 2026-09-20: "make sure the window is open fully before they rise."
    Two movements in order, not one on top of the other — the panel unfolds and
    pushes the feed below it down, and only once it has stopped moving do the
    bars leave the baseline. Bars growing inside a box that is itself still
    growing is two things moving in the same direction at once, and neither
    reads.
 
-   260, against a panel measured at 225 on a phone once *Your copy* came off
-   the foot of it: near the real height and
+   260, against a panel measured at 225 on a phone: near the real height and
    not wildly above it, which is the rule this stylesheet keeps everywhere it
    caps a max-height (see .fr-doors, .fd-add-acts). The height is bounded by
    design — the bars are a fixed 64 whatever the record — so the only things
@@ -1803,23 +1705,18 @@ span.hn-bar-word { cursor: default; }
   from { max-height: 0; opacity: 0; }
   to   { max-height: 260px; opacity: 1; }
 }
-/* ── And the same two movements, read backwards ────────────────────────────
-   Miyel, 2026-09-20: "reverse animation and close for closing compare, it
-   just disappears the way it is now." Opening is the panel and then the bars
-   into it; closing is the bars down and then the panel after them. The key
-   stays in the page for the length of it — see SHUT_MS in Feed.js — because
+/* ── And it closes ─────────────────────────────────────────────────────────
+   Closing is a movement too, not a disappearance. The key stays in the page
+   for the length of it — see SHUT_MS in Feed.js — because
    a thing that has been unmounted has nowhere to close.
 
    Nothing in it can be pressed on the way out: it is already gone as far as
    the page is concerned, and a control that answers while it is leaving
    answers for a row you have closed. */
-/* One movement, not two, 2026-09-20. It was the opening run backwards — bars
-   down, then the panel — and Miyel: "the horizon bars don't need a reversed
-   animation, just the door needs to feel like it closes on them." She is
-   right, and the reason is what the two movements are for. The bars rising is
-   the comparison being made; running it backwards un-makes it, which is not
-   what closing means. Closing is the door. The bars stay exactly as they are
-   and the door comes down over them.
+/* One movement, not two — not the opening run backwards, bars down and then
+   the panel. The bars rising is the comparison being made; running it
+   backwards un-makes it, which is not what closing means. Closing is the door.
+   The bars stay exactly as they are and the door comes down over them.
 
    So: no delay, because there is nothing to wait for, and the bars keep their
    heights the whole way. `overflow: hidden` on the panel is what does the
@@ -1842,12 +1739,10 @@ span.hn-bar-word { cursor: default; }
   padding-top: 13px; box-sizing: content-box;
 }
 /* ── The bars rise ────────────────────────────────────────────────────────
-   Miyel: "can the horizons rise not just appear." They grow out of their own
-   baseline. **All at once** — they were a frame apart, left to right, on the
-   argument that it was the shape of a listen arriving in the order it
-   happened, and she is right that it is not: a horizon is one thing you look
+   They grow out of their own baseline rather than appearing. **All at
+   once**, not a frame apart left to right: a horizon is one thing you look
    at whole, and dealing it out left to right makes it a list being read to
-   you. One listen, one movement (2026-09-20).
+   you. One listen, one movement.
 
    Height is the animated property and the height each bar is going to is on
    the element, because every one goes somewhere different and a stylesheet
@@ -1857,16 +1752,16 @@ span.hn-bar-word { cursor: default; }
   position: relative;
   border-radius: 3px 3px 1px 1px;
   height: var(--tall);
-  /* Slower than it was, and it waits for the panel. 0.34 is the unfold above;
+  /* It waits for the panel. 0.34 is the unfold above;
      the bars start as it lands and take three quarters of a second over it,
      which is about the pace of the record falling into the slot on the
      beacon — this site's one speed for a thing settling into place. */
   animation: fd-cmp-rise 0.72s cubic-bezier(0.22, 0.61, 0.36, 1) 0.34s both;
 }
-/* Its own name, 2026-10-24: it was fd-rise, which the front door's record
-   wall also names (get.css), and the one loaded last won — every compare's
-   bars rose by sliding up a third of their height instead of growing, and
-   stood that far off their baseline. */
+/* Its own name, not fd-rise, which the front door's record wall names
+   (get.css): the one loaded last wins, and every compare's bars would rise
+   by sliding up a third of their height instead of growing, and stand that
+   far off their baseline. */
 @keyframes fd-cmp-rise { from { height: 4px; } to { height: var(--tall); } }
 /* A hearted track carries its ♥ above the bar, which is where the horizon
    draws one everywhere else on this site (HorizonChart). Above, not on: a
@@ -1905,9 +1800,9 @@ span.hn-bar-word { cursor: default; }
 .fd-cmp-stars { display: flex; justify-content: center; margin-top: 10px; }
 
 
-/* The writing row that used to sit under the beacon — "+ Start a listen" and
-   "Messages" — is gone with its rules. The desk is one swipe right and carries
-   both, so the cover was showing the same two controls twice. */
+/* No writing row under the beacon ("+ Start a listen", "Messages"): the desk
+   is one swipe right and carries both, so the cover would show the same two
+   controls twice. */
 
 /* What came before — up to three covers, small and dim, under the beacon,
    with a line over them saying what they are. */
@@ -1995,9 +1890,8 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   padding: calc(36px + var(--safe-top)) 0 calc(76px + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
-/* The room these headers left at their right end was for the light switch,
-   which was fixed to the window's edge and shared their line. It is in
-   Settings now and they have the line to themselves. */
+/* The light switch is in Settings, so these headers have their line to
+   themselves. */
 .hn-face::-webkit-scrollbar { display: none; }
 .hn--face-card .hn-face--desk,
 .hn--face-desk .hn-face--card {
@@ -2016,21 +1910,19 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
    separate thing you open. The slide also inherits the language the rest of
    the site already speaks: the entry grows from its cover, the send page rises
    from the foot, the session arrives from the right. Things arrive from a
-   direction here. Turning over was a motion that existed nowhere else, and it
-   invited a comparison with the two-sided cover DECISIONS killed — a different
-   mechanic, but close enough in the eye to be worth not inviting (Miyel's
-   brief, 2026-09-15).
+   direction here. Turning over is a motion that exists nowhere else, and it
+   invites a comparison with the two-sided cover DECISIONS ruled out — a
+   different mechanic, but close enough in the eye to be worth not inviting.
 
-   It also takes the whole three-dimensional apparatus out: no perspective, no
-   preserve-3d, no backface, and none of the flat-at-rest care that was there
-   to stop a 3D subtree with two scrollers in it being flattened into one
-   rasterised layer. That was the most delicate thing in this file and it is
-   simply gone.
+   It also needs no three-dimensional apparatus: no perspective, no
+   preserve-3d, no backface, and none of the care it takes to stop a 3D
+   subtree with two scrollers in it being flattened into one rasterised
+   layer.
 
    A transition and not keyframes, deliberately: a transition on a translate
    reverses from wherever it has got to, so pressing the control twice inside
    the four hundred milliseconds sends the pages straight back instead of
-   snapping to an end state first. That was the one rough edge of the flip.
+   snapping to an end state first.
 
    0.4s on the site's own decelerating curve — what the entry layer arrives on.
    TURN_MS in HomeNav.js has to agree with this number.
@@ -2057,8 +1949,8 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
 .hn--turning .hn-face { visibility: visible; pointer-events: none; }
 
 /* A moving leaf is a composited layer, and a composited layer paints over
-   fixed elements that are not — found on the archive, where a band went over
-   the top row (Gotchas). The three fixed things on the cross ask for layers of
+   fixed elements that are not — on the archive, a band goes over the top
+   row (Gotchas). The three fixed things on the cross ask for layers of
    their own so the slide cannot cover them: the bar, the turn's own control,
    and the row at the foot.
 
@@ -2067,57 +1959,53 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
    itself while something scrolls, and a translateZ stated down here would beat
    .hn-controls--busy on source order and stop it moving — the trap in Gotchas,
    twice in one file. will-change promotes without saying anything about the
-   transform, so nothing it belongs to is overwritten. The reason survived the
-   3D coming out: it is about promotion of any kind, not about perspective.
+   transform, so nothing it belongs to is overwritten. The reason is
+   promotion of any kind, not perspective.
 
    Permanent rather than added for the turn: promotion needs a frame to take
    effect and the slide starts in the frame the class arrives in. These are
    three small fixed rows that are on screen the whole time anyway.
 
-   And a desk only, since 2026-09-15. The spine is the only thing left that
-   slides; a phone has three panes and nothing that transforms, so promoting
-   its fixed rows buys nothing — and a composited `position: fixed` element on
-   iOS is measured against the layout viewport rather than the visual one,
-   which is a row that will not sit on the bottom edge until something has
-   scrolled. These rows were fine without it for weeks before the slide
-   existed. Asking for a layer you do not need is not free. */
+   And a desk only. The spine is the only thing that slides; a phone has three
+   panes and nothing that transforms, so promoting its fixed rows buys nothing
+   — and a composited `position: fixed` element on iOS is measured against the
+   layout viewport rather than the visual one, which is a row that will not sit
+   on the bottom edge until something has scrolled. Asking for a layer you do
+   not need is not free. */
 @media (min-width: 769px) {
   .hn-bar, .hn-controls, .hn-turn-row { will-change: transform; }
 }
 
 /* ── The band at the foot ───────────────────────────────────────────────────
    Card · Beacon · Desk. Three destinations, a glyph over a word, the one you
-   are on in ink and the other two pale. It is everything that is down there:
-   the dots, the side carets and the mini beacon all went into it.
+   are on in ink and the other two pale. It is everything that is down
+   there.
 
    Fixed over the rail and not repeated inside each pane, for the same reason
    the bar at the top is: it belongs to none of them, and three copies of it
    would slide past each other during a swipe.
 
-   A ground rather than a floating row of marks. The row it replaces was three
-   glyphs sitting on somebody's album art and it faded out whenever anything
-   moved, because that was the kindest thing it could do; a band along the
-   edge with a background of its own does not have to apologise for being
-   there, and a navigation that vanishes while you scroll is one you cannot
-   trust. The fade above it is what stops a wall of covers being cut off by a
-   hard line — the page dissolves into the band instead of hitting it.
+   A ground rather than a floating row of marks. Three glyphs sitting on
+   somebody's album art have to fade out whenever anything moves, and a
+   navigation that vanishes while you scroll is one you cannot trust; a band
+   along the edge with a background of its own does not have to apologise for
+   being there. The fade above it is what stops a wall of covers being cut off
+   by a hard line — the page dissolves into the band instead of hitting it.
 
    Drawn on a phone only. A desk is an open book with both pages already on
    screen and a control in the spine's header to turn between them; there is
    nothing for a band of three to say there. */
 /* ── The feed on a page of its own ──────────────────────────────────────────
-   It ran on down the desk's own scroll until the desk became a hero and its
-   rows. Nothing about the feed changed; this is the room it stands in, which
-   is the same room the inbox and the address book stand in — clear of the
+   The room the feed stands in, which is the same room the inbox and the
+   address book stand in — clear of the
    fixed nav row, and the page's name above it. */
 /* Eight pixels, and nothing for the nav — because .own-screen has already
    cleared it, and knows how to in both shapes: it reserves 80px plus the notch
    at the page's own address, and zeroes that inside a layer where the row goes
    into the flow and takes its own height (forms.css, --own-nav-bottom).
-   Clearing it a second time here put the feed about a hundred and ninety
-   pixels down the screen — a whole empty phone-screen's worth above the first
-   cover, which is what Miyel photographed on 2026-09-16.
-   .fd-page-label is gone with the title it drew — see app/dashboard/feed. */
+   Clearing it a second time here puts the feed about a hundred and ninety
+   pixels down the screen — a whole empty phone-screen's worth above the
+   first cover. */
 .fd-page { padding: 8px 0 64px; }
 
 @media (max-width: 768px) {
@@ -2131,18 +2019,17 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
    On a home-screen install, iOS paints the page over the whole screen — that
    is what `viewport-fit=cover` buys — but it reports a viewport one status bar
    shorter than the screen and anchors `position: fixed` to that. Measured on
-   Miyel's phone, 2026-09-15: screen 874, innerHeight 812, dvh 812, lvh 874,
-   safe-area top 62. 874 − 812 = 62 = the top inset exactly. So the band sat 62
-   pixels up with a strip of page background under it, and a drag made iOS
-   re-measure and drop it into place. Nothing about the band was wrong; it was
-   obeying a viewport that was lying.
+   a phone: screen 874, innerHeight 812, dvh 812, lvh 874, safe-area top 62.
+   874 − 812 = 62 = the top inset exactly. So the band sits 62 pixels up with
+   a strip of page background under it, until a drag makes iOS re-measure and
+   drop it into place. Nothing about the band is wrong; it obeys a viewport
+   that is lying.
 
-   The first fix pushed the band *past* the reported bottom with a negative
-   `bottom`, and it went where it was told and was then clipped: the glyphs
-   showed and the words under them did not, because fixed content below the
-   reported viewport is not painted. Which is the useful finding — iOS will
-   paint document content down there (the page's own background proved it) but
-   not a fixed box.
+   A negative `bottom` that pushes the band *past* the reported bottom does
+   not help: it goes where it is told and is then clipped — the glyphs show
+   and the words under them do not, because fixed content below the reported
+   viewport is not painted. iOS will paint document content down there (the
+   page's own background proves it) but not a fixed box.
 
    So the frame takes the real height and the band belongs to the frame. `lvh`
    is the largest the viewport can be, which in a standalone app is the screen
@@ -2155,17 +2042,17 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
    Standalone only. In a browser `lvh` is the viewport with the toolbars
    retracted, and the band would be under Safari's own bar.
 
-   ── And the sheet is standalone too, 2026-09-22 ─────────────────────────
+   ── And the sheet is standalone too ──────────────────────────────────────
    A link out of the installed app opens in a sheet inside it, and that sheet
    answers `display-mode: standalone` — it inherits it from the app. Measured
-   in the sheet on Miyel's phone: inner 682, dvh 682, lvh 787, safe-area top
-   0. So the frame took 787 of a 682 window and the band stood at 733–787,
-   under the sheet's toolbar and off the page. Miyel: "visiting a friend's
-   journal looks too far down ... cannot even see their nav tab."
+   in the sheet: inner 682, dvh 682, lvh 787, safe-area top 0. With lvh alone
+   the frame takes 787 of a 682 window and the band stands at 733–787, under
+   the sheet's toolbar and off the page, so a friend's journal opened from
+   the app shows no band.
 
    What the installed app is missing is exactly its top inset, so that is
    what gets added back: dvh plus the inset, and never more than lvh. The
-   installed app gets 812 + 62 = 874, the same as before; after iOS
+   installed app gets 812 + 62 = 874; after iOS
    re-measures, lvh caps it at 874 again; the sheet has no inset and gets its
    682. */
 @media (display-mode: standalone) and (max-width: 768px) {
@@ -2192,9 +2079,8 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
 
 /* ── What turns it ──────────────────────────────────────────────────────────
    At the left end of the header's line, opposite the pencil, with the mark
-   between them. DECISIONS has said since that header was drawn that it is a
-   mark centred with one control each side, and the left side had been empty
-   the whole time (Miyel, 2026-09-15).
+   between them: a header is a mark centred with one control each side
+   (DECISIONS).
 
    Fixed to the window rather than put inside a header, because there are two
    headers — the card's and the desk's — and a control that survives the turn
@@ -2202,9 +2088,9 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
    construction: the page's 36px of padding plus 15 is the 51 the bar centres
    on, which is where the mark and the pencil sit too.
 
-   It was a segmented CARD | DESK switch at the top of the spine and a band
-   across the foot of the phone, at different times and then both at once. One
-   control in one place is both, and the foot is now free for navigation. */
+   One control in one place, rather than a segmented CARD | DESK switch at
+   the top of the spine or a band across the foot of the phone, so the foot
+   is free for navigation. */
 .hn-turn-row {
   position: fixed;
   /* 51, which is where the bar centres everything it carries: the page's 36px
@@ -2221,7 +2107,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   padding: 0; border: 0; background: none;
   color: var(--ink-faint);
   font-family: var(--font-label);
-  /* Sized to the pencil opposite it (Miyel, 2026-09-15): the glyph is the
+  /* Sized to the pencil opposite it: the glyph is the
      pencil's 18 and the word is set to carry that glyph rather than to be a
      caption under it, so the two ends of the header weigh the same. */
   font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
@@ -2232,14 +2118,12 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
 .hn-turn-say:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 4px; }
 
 /* ── Where you are on the rail ──────────────────────────────────────────────
-   Two dots, filled for the pane you are on. They were ruled out while there
-   were three panes and three carets — dots say how many of these there are,
-   a caret says there is something that way, and three of each was two
-   vocabularies doing one job. With two panes and the turn gone to the header
-   they describe different axes: the dots are the horizontal one, the caret
-   beside them is what is next along it, and the down caret on the beacon is
-   the vertical one. An indicator, not a control: the caret already goes to
-   the other pane. */
+   Two dots, filled for the pane you are on. Dots say how many of these there
+   are and a caret says there is something that way; with two panes and the
+   turn in the header they describe different axes, not one job twice: the dots
+   are the horizontal one, the caret beside them is what is next along it, and
+   the down caret on the beacon is the vertical one. An indicator, not a
+   control: the caret already goes to the other pane. */
 
 /* The one thing a desk has that a phone does not. Stated off by default and
    switched on in the desktop block below, so a phone never draws it. */
@@ -2249,32 +2133,26 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
    the small mark are never on screen together, so it is still one mark. */
 @media (max-width: 768px) {
   .hn-bar:not(.hn-bar--scrolled) .hn-bar-mark { display: none; }
-  /* ── The mark is the beacon's and nobody else's, 2026-09-20 ───────────
-     Miyel: "remove the LN logo from header of all pages except beacon."
-     It showed on the inbox and the book from the start for one evening —
-     the argument was that every page here says what it belongs to — and
-     the answer is that the mark belongs to the *journal*, which is the
-     beacon, and repeating it over the rooms behind it says nothing except
+  /* ── The mark is the beacon's and nobody else's ───────────────────────
+     The mark belongs to the *journal*, which is the beacon, and repeating it
+     over the rooms behind it — the inbox, the book — says nothing except
      that this is still the same website.
 
      So on a phone the small mark is the beacon's alone, and even there
      only once the crown has scrolled away. The card gives its own up in
      the same breath, below. A desk is untouched: it has no band, one page
      at a time, and the bar's mark is the only one it has. */
-  /* ── One mark, 2026-09-20 ─────────────────────────────────────────────
+  /* ── One mark ─────────────────────────────────────────────────────────
      None at all on a phone *while the crown is doing the travelling*, and
      the crown says so on the cross — without that, a screen where the morph
-     cannot run has a header with nothing in it, which is what "it disappears
-     into nothing" was. The crown is what arrives in this row now — it
-     travels there as the pane scrolls and stays — so a second copy fading
-     in behind it is the two logos Miyel caught on a slow drag. */
+     cannot run has a header with nothing in it. The crown is what arrives in
+     this row — it travels there as the pane scrolls and stays — so a second
+     copy fading in behind it shows two logos on a slow drag. */
   .hn--morph .hn-bar-mark { display: none; }
-  /* ── And only over the beacon, 2026-09-20 ────────────────────────────
-     Miyel: "remove LN logo from address book. this only lives on beacon
-     and journal." The book's header is its own — ADDRESS BOOK and the count,
-     handed to RECENT LISTENS at the feed — and both of those are drawn on
-     the middle of the row, which is where the mark stands. Two things in one
-     slot is what she was looking at.
+  /* ── And only over the beacon ────────────────────────────────────────
+     The book's header is its own — ADDRESS BOOK and the count, handed to
+     RECENT LISTENS at the feed — and both of those are drawn on the middle
+     of the row, which is where the mark stands: two things in one slot.
 
      The rule underneath it is that the mark belongs to the journal: the
      beacon here, an entry on a standalone page (SiteNav.js), and nowhere
@@ -2289,19 +2167,18 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
      loses to it whatever the media query says. */
   .hn-face--card .idc-head .idc-mark { display: none; }
 
-  /* ── The card's tools stay in the header, 2026-09-20 ──────────────────
-     Miyel: "the toolbar needs to stay in the header on scroll." It was the
-     first row of a pane that scrolls, so a screen into the card the only
-     door it has — Edit, Share, and now Settings — was above the window and
-     gone, and the way back to it was to scroll all the way up.
+  /* ── The card's tools stay in the header ──────────────────────────────
+     As the first row of a pane that scrolls, a screen into the card the
+     only door it has — Edit, Share, Settings — is above the window and
+     gone, and the way back to it is to scroll all the way up.
 
-     Sticky was tried first and cannot work: a sticky element is held by its
+     Sticky cannot work: a sticky element is held by its
      own containing block, which here is the card object, and the card object
      ends where the writing starts — it would let go a third of the way down
      the page. The row moves into this bar instead; IdentityCard.js puts the
      slot here and draws into it. */
   .hn-bar-tools { display: flex; align-items: center; }
-  /* ── The book's + in the bar, 2026-09-20 ──────────────────────────────
+  /* ── The book's + in the bar ──────────────────────────────────────────
      The other half of the relay: while the shelf is what you are on, this
      corner is the book's way of adding somebody; a floor down it is the
      feed's density toggle. Neither knows about the other — the corner is
@@ -2327,29 +2204,17 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .hn-bar-add .fr-field--gone,
   .hn-bar-add .fr-field--waiting { pointer-events: none; }
 
-  /* ── A field in a header is a line, not a box, 2026-09-20 ─────────────
-     Miyel: "the search bar feels big and bulky compared to the other title
-     header... it feels so disjointed." It does, and the reason is that the
-     row it drops into holds a ten-pixel caption and it arrives as a panel
-     with a rule round it and forty-four pixels of height — the shape a field
-     wears in a form, on a row that is not one.
-
-     So in the bar it gives all that up and becomes what the row already is:
-     type on the middle of the line, in the caption face, over a hairline
-     that is the only thing left saying it can be written in. The same
-     argument `.ab-prompt-input` makes on the card — the box should be the
-     shape of the sentence, not the shape of a form.
+  /* ── A field in a header is a pill, not a form's box ──────────────────
+     The row it drops into holds a ten-pixel caption, and a field arriving as
+     a panel with a rule round it and forty-four pixels of height — the shape
+     a field wears in a form — is big and bulky on a row that is not one. So
+     in the bar it takes the site's own field shape at the smallest it goes —
+     a 999px corner, a hairline, the panel ground — sized to the words rather
+     than to the row, and centred in the slot.
 
      Sixteen pixels and not the caption's ten: base.css sets every field on a
      phone to 16 with !important, because Safari zooms the page in on
-     anything smaller and does not reliably zoom back out. The face is what
-     carries the row here, not the size. */
-  /* ── Or a pill, 2026-09-20 ────────────────────────────────────────────
-     "Can I see that search field as a small rounded search pill instead?"
-     So: the site's own field shape at the smallest it goes — a 999px corner,
-     a hairline, the panel ground — sized to the words rather than to the row,
-     and centred in the slot. The line it replaced is one revision back in
-     git if this is not it.
+     anything smaller and does not reliably zoom back out.
 
      Narrower than the row on purpose. A field that fills the header is a
      header that has become a form; one that sits in the middle of it with
@@ -2357,7 +2222,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .hn-bar-add .fr-field {
     /* Centred in the slot, which is the row less its two corner buttons —
        so it sits a little left of where the name it replaces does. Dead
-       centre was tried and the camera ends up inside the pill: a 190px
+       centre puts the camera inside the pill: a 190px
        phrase centred on a 375px screen reaches further right than the
        corner does, and something has to give. The pill gives. */
     justify-self: center;
@@ -2370,11 +2235,8 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
     transition: border-color 0.15s, opacity 0.22s ease;
   }
   .hn-bar-add .fr-field:focus-within { border-color: var(--ink-faint); }
-  /* The page's own face, not the caption's. It was DM Mono for an hour, on
-     the reasoning that the row it sits in is a caption — and a caption face
-     at sixteen pixels is a typewriter in a header (Miyel: "don't like that
-     font"). What makes it belong to the row is that it is a line rather than
-     a box; the letters are the site's. */
+  /* The page's own face, not the caption's, though the row is a caption: a
+     caption face at sixteen pixels is a typewriter in a header. */
   /* Five and not twelve: this is the small version of the shape, standing in
      a 58px row with a corner button at either end. It comes out at 33px,
      which is a pill in a header rather than a field in a form. */
@@ -2382,10 +2244,8 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
     padding: 5px 0;
     text-align: center;
   }
-  /* Away rather than clipped. The clip was how one field left while the
-     other arrived across a row they shared; with no box round either of
-     them there is no edge for a clip to read as, so they cross by fading —
-     which is also what the name in the middle of this row does. */
+  /* Away rather than clipped: one field leaves while the other arrives by
+     fading, which is also what the name in the middle of this row does. */
   .hn-bar-add .fr-field--gone,
   .hn-bar-add .fr-field--waiting { opacity: 0; }
   /* The book's, and only while you are on the book. Pane 2 is the friends
@@ -2398,12 +2258,11 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .hn:not(.hn--card) .hn-bar-tools { display: none; }
 
   /* ── Three panes on the rail ──────────────────────────────────────────
-     ID, beacon, desk, and the beacon is where you land. Three was tried once
-     and failed, and neither reason was the count: the panes were the same
-     shape as each other and nothing said where you were. The band at the foot
-     answers the second outright, and each pane is a different kind of thing
-     now — a portrait over writing, a record over the journal, a hero over
-     rows (Miyel's brief, 2026-09-15).
+     ID, beacon, desk, and the beacon is where you land. Three panes fail
+     when they are the same shape as each other and nothing says where you
+     are, not because of the count. The band at the foot answers the second
+     outright, and each pane is a different kind of thing — a portrait over
+     writing, a record over the journal, a hero over rows.
 
      The two boxes that make a spine a spine stop existing at this width.
      `display: contents` takes their boxes away without taking their children
@@ -2431,7 +2290,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .hn-pane--home { order: 2; }
   .hn-face--desk { order: 3; }
 
-  /* ── Four stops for the keeper, 2026-09-19 ────────────────────────────
+  /* ── Four stops for the keeper ────────────────────────────────────────
      The desk comes out of the rail and the two rooms behind it take their own
      places. It is still in the markup and still the spine's second page above
      769px, where there is no band to reach anything with; here it would be a
@@ -2441,15 +2300,13 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
      but still in the flexbox is a screenful of desk you can swipe into and
      not swipe out of by pressing anything.
 
-     For everybody, not the keeper alone, since 2026-09-28: signed out this
-     face held the About pane, and now holds nothing (HomeNav.js), so a
-     visitor's rail is the card and the beacon. */
+     For everybody, not the keeper alone: signed out this face holds nothing
+     (HomeNav.js), so a visitor's rail is the card and the beacon. */
   .hn-face--desk { display: none; }
-  /* Friends before the inbox (Miyel, 2026-09-19: "two double levels two not
-     sandwiched"). Two of these panes have a second floor and two do not, and
-     with the inbox third the flat one sat between the two deep ones. The rail
-     reads flat, deep, deep, flat now, so down means the same thing on
-     neighbouring stops.
+  /* Friends before the inbox. Two of these panes have a second floor and two
+     do not, and with the inbox third the flat one sits between the two deep
+     ones. This way the rail reads flat, deep, deep, flat, so down means the
+     same thing on neighbouring stops.
 
      The order here and the order of paneRefs in HomeNav are the same list
      said twice — change one and change the other, or the band's third word
@@ -2460,26 +2317,19 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
      band at the foot. Written here rather than on the pages inside, because
      it is the cross's furniture they are clearing and those pages have their
      own addresses where none of it exists. */
-  /* Back to clearing the status bar rather than the whole bar, now that
-     there is no mark drawn over these two to run through. The book gets the
-     difference: about forty pixels, which is most of another row of faces on
-     a tall phone. */
-  /* ── Clear of the whole bar again, 2026-09-22 ─────────────────────────
-     The status-bar clearance above was right until the header grew an
-     opaque ground of its own (.hn-bar-ground, 2026-09-20), which is the
-     bar's full height on every pane — so the inbox's folder tabs started
-     under it, cut off at the top, with an empty band standing over them.
-     A tester saw it first: "a false header at the top of his screen and cannot
-     see tops of tabs." The book already clears the bar on its own floor. */
+  /* ── Clear of the whole bar ───────────────────────────────────────────
+     Not only the status bar: the header has an opaque ground of its own
+     (.hn-bar-ground), the bar's full height on every pane, so the inbox's
+     folder tabs would start under it, cut off at the top, with an empty band
+     standing over them. The book already clears the bar on its own floor. */
   .hn-pane--inbox,
   .hn-pane--friends {
     padding: var(--hn-bar-h) 0 calc(var(--hn-foot-h) + 20px);
     box-sizing: border-box;
   }
-  /* ── People, one screen, 2026-10-23 ───────────────────────────────
+  /* ── People, one screen ───────────────────────────────────────────
      None of the inbox's padding: the screen clears the bar itself (.ps),
-     so its line can stick under the top row the way home's does. It was two
-     floors, the book's faces and the feed under them, until then. */
+     so its line can stick under the top row the way home's does. */
   .hn-pane--friends {
     padding: 0;
     /* The pull-down line's box, so it travels with this pane and not with
@@ -2494,15 +2344,10 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
     --own-nav-bottom: 0px;
     min-height: 0;
   }
-  /* Community, 2026-10-27: the Board as /directory draws it, at its width. */
+  /* Community: the Board as /directory draws it, at its width. */
   .hn-community { max-width: 720px; margin: 0 auto; padding: 8px 24px 0; }
   /* And while the Board is closed (BOARD_OPEN), the glyph over two words in
      the middle of the pane. */
-  .hn-soon {
-    min-height: 60dvh;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    font-family: var(--font-label); font-size: 11px; letter-spacing: 0.04em; color: var(--ink-faint);
-  }
   /* Nothing is hidden and nothing is turning. Both of those belong to a spine
      that shows one page at a time; here all three are panes and all three are
      always there, a swipe away. */
@@ -2526,9 +2371,9 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
    The spine holds one face at a time and turns between two of them: the card
    and the desk signed in, the card and the colophon signed out. Both faces
    are the same two faces the phone has in the same one pane — this is not a
-   second markup tree, it is the phone's own structure at another width. The hidden one keeps its scroll and keeps
-   running, which is what lets the feed go on updating and the inbox go on
-   counting behind the card.
+   second markup tree, it is the phone's own structure at another width. The
+   hidden one keeps its scroll and keeps running, which is what lets the feed
+   go on updating and the inbox go on counting behind the card.
 
    The journal does not move when the spine turns, and that is the whole of
    why it reads as turning a page. It is also the rule underneath the layout:
@@ -2536,11 +2381,10 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
    and so does a listen, while the inbox, the address book, a person and
    Settings open in the spine (entry.css, .lay--over-spine).
 
-   What changed on 2026-09-15 is the count. Three columns at three widths had
-   a card rail, a journal and a desk rail all at once: no leading page, the
-   desk taking width from the reading whether or not anybody was at it, and
-   nowhere for a session to go but over everything. What changed the time
-   before that (2026-09-13) was proportion, and the note is in the archive.
+   Two pages, not three columns. A card rail, a journal and a desk rail all
+   at once have no leading page, the desk takes width from the reading
+   whether or not anybody is at it, and a session has nowhere to go but over
+   everything.
 
    The fold is a grip: drag it and the spine widens, the journal taking the
    remainder, and the width is remembered in this browser
@@ -2643,23 +2487,20 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .hn--dragging .hn-pane { pointer-events: none; }
 
   /* ── What turns the spine ── the same control the phone has, at the left
-     end of the spine's own header line, opposite the pencil. It was a
-     segmented switch centred over the spine while the phone had a band at its
-     foot; one control in one place is both (Miyel, 2026-09-15). The spine's
-     gutter puts it where the card's header starts, and --hn-rail-top puts
-     that header under it. */
+     end of the spine's own header line, opposite the pencil — one control in
+     one place for both, not a segmented switch centred over the spine. The
+     spine's gutter puts it where the card's header starts, and --hn-rail-top
+     puts that header under it. */
 
   /* ── The band ── the journal's first screen, as one row: the cover with a
      soft shadow, then the label, the title and the artist beside it, and what
      came before at the far right, all on the cover's baseline.
 
-     On the page's own colour. From 2026-09-13 it stood on the record blurred
-     across the page under a 52% wash — the print's recipe (.ln-print-ground
-     in entry.css), blurred further because this was type on it rather than a
-     card. Miyel took it out on 2026-09-15: a panel of the record's colour
-     across the top of the journal read as something stuck on the page rather
-     than the head of it, and the wall of covers underneath already carries
-     every colour this journal has. The art is 88px away, in the cover. */
+     On the page's own colour, not the record blurred across it: a panel of the
+     record's colour across the top of the journal reads as something stuck on
+     the page rather than the head of it, and the wall of covers underneath
+     already carries every colour this journal has. The art is 88px away, in
+     the cover. */
   .hn-band {
     position: relative;
     min-height: auto;
@@ -2676,8 +2517,8 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .hn-band .beacon-quiet { margin: 0; }
   .hn-band .beacon-card--main { position: static; transform: none; }
   .hn-band .beacon-card { flex-direction: row; align-items: flex-end; gap: 20px; cursor: default; }
-  /* 88px, not the 118 the three-column band used. The journal is the wide
-     page now and the band is a header on it rather than the top of a column
+  /* 88px, not 118. The journal is the wide page and the band is a header
+     on it rather than the top of a column
      — a cover big enough to read the art off, not big enough to be the
      screen. */
   .hn-band .beacon-art-wrap {
@@ -2722,10 +2563,10 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
      on it is a paragraph. `safe` so a short window scrolls from the top
      rather than clipping the mark off it.
 
-     The whole width of the spine, said outright, 2026-09-22. `.hn-pane` is
-     `width: auto` above, and this face stands at `left: 100%` of the leaf
-     with nothing to its right — so auto shrank it to its narrowest content,
-     212px of a 320px spine once the tiles came, a word to a line. */
+     The whole width of the spine, said outright. `.hn-pane` is `width: auto`
+     above, and this face stands at `left: 100%` of the leaf with nothing to
+     its right — so auto shrinks it to its narrowest content, 212px of a 320px
+     spine, a word to a line. */
   .hn-face--colophon { display: flex; flex-direction: column; justify-content: safe center; width: 100%; }
   .hn-face--colophon .hn-crown { display: flex; min-height: 0; flex: none; padding: 0 16px 26px; }
   .hn-face--colophon .hn-crown-svg { height: 52px; }
@@ -2751,7 +2592,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .db-door-label { justify-content: flex-start; }
   .db-colophon { margin-top: 10px; justify-content: flex-start; text-align: left; }
 
-  /* The compare at the spine's measure (the inbox's, since the feed went). */
+  /* The compare at the spine's measure (the inbox's). */
   .fd-cmp-bars { height: 52px; }
 }
 
@@ -2766,9 +2607,8 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   margin-top: auto;
   padding-top: 24px;
 }
-/* ── The lock ── where the Sign in line sat, 2026-09-10; at the foot of the
-   About pane until 2026-09-28 and at the foot of the card since. Press it
-   and the password field opens under it, in place: no page, no heading, no
+/* ── The lock ── at the foot of the card. Press it and the password field
+   opens under it, in place: no page, no heading, no
    address over the box, the pane still behind. A visitor sees a lock and
    nothing happens; the keeper has the key. See WritingAccess.js. */
 .pt-lock {
@@ -2778,9 +2618,8 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   gap: 14px;
   width: 100%;
 }
-/* A door since 2026-10-20: the lock over the word Unlock (Miyel: "is it too
-   ambiguous? maybe there should be some text"). The ring round the glyph is
-   drawn only while the door is open. */
+/* A door: the lock over the word Unlock, since a lock alone is ambiguous.
+   The ring round the glyph is drawn only while the door is open. */
 .pt-key {
   display: inline-flex; flex-direction: column; align-items: center; gap: 2px;
   padding: 0; background: none; border: 0;
@@ -2818,18 +2657,16 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
 .pt-lock-field .pg-ways { flex-direction: column; gap: 0; }
 .pt-lock-field .pg-dot { display: none; }
 
-/* The card's header used to be pinned to the window, which meant its pencil
-   floated over the wall while the pane beside it was showing — so it was
-   drawn only on the card's own pane. It is in the flow at the top of the card
-   now (idcard.css) and scrolls with it, so there is nothing to hide and
-   nothing for the cross to have an opinion about. */
+/* The card's header is in the flow at the top of the card (idcard.css) and
+   scrolls with it, so there is nothing here to hide and nothing for the
+   cross to have an opinion about. */
 
 /* ── The row at the foot, per pane ──────────────────────────────────────────
    What is permanently absent leaves the row rather than sitting in it at
    opacity 0. The opacity is for a control that is *coming back* — the side
    carets while a pane is scrolled — and holding the row's shape still while
    it does. A caret that cannot exist on this pane at all is a 20px hole that
-   pushes everything else off centre, which is what put the turn switch a
+   pushes everything else off centre, which would put the turn switch a
    third of the way across the screen. Keyed on data-pane, which changes at
    the midpoint of a swipe, by which time the whole row has faded out on the
    first scroll event anyway. */
@@ -2838,61 +2675,39 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
      either of the other two it would be a control sitting over somebody's
      reading — and the bar it lives in belongs to the pane under it, not to
      the cross. Keyed on the cross's own data-pane. */
-  .hn:not([data-pane="1"]) .hn-lights { display: none; }
 }
 
 /* ── The record, its past beside it ───────────────────────────────────────
-   Miyel, 2026-09-18: "larger album art, smaller LN logo, a little more space
-   between the two (bring LN up), and the three previous listens in a vertical
-   column to the right of the current log."
+   Not a centred column: the record, larger, with the three listens before it
+   standing in a column to its right, and air between the mark and the
+   record. */
 
-   The composition stops being a centred column and becomes a record with its
-   past standing beside it. main holds the shape this replaced — that is what
-   the branch is for — so there is nothing here holding both at once. */
-
-/* The mark, smaller and higher. --hn-crown is the block it stands at the
-   bottom of, so shrinking the block raises the logo; shrinking the logo as
-   well opens the air between it and the record, which is the "bring LN up"
-   half of the ask. */
+/* The mark. --hn-crown is the block it stands at the bottom of, so both
+   numbers move together: shrinking the block raises the logo and everything
+   under it, and shrinking the logo as well opens the air between it and the
+   record. */
 .hn-crown-svg { height: 82px; }
-/* The mark goes back to the size it always was and its block comes back down
-   with it — "I want it same size as before, there's space" (Miyel,
-   2026-09-18), which there is now that the record and its past share a row
-   instead of stacking. 0.23 of the screen rather than the 0.19 it dropped to,
-   which is most of the way back to the 0.28 it started at.
+/* 0.23 of the screen, with the mark at full size: the record and its past
+   share a row instead of stacking, so there is room for it.
 
    The logo's own height is free: it stands at the bottom of a block taller
-   than itself, so 54 to 82 costs the screen nothing. Only the block costs. */
-/* ── Smaller again, to pay for the way down, 2026-09-19 ────────────────────
-   Miyel: "the LN. logo on beacon must become smaller, everything lives higher,
-   then caret has journal and peek at journal." The mark is the top of a block
-   it stands at the bottom of, so both numbers move together: a shorter block
-   walks the mark up the window and brings everything under it up too, and a
-   shorter mark opens the air between it and the record.
+   than itself, so 54 to 82 costs the screen nothing. Only the block costs.
 
-   0.23 → 0.17 of the screen, and the logo 82 → 62. Between them that is about
-   a hundred pixels on a phone, which is what the floor gives up to the peek
-   plus the row that names it. The 0.23 note below is kept: it is the reason
-   the number went back up in September, and this is the first thing since
-   then that has been worth spending it on. */
-/* ── And back where it started, 2026-09-20 ────────────────────────────────
-   Both of those went in the same day and both came out the same evening:
-   "beacon — bring it back to original positioning and LN. logo size." 0.13
-   and 0.17 were paying for a sliver of the journal under the chevron, and the
-   sliver was not showing on a real phone anyway. The word and the chevron
-   stay; they cost this screen nothing, because they are a row in its own flow
-   and the floor is a whole screen again. */
+   Not smaller to buy a sliver of the journal under the chevron: 0.17 and a
+   62px logo give up about a hundred pixels on a phone, and the sliver does
+   not show on a real phone anyway. The word and the chevron cost this screen
+   nothing, because they are a row in its own flow and the floor is a whole
+   screen. */
 .hn { --hn-crown: clamp(104px, calc(var(--hn-h) * 0.23), 200px); }
 
 /* Two columns and a row under them: the record and its past side by side, the
    name spanning both. A grid rather than a flex row because the name is a
-   third child of this screen and would otherwise become a third column. (The
-   way in had the row under the name until the Listen bar, 2026-10-21.)
+   third child of this screen and would otherwise become a third column.
 
    align-content: start because a grid's default is `stretch` and this screen
-   is taller than its contents — the rows were being grown to fill it, 362px of
-   row for 299px of record, which put 93px of nothing between the artist and
-   the way in where 30 was asked for. */
+   is taller than its contents — stretched, the rows grow to fill it, 362px of
+   row for 299px of record, which puts 93px of nothing under the artist where
+   30 is wanted. */
 .hn-pane--home .hn-screen {
   display: grid;
   grid-template-columns: auto auto;
@@ -2904,37 +2719,25 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
      this was drawn at; a short one gets less, which is how the whole screen
      gives a little rather than one thing giving a lot. */
   row-gap: clamp(14px, calc(var(--hn-h) * 0.027), 22px);
-  /* The composition is wider than the column it replaced, so it takes a
-     narrower gutter: 24 rather than the pane's 34. At 375 that is 327px of
+  /* The composition is wide, so it takes a narrower gutter: 24 rather than
+     the pane's 34. At 375 that is 327px of
      room for a 240 record, a 16 gap and a 58 column — 314, with air left. */
   padding: calc(var(--hn-square-top) + 14px) 24px 92px;
 }
-/* ── The 92 goes back to the screen on a phone, 2026-09-19 ────────────────
-   It was the room for the caret that floated above the band, and that caret
-   does not exist any more: the way down is a row in the flow at the foot of
-   this floor, and it brings its own air. Nearly the whole of the peek under
-   it is paid for out of this one number; the mark came down in size for the
-   rest, and for the look of the thing.
-
-   Written here rather than up in the phone block with the floor it serves,
-   because the rule above has the same weight and comes later in the file —
-   the two of them are one number stated twice and they have to stay next to
-   each other. On a desk there is no band, no caret and no peek: 92 is just
-   the space under a record, and it stays. */
-/* The 92 under the record is a desk's. On a phone it was the room for a caret
-   that floated above the band, and that caret has not existed since
-   2026-09-19: the way down is a row in this floor's own flow and brings its
-   own air. Kept here rather than up in the phone block, because the rule it
-   overrides has the same weight and comes later in the file — the two are one
-   number stated twice and have to stay next to each other. */
+/* ── The 92 under the record is a desk's ───────────────────────────────────
+   On a desk there is no band, no caret and no peek: 92 is just the space
+   under a record. On a phone the way down is a row in this floor's own flow
+   and brings its own air, so the 92 goes back to the screen. Kept here
+   rather than up in the phone block, because the rule it overrides has the
+   same weight and comes later in the file — the two are one number stated
+   twice and have to stay next to each other. */
 @media (max-width: 768px) {
   .hn-pane--home .hn-screen { padding-bottom: 4px; }
 }
 
 /* ── The name is the screen's, not the record column's ────────────────────
-   Centred under the art it sat left of the middle of the screen, because the
-   art is one of two columns. Miyel, 2026-09-18: "the title should be centred
-   on screen, not under the art."
+   Centred under the art it would sit left of the middle of the screen,
+   because the art is one of two columns; it is centred on the screen.
 
    So the wrappers between the screen and the record stand down — dashboard,
    cell, stage and card all become `display: contents` — and the cover and the
@@ -2951,21 +2754,17 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
 .hn-pane--home .hp-recent-set {
   grid-column: 2;
   grid-row: 1;
-  /* Centred against the record's height rather than hung from its top line.
-     Top-aligned was right when the column was as tall as the art; at three
-     covers against 220px it left the column looking dropped in at the top. */
+  /* Centred against the record's height rather than hung from its top line:
+     hung from the top, three covers against 220px look dropped in. */
   align-self: center;
 }
 .hn-pane--home .beacon-meta { grid-column: 1 / -1; grid-row: 2; }
-/* ── The Listen bar, 2026-10-21 ───────────────────────────────────────────
-   The ring that stood on a rule in this grid's third row is gone, and the
-   chevron under the screen with it (Miyel: "everything leaves in exchange for
-   this"). The way into a listen is the bar at the foot of the floor now
-   (ListenBar.js), and it is the one thing on the site shaped like a button:
-   the exception to "a control is the mark" that the ring was, moved, and
-   licensing no second one. Drawn to her mockup — a raised panel inset 14 from
-   the sides and 15 from the foot, 56 tall, rounded 18, the word in the
-   display face at 17, a grip at the top.
+/* ── The Listen bar ───────────────────────────────────────────────────────
+   The way into a listen is the bar at the foot of the floor (ListenBar.js),
+   and it is the one thing on the site shaped like a button: the one
+   exception to "a control is the mark", licensing no second one. A raised
+   panel inset 14 from the sides and 15 from the foot, 56 tall, rounded 18,
+   the word in the display face at 17, a grip at the top.
 
    In the floor's flow on a phone: the floor ends at the band's top edge, so
    the bar's 15 is measured from the band and not from the glass. */
@@ -3010,7 +2809,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   background: var(--ink-faint);
   opacity: 0.45;
 }
-/* ── Carrying a listen, 2026-10-21 ────────────────────────────────────────
+/* ── Carrying a listen ────────────────────────────────────────────────────
    The sheet lowered rather than ended: the bar is the listen, closed. The
    record's cover at the left, the lit track and which one it is, and the
    live dot at the right while the beacon says so — the beacon above says the
@@ -3069,7 +2868,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   text-transform: uppercase;
   color: var(--live-deep, var(--live));
 }
-/* The one thing that should still glow at night (the mockup's note). */
+/* The one thing that should still glow at night. */
 [data-theme='dark'] .lb-live { color: var(--live); }
 .lb-live i {
   display: block;
@@ -3113,15 +2912,14 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
 .hn-pane--home .beacon-art-wrap {
   /* As large as the screen can afford, in both directions. The width term
      leaves room for the column beside it and the gutters; the height term
-     stops a tall record on a short phone pushing the way in into the footer,
-     which is what the old max-height block used to be cleaning up after.
+     stops a tall record on a short phone pushing the way in into the footer.
      A 375x812 phone gets 240; the same width at 667 gets 213. */
   width: min(240px, calc(100vw - 140px), calc(var(--hn-h) * 0.32));
   height: auto;
   aspect-ratio: 1;
 }
-/* The card was absolutely placed inside a fixed 250px stage. With the stage
-   gone as a box there is nothing for it to be placed against. */
+/* With the stage gone as a box there is nothing for the card to be
+   absolutely placed against. */
 .hn-pane--home .beacon-card--main { position: static; transform: none; }
 
 /* And the past, stacked. Top-aligned with the record rather than centred
@@ -3140,8 +2938,8 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
    across the whole screen: colour is a record in hand, grey is a record put
    down. These are all put down, which is what a column of them is.
 
-   The row's old 0.65 opacity goes with it. Faded *and* grey is two ways of
-   saying the same thing, and together they were quiet enough to be furniture.
+   No opacity as well: faded *and* grey is two ways of saying the same thing,
+   and together they are quiet enough to be furniture.
    Full strength and grey says past, not unimportant.
 
    Colour comes back under a finger, because these are doors: the record you
@@ -3158,14 +2956,14 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
 }
 .hn-pane--home .hp-recent-set { align-items: flex-start; gap: 8px; }
 
-/* ── Pull down to refresh, 2026-10-06 ───────────────────────────────────────
-   As the brief's mock-up draws it: dragging down at the top opens a gap
-   above the page, and the mark and a line stand in it — the mark turning
-   while the ask is out. The gap is one number, --pull-room, written on the
-   scroller by components/main_components/PullDown.js (the reasoning is
-   there): the line is that tall, just under the bar, and the pane's first
-   floor stands that much lower. A pane carries the pull by giving its first
-   floor the margin, as the Friends pane does here. */
+/* ── Pull down to refresh ───────────────────────────────────────────────────
+   Dragging down at the top opens a gap above the page, and the mark and a line
+   stand in it — the mark turning while the ask is out. The gap is one number,
+   --pull-room, written on the scroller by
+   components/main_components/PullDown.js (the reasoning is there): the line is
+   that tall, just under the bar, and the pane's first floor stands that much
+   lower. A pane carries the pull by giving its first floor the margin, as the
+   Friends pane does here. */
 .ln-pull {
   position: absolute;
   left: 0; right: 0;
@@ -3193,18 +2991,17 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .ln-pull, .hn-pane--friends .ps { transition: none; }
 }
 
-/* ── The top row, 2026-10-22 ───────────────────────────────────────────────
+/* ── The top row ───────────────────────────────────────────────────────────
    Header.js: the keeper's face, the light switch beside it, and Home · People
    · Inbox at the right, only the one you are on wearing its word — a visitor
-   has the mark where the words would be. It replaced the band at the foot,
-   which is the Listen bar's now (DECISIONS, the frame). On the bar's own line,
-   in the bar's own geometry: 22 under the notch allowance and 58 tall. Phone
-   only; a desk keeps its two pages until she has seen this. */
+   has the mark where the words would be. No band at the foot: that is the
+   Listen bar's (DECISIONS, the frame). On the bar's own line, in the bar's
+   own geometry: 22 under the notch allowance and 58 tall. Phone only; a desk
+   keeps its two pages. */
 .hdr { display: none; }
 @media (max-width: 768px) {
   /* No band to clear, only the phone's own home bar; and the second line the
-     card, People and Inbox keep under the row for their own words until the
-     People page is redesigned (her word: "solved later"). */
+     card, People and Inbox keep under the row for their own words. */
   .hn { --hn-foot-h: env(safe-area-inset-bottom, 0px); --hn-line2: 44px; }
   .hdr {
     position: absolute;
@@ -3232,6 +3029,12 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
     cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
   .hdr-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* A visitor's row: the face and the mark side by side in the middle, the
+     moon and the sound at the left, Compare and Add at the right. The
+     keeper's three stops make that row too crowded, so theirs keeps the face
+     at the left. */
+  .hn--visitor .hdr > .hdr-face { position: absolute; left: calc(50% - 44px); top: 50%; transform: translateY(-50%); }
+  .hn--visitor .hdr > .hdr-mark--middle { left: calc(50% + 26px); }
   .hdr-face:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 2px; }
   .hdr-stops { margin-left: auto; display: flex; align-items: flex-start; gap: 20px; }
   .hdr-stop {
@@ -3246,7 +3049,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .hdr-glyph { position: relative; display: inline-flex; }
   /* The inbox's dot, the band's own: never a number. */
   /* New on a stop, above and right of its glyph, smaller than anywhere
-     else (her Friends brief); it was a dot until 2026-10-27. */
+     else. */
   .ln-new--stop {
     position: absolute; top: -7px; left: calc(100% - 7px);
     padding: 2px 4px 1px; font-size: 6.5px;
@@ -3273,8 +3076,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   }
 
   /* The bar's own moon, the big mark and the small one stand down: the row
-     is the head of every pane now, and the big mark leaves home (her call,
-     2026-10-22: "remove if it looks best"). */
+     is the head of every pane, and the big mark leaves home. */
   .hn-bar > .hn-lights,
   .hn-bar-crown,
   .hn-bar-mark,
@@ -3282,8 +3084,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   /* So home's record starts under the row rather than under the mark. */
   .hn-pane--home .hn-floor--beacon { padding-top: var(--hn-bar-h); }
 
-  /* ── The second line, on the card and the inbox (People had it for its
-     two words until it became one screen, 2026-10-23) ── */
+  /* ── The second line, on the card and the inbox ── */
   .hn--card .hn-bar,
   .hn[data-pane="3"] .hn-bar { height: calc(var(--hn-bar-h) + var(--hn-line2)); }
   .hn-bar-words { top: calc(22px + var(--safe-top) + 58px + var(--hn-line2) / 2); }
@@ -3293,35 +3094,24 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
     top: calc(22px + var(--safe-top) + 58px); height: var(--hn-line2);
   }
   .hn-face { padding-top: calc(var(--hn-bar-h) + var(--hn-line2)); }
-  /* Community has no second line of words under the bar (the inbox had
-     Inbox · Outbox there until 2026-10-27). */
+  /* Community has no second line of words under the bar. */
   .hn-pane--inbox { padding-top: var(--hn-bar-h); }
 }
 
-/* ── The card, over the page, 2026-10-22 ───────────────────────────────────
-   Out of the rail on a phone: it slides in from the left, where it used to
-   be a pane, when the face in the top row is pressed, and back out when the
-   face is pressed again or a room is (HomeNav, cardOpen). Under the top row,
-   which stays — the face says the card is what you are looking at, and its
-   ··· sits on the row's second line, where the pane's own words step aside.
-   (Miyel: "the profile should only open if you click it and not be a swipe
-   left".) */
-/* ── Grown from the face, 2026-10-29 ────────────────────────────────────────
-   Miyel: "the box should open from the pfp" — and then, having seen it as a
-   window over a dimmed page, "have it open full bleed actually, open from
-   circle, circle turns to x, but not two headers. the three dots replace nav
-   bar. header logo stays." So the card is the whole screen again, and it
-   opens as a circle growing out of the face, and closes back into it: a
-   clip from the face's centre (18px in and 34 round, 29 down the row), and
-   nothing else: a scale and a fade rode with it for an afternoon and went
-   (her call: "I liked it just opening from the circle and closing back into
-   the circle, but not this like crossfade"). While it is open the face is
-   its X (Header.js), the ··· stands where Home · Friends · Community were,
-   the mark stays in the middle, and there is no second line: the card
-   starts under the one row.
+/* ── The card, over the page ───────────────────────────────────────────────
+   Out of the rail on a phone: it opens only when the face in the top row is
+   pressed, never on a swipe, and closes when the face is pressed again or a
+   room is (HomeNav, cardOpen). */
+/* ── Grown from the face ────────────────────────────────────────────────────
+   The card is the whole screen, and it opens as a circle growing out of the
+   face, and closes back into it: a clip from the face's centre (18px in and
+   34 round, 29 down the row), and nothing else — no scale, no fade. While it
+   is open the face is its X (Header.js), the ··· stands where Home · Friends
+   · Community were, the mark stays in the middle, and there is no second
+   line: the card starts under the one row, not under two headers.
 
-   Above the wall's sticking bar (101, journal.css), which showed through the
-   card at 94 and covered the keeper's name; the row goes above the card so
+   Above the wall's sticking bar (101, journal.css), which at 94 shows
+   through the card and covers the keeper's name; the row goes above the card so
    the X and the ··· stay on top. The Listen bar steps down for it
    (ListenBar.js). */
 @media (max-width: 768px) {
@@ -3358,9 +3148,7 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   /* The ··· in the row, where the three rooms were; the card's own head,
      which held it, is not drawn on a phone (IdentityCard.js). Three classes
      deep: idcard.css is loaded after this sheet. Swapped, not faded: nothing
-     on this site fades (Miyel, 2026-10-29: "I don't like the fading
-     animation … We don't have fading happening on any other part of the
-     site"). */
+     on this site fades. */
   .hn .hn-face--card .idc-head { display: none; }
   .hn--card .hdr-stops { visibility: hidden; }
   .hn--card .hn-bar-tools {
@@ -3394,20 +3182,17 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .hdr-face-x { transition: none; }
 }
 
-/* ── The Listen bar is the frame's, 2026-10-22 ─────────────────────────────
+/* ── The Listen bar is the frame's ─────────────────────────────────────────
    Fixed to the foot of the screen on a phone, on every pane and over an
    entry laid on the journal — above a layer (200), under a sheet (260) and
    the print bar (400) — and stepping down whenever something else owns the
    foot (ListenBar.js, .lb--down). Every scroller in the cross already ends
    --hn-foot-h above the bottom, so for the keeper that is the bar's room. */
-/* ── A raised panel again, 2026-10-23 ──────────────────────────────────
-   It was a true footer for a day (Miyel, 2026-10-22: "lets make the listen
-   bar a true footer, flush to the bottom of the page"), edge to edge with
-   its ground under the phone's home bar. Seen on the wall, the strip it
-   stood on read as screen lost: "right now feels off or like it's cutting
-   off precious room of the screen." Her pick of four mockups, 2026-10-23:
-   the panel of her first mockup — 14 in from the sides, rounded all round,
-   floating over the wall, which runs on under it to the glass. It stands on
+/* ── A raised panel ────────────────────────────────────────────────────
+   Not a true footer, edge to edge with its ground under the phone's home
+   bar: on the wall, the strip it stands on reads as screen lost. A panel 14
+   in from the sides, rounded all round, floating over the wall, which runs
+   on under it to the glass. It stands on
    the home bar's line rather than 15 above it, so the panel sits as low as
    the phone allows; 15 up where there is no home bar. */
 @media (max-width: 768px) {
@@ -3432,18 +3217,15 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   pointer-events: none;
 }
 
-/* ── Home is one page, 2026-10-22 ──────────────────────────────────────────
-   The record, then the wall, in one scroll, the way her mockup draws it. The
-   two floors were there because the beacon filled a screen under the big
-   mark and something had to say there was more; with the top row and the
-   Listen bar framing the page and the mark gone, nothing is cut off at a
-   fold (Miyel: "it doesn't really need it anymore"). No floor is a screen
-   tall, nothing settles between them, and the chevron has gone.
+/* ── Home is one page ──────────────────────────────────────────────────────
+   The record, then the wall, in one scroll. With the top row and the Listen
+   bar framing the page and no big mark, nothing is cut off at a fold, so no
+   floor is a screen tall, nothing settles between them, and there is no
+   chevron.
 
-   The wall's bar comes up from the foot, which is the Listen bar's, to the
+   The wall's bar is not at the foot, which is the Listen bar's, but at the
    top of the wall, stuck under the top row as you read down — where a desk
-   already has it. Its own controls are unchanged; how they read is the wall
-   views' own step. */
+   already has it. */
 @media (max-width: 768px) {
   .hn-pane--home .hn-floor,
   .hn--visitor .hn-pane--home .hn-floor--beacon {
@@ -3461,21 +3243,16 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
     background: var(--bg);
   }
   .hn--typing .hn-pane--home .arc-bar-wrap { bottom: auto; }
-  /* No hairline over it here (Miyel, 2026-10-22: it "should also leave"): the
-     line was the roof of a bar standing on the floor, and at the top of the
-     wall, under the record, it only cut the page in two. */
+  /* No hairline over it here: the line is the roof of a bar standing on the
+     floor, and at the top of the wall, under the record, it only cuts the
+     page in two. */
   .hn .hn-pane--home .arc-bar { border-top: 0; }
-  /* The month's prompt stays over the wall's line, as a desk has it
-     (journal.css, .mp-note): both lead the wall now, and the prompt is first
-     in the source. */
-  .hn .hn-pane--home .mp-note { order: -1; }
 }
 
-/* ── People is one screen, 2026-10-23 ──────────────────────────────────────
-   Miyel's People brief: other people's beacons, a shelf line and a wall of
-   their records, in one scroll, as home is (PeopleScreen.js). The band
-   starts under the top row; the wall's line sticks there as you read down,
-   exactly as home's does. */
+/* ── People is one screen ──────────────────────────────────────────────────
+   Other people's beacons, a shelf line and a wall of their records, in one
+   scroll, as home is (PeopleScreen.js). The band starts under the top row; the
+   wall's line sticks there as you read down, exactly as home's does. */
 @media (max-width: 768px) {
   .hn-pane--friends .ps { padding-top: var(--hn-bar-h); }
   .hn .hn-pane--friends .arc-bar-wrap {
@@ -3491,12 +3268,11 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .hn .hn-pane--friends .arc-bar { border-top: 0; }
 }
 
-/* ── The cover wears its listen, 2026-10-23 ────────────────────────────────
-   Miyel's beacon brief, and her pick of its mockups: while a listen is open
-   the beacon's cover carries a bar on its foot for each track rated, every
-   track a slot across the cover's width, as tall as its rating, white over a
-   shade at the foot of the art only (ListeningBeacon.js). Nothing on the
-   newest: the cover in colour already says it is live. */
+/* ── The cover wears its listen ────────────────────────────────────────────
+   While a listen is open the beacon's cover carries a bar on its foot for each
+   track rated, every track a slot across the cover's width, as tall as its
+   rating, white over a shade at the foot of the art only (ListeningBeacon.js).
+   Nothing on the newest: the cover in colour already says it is live. */
 .beacon-foot {
   position: absolute;
   left: 0;
@@ -3542,15 +3318,14 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
   .beacon-foot::before { transition: none; }
 }
 
-/* ── And the page takes its colour, 2026-10-23 ─────────────────────────────
+/* ── And the page takes its colour ─────────────────────────────────────────
    On a phone the record's colour washes down from the top of the glass and
    fades into the page by the record's name, paler while nobody is logging
    (HomeNav, The wash). Not the cover blurred, not a crop: one colour, read
    off the cover the way By color reads it, so the cover itself stays whole
    and the top row stays on a ground light enough for its ink. Its own
    element and its own rules, so it can go on its own. And the beacon sits up
-   under the top row, a little smaller than it was (her ask, the same day:
-   "the gaps closed … take it all down a little bit in size"). */
+   under the top row, a little smaller, with the gaps closed. */
 .beacon-wash { display: none; }
 @media (max-width: 768px) {
   .hn .hn-pane--home .hn-floor--beacon { position: relative; }
@@ -3584,17 +3359,889 @@ a.hp-recent-tile:hover { transform: translateY(-2px); }
     background-position: 0 0, 0 var(--wash-y);
   }
 
-  /* Up under the row, and smaller: 212 where it was 240, the covers beside
-     it 50 where they were 58, the name 21 where it was 24. */
+  /* Up under the row, and smaller: 212 rather than 240, the covers beside
+     it 50 rather than 58, the name 21 rather than 24. */
   .hn .hn-pane--home .hn-screen { padding-top: 6px; }
   .hn .hn-pane--home .beacon-art-wrap { width: min(212px, calc(100vw - 150px), calc(var(--hn-h) * 0.28)); }
-  /* Its shadow falls below it and not above, now that it sits up under the
-     row: one reaching up under the row's ground was cut off along the
-     ground's edge, a line across the wash. */
+  /* Its shadow falls below it and not above, as it sits up under the row:
+     one reaching up under the row's ground is cut off along the ground's
+     edge, a line across the wash. */
   .hn .hn-pane--home .beacon-art-wrap,
   .hn .hn-pane--home .beacon-card:hover .beacon-art-wrap { box-shadow: 0 16px 30px -12px rgba(0, 0, 0, 0.3); }
   .hn .hn-pane--home .beacon-art-wrap--live { box-shadow: 0 20px 36px -14px rgba(0, 0, 0, 0.36); }
   .hn .hn-pane--home .hp-recent-tile { width: 50px; height: 50px; border-radius: 10px; }
   .hn .hn-pane--home .hp-recent { gap: 7px; }
   .hn .hn-pane--home .beacon-track { font-size: 21px; }
+}
+
+/* ── Community: the issue ──────────────────────────────────────────────────
+   Issue.js and IssuePicker.js. The prompt in the middle of a ring of the
+   records sent to it; on a phone the ring is larger than the screen and runs
+   off both sides (--ring-r), on a desk it fits whole. The card slides up from
+   the foot; the picker rises over the issue. The one filled thing is the
+   verb, Add yours or Send (DECISIONS, the one verb may be filled). */
+.is {
+  position: relative; min-height: calc(100dvh - var(--hn-bar-h) - 20px); display: flex; flex-direction: column;
+  /* Clear of the Listen bar at the foot of the screen. */
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+.is-quiet, .is-stale {
+  margin: 0; padding: 40px 24px; text-align: center;
+  font-family: var(--font-label); font-size: 11px; letter-spacing: 0.04em; color: var(--ink-faint);
+}
+.is-stale { padding: 8px 24px 0; }
+.is-stage {
+  --ring-r: clamp(200px, 35dvh, 320px);
+  --cover: clamp(52px, 15vw, 72px);
+  position: relative; flex: 1; min-height: calc(2 * var(--ring-r) + var(--cover) + 20px);
+  overflow: hidden;
+}
+@media (min-width: 769px) { .is-stage { --ring-r: min(34dvh, 260px); --cover: 64px; } }
+.is-ring-floor { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; }
+.is-ring {
+  /* A little below the middle, so the cover brought to the top has room
+     over it under the bar. */
+  position: absolute; left: 50%; top: calc(50% + var(--cover) * 0.35); width: 0; height: 0;
+  transform: rotate(var(--turn, 0deg));
+}
+.is-cover {
+  position: absolute; left: 0; top: 0;
+  width: var(--cover); height: var(--cover);
+  margin: calc(var(--cover) / -2) 0 0 calc(var(--cover) / -2);
+  padding: 0; border: 0; border-radius: var(--tile-r, 12px); overflow: hidden;
+  background: var(--bg-warm); box-shadow: var(--lift-2);
+  transform: rotate(var(--at)) translateY(calc(-1 * var(--ring-r)));
+  transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.is-cover img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.is-cover > span { display: grid; place-items: center; height: 100%; color: var(--ink-faint); }
+.is-cover--picked { transform: rotate(var(--at)) translateY(calc(-1 * var(--ring-r))) scale(1.28); z-index: 2; box-shadow: var(--lift-3); }
+/* The globe, on a phone (Issue.js): the prompt over it rather than inside
+   it, and every cover placed and sized each frame by the script. --back is
+   how far round the back a cover is, 0 at the front, 1 behind. */
+/* Only the covers take a drag: the floor between and around them is the
+   page's, so a swipe there still turns back to Friends. */
+.is-globe { position: absolute; inset: 0; isolation: isolate; }
+.is-orb { touch-action: none; cursor: grab; }
+.is-orb {
+  position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px;
+  padding: 0; border: 0; border-radius: var(--tile-r, 12px); overflow: hidden;
+  background: var(--bg-warm); box-shadow: var(--lift-2); will-change: transform;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.is-orb > img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; border-radius: inherit; }
+.is-orb > span:not(.is-orb-faces) { display: grid; place-items: center; height: 100%; color: var(--ink-faint); }
+.is-orb-back { position: absolute; inset: 0; border-radius: inherit; z-index: 1; background: #000; opacity: calc(var(--back, 0) * 0.32); pointer-events: none; }
+.is-orb-faces {
+  position: absolute; right: 7px; bottom: 7px; z-index: 2; display: flex; flex-direction: row-reverse;
+  filter: brightness(calc(1 - var(--back, 0) * 0.32)); pointer-events: none;
+}
+.is-orb-faces img {
+  width: 26px; height: 26px; border-radius: 50%; object-fit: cover; display: block;
+  background: var(--bg-warm); box-shadow: 0 0 0 2px var(--card);
+}
+.is-orb-faces img + img { margin-right: -9px; }
+.is-orb--picked { box-shadow: var(--lift-3), 0 0 0 4px var(--card); }
+.is-stage--globe .is-centre { top: 4%; transform: translateX(-50%); }
+.is-centre {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(78vw, 360px); text-align: center; pointer-events: none;
+}
+.is-said {
+  margin: 0; font-family: var(--font-display); font-weight: var(--font-display-weight);
+  font-size: clamp(1.35rem, 6.2vw, 1.9rem); line-height: 1.2; color: var(--ink); text-wrap: balance;
+}
+.is-meta {
+  margin: 12px 0 0; font-family: var(--font-label); font-size: 10px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--ink-faint);
+}
+.is-add {
+  align-self: center; margin: 8px auto 24px;
+  padding: 14px 34px; border: 0; border-radius: 999px;
+  background: var(--ink); color: var(--bg);
+  font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 16px;
+  cursor: pointer; box-shadow: var(--lift-2);
+}
+/* The issue's Add yours stays in sight over the Listen bar while the globe
+   runs taller than the screen, rather than under the bar at its foot. */
+.is > .is-add { position: sticky; bottom: 12px; z-index: 2; }
+.is-add:disabled { opacity: 0.35; cursor: default; }
+.is--picked .is-add { visibility: hidden; }
+.is-card {
+  position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 450;
+  max-width: 520px; margin: 0 auto; max-height: 52dvh; overflow-y: auto;
+  padding: 18px 20px 20px; border-radius: var(--panel-r, 20px);
+  background: var(--card); box-shadow: var(--lift-2);
+  animation: isCardUp 0.32s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@keyframes isCardUp { from { transform: translateY(110%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .is-card { animation: none; } }
+.is-card-x {
+  position: absolute; top: 10px; right: 10px; padding: 6px; border: 0; background: none;
+  color: var(--ink-faint); cursor: pointer;
+}
+.is-card-who { display: flex; align-items: center; gap: 10px; padding-right: 26px; }
+.is-card-face {
+  flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; background: var(--bg-warm);
+}
+.is-card-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.is-card-name {
+  flex: 1; min-width: 0; font-family: var(--font-display); font-weight: var(--font-display-weight);
+  font-size: 15px; color: var(--ink); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.is-card-marks, .is-emblems { display: inline-flex; align-items: center; gap: 6px; }
+.is-card-title {
+  margin: 14px 0 0; font-family: var(--font-display); font-weight: var(--font-display-weight);
+  font-size: 1.4rem; line-height: 1.2; color: var(--ink);
+}
+.is-card-by {
+  margin: 4px 0 0; font-family: var(--font-label); font-size: 10px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--ink-soft);
+}
+.is-card-note { margin: 12px 0 0; font-size: 15px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; }
+.is-card-on {
+  display: inline-block; margin-top: 12px; font-family: var(--font-label); font-size: 10px;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-soft);
+}
+
+/* Add yours, on the listen's sheet (IssuePicker.js; .lay--sheet, entry.css):
+   its contents set as the listen's are, under the grip. */
+.ip-in {
+  display: flex; flex-direction: column;
+  padding: 30px max(20px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  max-width: 520px; margin: 0 auto;
+}
+/* The question is a place to pull the sheet down from, like its grip. */
+.ip-pull { cursor: grab; }
+/* The page's own white, as the top row is, rather than the sheet's older
+   one, so the whites match. */
+.lay.ip-popup { --bg: var(--canvas); }
+.ip-in { position: relative; }
+.ip-back {
+  position: absolute; top: 18px; left: max(8px, env(safe-area-inset-left, 0px)); z-index: 1;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0;
+  background: none; color: var(--ink); cursor: pointer;
+}
+.ip-popup--sinking { animation: ipSink 0.3s cubic-bezier(0.55, 0, 0.75, 0.4) forwards; }
+@keyframes ipSink { to { transform: translateY(100%); } }
+.ip-tip {
+  margin: 8px 28px 0; text-align: center; text-wrap: balance;
+  font-family: var(--font-display); font-weight: var(--font-display-weight); font-size: 19px; line-height: 1.3; color: var(--ink);
+}
+.ip-find { margin: 0 0 14px; }
+.ip-count {
+  margin: 6px 0 0; text-align: center;
+  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint);
+}
+.ip-album {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  margin: 18px auto 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer;
+}
+.ip-album img, .ip-album .sn-slot-none {
+  width: min(56vw, 200px); aspect-ratio: 1; object-fit: cover; display: block;
+  border-radius: var(--tile-r, 12px); box-shadow: var(--lift-3); margin-bottom: 10px;
+}
+.ip-wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ip-one {
+  aspect-ratio: 1; padding: 0; border: 0; border-radius: var(--tile-r, 12px); overflow: hidden;
+  background: var(--bg-warm); box-shadow: var(--lift-1); cursor: pointer;
+}
+.ip-one img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ip-post { display: flex; flex-direction: column; }
+.ip-writing {
+  margin: 10px 0 18px; font-size: 14px; line-height: 1.55; color: var(--ink); white-space: pre-wrap;
+  max-height: 7.75em; overflow-y: auto; overscroll-behavior: contain;
+}
+.ip-writing--none { color: var(--ink-faint); }
+/* Submitted: the popup closes in around the album's cover (IssuePicker.js,
+   LANDING_MS), and Community flies the cover into the globe. */
+.is-flyer {
+  position: fixed; z-index: 500; border-radius: var(--tile-r, 12px); overflow: hidden; pointer-events: none;
+  background: var(--bg-warm); box-shadow: var(--lift-3); transform-origin: center;
+  transition: transform 0.7s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.is-flyer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ip-popup--landing { transition: clip-path 0.38s cubic-bezier(0.22, 0.61, 0.36, 1); pointer-events: none; }
+.ip-marks { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; }
+.ip-what { margin: 0 0 14px; font-size: 13px; line-height: 1.5; color: var(--ink-soft); text-align: center; }
+/* The voices on an album's card in the issue: one per keeper who sent it. */
+.is-voices { display: flex; flex-direction: column; gap: 16px; margin-top: 14px; }
+.is-voice + .is-voice { padding-top: 16px; border-top: 1px solid var(--border); }
+.is-voice .is-card-note { margin-top: 10px; }
+
+/* Community while it is closed (COMMUNITY_OPEN, HomeNav): the glyph over two
+   words in the middle of the pane, on a phone and a desk alike. */
+.hn-soon {
+  min-height: 60dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+  font-family: var(--font-label); font-size: 11px; letter-spacing: 0.04em; color: var(--ink-faint);
+}
+
+/* ── The wall is home ───────────────────────────────────────────────────────
+   The keeper no longer sees their own beacon: they know what they are
+   playing, and the header's dot says they are live from every screen. On a
+   phone the keeper's home is the top row, the
+   wall's line and the covers; the beacon stays a visitor's (HomeNav still
+   draws it, for them and for a desk). The wall's first tile starts a listen
+   and the mark's live dot goes back into one (ListenBar.js, Header.js). */
+@media (max-width: 768px) {
+  .hn--keeper .hn-pane--home .hn-floor--beacon { display: none; }
+  .hn--keeper .hn-pane--home .hn-floor--wall { padding-top: var(--hn-bar-h); }
+  /* The live dot, pressable: the mark stops letting presses through only
+     while it is a way back in. */
+  .hdr-mark--back { pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+}
+/* The Listen tile: the album not logged yet, a dashed square in the
+   wall's grid; holding a listen, that album's cover. */
+.lt {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent);
+  color: var(--ink-soft); text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+/* A button, since it opens the Mini session in place. */
+button.lt { background: none; padding: 0; width: 100%; font: inherit; cursor: pointer; }
+/* ── The Mini session ───────────────────────────────────────────────────────
+   (MiniSession.js.) + Listen opened where it stands: a square as wide as the
+   wall, Search · Drafts · Submissions as pages to swipe under three dots,
+   each page scrolling inside the square. */
+.ms {
+  grid-column: 1 / -1; position: relative; aspect-ratio: 1 / 1; min-width: 0;
+  border-radius: 18px; overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, var(--bg));
+  display: flex; flex-direction: column;
+}
+.ms-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink);
+}
+.ms .ses-picker--squared { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 6px; --ses-bleed: 12px; }
+.ms .ses-picker--squared .ses-shelf-words { margin: 0 0 4px; }
+/* The square stays the wall's square; each page scrolls inside what is left
+   of it. Grown to fit, it is far too big. */
+.ms .ses-picker--squared .ses-shelf-pages { flex: 1; min-height: 0; align-items: stretch; }
+.ms .ses-picker--squared .ses-shelf-page {
+  padding: 0 12px 14px; overflow-y: auto; overscroll-behavior-y: contain;
+  scrollbar-width: none;
+}
+.ms .ses-picker--squared .ses-shelf-page::-webkit-scrollbar { display: none; }
+.ms .ses-picker--squared .ses-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* The listen in the square (MiniSession.js, SquareListen): the cover fills
+   it, a wash at its foot under the record's horizon and a strip of pages,
+   one a song and the album last, swiped sideways. */
+.ms--playing { background: #16140f; color: #f4f1ea; }
+.msl { position: absolute; inset: 0; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.msl-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.msl-art--none { background: #2a2620; }
+.msl-wash { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.55) 38%, rgba(0,0,0,0.84)); pointer-events: none; }
+.msl-state { position: absolute; left: 16px; top: 15px; display: inline-flex; align-items: center; gap: 7px; color: #f4f1ea; text-shadow: 0 1px 6px rgba(0,0,0,0.45); }
+.msl-state i { width: 7px; height: 7px; border-radius: 50%; background: #7cff9b; animation: hp-logo-dot-pulse 2.5s ease-in-out infinite; }
+.msl-end {
+  position: absolute; right: 8px; top: 6px; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 8px; border: 0; background: none; color: #f4f1ea; cursor: pointer;
+  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.45)); -webkit-tap-highlight-color: transparent;
+}
+.msl-end .ses-label { color: inherit; font-size: 9px; }
+.msl-end--asking { color: #ff8a7a; }
+.msl-panel { position: absolute; left: 0; right: 0; bottom: 0; padding-bottom: 14px; }
+.msl-line { display: flex; align-items: flex-end; gap: 3px; height: 26px; margin: 0 16px 10px; }
+.msl-bar { flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 2px 2px 0 0; background: rgba(255,255,255,0.3); position: relative; cursor: pointer; transition: height 0.25s; }
+.msl-bar--on { background: #fff; }
+.msl-bar--loved::after { content: ''; position: absolute; left: 50%; top: -6px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--fav); }
+.msl-bar--album { flex: 1.4; background: rgba(243, 195, 74, 0.45); }
+.msl-bar--album.msl-bar--on { background: #E8B84B; }
+.msl-pages { overflow: hidden; }
+.msl-strip { display: flex; transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.msl-strip--held { transition: none; }
+.msl-page { flex: 0 0 100%; min-width: 0; padding: 0 16px; }
+.msl-at { color: rgba(244, 241, 234, 0.72); font-size: 9.5px; }
+.msl-name { margin: 3px 0 6px; font-family: var(--font-display); font-weight: var(--font-display-weight, 800); font-size: 23px; line-height: 1.12; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msl-by { display: block; margin: -3px 0 6px; color: rgba(244, 241, 234, 0.72); font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msl-row { display: flex; align-items: center; gap: 6px; min-height: 36px; }
+.msl-row--asked .msl-stars { animation: msl-no 0.5s; }
+@keyframes msl-no { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.msl-stars { display: inline-flex; touch-action: none; }
+.msl-gap { flex: 1; }
+.msl-key { border: 0; background: none; padding: 5px; color: rgba(244, 241, 234, 0.78); display: grid; place-items: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.msl-key--loved { color: var(--fav); }
+/* The eye beside the album's stars: the songs' average, shut until pressed. */
+.msl-eye { display: inline-flex; align-items: center; gap: 5px; color: rgba(244, 241, 234, 0.55); }
+.msl-eye--open { color: rgba(244, 241, 234, 0.9); }
+.msl-eye-n { color: inherit; white-space: nowrap; }
+.msl-post { border: 0; background: none; padding: 2px 4px; color: #f4f1ea; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.msl-post .ses-label { color: inherit; font-size: 9px; }
+.msl-post--ready { color: #7cff9b; }
+.msl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.msl-tag {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px 4px 8px; border-radius: 8px;
+  border: 1px solid rgba(244, 241, 234, 0.35); background: none; color: rgba(244, 241, 234, 0.85);
+  font-family: var(--font-label); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.msl-tag--on { border-color: transparent; background: rgba(244, 241, 234, 0.92); color: #16140f; }
+.msl-tag--fav svg { color: var(--fav); }
+.msl-tag--formative svg { color: var(--formative); }
+.msl-tag--mp svg { color: var(--mp); }
+.msl-said { margin: 6px 0 0; font-size: 13px; line-height: 1.35; color: rgba(244, 241, 234, 0.88); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Its note, one piece with the player: writing, the square grows taller, the
+   player a square at its top and the field under it in the same dark, inside
+   the same corners. The wash ends in that dark exactly, so no line shows where
+   the cover stops. Nothing about the keyboard: the phone scrolls the field
+   into view itself. */
+.ms--noting { aspect-ratio: auto; }
+.ms--noting .msl { position: relative; inset: auto; flex: none; aspect-ratio: 1 / 1; }
+.ms--noting .msl-wash { background: linear-gradient(rgba(22,20,15,0), rgba(22,20,15,0.6) 38%, #16140f); }
+.ms--noting .msl-said { display: none; }
+.msl-sheet {
+  display: flex; flex-direction: column;
+  background: #16140f; color: #f4f1ea;
+  padding: 4px 18px 16px; margin-top: -1px;
+}
+.msl-sheet-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex: none; }
+.msl-sheet-for { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.msl-sheet-for b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.msl-sheet-for .ses-label { color: rgba(244, 241, 234, 0.6); }
+.msl-sheet-done { flex: none; color: #f4f1ea; }
+.msl-sheet-field {
+  height: 200px; width: 100%; border: 0; background: none; resize: none; outline: none;
+  font: 18px/1.45 var(--font-sans); color: #f4f1ea; padding: 0;
+}
+/* An ordinary text box: selectable, its callout (Copy, Paste) and magnifier
+   iOS's own, nothing inherited from the player or the wall above it. The
+   page's pale selection would carry dark ink onto the dark field. */
+.msl-sheet, .msl-sheet-field {
+  -webkit-user-select: text; user-select: text;
+  -webkit-touch-callout: default; touch-action: auto;
+}
+.msl-sheet-field::selection { background: rgba(200, 225, 255, 0.35); color: #f4f1ea; }
+.msl-sheet-field::placeholder { color: rgba(244, 241, 234, 0.45); }
+.lt-plus { font-family: var(--font-sans); font-size: 26px; line-height: 1; font-weight: 300; }
+.lt-word { font-family: var(--font-label); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; }
+.lt--held { border: 0; color: #fff; justify-content: flex-end; align-items: stretch; }
+.lt-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lt-held {
+  position: relative; display: flex; align-items: center; gap: 6px; padding: 18px 8px 7px;
+  background: linear-gradient(to top, rgba(0,0,0,0.55), rgba(0,0,0,0));
+  font-family: var(--font-label); font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.lt-album { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lt-live { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #7cff9b; animation: hp-logo-dot-pulse 2.5s ease-in-out infinite; }
+/* Holding a listen, a screen across the whole first row (ListenBar.js,
+   HeldScreen): the cover at the left, what is playing at its right, End at
+   the corner, asking once more before it ends. */
+.lt--screen {
+  grid-column: 1 / -1; aspect-ratio: 1 / 1; border-radius: 12px;
+  display: block; padding: 0; background: #16140f; color: #f4f1ea;
+}
+.lt-screen-in { position: absolute; inset: 0; display: block; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; border: 0; padding: 0; background: none; font: inherit; text-align: left; cursor: pointer; width: 100%; }
+.lt-screen-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #2a2620; }
+.lt-screen-said {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 90px 86px 18px 18px;
+  background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.72));
+}
+.lt-screen-state { display: inline-flex; align-items: center; gap: 7px; font-family: var(--font-label); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(244, 241, 234, 0.75); }
+.lt-screen-album { font-family: var(--font-display); font-weight: var(--font-display-weight, 800); font-size: 22px; line-height: 1.15; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.lt-screen-artist { font-size: 13.5px; color: rgba(244, 241, 234, 0.8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lt-screen-end {
+  position: absolute; right: 12px; bottom: 16px; z-index: 1;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 6px 8px; border: 0; background: none; color: #f4f1ea; cursor: pointer;
+  font-family: var(--font-label); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+}
+.lt-screen-end--asking { color: #ff8a7a; }
+/* A desk keeps its bar; the tile is a phone's. */
+@media (min-width: 769px) { .arc-grid .lt { display: none; } }
+
+/* No beacon under a visitor's top row unless the keeper is logging (HomeNav),
+   and the field a visitor's Compare or Add asks with (Landing.js, AskJournal). */
+@media (max-width: 768px) {
+  /* Not drawn, but the top row's height kept, so the wall starts under it. */
+  .hn .hn-pane--home .hn-floor--off { display: block; height: var(--hn-bar-h); min-height: 0; overflow: hidden; }
+  .hn .hn-pane--home .hn-floor--off > * { display: none; }
+  .ld-doors-ask {
+    display: flex; gap: 10px; align-items: center;
+    padding: 6px 18px 10px;
+  }
+  .ld-doors-ask .ln-say-field { flex: 1; min-width: 0; }
+  .hdr-stops--doors .hdr-stop { color: var(--ink); }
+  .hdr-stops--doors .hdr-word { display: block; text-decoration: none; color: var(--ink-soft); }
+  /* A post open on the wall: its tools in the row, the three stops stepped
+     aside (Header.js, the slot; KeeperRow). The slot is empty otherwise. */
+  .hdr-post-tools { display: contents; }
+  .ln-post-open:not(.ln-locked) .hdr-stops:not(.hdr-stops--post):not(.hdr-stops--doors) { display: none; }
+  /* And while something is laid over the wall (the whole post, for Edit or
+     Share; ln-locked), the row is the journal's again. */
+  .ln-locked .hdr-stops--post { display: none; }
+  .hdr[data-tooling] .hdr-mark--middle { visibility: hidden; }
+  .hdr-stops--post { gap: 12px; }
+  .hdr-stops--post .hdr-stop--sure,
+  .hdr-stops--post .hdr-stop--sure .hdr-word { color: var(--fav); }
+}
+.ld-doors-ask { display: none; }
+@media (max-width: 768px) { .ld-doors-ask { display: flex; } }
+
+/* ── The profile ─────────────────────────────────────────────────────────────
+   What anybody opens a journal to on a phone (Landing.js): the screensaver's
+   covers moving over the whole screen, and at its foot the keeper, low and
+   light — face, name, since and how many, the marks, the rig and the links —
+   with their answers coming up as a speech bubble from the face, above the
+   face and name, never over them. The mark goes to the top. Going in, the
+   profile slides down off the screen as the covers settle into the wall. */
+.ld { display: none; }
+@media (max-width: 768px) {
+  .saver--profile .saver-mark {
+    top: calc(14px + env(safe-area-inset-top, 0px)); bottom: auto; padding: 10px 14px;
+  }
+  .saver--profile .saver-mark-svg { height: 44px; }
+  /* A soft dark fade from the top edge down past the mark, as the foot has
+     one under the keeper, so the mark reads over any cover. Not while the
+     covers are settling into the wall. */
+  .saver--profile::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; z-index: 1;
+    height: calc(150px + env(safe-area-inset-top, 0px));
+    background: linear-gradient(rgba(var(--sv-fade), 0.82), rgba(var(--sv-fade), 0.5) 55%, rgba(var(--sv-fade), 0));
+    pointer-events: none;
+  }
+  .saver--profile.saver--leaving::before { display: none; }
+  .saver--profile .saver-mark { z-index: 3; }
+  .saver .ld {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 90px 20px calc(22px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(rgba(var(--sv-fade), 0), rgba(var(--sv-fade), 0.82) 45%, rgba(var(--sv-fade), 0.95));
+    color: var(--sv-ink); cursor: default;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .saver--arriving .ld { animation: ld-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .saver--leaving .ld { transform: translateY(110%); }
+  @keyframes ld-rise { from { transform: translateY(110%); } to { transform: none; } }
+  .ld-row { position: relative; display: flex; align-items: stretch; gap: 14px; }
+  .ld-face-door { padding: 0; border: 0; background: none; cursor: pointer; flex: none; -webkit-tap-highlight-color: transparent; }
+  .ld-right { display: flex; flex-direction: column; justify-content: space-between; gap: 5px; min-width: 0; padding: 1px 0; }
+  .ld-who {
+    display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none;
+    color: inherit; text-align: left; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  div.ld-who { cursor: default; }
+  .ld-face {
+    width: 116px; height: 116px; border-radius: 16px; overflow: hidden; flex: none; position: relative;
+    display: grid; place-items: center; background: #2a2620; color: #9c978b;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+  }
+  .ld-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ld-who-said { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .ld-name {
+    font-family: var(--font-display); font-weight: var(--font-display-weight, 800);
+    font-size: 20px; line-height: 1.1;
+  }
+  .ld-since { font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--sv-ink-soft); }
+  .ld-name { display: flex; align-items: center; gap: 7px; }
+  .ld-edit { color: var(--sv-ink-soft); flex: none; }
+  /* The bubble grows out of the face's corner and shrinks back into it. */
+  .ld-bubble {
+    /* From the face's upper right, over the start of the name, the way a
+       speech bubble leaves a mouth: its pointed corner at the face's
+       diagonal. */
+    position: absolute; left: 92px; bottom: calc(100% + 4px); margin: 0;
+    max-width: min(240px, calc(100% - 92px));
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 10px 13px 11px; border-radius: 16px 16px 16px 4px;
+    background: #f4f1ea; color: #1d1b17; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    transform-origin: 0 100%; transform: scale(0);
+    transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+  .ld-bubble--up { transform: scale(1); }
+  /* Logging: the cover, a green dot and the album, held up while it lasts. */
+  .ld-bubble--live { flex-direction: row; align-items: center; gap: 10px; padding: 8px 14px 8px 8px; }
+  .ld-bubble-art { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; flex: none; }
+  .ld-bubble-live { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .ld-bubble-live .ld-bubble-said { -webkit-line-clamp: 2; }
+  .ld-bubble-ask { display: inline-flex; align-items: center; gap: 6px; }
+  .ld-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #2f9e57; display: inline-block; }
+  .ld-bubble-ask { font-family: var(--font-label); font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: #77736a; }
+  .ld-bubble-said {
+    font-size: 13.5px; line-height: 1.36;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .ld-marks { margin: 0; display: flex; gap: 14px; font-weight: 800; font-size: 14px; }
+  .ld-mark { display: inline-flex; align-items: center; gap: 5px; }
+  .ld-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ld-meta { display: flex; flex-direction: column; gap: 6px; }
+  .ld-rig, .ld-links { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; line-height: 1.3; color: var(--sv-ink-soft); }
+  .ld-rig svg { flex: none; color: var(--sv-ink); }
+  .ld-links { gap: 14px; }
+  .ld-link { display: inline-flex; align-items: center; gap: 6px; color: var(--sv-ink); font-weight: 700; text-decoration: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .saver .ld, .ld-bubble { transition: none; animation: none; }
+  }
+}
+
+/* ── Pin this line ──────────────────────────────────────────────────────────
+   At the foot of the keeper's own post while words of its album note are
+   selected (Landing.js, PinThisLine): a glyph and the words, and with three
+   pinned, the three to choose which this replaces. Over the post's sheet. */
+.pin-line-bar {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 300;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: center;
+  padding: 6px; border-radius: 16px;
+  background: var(--bg); box-shadow: 0 0 0 1px var(--border), 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+.pin-line-key {
+  display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px;
+  border: 0; background: none; color: var(--ink); cursor: pointer;
+  font-family: var(--font-label); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.pin-line-full { display: flex; align-items: center; gap: 8px; padding: 2px 4px; }
+.pin-line-ask { font-family: var(--font-label); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); padding: 0 4px; }
+.pin-line-instead { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; cursor: pointer; background: var(--panel-strong); }
+.pin-line-instead img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pin-line-never { width: 36px; height: 36px; border: 0; background: none; color: var(--ink-soft); cursor: pointer; display: grid; place-items: center; }
+
+/* ── Choosing a pin ─────────────────────────────────────────────────────────
+   The wall as a screen of its own (HomeNav, pinning): "Choose an album" and an
+   X where the top row was, and nothing to start a listen. The album opened
+   from it shows its note as sentences to tap (Landing.js, LineChooser). */
+.pin-pick-bar { display: none; }
+@media (max-width: 768px) {
+  .hn--pinning .hdr { visibility: hidden; }
+  .hn--pinning .hn-pane--home .lt { display: none; }
+  .pin-pick-bar {
+    position: fixed; z-index: 128; left: 18px; right: 10px;
+    top: calc(22px + var(--safe-top)); height: 58px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .pin-pick-words { font-family: var(--font-display); font-weight: var(--font-display-weight, 800); font-size: 20px; }
+  .pin-pick-x { width: 40px; height: 40px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; cursor: pointer; }
+}
+.pick-note { font-size: 16px; line-height: 1.6; }
+.pick-break { display: block; height: 12px; }
+.pick-break--note { height: 22px; }
+.pick-label { display: block; margin-bottom: 6px; font-family: var(--font-label); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+.pick-line {
+  display: inline; padding: 1px 2px; margin: 0 -2px; border: 0; border-radius: 4px;
+  background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.pick-line--lit { background: color-mix(in srgb, #f2d64b 55%, transparent); }
+
+/* ── The card rises like a shelf ────────────────────────────────────────────
+   The keeper's top row is the same (the face, the lights, the mark, the
+   rooms' glyphs, Header.js); only the card's arrival is this. */
+@media (max-width: 768px) {
+  .hn.hn--keeper { --hn-foot-h: env(safe-area-inset-bottom, 0px); }
+  /* The card comes up from behind the bar like a shelf, not out of a
+     circle, and the face rises with it into the card's square (HomeNav.js,
+     the flight); down again the same way. */
+  .hn--keeper .hn-face--card,
+  .hn--keeper.hn--card .hn-face--card {
+    -webkit-clip-path: none;
+    clip-path: none;
+  }
+  .hn--keeper .hn-face--card {
+    transform: translateY(100%);
+    transition:
+      transform 0.36s cubic-bezier(0.4, 0, 0.7, 0.2),
+      visibility 0s linear 0.36s;
+  }
+  .hn--keeper.hn--card .hn-face--card {
+    transform: none;
+    transition:
+      transform 0.46s cubic-bezier(0.22, 0.61, 0.36, 1),
+      visibility 0s;
+  }
+  .hn-flight {
+    position: fixed;
+    z-index: 128;
+    margin: 0;
+    object-fit: cover;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hn--keeper .hn-face--card,
+  .hn--keeper.hn--card .hn-face--card { transition: none; }
+}
+
+/* The screensaver's canvas (Place.js), the whole of its frame. */
+@media (max-width: 768px) {
+  .pl-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+}
+
+/* ── The screensaver ───────────────────────────────────────────────────────
+   The salon over everything — the brow, a post, the card — with the LN.
+   mark the one thing on it (Place.js, Screensaver; HomeNav). It is there
+   from the first paint while the journal opens and stays until it is tapped;
+   then its covers glide into their places on the wall and settle there.
+   After a while untouched they lift off the wall into it again. Moved,
+   never faded. A phone's only. */
+.saver { display: none; }
+@media (max-width: 768px) {
+  .saver {
+    display: block;
+    position: fixed; inset: 0; z-index: 1100;
+    /* The page's own ground, Day or Night, so going in changes no colour;
+       the fades and the profile's ink follow it. */
+    --sv-fade: 244, 244, 242; --sv-ink: #1a1a1a; --sv-ink-soft: rgba(26, 26, 26, 0.62); --sv-mark: #1a1a1a;
+    background: var(--canvas);
+    overflow: hidden;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* Coming and going, the covers move between the screensaver and the wall
+     on the canvas (Place.js), which paints the ground itself once they are
+     in their places; the page shows through until then, and the mark is
+     there only at rest. */
+  [data-theme='dark'] .saver { --sv-fade: 14, 14, 14; --sv-ink: #f4f1ea; --sv-ink-soft: rgba(244, 241, 234, 0.66); --sv-mark: #fff; }
+  .saver--arriving, .saver--leaving { background: none; }
+  .saver--leaving { pointer-events: none; }
+  .saver--leaving .saver-mark { visibility: hidden; }
+  /* The wall's own covers stand aside while theirs are in the air. */
+  html[data-settling] .hn-pane--home [data-tile-slug] .ft-art { visibility: hidden; }
+  .saver-mark {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+    padding: 14px 18px; border: 0; background: none; cursor: pointer;
+    color: var(--sv-mark); filter: drop-shadow(0 1px 8px rgba(var(--sv-fade), 0.9));
+    -webkit-tap-highlight-color: transparent;
+  }
+  .saver-mark-svg { display: block; height: 30px; width: auto; fill: currentColor; }
+  .saver-mark-svg .hn-mark-dot { fill: currentColor; }
+  /* Lit while the journal is live, as the mark is everywhere else. */
+  .saver-mark-svg .hn-mark-dot--live { fill: #7cff9b; }
+}
+@media (max-width: 768px) {
+  /* In the right column the name sits over its line. */
+  .ld-right .ld-who { flex-direction: column; align-items: flex-start; gap: 3px; }
+}
+/* The version and the source at the end of the wall (HomeNav). A phone's;
+   a desk's card keeps its own. */
+.hn-wall-foot { display: none; }
+@media (max-width: 768px) {
+  .hn-wall-foot {
+    display: block; margin: 28px 0 0; padding: 0 0 calc(36px + env(safe-area-inset-bottom, 0px));
+    text-align: center; font-family: var(--font-label); font-size: 10px; letter-spacing: 0.1em; color: var(--ink-faint);
+  }
+  .hn-wall-foot a { color: inherit; text-decoration: none; }
+}
+@media (max-width: 768px) {
+  /* Turned to the code, the square grows so a phone can read it. */
+  .ld-face { transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .ld-face--code { width: 160px; height: 160px; }
+}
+@media (max-width: 768px) {
+  .ld-rig { flex-wrap: nowrap; min-width: 0; }
+  .ld-rig span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* ── The profile, a page of the row ─────────────────────────────────────────
+   The first page on a phone, swiped from to the archive (HomeNav, PROFILE):
+   the screensaver drawn in the page rather than over everything, a whole
+   screen of it. The top row and the Listen bar stand aside while it shows;
+   the page has its own mark and dots. A desk never draws it. */
+.hn-pane--profile { display: none; }
+@media (max-width: 768px) {
+  .hn-pane--profile {
+    display: block; position: relative; order: 0;
+    flex: 0 0 100%; width: 100%; height: var(--hn-h);
+    scroll-snap-align: start; scroll-snap-stop: always;
+    overflow: hidden;
+  }
+  .saver.saver--pane { position: absolute; inset: 0; z-index: auto; cursor: default; }
+  .saver--pane .saver-mark { display: none; }
+  .hn[data-pane="0"] .lb { display: none; }
+}
+
+/* ── The card in the middle ────────────────────────────────────────────────
+   On the profile the card is a pane of glass in the middle of the wallpaper,
+   face over name, with the last listen and Listen at its foot (Landing,
+   HomeNav). While the keeper is logging, the album playing is the card's
+   top, the face on its corner and a round door on its edge: the beacon. */
+@media (max-width: 768px) {
+  .saver--pane .ld {
+    left: 22px; right: 22px; top: 50%; bottom: auto;
+    transform: translateY(-46%);
+    padding: 22px 20px 18px; gap: 16px;
+    border-radius: 26px;
+    background: rgba(var(--sv-fade), 0.62);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    transition: none; animation: none;
+  }
+  /* No hairline round the glass by night (Miyel, 2026-12-03). */
+  [data-theme='dark'] .saver--pane .ld { box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3); }
+  .saver--pane .ld-row { flex-direction: column; align-items: center; text-align: center; gap: 12px; }
+  .saver--pane .ld-right { align-items: center; }
+  .saver--pane .ld-right .ld-who { align-items: center; }
+  .saver--pane .ld-marks, .saver--pane .ld-rig, .saver--pane .ld-links { justify-content: center; }
+  .saver--pane .ld-bubble { left: 50%; transform: translateX(-50%) scale(0); transform-origin: 50% 100%; }
+  .saver--pane .ld-bubble--up { transform: translateX(-50%) scale(1); }
+
+  .ld-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--sv-ink) 12%, transparent);
+  }
+  .ld-last { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .ld-last img, .ld-last > span:first-child { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; flex: none; background: color-mix(in srgb, var(--sv-ink) 10%, transparent); }
+  .ld-last-said { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+  .ld-last-word { font-family: var(--font-label); font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sv-ink-soft); }
+  .ld-last-album { font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ld-door {
+    flex: none; display: inline-flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 2px 4px; border: 0; background: none; cursor: pointer; color: var(--sv-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ld-door-word { font-family: var(--font-label); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .ld-door-art { width: 26px; height: 26px; border-radius: 5px; object-fit: cover; display: block; }
+
+  /* While logging: the record on the table. */
+  .saver--pane .ld--record { padding: 0 0 18px; overflow: visible; }
+  .ld-record { position: relative; }
+  .ld-record-art { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 26px 26px 0 0; background: color-mix(in srgb, var(--sv-ink) 10%, transparent); }
+  .ld-record-tag {
+    position: absolute; left: 12px; top: 12px; max-width: calc(100% - 24px);
+    display: grid; grid-template-columns: auto 1fr; column-gap: 7px; align-items: center;
+    padding: 7px 12px; border-radius: 14px;
+    background: rgba(var(--sv-fade), 0.78);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+    font-weight: 800; font-size: 13px; text-align: left;
+  }
+  .ld-record-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ld-record-by { grid-column: 2; font-weight: 600; font-size: 11.5px; color: var(--sv-ink-soft); }
+  .saver--pane .ld--record .ld-row { margin-top: -58px; padding: 0 20px; align-items: flex-start; text-align: left; }
+  .saver--pane .ld--record .ld-right, .saver--pane .ld--record .ld-right .ld-who { align-items: flex-start; }
+  .saver--pane .ld--record .ld-marks, .saver--pane .ld--record .ld-rig, .saver--pane .ld--record .ld-links { justify-content: flex-start; }
+  .ld--record .ld-face { width: 96px; height: 96px; }
+  .ld--record .ld-face { box-shadow: 0 0 0 4px rgba(var(--sv-fade), 0.9), 0 10px 26px rgba(0, 0, 0, 0.2); }
+  .ld-door--round {
+    position: absolute; right: 14px; z-index: 3;
+    top: calc((100vw - 44px) - 34px);
+    width: 68px; height: 68px; border-radius: 50%; justify-content: center; gap: 2px; padding: 0;
+    background: rgba(var(--sv-fade), 0.92); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  }
+  .ld-door--round .ld-door-word { font-size: 8.5px; letter-spacing: 0.1em; }
+}
+
+/* ── Friends passing, 2026-12-03 ───────────────────────────────────────────
+   A friend logging right now crosses the profile's wallpaper behind the card,
+   left to right with a gentle rise and fall, one at a time and now and then:
+   each takes 12s to cross and comes round every 36s. They move in and out
+   from the edges; nothing fades. */
+.pl-drift { display: none; }
+@media (max-width: 768px) {
+  .pl-drift { display: block; position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  .pl-drifter {
+    position: absolute; left: 0; top: var(--drift-top);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 0; border: 0; background: none; color: var(--sv-ink);
+    pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transform: translateX(-120px);
+    animation: pl-cross 36s linear var(--drift-delay) infinite;
+  }
+  .pl-drifter-face {
+    position: relative; width: 52px; height: 52px; border-radius: 50%;
+    background: color-mix(in srgb, var(--sv-ink) 12%, transparent);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    animation: pl-bob 4s ease-in-out infinite alternate;
+  }
+  .pl-drifter-face img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .pl-drifter-live { position: absolute; right: 1px; top: 1px; width: 11px; height: 11px; border-radius: 50%; background: #7cff9b; box-shadow: 0 0 0 2px rgba(var(--sv-fade), 0.95); }
+  .pl-drifter-name { font-weight: 800; font-size: 12px; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-drifter-album { font-family: var(--font-label); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sv-ink-soft); max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pl-drifter-name, .pl-drifter-album { text-shadow: 0 1px 8px rgba(var(--sv-fade), 0.9); }
+  @keyframes pl-cross {
+    0% { transform: translateX(-120px); }
+    33% { transform: translateX(calc(100vw + 20px)); }
+    100% { transform: translateX(calc(100vw + 20px)); }
+  }
+  @keyframes pl-bob { from { translate: 0 -14px; } to { translate: 0 14px; } }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .pl-drift { display: none; }
+}
+
+/* ── One top row on every page ──────────────────────────────────────────────
+   The big mark in the middle with a dot for each page under it; the sound
+   at the left and Day/Night at the right (Header.js). Taller than the row
+   it replaced, so the bar is too. Measured from the phone's whole top inset,
+   not --safe-top, which takes 38px off it for the old small row and put the
+   big mark under the island (Miyel, 2026-12-03: the logo is cut off). */
+@media (max-width: 768px) {
+  .hn { --hn-bar-h: calc(84px + env(safe-area-inset-top, 0px)); }
+  .hdr { height: 72px; top: calc(6px + env(safe-area-inset-top, 0px)); align-items: flex-start; justify-content: space-between; }
+  .hdr::before { top: calc(-6px - env(safe-area-inset-top, 0px)); height: calc(6px + env(safe-area-inset-top, 0px)); }
+  .hdr-side { display: flex; align-items: center; gap: 6px; height: 44px; }
+  .hdr-side--right { justify-content: flex-end; }
+  .hdr .hn-lights { display: inline-flex; }
+  .hdr-middle {
+    position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  .hdr-middle .hdr-mark { margin: 0; color: var(--ink); }
+  .hdr-middle .hdr-mark-svg { height: 44px; }
+  .hdr-dots { display: flex; gap: 0; }
+  .hdr-dot {
+    width: 16px; height: 14px; padding: 0; border: 0; background: none;
+    position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .hdr-dot::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+    border-radius: 50%; background: var(--ink); opacity: 0.25;
+  }
+  .hdr-dot.is-on::after { opacity: 1; }
+  /* Something waiting on Friends: its dot is ringed. Never a number. */
+  .hdr-dot.is-new::after { box-shadow: 0 0 0 2px var(--fav); opacity: 1; }
+  /* On the profile the row stands over the wallpaper, in the wallpaper's ink. */
+  .hn[data-pane="0"] .hdr-middle .hdr-mark, .hn[data-pane="0"] .hdr .hn-lights { color: var(--ink); }
+}
+
+
+/* ── The fade under the top row, every page ─────────────────────────────────
+   The profile's soft fade from the top edge, page colour to nothing, is the
+   top row's ground on every page, not a flat band. The profile's own stands
+   down so there is one. */
+@media (max-width: 768px) {
+  .hn { --hn-fade: 244, 244, 242; }
+  [data-theme='dark'] .hn { --hn-fade: 14, 14, 14; }
+  .hn .hn-bar.hn-bar--scrolled { background: none; }
+  .hn[data-pane] .hn-bar .hn-bar-ground,
+  html[data-washed] .hn[data-pane] .hn-bar .hn-bar-ground {
+    height: calc(var(--hn-bar-h) + 56px);
+    background: linear-gradient(rgba(var(--hn-fade), 0.98), rgba(var(--hn-fade), 0.92) 58%, rgba(var(--hn-fade), 0.5) 80%, rgba(var(--hn-fade), 0));
+  }
+  .hn-pane--profile .saver--profile::before { display: none; }
+}
+
+/* ── A listen from the profile ──────────────────────────────────────────────
+   The door at the foot of the profile's card (HomeNav): a glyph over one
+   word, Listen, or holding a listen its cover over Listening. Pressed, the
+   listen (MiniSession, full) slides up from the foot over the whole screen,
+   the top row and all; it moves in, it does not fade. */
+@media (max-width: 768px) {
+  .pl-listen {
+    position: fixed; left: 0; right: 0; bottom: 0; top: calc(var(--hn-bar-h) - 4px); z-index: 90;
+    background: var(--bg); border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.12);
+    padding: 0 10px calc(10px + env(safe-area-inset-bottom, 0px));
+    overscroll-behavior: contain;
+    display: flex; flex-direction: column;
+    animation: pl-listen-up 0.42s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+  @keyframes pl-listen-up { from { transform: translateY(100%); } to { transform: none; } }
+  .pl-listen-down {
+    flex: none; align-self: center; display: flex; justify-content: center;
+    width: 72px; height: 30px; padding: 4px 0 0; border: 0; background: none;
+    color: var(--ink-soft); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .ms.ms--full { flex: 1; min-height: 0; aspect-ratio: auto; height: auto; }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .pl-listen { animation: none; }
 }

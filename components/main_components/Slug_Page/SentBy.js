@@ -5,19 +5,18 @@
 // One line under the chips: who sent this record. And, where the record
 // travelled to reach you, the trail behind them.
 //
-// ── The principle, 2026-09-15 ─────────────────────────────────────────────
+// ── The principle ─────────────────────────────────────────────────────────
 // The entry is your writing about a record. How it reached you is a fact
 // about the record; what somebody else made of it is their journal, and
 // comparing the two is their page in your address book, where the sends, the
 // overlap and the hit rate already live. So the entry says who sent it and
 // nothing about what they thought of it.
 //
-// This replaces the panel of 2026-09-14 (Chain.js, deleted): a bordered,
-// shadowed card holding a SENT BY label, a 48px face, a name and a status
-// line — the least important fact on a page where nothing else is boxed. Its
-// second line, "Not on their journal.", read as an error and answered a
-// question nobody had asked. It is gone with the panel: a second opinion
-// belongs on their page, not on this one.
+// Not a panel — a bordered, shadowed card holding a SENT BY label, a 48px
+// face, a name and a status line boxes the least important fact on a page
+// where nothing else is boxed. And no "Not on their journal." line: it reads
+// as an error and answers a question nobody asked. A second opinion belongs
+// on their page, not on this one.
 //
 // ── What is behind a press, and what it costs ─────────────────────────────
 // Only the trail. A +2 at the end of the line says two people carried the
@@ -25,12 +24,11 @@
 // most cards are one quiet line.
 //
 // Knowing there is no trail means having looked, so the walk runs when the
-// entry opens rather than on the press — the reverse of the panel's rule,
-// and the price of that quiet line. One fetch of one public feed per hop, in
-// the reader's browser, the way the desk's feed and the page about a person
-// already read them. The sender's server sees a hit and never learns who;
-// nothing is stored. The pill is drawn only once the walk has settled, so no
-// number grows under the eye.
+// entry opens rather than on the press — the price of that quiet line. One
+// fetch of one public feed per hop, in the reader's browser, the way the
+// desk's feed and the page about a person already read them. The sender's
+// server sees a hit and never learns who; nothing is stored. The pill is
+// drawn only once the walk has settled, so no number grows under the eye.
 //
 // ── Where the trail reads from ────────────────────────────────────────────
 // The entry carries the sender's name and, where they were picked off the
@@ -49,8 +47,8 @@
 // a Submission logged before the inbox began filling the name in. Either way
 // this draws nothing and the Submission chip stands in its place. Saying a
 // name was withheld would leak the fact of the withholding, which is the
-// thing being asked for — and "the name wasn't kept", which the panel said
-// here, read as data lost rather than as somebody's choice.
+// thing being asked for — and "the name wasn't kept" reads as data lost
+// rather than as somebody's choice.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { User } from '@phosphor-icons/react';
@@ -68,7 +66,7 @@ const newestFirst = rows => [...rows].sort((a, b) => new Date(b.posted_at) - new
 // What the entry itself knows about the person who sent it, or nothing.
 // Exported because it is also the test for whether the Submission chip has a
 // job: the chip stands in wherever this returns nothing, and stands down
-// wherever a name is about to be printed (2026-09-15). One reading of the
+// wherever a name is about to be printed. One reading of the
 // credit, so the chip and the line can never both show or both vanish.
 //
 // A host is printed only where nothing else is known (DECISIONS, Sharing).
@@ -123,7 +121,7 @@ async function walkBack(entry, here) {
       break;
     }
     // Their listens of the record, not their notes on a song off it: the
-    // trail is who passed the record along (2026-09-24).
+    // trail is who passed the record along.
     const theirs = newestFirst(read.entries.filter(e => e.album_key && e.album_key === entry.album_key && !e.song));
     // The journal's own name fills in only where the entry that pointed here
     // carried none — the name on the entry is the one to print.
@@ -280,11 +278,11 @@ export function useTrail(entry) {
   const walk = type === 'Submission' && (from || fromUrl)
     ? JSON.stringify([slug, albumKey, from, fromUrl])
     : null;
-  // A trail is kept with the walk it answers, 2026-09-29. It used to be
-  // cleared from the effect's body when the record changed, which the lint
-  // rule refuses (NOTES, Gotchas), and there is nothing to clear this way: a
-  // trail that answers another record's walk is simply not this one's, so
-  // the last record's never shows beside the next while its own is out.
+  // A trail is kept with the walk it answers, not cleared from the effect's
+  // body when the record changes, which the lint rule refuses (NOTES,
+  // Gotchas) — and there is nothing to clear this way: a trail that answers
+  // another record's walk is simply not this one's, so the last record's
+  // never shows beside the next while its own is out.
   const [found, setFound] = useState({ walk: null, trail: null });
   useEffect(() => {
     if (walk === null) return undefined;
@@ -314,10 +312,9 @@ export default function SentBy({ entry, trail = null, keeper = '', mine = false,
   return (
     <div className="ln-sent">
       <p className="ln-sent-line">
-        {/* Put on by, 2026-09-22. Miyel's brief: credit was never really about
-            the send — a tester found a record on another keeper's journal,
-            logged it and wanted to credit him with nothing sent. "Put on" is
-            what people say for both, and it is the only public phrase; the
+        {/* Put on by. Credit is not really about the send — somebody finds
+            a record on another keeper's journal, logs it and wants to credit
+            them with nothing sent. "Put on" is what people say for both, and it is the only public phrase; the
             machinery still says send and credit (DECISIONS, The network). */}
         <span className="ln-sent-lbl">Put on by</span>
         <Face src={there ? `${there}/api/portrait` : ''} />

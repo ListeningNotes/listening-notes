@@ -20,18 +20,14 @@
 // means later, not never: every one of them has a home afterwards, on the
 // card, which is what makes offering to skip honest.
 //
-// ── Nothing here needs an account somewhere else, 2026-09-13 ──────────────
-// Last.fm and the Anthropic key had screens here and were moved to Settings
-// after watching two people go through it: both stopped at Last.fm — one of
-// them on Apple Music on an iPhone, which cannot scrobble reliably at all —
-// and the key is the same wall with a developer console and a card attached.
-// A copy without either works whole: the beacon shows the last record
-// logged, and the research button and the question mark are simply absent.
-//
-// Last.fm went the rest of the way on 2026-09-16 and is not in the software
-// at all now. The lesson it taught this screen outlives it, and is the reason
-// nothing was put back in its place: a step that sends somebody to another
-// company's sign-up is a step they stop at.
+// ── Nothing here needs an account somewhere else ──────────────────────────
+// A step that sends somebody to another company's sign-up is a step they
+// stop at. A Last.fm screen here stopped people — on Apple Music on an
+// iPhone it cannot scrobble reliably at all — and the AI key is the same
+// wall with a developer console and a card attached. So the key is asked in
+// Settings, Last.fm is not in the software at all, and nothing takes their
+// place. A copy without a key works whole: the research button and the
+// question mark are simply absent.
 // So setup is the name, the photo, the prompts, the rig and the password,
 // and everything with a sign-up in it is found later by whoever goes looking.
 //
@@ -59,10 +55,10 @@
 // password wait for the last screen, because they are what the claim is made
 // of, and the claim is the one write that has to be all or nothing.
 //
-// ── Or a journal is brought, 2026-10-08 ───────────────────────────────────
-// The first screen asks which: Start a new journal, or Bring your journal
-// from the copy made in Settings. Bringing one writes nothing until the
-// password either — the file is read and said back here, in the browser,
+// ── Or a journal is brought ───────────────────────────────────────────────
+// The first screen asks which: Start from scratch, or Import an existing
+// journal from the copy made in Settings. Bringing one writes nothing until
+// the password either — the file is read and said back here, in the browser,
 // and the journal and the claim go in one request (app/api/restore).
 
 'use client';
@@ -83,47 +79,44 @@ import { journal_in } from '../../library/carbon_copy';
 import { DIRECTORY_URL } from '../../library/version';
 
 // Being listed where other keepers can find a journal, said at setup (AGENTS,
-// No phone-home) in Miyel's words, 2026-10-22: on by default, off in Settings.
+// No phone-home): on by default, off in Settings.
 const LISTED_SAID = 'Other keepers can find your journal. You can turn this off in Settings.';
 import { canHoldKeys, keepFresh, markKeyHere, thisDevice, wayIn, SpareKeyShown } from '../../components/main_components/Keyring';
 
 // The password claims the journal; the home screen comes after, because it is
 // the one step the software cannot perform and the moment right after the
 // journal starts working is the moment somebody will actually do it.
-// Links used to sit after the rig and are retired from the whole site for
-// now — see About.js. Last.fm and the Anthropic key followed the rig until
-// 2026-09-13 and were asked in Settings after that; Last.fm went altogether
-// on 2026-09-16 and the key is still there — the note at the top.
+// No links screen after the rig: links are retired from the whole site for
+// now — see About.js. The AI key is asked in Settings — the note at the top.
 // Updates sits with the other housekeeping, before the password: the
 // password is the weight of the flow — it is the moment the journal becomes
 // theirs — and the home screen is the door closing behind them, so those two
 // stay together at the end. A copy in setup already carries a wristband
 // issued against its claim code, which is what lets this screen ask the
 // server anything before the password exists.
-// ── Who gave it, 2026-09-23 ───────────────────────────────────────────────
+// ── Who gave it ───────────────────────────────────────────────────────────
 // Straight after the claim, because only a claimed journal has a name and an
 // address to add somebody and wave with. A copy deployed from a gift knows
 // its giver already (GIFT_FROM, set by the deploy button) and opens on their
 // card with the box ticked; one that does not asks whether somebody gave it
 // and offers the camera — the Give code carries the giver in it, and a card's
 // code is their journal. Skip is always there: most copies are nobody's gift.
-// The updater step sits after the password (2026-09-30): it sends somebody
+// The updater step sits after the password: it sends somebody
 // to another site, and before the password the journal is not claimed — the
 // name, openings and rig are still unwritten, so leaving costs them. After
 // it, leaving costs nothing.
 //
-// ── Face ID first, 2026-10-20 ─────────────────────────────────────────────
+// ── Face ID first ─────────────────────────────────────────────────────────
 // The password screen offers Face ID first, with *or choose a password*
-// under it (Miyel's pick, as the lock offers Unlock before the password),
-// wherever the device can make a key; elsewhere it is the password, as it
-// was. Claimed with a key there is no password at all, so a spare key is
-// made next and shown once — only then (her pick): with a password, the
-// foot of the card asks for one later. Bringing a journal is the same.
+// under it (as the lock offers Unlock before the password), wherever the
+// device can make a key; elsewhere it is the password. Claimed with a key
+// there is no password at all, so a spare key is made next and shown once —
+// only then: with a password, the foot of the card asks for one later.
+// Bringing a journal is the same.
 const STEPS = ['name', 'photo', 'prompts', 'rig', 'password', 'spare', 'updates', 'gift', 'homescreen'];
-// ── Bring your journal, 2026-10-08 ────────────────────────────────────────
-// The other way through, chosen on the first screen: Start a new journal, or
-// Bring your journal (Miyel's words) — Start from scratch, or Import an
-// existing journal, since 2026-10-20 (hers too). Bringing one is the copy from Settings
+// ── Bring your journal ────────────────────────────────────────────────────
+// The other way through, chosen on the first screen: Start from scratch, or
+// Import an existing journal. Bringing one is the copy from Settings
 // → Back up your journal — chosen, read here, and said back as whose journal
 // and how much is in it before anything is written, so a wrong file is
 // caught while it costs nothing — then the password, which claims the copy
@@ -162,13 +155,12 @@ export default function WelcomeScreen() {
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  // Let go, 2026-10-22: a journal nobody finished setting up is cleared after
+  // Let go: a journal nobody finished setting up is cleared after
   // an hour and its address freed (library/front_door.js). Somebody who comes
   // back to this page after that finds every press failing, so the first
   // failure asks whether the journal is here at all — the public beacon says
   // 404 at an address with no journal — and if it is not, the page says the
-  // setup timed out and sends them back to start again (Miyel: "give a
-  // message about the set up timing out and to restart").
+  // setup timed out and sends them back to start again.
   const [letGo, setLetGo] = useState(false);
   useEffect(() => {
     if (!error || !hosted) return undefined;
@@ -205,8 +197,8 @@ export default function WelcomeScreen() {
   const [faceWay, setFaceWay] = useState(null);
   // Whether this device has been asked if it can use Face ID: until it has
   // answered, the password screen draws neither way, so the password never
-  // shows first only to be replaced (Miyel, 2026-10-20: "Touch ID should be
-  // the default and then password comes next").
+  // shows first only to be replaced: the key is the default and the password
+  // comes next.
   const [wayKnown, setWayKnown] = useState(false);
   const [typingPassword, setTypingPassword] = useState(false);
   const [makeOptions, setMakeOptions] = useState(null);
@@ -226,15 +218,14 @@ export default function WelcomeScreen() {
   // carried (or, in a rehearsal, `?gift=`); `giver` is that or a scanned
   // address once its journal has said what its keeper is called; `giverWave`
   // is the box, ticked by default — they arrived through a named gift from
-  // this person, so filing them is the expected outcome, and one tap undoes
-  // it (Miyel's brief, About, /get and Give, §4).
+  // this person, so filing them is the expected outcome, and one tap
+  // undoes it.
   const [giftFrom, setGiftFrom] = useState('');
   const [giver, setGiver] = useState(null);
   const [giverWave, setGiverWave] = useState(true);
   // A hello that could not be sent, said on the screen after — never on
-  // this one, because a failed hello does not hold the install up (Miyel's
-  // brief, handed out, 2026-09-28: "the setup finishes anyway and says so
-  // plainly").
+  // this one, because a failed hello does not hold the install up: the
+  // setup finishes anyway and says so plainly.
   const [helloTrouble, setHelloTrouble] = useState('');
 
   // The code, if the person arrived by the link in the build log. Tried
@@ -247,7 +238,7 @@ export default function WelcomeScreen() {
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const rehearse = query.has('rehearse');
-    // Or after #, 2026-10-20, the way the front door hands a new journal
+    // Or after #, the way the front door hands a new journal
     // over (app/api/front-door): the part of a link no server is sent, so
     // the code is never in a log.
     const handed = new URLSearchParams(window.location.hash.slice(1));
@@ -263,7 +254,7 @@ export default function WelcomeScreen() {
       setRehearsing(Boolean(status?.claimed && rehearse));
       // Who invited them: the giver a self-hosted deploy carried, or the
       // inviter the front door named in the link that brought them here
-      // (Invite, 2026-10-21) — which is also how a rehearsal shows the
+      // (Invite) — which is also how a rehearsal shows the
       // screen on a claimed copy.
       const invited = inviterIn(query);
       setGiftFrom(status?.gift || invited);
@@ -291,7 +282,7 @@ export default function WelcomeScreen() {
         // The code comes off the address either way. It is a one-time secret
         // and should not sit in the history or get pasted on somewhere. Who
         // invited them stays, for a reload, and the ticket that made the
-        // journal, for Start again if the setup times out (2026-10-22).
+        // journal, for Start again if the setup times out.
         const stays = new URLSearchParams();
         if (invited) stays.set('invite', invited);
         const ticket = new URLSearchParams(window.location.search).get('ticket');
@@ -301,7 +292,7 @@ export default function WelcomeScreen() {
       }
       // Who gave it is told only to a journal's own wristband, so asked again
       // once the door has opened: the gift screen is a step only for a
-      // journal that was a gift (Miyel, 2026-10-20).
+      // journal that was a gift.
       if (admitted && !status?.gift) {
         const told = await fetch('/api/setup').then(r => r.json()).catch(() => ({}));
         if (told?.gift) setGiftFrom(told.gift);
@@ -427,9 +418,8 @@ export default function WelcomeScreen() {
   // this journal's wristband is told who gave it. By the gift screen the
   // journal is claimed and the question can be asked. A giver whose journal
   // does not say its name is not shown — never a card with an address on it.
-  // Since 2026-10-20 the screen is only ever a gift's (Miyel: "only pop up
-  // ... if you get it through Gift"), so a giver who cannot be named is passed
-  // by, and the next screen says so once, as a failed hello does.
+  // The screen is only ever a gift's, so a giver who cannot be named is
+  // passed by, and the next screen says so once, as a failed hello does.
   useEffect(() => {
     if (current !== 'gift' || giver) return undefined;
     let gone = false;
@@ -594,10 +584,10 @@ export default function WelcomeScreen() {
       <div className="su-card">
         {/* The mark, matching the holding page a visitor sees on the same
             copy — the words there and the mark here would read as two
-            different sites. On the last screen it turns into the app icon
-            (Miyel, 2026-09-23): the icon under the question repeated the
-            mark right above it, so the mark becomes the thing you are about
-            to put on your home screen. */}
+            different sites. On the last screen it turns into the app icon:
+            an icon under the question would repeat the mark right above it,
+            so the mark becomes the thing you are about to put on your home
+            screen. */}
         <div className={'su-mark' + (current === 'homescreen' ? ' su-mark--icon' : '')} aria-label="Listening Notes" role="img">
           <svg viewBox="76 96 241 140" className="su-logo" xmlns="http://www.w3.org/2000/svg">
           <path
@@ -658,9 +648,9 @@ export default function WelcomeScreen() {
                 as a loading bar as much as a row of lights — and it moves
                 when you press Next, which is the moment a person looks at it.
                 Not buttons here, unlike the session's: the screens are in
-                order and Back is underneath. None on the last screen
-                (Miyel, 2026-09-23): the journal is made by then, and the
-                mark above has become its icon. */}
+                order and Back is underneath. None on the last screen: the
+                journal is made by then, and the mark above has become its
+                icon. */}
             {path && current !== 'homescreen' && (
               <div
                 className="su-lights"
@@ -686,7 +676,7 @@ export default function WelcomeScreen() {
                 things to read where one would do; the second line survives
                 only where a screen genuinely needs a second thought. */}
             {/* The first screen has no sentence: its two ways in say what
-                they are, in Miyel's words (2026-10-08). */}
+                they are. */}
             {current !== 'start' && <p className="su-ask">
               {{
                   bring: 'Choose your copy.',
@@ -745,16 +735,12 @@ export default function WelcomeScreen() {
                 <div>
                   <input className="su-field su-name" value={name} onChange={e => setName(e.target.value)} autoFocus autoComplete="name" placeholder="Your name" aria-label="Your name" />
                 </div>
-                {/* ── Said plainly, at the name, 2026-10-08 ─────────────────
+                {/* ── Said plainly, at the name ─────────────────────────────
                     Every journal is on the Board unless its keeper switches
-                    it off (Miyel's Board brief: "say so plainly during
-                    setup"). Here, because the name is the first thing the
-                    Board shows; a copy with no directory has no Board. */}
-                {/* Off from 2026-10-20 while the Board was reworked (Miyel:
-                    "we don't even know if it's called the board"), and back
-                    on 2026-10-22 in words that do not name it, her pick:
-                    anyone can start a journal at the front door now, and
-                    being listed is said at setup (AGENTS). */}
+                    it off, and setup says so plainly (AGENTS, No
+                    phone-home), in words that do not name the Board. Here,
+                    because the name is the first thing the Board shows; a
+                    copy with no directory has no Board. */}
                 {DIRECTORY_URL && <p className="su-why">{LISTED_SAID}</p>}
                 <button type="submit" className="su-go" disabled={busy || !name.trim()}>Next</button>
               </form>
@@ -775,9 +761,9 @@ export default function WelcomeScreen() {
                 <p className="su-why">{promptIndex + 1} of {PROMPTS_HERE}</p>
                 {/* The About pane's picker, wearing the same classes: press
                     the line, the list opens under it, press a line to take
-                    it. A native select was here for a day and drew the
-                    system's own grey wheel on a phone, which is the one
-                    bevelled thing on a site made of rules and type. Choosing
+                    it. Not a native select: on a phone it draws the
+                    system's own grey wheel, which is the one bevelled thing
+                    on a site made of rules and type. Choosing
                     an opening already used in another slot swaps the two
                     rather than refusing. */}
                 <div className="su-prompts">
@@ -802,9 +788,9 @@ export default function WelcomeScreen() {
                           </span>
                           <CaretDown size={11} weight="bold" aria-hidden="true" />
                         </button>
-                        {/* Folded open and shut rather than appearing (Miyel, 2026-10-20:
-                            "more like a smooth animation than just appearing"): drawn
-                            always, its height eased from nothing, and out of reach while shut. */}
+                        {/* Folded open and shut rather than appearing: drawn
+                            always, its height eased from nothing, and out of
+                            reach while shut. */}
                         <div className={'ab-prompt-fold' + (open ? ' ab-prompt-fold--open' : '')} inert={!open}>
                           <div className="ab-prompt-fold-in">
                             <div className="ab-prompt-menu" role="group" aria-label="Prompts">
@@ -889,9 +875,7 @@ export default function WelcomeScreen() {
             )}
 
             {/* While the device is asked whether it has Face ID: the turning
-                circle the front door's steps wear, and what is happening
-                (Miyel, 2026-10-20: "a loading circle ... that says checking
-                device"). */}
+                circle the front door's steps wear, and what is happening. */}
             {current === 'password' && !wayKnown && (
               <div className="su-fields">
                 <p className="su-checking" role="status"><span className="fd-spin" aria-hidden="true" />Checking device…</p>
@@ -916,10 +900,10 @@ export default function WelcomeScreen() {
                 onSubmit={e => {
                   e.preventDefault();
                   // Checked here and not in claim(), because a rehearsal
-                  // skips claim() whole and the checks went with it: two
-                  // passwords that did not match moved on (Miyel,
-                  // 2026-09-23). A rehearsal now refuses what a real claim
-                  // would; only the saving is skipped.
+                  // skips claim() whole and the checks would go with it:
+                  // two passwords that did not match would move on. A
+                  // rehearsal refuses what a real claim would; only the
+                  // saving is skipped.
                   if (password.length < PASSWORD_FLOOR) { setError(`At least ${PASSWORD_FLOOR} characters.`); return; }
                   if (password !== confirm) { setError('The two passwords do not match.'); return; }
                   advance(path === 'bring' ? bring : claim);
@@ -936,7 +920,7 @@ export default function WelcomeScreen() {
                 <div>
                   <input className="su-field su-who" type="text" name="username" autoComplete="username" value={filedUnder} onChange={() => {}} aria-label="Name" tabIndex={-1} />
                 </div>
-                {/* The eye, 2026-09-13: a password typed once on a phone
+                {/* The eye: a password typed once on a phone
                     keyboard, for six months of use, with no way to look at
                     it. The confirm catches a mismatch and not a typo made
                     the same way twice. One switch, on the first field; the
@@ -997,16 +981,13 @@ export default function WelcomeScreen() {
               <div className="su-fields">
                 {giver ? (
                   <>
-                    {/* INVITED BY (A GIFT FROM until 2026-10-21, and the
-                        ticket the present: Miyel's words), their face over
-                        the plain mark, the name under it (Miyel,
-                        2026-09-23: the picture sandwiched between the two),
-                        then the question and the one choice — ticked,
-                        visible, one tap to undo. The heading over all of it
-                        says who invited them, and the question is "Say
-                        hello?" (Miyel, 2026-09-28: the brief's Say hello,
-                        kept with the selection rather than made a button of
-                        its own). */}
+                    {/* INVITED BY, with the ticket for its glyph, their face
+                        over the plain mark, the name under it — the picture
+                        between the two — then the question and the one
+                        choice: ticked, visible, one tap to undo. The heading
+                        over all of it says who invited them, and the
+                        question is "Say hello?", kept with the selection
+                        rather than made a button of its own. */}
                     <div className="su-gift">
                       <span className="su-gift-from"><Ticket size={12} aria-hidden="true" /> Invited by</span>
                       <span className="su-gift-face" aria-hidden="true">
@@ -1019,8 +1000,6 @@ export default function WelcomeScreen() {
                         <input type="checkbox" checked={giverWave} onChange={e => setGiverWave(e.target.checked)} />
                         <span>Add {giver.name} to your address book and wave</span>
                       </label>
-                      {/* Miyel's words, 2026-09-23, over the brief's "They'll see
-                          your name and where your journal is, and nothing else." */}
                       <p className="su-gift-line">Let {giver.name} see your name and journal address.</p>
                     </div>
                     <button
@@ -1029,11 +1008,11 @@ export default function WelcomeScreen() {
                       disabled={busy}
                       onClick={() => advance(async () => {
                         if (!giverWave) return;
-                        // Neither half holds the install up. Until 2026-09-28
-                        // a failed add threw, which kept this screen until the
-                        // box was unticked; now it moves on and the next
-                        // screen says so, plainly, once. A journal too old to
-                        // take a wave is not this journal's problem to report.
+                        // Neither half holds the install up. A failed add
+                        // does not keep this screen until the box is unticked:
+                        // it moves on and the next screen says so, plainly,
+                        // once. A journal too old to take a wave is not this
+                        // journal's problem to report.
                         try {
                           const r = await fetch('/api/people', {
                             method: 'POST',
@@ -1059,7 +1038,7 @@ export default function WelcomeScreen() {
 
             {current === 'homescreen' && (
               <div className="su-fields">
-                {/* The question and nothing under it (Miyel, 2026-09-23): the
+                {/* The question and nothing under it: the
                     emblem and three tiles say the rest. One exception, and
                     only when it is true: the hello that could not be sent. */}
                 {helloTrouble && <p className="su-why">{helloTrouble}</p>}
@@ -1101,9 +1080,9 @@ export default function WelcomeScreen() {
                 )}
               </div>
             )}
-            {/* Skip on the updater and gift screens only. The home screen's
-                was "Later — it's in Settings", which did what Open the
-                journal does (Miyel, 2026-09-23: not necessary). */}
+            {/* Skip on the updater and gift screens only. Not on the home
+                screen: a "Later — it's in Settings" there would do what Open
+                the journal does. */}
             {(current === 'updates' || current === 'gift') && (
               <div className="su-under" style={{ justifyContent: 'flex-end' }}>
                 <button type="button" className="su-skip" disabled={busy} onClick={() => advance()}>Skip</button>

@@ -23,15 +23,14 @@
 // to revisit if there are ever accounts to hang it off instead.
 //
 // ── What this is not ──────────────────────────────────────────────────────
-// For two days in September 2026 it was also how a journal knew a visitor
-// kept one: the owner's copy stamped its links out with ?from=<its address>,
-// the journal landed on kept that here and offered Compare. Retired, because
-// it only worked for somebody who arrived from a link their own copy had
-// written — an inbox link, and nowhere else. A text, a scanned code, a shared
-// card carry no such thing, and those are how people arrive. Everything
-// social lives on the visitor's own copy now: their address book, their
-// comparing (DECISIONS, The network). This file is the send form's and the
-// message form's, and nothing reads it to decide what a visitor is.
+// Not how a journal knows a visitor keeps a journal of their own, to offer
+// Compare. A link stamped ?from=<their address> says so only for somebody
+// who arrived from a link their own copy wrote — an inbox link, and nowhere
+// else. A text, a scanned code, a shared card carry no such thing, and those
+// are how people arrive. Everything social lives on the visitor's own copy:
+// their address book, their comparing (DECISIONS, The network). This file is
+// the send form's and the message form's, and nothing reads it to decide what
+// a visitor is.
 //
 // Deliberately free of imports and of anything server-only, so the address
 // helpers below are safe to read from the browser and from a route alike.
@@ -46,17 +45,17 @@ const KEY = 'ln-return-address';
 // something either side of it is the whole test — enough to reject a name
 // typed into the wrong box, which is the mistake actually being caught.
 //
-// Except an @, 2026-09-15. An email address passes every other part of this
-// — something, a dot, something — so three sends from before the email field
-// was retired have `somebody@gmail.com` sitting in `sender_url`, and the
-// inbox turned each one into a link to `https://somebody@gmail.com`,
-// which goes nowhere. It is also the one mistake somebody makes at a field
-// asking where their journal is, because an email is the address people are
-// used to being asked for. Nothing here ever wants one (DECISIONS, The
-// network: no email anywhere on the site), so an @ disqualifies rather than
-// being stripped — a guess at the host after it would file somebody under
-// gmail.com. This is the only place the test lives, so the send form, the
-// address book, the message form and every route reject it alike.
+// Except an @. An email address passes every other part of this — something, a
+// dot, something — so a send from before the email field was retired can have
+// `somebody@gmail.com` sitting in `sender_url`, which a link turns into
+// `https://somebody@gmail.com`, going nowhere. It is also the one mistake
+// somebody makes at a field asking where their journal is, because an email is
+// the address people are used to being asked for. Nothing here ever wants one
+// (DECISIONS, The network: no email anywhere on the site), so an @
+// disqualifies rather than being stripped — a guess at the host after it would
+// file somebody under gmail.com. This is the only place the test lives, so the
+// send form, the address book, the message form and every route reject it
+// alike.
 const LOOKS_LIKE_A_HOST = /^[^\s.\/@]+(\.[^\s.\/@]+)+$/;
 
 // Everything is stored the way it will be shown: no scheme, no trailing
@@ -91,15 +90,15 @@ export function journalUrl(address) {
   if (!host) return '';
   // Plain http for this machine, by name or number — and for any name under
   // localhost, which is always this machine (a test's journals, one.localhost
-  // and two.localhost, reading each other; 2026-10-21).
+  // and two.localhost, reading each other).
   const local = /^((?:[a-z0-9-]+\.)*localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
   return (local ? 'http://' : 'https://') + host;
 }
 
-// ── Who invited somebody, 2026-10-21 ──────────────────────────────────────
+// ── Who invited somebody ──────────────────────────────────────────────────
 // An invite link names the inviter's journal: `?invite=` since Gift became
-// Invite (Miyel, 2026-10-21), and `?gift=` on every link made before, which
-// still works. Reads a query (URLSearchParams) or a page's searchParams.
+// Invite, and `?gift=` on every link made before, which still works. Reads a
+// query (URLSearchParams) or a page's searchParams.
 export function inviterIn(query) {
   const read = key => {
     const value = typeof query?.get === 'function' ? query.get(key) : query?.[key];
@@ -180,8 +179,8 @@ export function keepSender({ name = '', address = '' } = {}) {
 // the keeper's own name and address; the journal landed on reads them once,
 // keeps them here as the return address, and takes them back off the
 // address bar. The send form then knows who is sending, and a keeper who
-// arrived through their own address book is never asked for a URL — which
-// was the one place the address book's promise broke (DECISIONS, The network, 2026-09-14).
+// arrived through their own address book is never asked for a URL — the one
+// place the address book's promise would break (DECISIONS, The network).
 //
 // Only surfaces the owner alone can reach may add them: a public link that
 // carried the journal's name would introduce every reader as its keeper.

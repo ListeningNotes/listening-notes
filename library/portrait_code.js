@@ -6,10 +6,9 @@
 // before anything is kept. Server only: it reads pixels with sharp and never
 // touches a canvas.
 //
-// ── The picture, 2026-09-11 ───────────────────────────────────────────────
+// ── The picture ───────────────────────────────────────────────────────────
 // The photograph fills the dark modules and the page shows through the light
-// ones, as it always has. Three things carry the scan now, so the picture no
-// longer has to:
+// ones. Three things carry the scan, so the picture does not have to:
 //
 //   1. A dot in the middle of every photo module, in the code's own ink.
 //      A scanner samples the centre of each module, and the centre is now
@@ -57,11 +56,11 @@ export const CODE_BUILD = 6;
 
 // The quiet zone and the least version are in library/code_shape.js, which
 // the browser reads too.
-// Ten device pixels a module, 2026-09-12 (twelve before): past what any
-// screen shows it at, so the edges of every module and every dot stay hard
-// rather than resampled. Measured on every cover and the portrait: at eight,
-// two covers failed outright and seven needed larger dots; at ten all of
-// them read at the smallest dot, a third smaller on the wire than at twelve.
+// Ten device pixels a module: past what any screen shows it at, so the edges
+// of every module and every dot stay hard rather than resampled. Measured on
+// every cover and the portrait: at eight, two covers failed outright and seven
+// needed larger dots; at ten all of them read at the smallest dot, a third
+// smaller on the wire than at twelve.
 const MODULE_PX = 10;
 // The photograph is kept off the two pure values the ink uses, and off the
 // pages' own tones, so a module never vanishes into either page and a photo

@@ -4,19 +4,16 @@
 // app/dashboard/people/[id]/page.js
 // A friend's journal page, on your own copy.
 //
-// ── Their journal, drawn by yours, 2026-10-26 ─────────────────────────────
-// Miyel's Friends answers: "the page is mine, the data is theirs." It was
-// your page about them, a report — Compare's numbers and lists — and it is
-// now their journal as your journal draws it, laid out as home is (Miyel:
-// "just like an owners page"): home's top row with their face and name,
-// then their beacon with the three before it, the line and the wall, the
-// same components home uses handed their rows, so a web of sites reads as
-// one app. Nothing
-// is framed and nothing of theirs is drawn by them; the records come from
-// their public feed and their beacon, the allow-listed reads every journal
-// already answers. A record opens their entry inside this journal since
-// 2026-10-28 (app/dashboard/people/[id]/[slug]), read from their journal as
-// it opens and kept nowhere.
+// ── Their journal, drawn by yours ─────────────────────────────────────────
+// The page is yours, the data is theirs. Not a report about them — their
+// journal as your journal draws it, laid out as home is: home's top row
+// with their face and name, then their beacon with the three before it, the
+// line and the wall, the same components home uses handed their rows, so a
+// web of sites reads as one app. Nothing is framed and nothing of theirs is
+// drawn by them; the records come from their public feed and their beacon,
+// the allow-listed reads every journal already answers. A record opens
+// their entry inside this journal (app/dashboard/people/[id]/[slug]), read
+// from their journal as it opens and kept nowhere.
 //
 // Their public feed is read in the browser, as Compare and People always
 // have read it; their beacon comes through this copy's server, as People's
@@ -24,25 +21,23 @@
 // copy. Nothing is stored and nobody learns they were looked at.
 //
 // ── Compare is a view here, not the page ──────────────────────────────────
-// Opened in place at the top and rolled up again (her pick, 2026-10-26). It
-// is main's versus screen (2026-10-24, brought in 2026-10-28): the two of
-// you, a colour each and nobody's side bigger; face to face, your share of
-// your records against theirs by genre, decade, artist, stars or how new;
-// the facts as cards swiped through (kept above the records, her call
-// 2026-10-28); and a wall of the records you share. A shared record opens
-// their post with your listen beside theirs (ListenCompare.js) — "comparing
-// a listen vs comparing with a full person", her split the same day: this
-// is the person, the post is the listen. **Nobody wins**: no points, no
-// score, nothing ranked (AGENTS, Never).
+// Opened in place at the top and rolled up again. The two of you, a colour
+// each and nobody's side bigger; face to face, your share of your records
+// against theirs by genre, decade, artist, stars or how new; the facts as
+// cards swiped through, above the records; and a wall of the records you
+// share. A shared record opens their post with your listen beside theirs
+// (ListenCompare.js): comparing with a whole person is this page, comparing
+// one listen is the post. **Nobody wins**: no points, no score, nothing
+// ranked (AGENTS, Never).
 //
-// By their number in your book, or — main's, for a keeper off the Board's
-// Compare — by their address, when the top row says Add instead of Added
-// and nothing of theirs opens inside this journal.
+// By their number in your book, or — for a keeper off the Board's Compare —
+// by their address, when the top row says Add instead of Added and nothing
+// of theirs opens inside this journal.
 //
-// The row carries Compare and Added — no Wave for somebody already added,
-// her call — and the foot of the wall carries what you have sent them that
-// is still out (the inbox's Sent door, for one person), Keep private and
-// Remove. Pin went, her call.
+// The row carries Compare and Added — no Wave for somebody already added —
+// and the foot of the wall carries what you have sent them that is still
+// out (the inbox's Sent door, for one person), Keep private and Remove. No
+// Pin here.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -68,7 +63,7 @@ const RECENTS = 3;
 // Where the wall's view is remembered, apart from home's and People's.
 const VIEW_KEY = 'ln-person-view';
 
-// ── Their card's counts, from their records, 2026-10-29 ──────────────────
+// ── Their card's counts, from their records ──────────────────────────────
 // What /api/public/stamps counts, worked out from the feed this page has
 // already read, for a journal too old to let another address read its own
 // (app/api/public/card): albums, songs, the two marks a card prints, the
@@ -98,7 +93,7 @@ function stampsFrom(rows = []) {
 const num = v => (v === null || v === undefined || v === '' ? null : Number(v));
 const newestFirst = rows => [...rows].sort((a, b) => new Date(b.posted_at) - new Date(a.posted_at));
 
-// ── Compare's own pieces, from main (2026-10-24) ──────────────────────────
+// ── Compare's own pieces ──────────────────────────────────────────────────
 // Masterpieces drawn one mark each up to this many; past it, one mark and
 // the number.
 const MARKS_DRAWN = 5;
@@ -146,8 +141,8 @@ function tasteOf(entries) {
   for (const e of records) if (yearOf(e) && (!oldest || yearOf(e) < yearOf(oldest))) oldest = e;
   // How many times a record was listened to is the journal's own count, on
   // every listen, and not a count of entries by title and artist: two albums
-  // by one artist can share a name (Miyel, 2026-10-24, two of them, years
-  // apart), and the journal tells them apart where a title cannot.
+  // by one artist can share a name, years apart, and the journal tells them
+  // apart where a title cannot.
   let returned = null;
   for (const e of listens) if ((num(e.listen_total) || 0) > 1 && (!returned || num(e.listen_total) > num(returned.listen_total))) returned = e;
   const masterpiece = listens.find(e => isOn(e.masterpiece)) || null;
@@ -232,7 +227,7 @@ const LENSES = [
 const TOGETHER_LEAST = 0.1;
 
 // One entry per record, the most recent (DECISIONS: never average across
-// listens). Album listens only, 2026-09-24: a track note rates one song, and
+// listens). Album listens only: a track note rates one song, and
 // set against somebody's whole-record score it would be a comparison of two
 // different things. An older copy sends no `song`, and its notes cannot be
 // told apart — which only happens once they have one.
@@ -262,10 +257,9 @@ function Face({ address = '', src = '' }) {
 }
 
 
-// The two of you face to face over one question (Miyel, 2026-10-24: "i
-// like the bars with different views"): the answers down the middle, your
-// share of your records growing to the left in your colour and theirs to the
-// right in theirs. An even shape is taste that matches; a lopsided one sways,
+// The two of you face to face over one question: the answers down the
+// middle, your share of your records growing to the left in your colour and
+// theirs to the right in theirs. An even shape is taste that matches; a lopsided one sways,
 // and shows which way. An answer you both give a tenth of your records or
 // more is lit. The menu over it changes the question, as the wall's views
 // menu changes its order, and is drawn the same.
@@ -335,16 +329,15 @@ function FaceToFace({ lenses, name }) {
 }
 
 // ── The facts ─────────────────────────────────────────────────────────────
-// A card each, swiped through sideways (Miyel, 2026-10-24: "maybe they are
-// a big screen swiped through" — a list of them ran too long down the
-// page). On a card, the question, then your answer on your side and theirs
-// on theirs, each in its owner's colour, as the faces above stand. When the two of you give the
-// same answer it is said once, in the middle, with a sparkle either side —
-// the fun of it is finding out ("this is fun to do. it should feel that
-// way"). The marks wear their own emblems, as the entry wears them: stars
-// as stars, Masterpieces as the Masterpiece mark, favourite songs as hearts;
-// the questions wear none ("we went overboard with icons"). Nothing adds up
-// to a score: no card has a winner drawn on it.
+// A card each, swiped through sideways — as a list down the page they run
+// too long. On a card, the question, then your answer on your side and
+// theirs on theirs, each in its owner's colour, as the faces above stand.
+// When the two of you give the same answer it is said once, in the middle,
+// with a sparkle either side: the fun of it is finding out. The marks wear
+// their own emblems, as the entry wears them: stars as stars, Masterpieces
+// as the Masterpiece mark, favourite songs as hearts; the questions wear
+// none, or the cards are all icons. Nothing adds up to a score: no card has
+// a winner drawn on it.
 function sameAnswer(f) {
   const { you, them } = f;
   if (you === null || you === undefined || them === null || them === undefined) return false;
@@ -470,9 +463,9 @@ function Facts({ facts, name }) {
 
 // Who the page is about: somebody in the address book, by their number in
 // it, or any journal at all, by its address — a keeper off the Board you
-// have never added (Miyel, 2026-10-24: "i want to look here at a glance and
-// know how our taste compares even if its a stranger"). A journal that is in
-// the book after all is read as the book has them. Nobody is told they were
+// have never added, so taste can be compared at a glance even with a
+// stranger. A journal that is in the book after all is read as the book has
+// them. Nobody is told they were
 // looked at: everything about them is read from their public feed.
 async function whoIs(id) {
   const said = decodeURIComponent(String(id || ''));
@@ -571,13 +564,12 @@ export default function PersonPage({ layered = false }) {
     return () => { gone = true; };
   }, [authed, id]);
 
-  // ── Their beacon, through this copy, 2026-10-26 ─────────────────────────
+  // ── Their beacon, through this copy ─────────────────────────────────────
   // People's own round (useFriendsBeacons): this copy's server asks their
   // journal and hands the answer over. A browser cannot read another
   // journal's beacon itself — the route sends no leave to be read from
-  // another address, and an older copy never will — which is why the first
-  // version of this page showed none on the sandbox. A friend past the
-  // timer's first thirty is asked once when the page opens.
+  // another address, and an older copy never will. A friend past the
+  // round's first thirty is asked once when the page opens.
   const address = person ? person.address : '';
   const { friends } = useFriendsBeacons();
   const theirRow = address ? friends.find(f => tidyJournal(f.address) === tidyJournal(address)) : null;
@@ -590,10 +582,9 @@ export default function PersonPage({ layered = false }) {
   const name = theirs?.name || person?.name || 'them';
   const records = useMemo(() => gatherAlbums(theirs?.entries || []), [theirs]);
 
-  // ── Their card, from their face, 2026-10-29 ────────────────────────────
-  // Miyel: "on a friends page clicking their pfp needs to also open their
-  // card" — the whole card, her pick, opened the way home's is (nav.css,
-  // Grown from the face): full bleed, a circle growing out of the face, the
+  // ── Their card, from their face ────────────────────────────────────────
+  // Pressing their face opens their whole card, the way home's opens
+  // (nav.css, Grown from the face): full bleed, a circle growing out of the face, the
   // face its X, their name staying in the middle of the row. Read from their
   // journal the first time it opens (app/api/public/card) and kept nowhere;
   // drawn by this copy's own card inside their Bookplate, with Visiting
@@ -694,9 +685,8 @@ export default function PersonPage({ layered = false }) {
 
     // Which of the records one of you put the other onto, so an opened record
     // can say so: their sends and the records credited to them by hand, which
-    // have no send row, only the name and journal on the entry (2026-09-14);
-    // yours, what came back and what is still out. The lists themselves are
-    // the inbox's (Miyel, 2026-10-24: "isn't that accessible in inbox?").
+    // have no send row, only the name and journal on the entry; yours, what
+    // came back and what is still out. The lists themselves are the inbox's.
     const address = tidyJournal(person?.address);
     const keyOf = r => albumKey(r.album, r.artist);
     const fromThem = new Set([
@@ -714,11 +704,11 @@ export default function PersonPage({ layered = false }) {
     }
     shared.sort((a, b) => later(b) - later(a));
 
-    // ── The facts (Miyel, 2026-10-24) ──
+    // ── The facts ──
     // First the two of you as listeners, across everything each of you has
-    // logged ("the best things are fun comparing our favorite genre, decade,
-    // i want more like that"); then the records you share, counted for the
-    // two of you, and the same three questions asked of each.
+    // logged — favourite genre, decade and the like; then the records you
+    // share, counted for the two of you, and the same three questions asked
+    // of each.
     const you = tasteOf(mine || []);
     const them = tasteOf(theirEntries);
     const taste = [
@@ -760,9 +750,8 @@ export default function PersonPage({ layered = false }) {
 
   const compareReady = Boolean(theirs) && mine !== null;
   const there = address ? journalUrl(address) : '';
-  // Their entry, read inside this journal (2026-10-28, Miyel: "the actual
-  // entries open in app the same way as profile") — app/dashboard/people/
-  // [id]/[slug] reads it from their journal as it opens.
+  // Their entry, read inside this journal, the way the profile opens —
+  // app/dashboard/people/[id]/[slug] reads it from their journal as it opens.
   // Only somebody in your book has their entries opened here; a keeper off
   // the Board, opened by address, still opens on their own journal.
   const personId = person?.id || '';
@@ -771,7 +760,7 @@ export default function PersonPage({ layered = false }) {
     : `${journalUrl(address)}/entries/${encodeURIComponent(e.slug)}`), [personId, address]);
 
   // Their wall's order as it stands, handed over when a record is pressed,
-  // so a swipe on their post goes to the record beside it (2026-10-28).
+  // so a swipe on their post goes to the record beside it.
   const order = useRef([]);
   const onOrder = useCallback(albums => {
     order.current = personId ? albums.map(a => ({ ...a.face, path: theirEntry(a.face) })) : [];
@@ -779,7 +768,7 @@ export default function PersonPage({ layered = false }) {
 
   // Their record, drawn the way People draws a friend's: the cover, opening
   // their entry over this page out of the cover pressed, its first screen
-  // handed over as home's records do (2026-10-28).
+  // handed over as home's records do.
   const tile = useCallback(album => {
     const face = album.face;
     const folded = album.listens.length === 0;
@@ -834,11 +823,10 @@ export default function PersonPage({ layered = false }) {
     if (r?.ok && d?.person) setPerson(d.person);
   }
 
-  // ── Added is the way out, 2026-11-08 ──────────────────────────────────
-  // Miyel: "the add button (added) be the one to remove… it just turns into
-  // remove in red, click again and you remove, but right there you can add
-  // again." So the press stays on this page: once asks, twice takes them out
-  // of the book, and the row says Add. Only the book's row goes — their
+  // ── Added is the way out ──────────────────────────────────────────────
+  // Added is also Remove: pressed once it turns to Remove in red, pressed
+  // again it takes them out of the book, and the row says Add, so they can
+  // be added back right there. The press stays on this page. Only the book's row goes — their
   // messages, the words between you, sends and arrivals are filed by their
   // address, so adding them back brings it all with them; a pin and Keep
   // private were the row's and go with it.
@@ -883,14 +871,13 @@ export default function PersonPage({ layered = false }) {
   return (
     <div ref={rootRef} className={'own-screen pn-screen' + (layered ? ' own-screen--layered' : '') + (cardOpen ? ' pn-screen--card' : '')}>
       {/* ── The top row, as home's ─────────────────────────────────────
-          Miyel, 2026-10-26: "page should look just like an owners page just
-          with the three buttons instead of the home people and community".
-          Home's row is the keeper's face, the mark and the three rooms; this
-          is the way back, their face, their name where the mark stands, and
+          The page looks like an owner's, with its own doors where home has
+          its rooms. Home's row is the keeper's face, the mark and the three
+          rooms; this is the way back, their face, their name where the mark stands, and
           Compare and Added where the rooms are — a glyph each, its word
           shown and underlined while it is lit, as a room's is. Added is
           always lit: it is a state, not a press. No Wave: a friend already
-          added is not waved at from here (her call, the same day). */}
+          added is not waved at from here. */}
       <header className="pn-hdr">
         <button type="button" className="pn-hdr-back" onClick={goBack} aria-label="Back" title="Back">
           <CaretLeft size={20} weight="regular" aria-hidden="true" />
@@ -1000,8 +987,7 @@ export default function PersonPage({ layered = false }) {
                     {decks.shared.length === 0 && <p className="pn-note">You and {name} haven&rsquo;t logged any of the same records yet.</p>}
                     {/* The records you share, covers alone. One opens their
                         post with your listen beside theirs (ListenCompare.js)
-                        — straight into it, "basically like skipping a
-                        button" (2026-10-28). */}
+                        — straight into it, with no button between. */}
                     <div className="arc-grid pn-grid" data-density="medium">
                       {decks.shared.map(x => {
                         const f = x.theirs || x.mine;

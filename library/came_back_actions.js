@@ -62,7 +62,7 @@ function tidy(row) {
 
 // Newest first, by when they logged it.
 // Whether a record came back that has not been seen and was not put away
-// (app/api/waiting, 2026-10-20).
+// (app/api/waiting).
 export async function any_unseen_came_back() {
   const [row] = await database`
     SELECT EXISTS (SELECT 1 FROM came_back WHERE seen_at IS NULL AND dismissed_at IS NULL) AS any

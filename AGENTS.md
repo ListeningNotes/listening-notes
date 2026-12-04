@@ -34,7 +34,7 @@ The real ones, from `package.json`. There are no others.
 | `npm run lint` | `eslint`, configured in `eslint.config.mjs`. |
 | `npm run backup` | Every table to `$BACKUP_DIR/<timestamp>/` (`scripts/backup.mjs`; see docs/OPERATIONS.md). |
 | `npm run restore -- <path>` | Dry run of a restore; add `--yes` to write (`scripts/restore.mjs`). |
-| `npm run letterhead -- …` | The canonical keeper's, on her Mac: `keys` makes the LN. Admin key, `send <journal> --said "…"` seals and posts a letter, `prompt <journal> … --said "…" --month "…" --until YYYY-MM-DD` seals and pins the month's prompt (`scripts/letterhead.mjs`; see docs/OPERATIONS.md). |
+| `npm run letterhead -- …` | The canonical keeper's, on the Mac that holds the key: `keys` makes the LN. Admin key, `send <journal> --said "…"` seals and posts a letter, `prompt <journal> … --said "…" --month "…" --until YYYY-MM-DD` seals and pins the month's prompt (`scripts/letterhead.mjs`; see docs/OPERATIONS.md). |
 | `npm run hosting-directory -- …` | The hosting directory by hand, on a deployment that hosts journals: `key`, `remember`, `place <address>` (the way in read off the clipboard), `list`, `check <address>`, `move <address>` (a dry run; add `--yes` to move) (`scripts/hosting_directory.mjs`; see docs/OPERATIONS.md). |
 
 **Migrations have no command.** The files in `migrations/` apply themselves,
@@ -59,9 +59,9 @@ reports an error, on any machine that has opted in once with
 `git config core.hooksPath .githooks`. The setting lives in that clone's
 `.git/config`, never in the repo, and reaches the clone's worktrees. Do not
 bypass it with `--no-verify`. It is a hook because a shell chain can be
-written wrongly, and was, 2026-09-26: under `set -e`, `npx eslint … && echo
-"lint clean"` on one line and `git commit` on the next let a failing lint
-through, since `set -e` ignores a failure on the left of `&&`. Where a chain
+written wrongly: under `set -e`, `npx eslint … && echo "lint clean"` on one
+line and `git commit` on the next lets a failing lint through, since `set -e`
+ignores a failure on the left of `&&`. Where a chain
 is typed by hand anyway, the check and the commit share one statement,
 `npm run lint && git commit -s …`, so the commit is what a failure skips. The
 build stays out of the hook: it cannot run beside the dev server, and a
@@ -72,9 +72,8 @@ refuses a commit whose author, committer or trailers name a tool, or that is
 not signed off. Before the first commit of a session, in any checkout — a
 cloud copy included — run `git config core.hooksPath .githooks` and check
 that `git config user.name` is a person. If it is a tool's name, or empty,
-stop and ask; never commit as the tool. Three commits reached main as a
-tool, 2026-10-01 and 2026-10-13, and undoing them was a rewrite of main's
-history and a force-push.
+stop and ask; never commit as the tool. A commit that reaches main as a tool
+is undone only by rewriting main's history and force-pushing.
 
 # Never
 
@@ -103,8 +102,7 @@ reasoning; these are inline so nobody has to go looking.
   and — into the directory — a listing, which a journal makes unless its
   keeper has switched it off; each through that copy's own public route. One
   more thing may arrive by that route: an LN. Admin message — a letter, or
-  the month's prompt — signed, which only the canonical keeper can make
-  (Miyel, 2026-10-20; the prompt, 2026-10-22).
+  the month's prompt — signed, which only the canonical keeper can make.
   Everything else about another journal is read from its public feed and
   routes.
 - **Nobody writes on anybody else's journal.** No comments, no threads, no
@@ -113,26 +111,26 @@ reasoning; these are inline so nobody has to go looking.
   keeper as a message and lives in the inbox; it is public only if the keeper
   quotes it in their own writing. The Board may quote a keeper's own words
   from their own public entry, linked to it: that is them on their journal,
-  not somebody writing on yours (Miyel, 2026-10-08). So may your page about
+  not somebody writing on yours. So may your page about
   somebody — a friend, or a keeper off the Board — show their note on a
   record you both logged, in full: read live
   from their journal when the record is on screen, stored nowhere, with
   their face on it and their entry one press away — you reading them, shown
-  only to you (Miyel, 2026-10-24).
+  only to you.
 - **No phone-home.** Nothing in a copy reports to the canonical copy or
   anywhere else: no analytics, no pushed banners, and one kind of pushed
   message only — LN. Admin, a letter or the month's prompt, sealed with
   the canonical keeper's key and refused without it, sent only to the
   journals it concerns, with nothing reported back, not even that it was
-  read (Miyel, 2026-10-20) — no deploy
+  read — no deploy
   redirect that would log installs, nothing that runs without a press. A copy
   learns of a new version by reading the public releases itself, at most once
   a day; a problem report, or a record for the month's prompt, leaves only
   when a keeper presses Send. The one
   exception, made on purpose: being on the Board. A journal lists itself in
   the directory unless its keeper switches it off — on by default for
-  everyone, said plainly at setup, off with one switch in Settings (Miyel,
-  2026-10-08) — and the listing carries its address and nothing else.
+  everyone, said plainly at setup, off with one switch in Settings — and the
+  listing carries its address and nothing else.
 - **Never edit or rename a migration that has run, and never write a down
   migration.** The filename is the identity, so an edited or renamed file runs
   again on every copy. A change is a new numbered file, written with
@@ -149,10 +147,15 @@ reasoning; these are inline so nobody has to go looking.
 - **Public reads are allow-lists.** The feed (`PUBLIC_FIELDS`) and the wall
   never carry the writing; one entry's album note leaves only through
   `/api/public/notes/[slug]`, one entry at a time, never for a track note or
-  an entry whose credit was kept quiet; a new column stays private until
+  an entry whose credit was kept quiet; a pinned line leaves through
+  `/api/pinned`, only words the post's own album or song notes say, never
+  from a quiet entry (library/pinned_actions.js); a new column stays private until
   somebody decides otherwise; the chain fields leave only through `withoutChain`, and only on a
-  Submission entry that was not marked quiet. The address book never leaves
-  (since 2026-11-11; there are no friends of friends).
+  Submission entry that was not marked quiet. What a keeper sent to the
+  month's prompt is published only through the publication's
+  `/api/public/issue`, as it was sent (library/the_issue.js). The address
+  book never leaves
+  (there are no friends of friends).
 - **Secrets never reach a browser.** The `secrets` table is read by
   `library/secrets.js` and nothing else, and is never selected with
   `settings`; a page is told whether a key is set and its last four
@@ -163,7 +166,8 @@ reasoning; these are inline so nobody has to go looking.
 - **A copy is never called Listening Notes, and the software's name never
   becomes a setting.** Titles read `{keeper_name} · Listening Notes` on every
   copy; the Source line and the version ship on every copy, at the foot of
-  the card for a visitor, and cannot be switched off; the canonical address,
+  the journal where a visitor can reach them — the end of the wall on a
+  phone, the card's foot on a desk — and cannot be switched off; the canonical address,
   `REPORTS_URL`, `INSTAGRAM_URL`, `DIRECTORY_URL` and `PUBLICATION_URL` are
   constants, with an environment variable for a fork; so is the public half
   of the LN. Admin key (`LETTERHEAD_KEY`, in `library/letterhead.js`), which
@@ -183,9 +187,20 @@ reasoning; these are inline so nobody has to go looking.
   `a beta tester`, `somebody@example.com`. They ship to every copy and every
   gifted journal, and a tester's real name in a comment is the natural thing
   to write while debugging, so the rule is what stops it growing back. The
-  same goes for a person's pronouns: *they*. The one exception is
-  the author's name on the copyright line, which is deliberate (DECISIONS,
-  Licence and ownership).
+  same goes for a person's pronouns: *they*. **The author is a person too:**
+  their name is on the copyright line, deliberately (DECISIONS, Licence and
+  ownership), and nowhere else — not in a comment, a doc or a decision.
+- **A comment explains the code, not its history.** It keeps the reason a
+  thing is the way it is, the constraint it works around, the file it has to
+  agree with and the trap a reader would fall into. It never says who wanted
+  it — no name, no *her pick*, *her call*, *asked for*, *(Name, date)* — and
+  never quotes a conversation: a sentence said in a chat is not a spec, so
+  keep its meaning in plain words or drop it. A date stays only where it is
+  itself technical, such as a format an older copy still sends. No story
+  either: a rejected version worth warning about is one line (*Not a bottom
+  sheet — it covered the stars.*). Who and when live in git; the why lives
+  in the comment or in DECISIONS.md. The same goes for this file and
+  DECISIONS.md: a decision is its rule and its reason, unattributed.
 - **Every source file opens with the two-line copyright and SPDX notice, every
   commit is `git commit -s`, and no tool is named in a commit.**
 
@@ -328,6 +343,10 @@ pages and API routes are indexed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - `migrator.js` — brings the database up to date from `migrations/` on start
   and at build, under a session-level advisory lock, on the direct (unpooled)
   endpoint.
+- `the_issue.js` — Community, the issue: on the publication's journal
+  `pull_issue`, the newest prompt's records in the order they arrived (never
+  ranked, an archived one left out); on every other journal `read_issue`,
+  asked of the publication and kept, stale when it cannot be reached.
 - `month_prompt.js` — the month's prompt (the blog's first piece): the one
   a journal holds (`settings.month_prompt`, kept and read here), whether it
   is still open, and `send_to_prompt`, an entry's record and its writing as
@@ -353,8 +372,8 @@ pages and API routes are indexed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
   `note_moves`, a friend's journal saying it lives somewhere new, written
   down by the friends round; `take_move`, the keeper's Update, the only
   thing that changes the address, which it changes everywhere the journal
-  names it but its entries, in one transaction; `any_moves`. And, since
-  2026-10-27: `seen_records` (`pull_seen_records`, `see_records`, what has
+  names it but its entries, in one transaction; `any_moves`. And
+  `seen_records` (`pull_seen_records`, `see_records`, what has
   scrolled past on the Friends wall, a fortnight at most); and strangers —
   `arrival_refused`, the doors' rule (one thing at a time from somebody not
   in the book, none once let go; one unanswered send from a friend),
@@ -443,7 +462,7 @@ pages and API routes are indexed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
   nothing under it moves.
 - `useJournalHost.js` — the journal's host, and `usePasswordName`: the hidden
   username a password manager files the password under — the keeper's name,
-  the host only where no name is set (since 2026-10-21).
+  the host only where no name is set.
 - `useFriendsBeacons.js` — one shared poll, once a minute while People, the
   address book or the Board is on screen, of `/api/friends/beacons`: what everyone in
   the address book is logging, kept through a journal's failure;
@@ -473,7 +492,7 @@ pages and API routes are indexed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - `update_copy.mjs` — what the update workflow does on a keeper's repository:
   graft, merge the latest release, push; fetched from upstream each run.
 - `letterhead.mjs` — the canonical keeper's sender of LN. Admin letters: makes
-  the key and keeps its private half in her Mac's Keychain (`keys`), seals
+  the key and keeps its private half in the macOS Keychain (`keys`), seals
   and posts a letter to the journals it concerns (`send`), and seals and
   pins the month's prompt on them (`prompt`).
 - `hosting_directory.mjs` — the hosting directory by hand until signup
@@ -501,16 +520,16 @@ do not say what they hold.
 
 - `Bookplate.js` — context holding the journal's own details (name, keeper,
   portrait), read once on the server and handed down; and `Visiting`, whose
-  journal a friend's post read inside this one is (2026-10-28), for its
+  journal a friend's post read inside this one is, for its
   header and its message way in.
 - `JournalPlate.js` — the journal as a print, and `/printer`, the room it is
   printed in: what the wall is showing, its styles, a video on Save.
 - `KeeperTools.js` — the owner's ··· menu on an entry or the card.
-- `Friends.js` — the address book as a grid of faces; drawn nowhere since
-  2026-10-27 (the address book's page draws Friends, PeopleScreen.js), and
+- `Friends.js` — the address book as a grid of faces; drawn nowhere now
+  (the address book's page draws Friends, PeopleScreen.js), and
   only its `since` is still imported (Friend_panel.js).
 - `Headlines.js` — the top of Friends: who is logging right now, as cards,
-  or, while nobody is, what friends logged lately drifting by (2026-10-30).
+  or, while nobody is, what friends logged lately drifting by.
 - `Words.js` — all the words with one friend, record by record.
 - `PinnedLetter.js` — the LN. Admin letter, pinned over the home wall.
 - `EditingBar.js` — the Save and Cancel band at the foot of anything being
@@ -546,5 +565,6 @@ Update the files, without being asked:
   future session reopen it, or repeat a mistake, without the entry? If not, it
   is not recorded there. How something was done is a commit message; a lesson
   that cost time is a **Gotcha**; a small choice nobody will revisit is
-  nothing. An entry is the rule and one reason, six lines at most. Record it
-  when it is decided rather than when it is built.
+  nothing. An entry is the rule and one reason, six lines at most, with
+  nobody's name on it. Record it when it is decided rather than when it is
+  built.

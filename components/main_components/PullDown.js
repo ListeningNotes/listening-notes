@@ -5,20 +5,19 @@
 // components/main_components/PullDown.js
 // Pull down to ask for fresh news.
 //
-// From Miyel's friends-room brief, 2026-10-06, with the Franklin behind it:
-// if waiting is the only way to get fresh news, every screen has to poll
+// If waiting is the only way to get fresh news, every screen has to poll
 // fast on the off-chance; if a person can always demand *now*, every screen
-// can poll slowly and hand control to whoever cares in the moment. This is
-// what buys the friends' sixty-second tier.
+// can poll slowly, or not at all, and hand control to whoever cares in the
+// moment. This is what lets the friends' round ask only when somebody looks.
 //
-// ── The gesture, as the brief's mock-up draws it ────────────────────────
+// ── The gesture ─────────────────────────────────────────────────────────
 // At the top of a scroller, a finger (or a mouse) dragged down opens a gap
 // above the page, and in it the mark and a line: Pull down, then Let go to
 // refresh past a generous threshold. Letting go asks, the mark turns while
 // it does, and the line says what is being asked — Asking everyone… on
 // Friends, because that is literally what happens, and Checking…
 // elsewhere. With less motion asked for there is no rubber band: past the
-// threshold it goes straight to asking, as the brief says.
+// threshold it goes straight to asking.
 //
 // It is a fifth downward drag on a site that already has four (the layer's
 // pull to close, the sheets' pulls, the cold session's pull to leave, the
@@ -32,13 +31,12 @@
 // `scroller` is a ref to the element that scrolls; `onPull` is what asking
 // means there and may return a promise; `asking` is the line while it does.
 //
-// ── Whole turns, 2026-11-07 ─────────────────────────────────────────────
+// ── Whole turns ─────────────────────────────────────────────────────────
 // The strip's mark turns once let go, smoothly, coming to rest upright, and
 // again while the answer is still out — whole turns only, so it never stops
-// partway round; the strip holds the page down until then. Tried and let go
-// the same day: the top row's own logo turning in the strip's place, with
-// the finger and as a boomerang — Miyel came back to "the original LN
-// refresh", tweaked.
+// partway round; the strip holds the page down until then. Not the top
+// row's own logo turning in the strip's place, with the finger or as a
+// boomerang: the strip keeps its own mark.
 
 import { useEffect, useRef, useState } from 'react';
 
@@ -46,7 +44,7 @@ import { useEffect, useRef, useState } from 'react';
 // ordinary scroll that happens to begin at the top never asks by accident;
 // the finger travels twice this, since the page follows it at half speed.
 const FAR_ENOUGH = 72;
-// The gap the line stands in while it asks, as the mock-up opens it.
+// The gap the line stands in while it asks.
 const ROOM = 56;
 // How long the asking line stays even when the answer is instant, so the
 // press is seen to have done something.
@@ -109,11 +107,10 @@ export default function PullDown({ scroller, onPull, asking = 'Checking\u2026', 
       if (document.documentElement.classList.contains('ln-locked')) return false;
       const typing = document.activeElement;
       if (typing && (typing.tagName === 'TEXTAREA' || typing.tagName === 'INPUT' || typing.isContentEditable)) return false;
-      // The rows of cards and faces that scroll sideways used to be left out
-      // here, which on Friends was most of the top of the screen, so a pull
-      // took only where the finger happened to land between them (Miyel,
-      // 2026-11-07: "not working on friends consistently"). They pull now,
-      // and a drag that goes sideways first is theirs (move, below).
+      // The rows of cards and faces that scroll sideways pull too: left out,
+      // they are most of the top of Friends, and a pull would take only
+      // where the finger happened to land between them. A drag that goes
+      // sideways first is theirs (move, below).
       if (target?.closest?.('input, textarea, [role="slider"], [data-slide]')) return false;
       return true;
     };

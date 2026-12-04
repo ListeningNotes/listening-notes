@@ -3,9 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // scripts/letterhead.mjs
 // Seals an LN. Admin letter and posts it to the journals it concerns
-// (library/letterhead.js; Miyel's name, 2026-10-20). Run by hand by the
-// canonical keeper, on her Mac; nothing runs it on a timer, and nothing in a
-// journal asks for it.
+// (library/letterhead.js). Run by hand on the canonical keeper's Mac;
+// nothing runs it on a timer, and nothing in a journal asks for it.
 //
 //   npm run letterhead -- keys
 //       Makes the key the first time and keeps its private half in this
@@ -24,7 +23,7 @@
 //       --month "November" --until YYYY-MM-DD
 //       Seals the month's prompt for each journal and posts it to its
 //       prompt route, pinned over the keeper's wall until it closes
-//       (2026-10-22, the blog's first piece). --via as for send.
+//       (the blog's first piece). --via as for send.
 //
 // Off a Mac — a fork's keeper — the private half can come from
 // LETTERHEAD_PRIVATE_KEY instead, as base64 PKCS#8.
@@ -127,7 +126,7 @@ async function send(args) {
   process.exit(failed ? 1 : 0);
 }
 
-// ── The month's prompt, 2026-10-22 ────────────────────────────────────────
+// ── The month's prompt ────────────────────────────────────────────────────
 // The same bytes library/letterhead.js checks (sealed_prompt): a line naming
 // what this is, then what a prompt says, in this order.
 function sealedPrompt(prompt) {

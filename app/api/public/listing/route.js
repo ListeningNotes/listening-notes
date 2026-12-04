@@ -4,7 +4,7 @@
 // The code this journal was issued by the directory, as plain text, or 404.
 //
 // This is how the registry proves an address belongs to whoever asked to be
-// listed, and nothing else (Miyel's directory instructions, 2026-10-07): the
+// listed, and nothing else: the
 // keeper presses Be findable, the registry issues this journal a code, the
 // journal serves it here, and the registry reads it back once and keeps the
 // row only if it comes back. While the journal is not listed there is

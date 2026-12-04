@@ -52,7 +52,7 @@ next-env.d.ts
 # own journal needs to know how it is built and why. What does not belong in
 # every copy is anything about the person keeping this one: how they want
 # things explained, where they are taking the project, and the day-to-day
-# notebook (NOTES.local.md, out of the repo since 2026-09-26).
+# notebook (NOTES.local.md).
 #
 # One pattern rather than a list, so the next one is covered without anybody
 # having to remember this file exists.

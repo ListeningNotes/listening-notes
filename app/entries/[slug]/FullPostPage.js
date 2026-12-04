@@ -10,7 +10,8 @@
 'use client';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Envelope, Fingerprint, Heart, Pause, Play, SketchLogo, VinylRecord } from '@phosphor-icons/react';
+import { ArrowSquareOut, Envelope, Fingerprint, Heart, Pause, Play, SketchLogo, VinylRecord } from '@phosphor-icons/react';
+import Link from 'next/link';
 import { fonts } from '../../../library/sitewide_visuals';
 import { sizedAlbumArt, fetchAlbumArtUrl } from '../../../library/music_data_api';
 import { parseHorizon, entryTracks, splitNotes, parseRating, flawless } from '../../../library/entry_formatter';
@@ -19,7 +20,7 @@ import SiteNav from '../../../components/main_components/SiteNav';
 import { createPortal } from 'react-dom';
 import { useLayerHeaderSlot, useFolder, useReturnToSheet } from '../../../components/main_components/LayerEntry';
 import FolderFooter from '../../../components/main_components/FolderFooter';
-import KeeperTools from '../../../components/main_components/KeeperTools';
+import KeeperTools, { KeeperRow } from '../../../components/main_components/KeeperTools';
 import EditingBar from '../../../components/main_components/EditingBar';
 import { entryPlate } from '../../../components/main_components/EntryPlate';
 import { GROUNDS, lookOf } from '../../../components/main_components/looks';
@@ -33,7 +34,7 @@ import Chip from '../../../components/main_components/Slug_Page/Chip';
 import SentBy, { creditOn, useTrail } from '../../../components/main_components/Slug_Page/SentBy';
 import SenderTool from '../../../components/main_components/Slug_Page/SenderTool';
 import SendSheet from '../../../components/main_components/SendSheet';
-import { PromptSheet, useMonthPrompt } from '../../../components/main_components/MonthPrompt';
+import { PromptSheet, useMonthPrompt, maySend } from '../../../components/main_components/MonthPrompt';
 import PrintBar from '../../../components/main_components/Slug_Page/PrintBar';
 import HorizonChart from '../../../components/main_components/HorizonChart';
 import MiniCard from '../../../components/main_components/Slug_Page/MiniCard';
@@ -47,10 +48,11 @@ import StarRating from '../../../components/main_components/StarRating';
 import StarPicker from '../../../components/session_components/StarRating';
 import { editStamp } from '../../../library/entry_formatter';
 import { useEntryEditor } from '../../../hooks/useEntryEditor';
-import { useSnippet } from '../../../hooks/useSnippet';
+import { useSnippet, toggleSnippet, useSnippetState, stopSnippet, useQuiet } from '../../../hooks/useSnippet';
 import { SnippetLink } from '../../../components/main_components/Slug_Page/SnippetButton';
+import { LineChooser, PinThisLine, usePinning } from '../../../components/main_components/Landing';
 
-// ── Printing, 2026-09-13 ──────────────────────────────────────────────────
+// ── Printing ──────────────────────────────────────────────────────────────
 // The printer is a mode of this page, the way correcting is: press the
 // printer glyph and the first screen becomes the flyer. Tap a line to leave
 // it off (it fades where it stands, and comes back on a second tap); the
@@ -62,16 +64,18 @@ import { SnippetLink } from '../../../components/main_components/Slug_Page/Snipp
 // numbers (EntryPlate.js), through hooks/usePress.js. Choices are kept for
 // the session, per browser.
 const PRINT_STORE = 'ln-printing';
+// A tool pressed on a post open on the wall, for the whole post to start.
+const POST_ACTION = 'ln_post_action';
 // Whichever look, a record's print is Animated, a video, or Still, the picture.
 // `unlock` is what Animated is stored as, from when it had that name.
 const EFFECTS = ['unlock', 'still'];
 // A record's video: it opens in a second or so, then holds long enough to read.
-const PRINT_SECONDS = 6;   // the card is settled by three seconds; 15 was tried for laying a song over it and was long (Miyel, 2026-11-07)
+const PRINT_SECONDS = 6;   // the card is settled by three seconds; 15, long enough to lay a song over it, drags
 const PRINT_SIZES = ['story', 'portrait', 'square'];
 const SIZE_SHAPES = { story: [112, 200], portrait: [150, 188], square: [170, 170] };
 // Said under the bar each time the printer opens, until the first tap of
-// that opening — nobody would know a line can be tapped off otherwise
-// (Miyel, 2026-09-13; once-ever was too little).
+// that opening — nobody would know a line can be tapped off otherwise, and
+// once ever is too little.
 
 
 // The pair of actions that close the entry out used to share a local style
@@ -86,7 +90,7 @@ const HERO_COVER = {
   width: '110px', height: '110px', borderRadius: '12px', overflow: 'hidden', flexShrink: 0,
   boxShadow: 'var(--shadow-lift)', border: '1px solid var(--panel-border)',
 };
-// The same box while it is showing the code, 2026-09-12: a code the size of
+// The same box while it is showing the code: a code the size of
 // the thumbnail is too fine to point a phone at, so the box grows to the
 // portrait's scale and the row makes room — the title moves over, the way
 // content is allowed to on this site. Grown from the thumbnail rather than
@@ -97,6 +101,14 @@ const HERO_COVER_EASE = { transition: 'width 0.26s ease, height 0.26s ease' };
 // A short mark for the art's address, stamped onto the code's address so a
 // corrected cover asks for a fresh picture rather than the one the browser
 // cached for the old one. Not a fingerprint of anything: any change is enough.
+// Where the card opens: on its home, the album note and the overview (-1).
+//
+// Always the home: the album note and the track list as an overview, and
+// the songs flipped through from there.
+function opening() {
+  return -1;
+}
+
 function artMark(text) {
   let h = 5381;
   for (let i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) | 0;
@@ -125,10 +137,10 @@ const COVER_LABELS = { toCode: 'Show the code for this entry', toPicture: 'Show 
 // listen in progress exactly as the page will print it. Nothing is fetched
 // for it (there is no slug to fetch by), there is nobody to write to, and the
 // footer's ways out are left off: the session is the way out.
-// `folder` is the record's entries, oldest first, when it has more than one
-// (2026-09-25): the entry is then a page of a folder, with its tabs at the
+// `folder` is the record's entries, oldest first, when it has more than one:
+// the entry is then a page of a folder, with its tabs at the
 // foot of the screen and the rest a swipe away (useFolder, FolderFooter).
-export default function FullPostPage({ entry, references = [], authed = false, layered = false, preview = false, folder = null }) {
+export default function FullPostPage({ entry, references = [], authed = false, layered = false, preview = false, folder = null, inline = false, toolsOnly = false, row = false }) {
   const router = useRouter();
   const turnTo = useFolder(preview ? null : folder, entry.slug);
   const inFolder = !preview && folder?.length > 1;
@@ -215,15 +227,18 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // and a record arrives on its cover, not on the last one's code. The slot
   // itself is keyed on the slug below, so its own state starts over too.
   const [codeFor, setCodeFor] = useState(entry.slug);
+  // The song open on the shelf (The post as one card, below), or none.
+  const [songAt, setSongAt] = useState(() => opening(entry));
   if (codeFor !== entry.slug) {
     setCodeFor(entry.slug);
     setCoverCode(false);
     setTrailOpen(false);
+    setSongAt(opening(entry));
   }
   // The dots are the page's ink, so the page asks for the file that matches
   // it. The art's mark rides along so a corrected cover is never a day stale.
   // A friend's entry read inside this journal (app/dashboard/people/[id]/
-  // [slug], 2026-10-28) asks their journal for its code, which only it has.
+  // [slug]) asks their journal for its code, which only it has.
   const elsewhere = useVisiting() && entryUrl ? `https://${host}` : '';
   const codeSrc = `${elsewhere}/api/entries/${encodeURIComponent(entry.slug)}/code?theme=${theme === 'dark' ? 'dark' : 'light'}`
     + `&v=${artMark(entry.album_art_source || entry.album_art || '')}`;
@@ -242,6 +257,10 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   const coverSrc = edit.editing
     ? (edit.draft.album_art ? sizedAlbumArt(edit.draft.album_art, 900) : '')
     : entry.album_art;
+
+  // ── No colour ───────────────────────────────────────────────────────
+  // The record's colour does not wash down from the top of the post. The
+  // beacon keeps its own.
 
   const coverField = edit.editing && coverOpen && (
     <div className="ln-cover-swap">
@@ -267,11 +286,11 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   );
 
   // ── Which shelf it came off, and why it is not asked here ────────────────
-  // The Library / Submission buttons left this form on 2026-09-17. They asked
-  // a question the credit already answers: naming a sender has always forced
-  // Submission, and an entry is a submission exactly when somebody sent it.
-  // Two controls for one fact meant the two could disagree — and the shelf is
-  // barely a fact a reader ever sees. **An entry never prints "Library" at
+  // No Library / Submission buttons on this form. They would ask a question
+  // the credit already answers: naming a sender forces Submission, and an
+  // entry is a submission exactly when somebody sent it. Two controls for one
+  // fact mean the two can disagree — and the shelf is barely a fact a reader
+  // ever sees. **An entry never prints "Library" at
   // all**; the only shelf word on an entry is Submission, and only where no
   // credit line is naming the sender instead. The answer moved to where the
   // question is asked, in SenderTool, which sets the shelf from the name.
@@ -284,13 +303,12 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // values as legacy data.
 
   // ── Who sent it ───────────────────────────────────────────────────────────
-  // Sent by left this form on 2026-09-16 and is its own tool on the ···
-  // (components/main_components/Slug_Page/SenderTool.js). It was a field
-  // among fifteen, which filed the one thing on an entry that is about
-  // somebody else under fixing your own typos — and it meant the page had to
-  // become a form to answer a question with one answer. Everything that was
-  // written here about *how* it works moved with it, including why the book
-  // is faces and why typing does not unlink.
+  // Sent by is not on this form: it is its own tool on the ···
+  // (components/main_components/Slug_Page/SenderTool.js). As a field among
+  // fifteen it would file the one thing on an entry that is about somebody
+  // else under fixing your own typos, and make the page become a form to
+  // answer a question with one answer. *How* it works is written there,
+  // including why the book is faces and why typing does not unlink.
 
   // Only the way in. Save and Cancel used to sit here too, and then again in
   // the bar at the foot of the page — the same pair twice on one screen, and
@@ -377,7 +395,7 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // Stamped on <html> so the sheet's own furniture can stand down (entry.css
   // reaches the carets from the root). The grounds' colours are NOT stamped
   // there: a day or night paper must not turn the site's own theme — only
-  // the card and its bar (Miyel, 2026-09-13), which carry their own mark.
+  // the card and its bar, which carry their own mark.
   useEffect(() => {
     const root = document.documentElement;
     if (printing) root.dataset.printing = '1'; else delete root.dataset.printing;
@@ -403,9 +421,9 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // Where a panel of this entry's own hangs its footer bar. It has to be
   // *inside the layer*: z-index is per stacking context, the layer is fixed at
   // 200 and the bar is 140, so a bar rendered into the body competes with the
-  // layer and loses — it draws underneath and is simply not there (found
-  // 2026-09-17, after portalling it to document.body seemed to work on a page
-  // with no layer over it). Rendered here it is a sibling of .ln-screens, the
+  // layer and loses — it draws underneath and is simply not there (a portal
+  // to document.body looks right on a page with no layer over it, which is
+  // the trap). Rendered here it is a sibling of .ln-screens, the
   // same place the correction's bar is, where 140 means "above this layer's
   // own content" and the fixed position still resolves against the window
   // because nothing between here and the root is transformed while a panel is
@@ -443,38 +461,68 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     router.push('/session');
   };
 
+  // ── The tools, on the wall ──────────────────────────────────────────────
+  // Open on the wall (inline) the ··· is the post's own. What it can do
+  // there it does — another listen, delete; what needs the whole post (a
+  // correction, the printer, a credit, a send, the month's prompt) opens it
+  // and starts that there, the press handed over in this tab's storage.
+  const fullPost = useRef(null);
+  const goFull = action => {
+    try { sessionStorage.setItem(POST_ACTION, JSON.stringify({ slug: entry.slug, action })); } catch { /* it still opens */ }
+    fullPost.current?.click();
+  };
+  useEffect(() => {
+    if (inline || preview) return undefined;
+    let asked = null;
+    try { asked = JSON.parse(sessionStorage.getItem(POST_ACTION) || 'null'); } catch { /* nothing asked */ }
+    if (!asked || asked.slug !== entry.slug) return undefined;
+    // Spent only once it has been done, so a mount that is undone before
+    // the beat is up leaves it for the one that stays.
+    const go = setTimeout(() => {
+      try { sessionStorage.removeItem(POST_ACTION); } catch { /* done anyway */ }
+      if (asked.action === 'edit') edit.begin();
+      else if (asked.action === 'print') setPrinting(true);
+      else if (asked.action === 'sender') setSendering(window.matchMedia('(max-width: 768px)').matches ? 'phone' : 'desk');
+      else if (asked.action === 'send') setSending(true);
+      else if (asked.action === 'submit') setSubmitting(true);
+    }, 450);
+    return () => clearTimeout(go);
+  // Once, as the post opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // In the top row (row: AlbumTile's OpenPost) the same presses
+  // are doors along the row rather than a ··· drawer (KeeperRow).
+  const Tools = row ? KeeperRow : KeeperTools;
   const keeperTools = authed && !edit.editing && !printing && (
-    <KeeperTools
-      onEdit={edit.begin}
+    <Tools
+      onEdit={inline ? () => goFull('edit') : edit.begin}
       slug={entry.slug}
-      onPrint={() => setPrinting(true)}
+      onPrint={inline ? () => goFull('print') : () => setPrinting(true)}
       /* Sent by unfolds where its answer prints, in the slot under the chips,
          rather than turning the whole page into a form for one field. */
       // Which of the two slots is on screen, decided once, at the press. The
       // line is drawn twice — under the chips on a phone, in the hero's column
       // on a wide window — and one of them is hidden. The tool must open in
       // only the one you can see: two copies each put their own Save in the
-      // shared bar, the hidden copy's landed on top, and it saved nobody over
-      // the name you had just picked. Miyel, 2026-09-22, crediting a record to
-      // a tester: "when I click and click save it just doesn't stick."
-      onSender={() => setSendering(window.matchMedia('(max-width: 768px)').matches ? 'phone' : 'desk')}
+      // shared bar, the hidden copy's lands on top, and it saves nobody over
+      // the name you have just picked.
+      onSender={inline ? () => goFull('sender') : () => setSendering(window.matchMedia('(max-width: 768px)').matches ? 'phone' : 'desk')}
       /* And Send opens the same sheet a row in the address book opens, with
          this record already in it — the two ways in differ only in which
          half is answered before the sheet arrives. */
-      onSend={() => setSending(true)}
+      onSend={inline ? () => goFull('send') : () => setSending(true)}
       /* And this record for the month's prompt, while one is open and
          nothing has been sent for it. */
-      onSubmit={prompt && !prompt.sent ? () => setSubmitting(true) : null}
+      onSubmit={maySend(prompt, entry.slug) ? (inline ? () => goFull('submit') : () => setSubmitting(true)) : null}
       /* And another listen of the same record, which is a new entry and never
          an edit of this one. */
       onRelisten={revisit}
-      /* Straight to it, because the tool does the asking itself now: the
-         first press turns Delete into "Sure?" and the second one deletes
-         (KeeperTools). It used to run `edit.begin(); edit.ask()` — open a
-         correction with the warning waiting at the foot of it — so pressing
-         Delete put you in edit mode on a page-long form with the thing you
-         asked for below the fold. Miyel, 2026-09-18: "delete button on an
-         entry post just takes you to edit." */
+      /* Straight to it, because the tool does the asking itself: the first
+         press turns Delete into "Sure?" and the second one deletes
+         (KeeperTools). Not `edit.begin(); edit.ask()` — a correction with the
+         warning waiting at the foot of it puts you in edit mode on a
+         page-long form with the delete below the fold. */
       onDelete={edit.remove}
     />
   );
@@ -533,11 +581,11 @@ export default function FullPostPage({ entry, references = [], authed = false, l
         placeholder="Genre"
         aria-label="Genre"
       />
-      {/* The flags wear their own marks here, 2026-09-17. They were three
-          identical word-pills, which is the one shape this row should not be:
-          the marks are the site's vocabulary — Heart in --fav, SketchLogo in
-          --mp, Fingerprint in --formative, restated wherever a record is drawn
-          — and a keeper setting a flag was the only place on the site that did
+      {/* The flags wear their own marks here, not three identical
+          word-pills, which is the one shape this row should not be: the marks
+          are the site's vocabulary — Heart in --fav, SketchLogo in --mp,
+          Fingerprint in --formative, restated wherever a record is drawn —
+          and setting a flag should not be the one place on the site that does
           not show the thing being set. The word stays beside the mark, because
           this is the surface where you are choosing rather than reading, and
           DECISIONS' "marks, not words" is about the strip where an album title
@@ -559,9 +607,9 @@ export default function FullPostPage({ entry, references = [], authed = false, l
         </button>
       ))}
       {/* Masterpiece is not pressed, and it is not there at all until it is
-          true (Miyel, 2026-09-17). It is what the tracklist says: every track
-          rated, every rating five. Shown greyed it read as a control somebody
-          had disabled — a thing you would press if only you could — where the
+          true. It is what the tracklist says: every track rated, every
+          rating five. Shown greyed it reads as a control somebody has
+          disabled — a thing you would press if only you could — where the
           truth is that it is not a control and never was. Arriving is the
           whole gesture: a fact about your ratings rather than a judgement you
           award yourself, and the same way it behaves in a session.
@@ -602,7 +650,19 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   }, []);
 
   const { albumNotes } = splitNotes(entry.notes);
+  // Where a pinned line may be lifted from (Landing.js, PinThisLine): the
+  // keeper's own album note, on a record, while it is being read.
+  const pinFrom = authed && !preview ? entry.slug : undefined;
+  // Opened from "Choose an album" (HomeNav, pinning): the note as sentences to
+  // tap, and pinning closes the album back onto the landing.
+  const choosing = usePinning() && Boolean(pinFrom);
   const parsedTracks = entryTracks(entry);
+  // What a pin may be lifted from, for the chooser: the album note, then each
+  // song's note under its name (Landing.js, LineChooser).
+  const pinnable = [
+    { label: null, text: albumNotes },
+    ...parsedTracks.filter(t => (t.note || '').trim()).map(t => ({ label: [t.num, t.name].filter(Boolean).join('. '), text: t.note })),
+  ];
   const horizonBars = parseHorizon(entry.horizon);
   const printGlyph = (w, h) => <svg width="23" height="23" viewBox="0 0 256 256" aria-hidden="true"><rect x={(256 - w) / 2} y={(256 - h) / 2} width={w} height={h} rx="14" fill="none" stroke="currentColor" strokeWidth="16" /></svg>;
   // A sideways swipe on the print turns to the next ground, like a story's filters.
@@ -626,18 +686,19 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     ] },
   ];
   // ── What was said, against what is on the record ────────────────────────
-  // An entry carries its whole tracklist from 2026-09-18, including the songs
-  // nothing was written about — the record's own contents, which nothing else
-  // holds. So the page has to draw the difference rather than the list.
+  // An entry saved since 2026-09-18 carries its whole tracklist (an older
+  // one may hold only the songs that were rated or written about), including
+  // the songs nothing was written about — the record's own contents, which
+  // nothing else holds. So the page has to draw the difference rather than
+  // the list.
   //
   // Reading, a row with no stars, no note and no heart is a row saying
   // nothing, and sixteen of them under a heading called Track Notes is a
   // wall of titles pretending to be writing. They are skipped.
   //
-  // Correcting, they are exactly what you came for: Miyel opened a
-  // correction on a record she had logged bare and found the bottom screen
-  // "just fully blank". The whole list is there, the empty ones waiting to be
-  // filled — her "ghost tracks".
+  // Correcting, they are exactly what you came for: without them a record
+  // logged bare opens a correction onto a blank bottom screen. The whole
+  // list is there, the empty ones waiting to be filled — the "ghost tracks".
   //
   // Counted rather than filtered, on purpose: the index into parsedTracks is
   // the track's identity everywhere on this page — its note, its link, its
@@ -645,10 +706,9 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // unwritten one.
   const said = t => t.stars > 0 || (t.note || '').trim() || t.favorite;
   const saidTracks = parsedTracks.filter(said).length;
-  // What the heading says is there, 2026-09-24 (the track-notes brief): the
-  // notes when anything was written, and how much was rated when nothing was
-  // — "2 notes", "5 of 5 rated". Never a count of what is missing. Numbers
-  // stay numbers, not words (Miyel, the same day: cleaner).
+  // What the heading says is there: the notes when anything was written, and
+  // how much was rated when nothing was — "2 notes", "5 of 5 rated". Never a
+  // count of what is missing. Numbers stay numbers, not words: cleaner.
   const notedTracks = parsedTracks.filter(t => (t.note || '').trim()).length;
   const ratedTracks = parsedTracks.filter(t => t.stars > 0).length;
   const tracksHold = notedTracks > 0 ? (notedTracks === 1 ? '1 note' : `${notedTracks} notes`)
@@ -668,14 +728,113 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   const linkedAlbumNotes = link(albumNotes, 'album');
   const linkedTrackNotes = parsedTracks.map((t, i) => link(t.note, 'track' + i));
 
+  // ── The post as one card ──────────────────────────────────────────────
+  // One continuous white card holds everything — the art, the text and the
+  // horizons — and the track list gives way to the songs one at a time, the
+  // way going through a record is reading what its listener said, song by
+  // song. A phone's, while reading; a correction and the printer keep the
+  // two screens. The cover sits beside its facts rather than big above
+  // them. A dot under a bar is a song with words, so
+  // nobody pages through ten to find three; the bar of the song playing
+  // fills as the preview runs — the horizon is the player.
+  const carded = !edit.editing && !printing;
+  const song = songAt >= 0 ? parsedTracks[Math.min(songAt, parsedTracks.length - 1)] : null;
+  const songKey = `${entry.slug}:${songAt}`;
+  const songNow = useSnippetState(songKey);
+  const songPlay = song ? snippet.playFor(song.num, song.name) : null;
+  const songOn = songNow.playing || songNow.waiting;
+  // ── A shelf ───────────────────────────────────────────────────────────
+  // Like a shelf opening: a song pressed opens in place, under its row, and
+  // plays — its note to read, the song to hear; pressed again it closes and
+  // stops; another pressed is that one. In order or anywhere, and never a
+  // page of its own.
+  // Music only while a song is open, and never after the post is put away.
+  useEffect(() => {
+    if (carded && songAt < 0) stopSnippet(`${entry.slug}:`);
+  }, [carded, songAt, entry.slug]);
+  useEffect(() => () => stopSnippet(`${entry.slug}:`), [entry.slug]);
+  // ── The song opened comes to the middle, in one movement ────────────────
+  // Centred, and exactly: a glide that guesses and a second that corrects
+  // is a bounce. So it is measured after the press has
+  // been drawn, when the rows already wear their new sizes and only the two
+  // notes are still to move — the one opening from nothing to its full
+  // height, the one closing from its full height to nothing — and both of
+  // those heights are known. The scroll is then run by hand on the shelf's
+  // own clock and curve, so the page and the song arrive together, and
+  // nearest the end it stops where the end is.
+  const glide = useRef(null);
+  useLayoutEffect(() => {
+    const row = glide.current;
+    glide.current = null;
+    const li = row?.closest('li');
+    const scroller = row?.closest('.ln-screens');
+    if (!li || !scroller || songAt < 0) return undefined;
+    const list = li.parentElement;
+    const opening = li.querySelector('.ln-card-shelf-body');
+    const grows = opening?.firstElementChild?.scrollHeight || 0;
+    let folds = 0;
+    let foldsAbove = 0;
+    for (const other of list.children) {
+      if (other === li) continue;
+      const body = other.querySelector('.ln-card-shelf-body');
+      const h = body ? body.getBoundingClientRect().height : 0;
+      if (!h) continue;
+      folds += h;
+      if (other.compareDocumentPosition(li) & Node.DOCUMENT_POSITION_FOLLOWING) foldsAbove += h;
+    }
+    const room = scroller.getBoundingClientRect();
+    const box = li.getBoundingClientRect();
+    const now = opening ? opening.getBoundingClientRect().height : 0;
+    const top = box.top - room.top + scroller.scrollTop - foldsAbove;
+    const height = box.height - now + grows;
+    const most = scroller.scrollHeight - scroller.clientHeight - folds + (grows - now);
+    const to = Math.max(0, Math.min(most, top + height / 2 - scroller.clientHeight / 2));
+    // Steered by where the row is on screen, frame by frame, rather than by
+    // the scroll's own number: the notes folding above it move it as well,
+    // and a scroll that ignored them went past and came back.
+    const startsAt = box.top - room.top;
+    const endsAt = top - to;
+    if (Math.abs(endsAt - startsAt) < 2) return undefined;
+    // The shelf's curve, cubic-bezier(0.2, 0.8, 0.3, 1), near enough.
+    const ease = x => 1 - Math.pow(1 - x, 3.2);
+    const start = performance.now();
+    let frame = 0;
+    const step = t => {
+      const k = Math.min(1, (t - start) / 300);
+      const at = startsAt + (endsAt - startsAt) * ease(k);
+      const rowTop = li.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      scroller.scrollTop += rowTop - at;
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [songAt]);
+  const quiet = useQuiet();
+  const openSong = (i, row) => {
+    const t = parsedTracks[i];
+    if (!t) return;
+    // Where it was pressed, for the glide below.
+    glide.current = i !== songAt ? row : null;
+    if (i === songAt) {
+      setSongAt(-1);
+      if (songOn && songPlay) toggleSnippet(songKey, songPlay);
+      return;
+    }
+    // A song opened plays — it flows better than a second press — unless
+    // the sound beside the moon is off, when it opens quietly and its play
+    // button waits. Whatever was playing stops either way.
+    stopSnippet(`${entry.slug}:`);
+    setSongAt(i);
+    const play = quiet ? null : snippet.playFor(t.num, t.name);
+    if (play) toggleSnippet(`${entry.slug}:${i}`, play);
+  };
+
   // ── When there is nothing under the fold ────────────────────────────────
-  // A listen can be a cover, a score and nothing else since 2026-09-18, and
-  // Miyel logged one and found what it does: "it scrolls down to a header
-  // with nothing. I don't even think there should be an option to scroll down
-  // on those entries. Maybe it just shakes on the screen to let people know
-  // there's no notes."
+  // A listen can be a cover, a score and nothing else, and on one of those
+  // scrolling down finds a header with nothing under it. There should be no
+  // scrolling down at all; a shake says there are no notes.
   //
-  // Every section on screen two hides itself when it is empty, which was the
+  // Every section on screen two hides itself when it is empty, which is the
   // right instinct one section at a time and adds up to a screen that is
   // nothing but its own sticky header. So the screen itself goes, and the
   // caret that pointed at it stays and wobbles — an answer rather than a
@@ -693,13 +852,12 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   const [wobble, setWobble] = useState(false);
 
 
-  // ── Writing to the keeper, 2026-09-29 ───────────────────────────────────
-  // Nobody's words are drawn on an entry but its keeper's: the threads that
-  // stood under the notes are gone, and what somebody has to say about an
-  // entry goes to the keeper as a message (the messages brief; the comments
-  // that were here arrived in the inbox, migration 027). The one way in is
-  // under the album note — or at the foot of the tracks, on an entry with
-  // no album note — and it is left out for the keeper on their own journal,
+  // ── Writing to the keeper ───────────────────────────────────────────────
+  // Nobody's words are drawn on an entry but its keeper's: what somebody has
+  // to say about an entry goes to the keeper as a message (the comments that
+  // once stood here were moved to the inbox by migration 027). The one way
+  // in is under the album note — or at the foot of the tracks, on an entry
+  // with no album note — and it is left out for the keeper on their own journal,
   // for the session's preview, and while a correction is open.
   const wayIn = !preview && !authed && !edit.editing
     ? <MessageWayIn slug={entry.slug} keeper={keeperName} />
@@ -724,21 +882,29 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // nav row is styled off .ln-entry / .ln-entry--scrolled, which the row is
   // no longer inside, so the slot is given the same two classes.
   const headerSlot = useLayerHeaderSlot();
+  // The Listen bar stands down while a post is open over the journal on a
+  // phone, where it would block the screen, and comes back when the post is
+  // put away. Said on the page's
+  // root because the bar is not inside the post (entry.css).
+  useEffect(() => {
+    if (!headerSlot || !carded) return undefined;
+    document.documentElement.setAttribute('data-post-open', '');
+    return () => document.documentElement.removeAttribute('data-post-open');
+  }, [headerSlot, carded]);
   // Whether the header is standing in for the record — see the collapse
   // further down, which is what turns it on.
   const [crowning, setCrowning] = useState(false);
   // How many times the collapse has had to wait for the header to be put on
   // the page. Counted so that asking again re-runs it — see the collapse.
   const [slotWaits, setSlotWaits] = useState(0);
-  // ── Did this record arrive already reading, 2026-09-20 ──────────────────
-  // Asked once, in the first render, and never again. It was asked in the
-  // layout effect off the sheet's class, and that is a race: the class says
-  // `swiped` only once the layer itself has remounted for the new address,
-  // which on a real phone is a few hundred milliseconds after the record has
-  // drawn. For that window the record did not know it had arrived at the
-  // notes, so it stood its header down and the journal's mark came back at
-  // full strength over the card — Miyel, twice: "the mini LN loads over the
-  // mini card on swipe."
+  // ── Did this record arrive already reading ──────────────────────────────
+  // Asked once, in the first render, and never again. Not in the layout
+  // effect off the sheet's class: that is a race. The class says `swiped`
+  // only once the layer itself has remounted for the new address, which on a
+  // real phone is a few hundred milliseconds after the record has drawn. For
+  // that window the record does not know it has arrived at the notes, so it
+  // stands its header down and the journal's mark comes back at full
+  // strength over the card.
   //
   // Read here, the answer is true before the first frame and cannot change.
   // LayerWaiting has already looked without spending it.
@@ -770,8 +936,10 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     if (!headerSlot) return;
     headerSlot.setAttribute('class', 'lay-header ln-entry'
       + (scrolled ? ' ln-entry--scrolled' : '')
-      + (crowning ? ' ln-entry--crowning' : ''));
-  }, [headerSlot, scrolled, crowning]);
+      + (crowning ? ' ln-entry--crowning' : '')
+      // A post read as one card wants no row of its own over it on a phone.
+      + (carded ? ' ln-entry--carded' : ''));
+  }, [headerSlot, scrolled, crowning, carded]);
   // Whether the first screen was already on the layer before this rendered —
   // drawn by LayerWaiting from what the wall handed over. Read once, on the
   // first render, because the handoff is about the moment of arrival.
@@ -817,10 +985,9 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // Nothing shows on an album played once: "First listen · 1 of 1" is noise on
   // an entry that has no sequence to be part of.
   //
-  // And nothing shows on the page itself any more, 2026-09-25: a record played
-  // more than once is a folder, and its tabs already say Listen 1, Listen 2
-  // at the foot of the screen (FolderFooter). Miyel: "it's implied by the
-  // footer now." The chip is kept for the print, which has no footer.
+  // And nothing shows on the page itself: a record played more than once is
+  // a folder, and its tabs already say Listen 1, Listen 2 at the foot of the
+  // screen (FolderFooter). The chip is kept for the print, which has no footer.
   const listenLabel = entry.listen_total > 1
     ? (entry.listen_number === 1
         ? `First listen · 1 of ${entry.listen_total}`
@@ -828,10 +995,10 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     : null;
 
   // A record somebody actually sent. A credit added by hand is a Submission
-  // underneath and is not one of these (credit_by_hand, 2026-09-22).
+  // underneath and is not one of these (credit_by_hand).
   const isSubmission = entry.entry_type === 'Submission' && entry.credit_by_hand !== true;
-  // Who sent a record is a line under the chips now rather than a panel
-  // behind them (SentBy.js, 2026-09-15), so the chip's only remaining job is
+  // Who sent a record is a line under the chips rather than a panel
+  // behind them (SentBy.js), so the chip's only remaining job is
   // the entries that line cannot draw: a credit the sender asked to keep
   // quiet, and the Submissions logged before the inbox began filling the
   // name in. Where a name is about to be printed, *Sent by [name]* already
@@ -840,13 +1007,12 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // through creditOn, so the chip and the line can never both show, or both
   // go missing and leave a sent record saying nothing.
   //
-  // No envelope in it, on Miyel's call 2026-09-14: the chips on the first
-  // screen are words, the marks are the strip's on screen two, and a chip
-  // carrying a mark the others do not was also the one thing that moved
-  // when an entry landed over the journal — the stand-in draws the chips
-  // without it (LayerWaiting). No caret either, since 2026-09-15: the chip
-  // no longer opens anything, and the one thing still behind a press is the
-  // trail, which wears its own on the pill that opens it.
+  // No envelope in it: the chips on the first screen are words, the marks
+  // are the strip's on screen two, and a chip carrying a mark the others do
+  // not is also the one thing that moves when an entry lands over the
+  // journal — the stand-in draws the chips without it (LayerWaiting). No
+  // caret either: the chip opens nothing, and the one thing still behind a
+  // press is the trail, which wears its own on the pill that opens it.
   const credit = creditOn(entry);
   const sentChip = isSubmission && !credit ? <Chip>Submission</Chip> : null;
   // Down while a correction or a print is open: the sender is a field being
@@ -894,8 +1060,8 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // test is whether .ln-screens actually overflows rather than a breakpoint,
   // so it answers the question it is really asking.
   // Down to the notes. Nothing there means nothing happens except the caret
-  // saying so — a shake rather than a scroll to an empty room (Miyel,
-  // 2026-09-18). Guarded on `wobble` so holding the key down does not restart
+  // saying so — a shake rather than a scroll to an empty room. Guarded on
+  // `wobble` so holding the key down does not restart
   // it into a permanent tremor.
   function down() {
     if (nothingBelow) { if (!wobble) setWobble(true); return; }
@@ -916,13 +1082,12 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     }
   }
 
-  // ── The record collapses into the header, 2026-09-20 ────────────────────
-  // Miyel: "the album transforms into the header — we don't need the
-  // Listening Notes logo up there, it could just be the album, almost like
-  // when you have the mini beacon in the session."
+  // ── The record collapses into the header ────────────────────────────────
+  // The album becomes the header: no Listening Notes logo up there, just the
+  // album, the way the mini beacon sits in the session.
   //
-  // The same morph the beacon's mark does, with one difference she picked
-  // between: the mark up there holds still and everything passes behind an
+  // The same morph the beacon's mark does, with one difference: the mark up
+  // there holds still and everything passes behind an
   // opaque header, and the art down here is far too big for that — a header
   // reaching past it would be half the screen, and the title, the score and
   // the chips would be gone the moment you moved. So this one *lags*. It
@@ -930,39 +1095,39 @@ export default function FullPostPage({ entry, references = [], authed = false, l
   // notes are close, and then collapses into the row. Nothing is hidden;
   // everything scrolls past it the way it always did.
   //
-  // Drawn by the header and not by the page, which is the lesson the beacon
-  // cost four evenings: on a phone the content paints under the fixed row,
+  // Drawn by the header and not by the page, the beacon's own trap: on a
+  // phone the content paints under the fixed row,
   // so anything that has to end up *in* that row has to start there too.
   // The page's own art goes invisible while this one stands in for it, and
   // keeps its box, which is what everything below it is positioned against.
   // A layout effect, not an effect: everything in it decides what the first
   // frame of a record looks like — where its scroller starts and how far
   // through the collapse its cover is. After paint, both of those are a
-  // frame of the wrong thing first (Miyel: "no blink between swiping through
-  // albums in mini header state, they all reload").
+  // frame of the wrong thing first — a blink on every swipe between records
+  // in the mini header state.
   useLayoutEffect(() => {
     // Not while the page is something else. Printing makes screen one a
     // sheet of paper and editing makes it a form; in both the art is a
     // control you are using, not a thing on its way somewhere.
     if (printing || edit.editing) { setCrowning(false); return undefined; }
-    // ── Not before the header is on the page, 2026-09-24 ──────────────────
-    // Miyel, after a full session: "the mini card glitches, especially on
-    // new posts … it seems random when I'm scrolling which ones will and
-    // which ones won't." It was not random. The header is a portal into a
+    // ── Not before the header is on the page ──────────────────────────────
+    // The mini card can seem to fail at random, especially on new posts. It
+    // is not random. The header is a portal into a
     // slot the layer makes, and the layer puts that slot on the page in a
     // layout effect of its own — which React runs *after* this one whenever
     // the two arrive in the same frame, because a parent's effects run after
     // its children's. They arrive together whenever the record is ready the
     // moment the layer is: the phone busy with something else while the page
-    // came in (a record just saved, the wall redrawing), or the page already
-    // cached, so the waiting card was never drawn. This then looked for the header, found it nowhere and
-    // gave up for as long as the record was open — no mini card, and no
-    // carry across the gap.
+    // comes in (a record just saved, the wall redrawing), or the page already
+    // cached, so the waiting card is never drawn. Without the check below,
+    // this looks for the header, finds it nowhere and gives up for as long as
+    // the record is open — no mini card, and no carry across the gap.
     //
     // Reproduced by holding the main thread for two seconds after pressing a
-    // tile: the record opened with no collapse at all. A state change made in
-    // a layout effect is drawn before the frame is, so asking again here
-    // costs nothing anybody can see; by then the layer has put the slot out.
+    // tile: without this the record opens with no collapse at all. A state
+    // change made in a layout effect is drawn before the frame is, so asking
+    // again here costs nothing anybody can see; by then the layer has put the
+    // slot out.
     if (headerSlot && !headerSlot.isConnected) {
       if (slotWaits < 3) setSlotWaits(n => n + 1);
       return undefined;
@@ -971,13 +1136,12 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     const art = document.querySelector('.ln-screen-one-art');
     const row = document.querySelector('.sitenav-row');
     const one = document.querySelector('.ln-screen-one');
-    // ── Found again, never held, 2026-09-20 ──────────────────────────────
+    // ── Found again, never held ──────────────────────────────────────────
     // The header is a portal into a slot the layer owns, and on a swipe the
     // wait state's row is in that slot first and the record's replaces it.
     // Anything this effect grabbed on the way in is then a node that is no
-    // longer on the page, and writing to it writes to nothing — which is why
-    // the journal's mark was still at full strength over the record's own
-    // card (Miyel, twice: "the mini LN loads over the mini card on swipe").
+    // longer on the page, and writing to it writes to nothing — which leaves
+    // the journal's mark at full strength over the record's own card.
     //
     // So the row's pieces are looked up whenever there is something to say
     // about them, and the one thing that must be true before the first frame
@@ -995,13 +1159,13 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     parts();
     if (!screens || !art || !crown || !row || !one) return undefined;
 
-    // ── Nothing until the sheet has landed, 2026-09-20 ────────────────────
-    // An entry rises from the foot of the screen now, and its header is held
+    // ── Nothing until the sheet has landed ────────────────────────────────
+    // An entry rises from the foot of the screen, and its header is held
     // where it is by running the inverse of that rise on it. Which means that
     // while the arrival is playing the header and the page are in different
     // frames — a whole screen apart — and anything measured across the two is
-    // measured in neither. The first attempt read the art at 172 and the seat
-    // at 172 minus a screen, and put the record off the top of the page.
+    // measured in neither: measured then, the art reads 172 and the seat 172
+    // minus a screen, which puts the record off the top of the page.
     //
     // So the collapse does not exist until the sheet is still. Until then the
     // page's own art is the art, which is the thing rising anyway, and the
@@ -1038,15 +1202,14 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     // ignores it — so it is asked for again until it takes, or until the
     // record turns out to be short enough that the top is the answer.
     let want = null;
-    // ── A record with too little written about it, 2026-09-20 ─────────────
+    // ── A record with too little written about it ─────────────────────────
     // The changeover happens when the record's own words have gone under the
     // header, and some records do not have enough page under them to get
     // there — a cover, a score and two lines. Arriving at one of those from
-    // a reader meant the header could not finish becoming the record, so it
-    // showed the full card, and the swipe after it read that as "not
-    // reading" and took the whole run out of the reading state. Miyel:
-    // "randomly it will just decide the next swipe is a full card, like
-    // three swipes in."
+    // a reader, the header cannot finish becoming the record, so it shows
+    // the full card, and the swipe after it reads that as "not reading" and
+    // takes the whole run out of the reading state — a full card a few
+    // swipes in, seemingly at random.
     //
     // A record that arrives reading and cannot scroll far enough is already
     // where it was going.
@@ -1060,32 +1223,26 @@ export default function FullPostPage({ entry, references = [], authed = false, l
       if (screens.scrollTop >= aim - 1) want = null;
     };
     // How long the shutter takes, and how far ahead of the last words the
-    // changeover starts. The lead is there for a fast thumb: at speed the
-    // line arrives and is gone before the eye has caught up with it, and
-    // sixty pixels of warning reads as the header getting there first rather
-    // than late (Miyel: "when you're scrolling fast it should happen a
-    // little quicker, or maybe sooner").
+    // changeover starts.
     // How much scroll the whole handover takes. Not a duration: it is the
     // distance your thumb travels while the two halves change places.
     const SPAN = 90;
-    // ── And it finishes as the words do, 2026-09-20 ─────────────────────
-    // It used to start sixty pixels early, on a read about fast thumbs, and
-    // the cost was that the record's score was in the header while the
-    // record's score was still on the page underneath — Miyel: "I don't want
-    // anything doubled, it looks a little busy when I hold it. Maybe it
-    // needs to start a bit later." Nothing is doubled if the handover ends
-    // exactly as the last of the page's own words goes under.
+    // ── And it finishes as the words do ─────────────────────────────────
+    // No lead. Sixty pixels early helps a fast thumb — at speed the line
+    // arrives and is gone before the eye has caught up with it — but puts the
+    // record's score in the header while it is still on the page underneath,
+    // doubled. Nothing is doubled if the handover ends exactly as the last of
+    // the page's own words goes under.
     const LEAD = 0;
     let base = null;
     // Whether the record has finished becoming the header. Kept from the
     // last frame drawn, because the question gets asked at moments when
     // there is nothing measured to ask it of.
     let done = false;
-    // ── A page turn takes the record with it, 2026-09-20 ──────────────────
-    // Miyel: "in large card format, swiping albums takes the text away first
-    // then the art — they should swipe at the same time." Of course it does:
-    // the art is drawn by the header now, and the header is the one thing on
-    // this screen that does not slide sideways. The title and the score are
+    // ── A page turn takes the record with it ──────────────────────────────
+    // In large card format a swipe would take the text away first and then
+    // the art: the art is drawn by the header, and the header is the one
+    // thing on this screen that does not slide sideways. The title and the score are
     // in the content and leave with it; the cover stands there.
     //
     // So while a turn is in the air and the record is still the record, the
@@ -1100,15 +1257,13 @@ export default function FullPostPage({ entry, references = [], authed = false, l
       const r = el.getBoundingClientRect();
       return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, h: r.height };
     };
-    // ── Asked again until the sheet is still, 2026-09-22 ──────────────────
-    // Miyel: "sometimes when I click on an album and I go to scroll, it
-    // doesn't do the mini card ... it doesn't do the auto scroll. On some of
-    // them it does though." Whether it did was a race. A record that drew
-    // while its sheet was still moving measured nothing and waited to be
-    // asked again — and the grow out of a tile is a Web Animation, which
-    // fires no animationend, and a record arriving by swipe counts as done,
-    // so a finger on the glass did not ask either. It stayed a card with no
-    // way down for as long as it was open.
+    // ── Asked again until the sheet is still ──────────────────────────────
+    // Otherwise whether a record gets its mini card and its auto scroll is a
+    // race. A record that draws while its sheet is still moving measures
+    // nothing and waits to be asked again — and the grow out of a tile is a
+    // Web Animation, which fires no animationend, and a record arriving by
+    // swipe counts as done, so a finger on the glass does not ask either. It
+    // would stay a card with no way down for as long as it was open.
     //
     // So a measurement the landing refused is tried again, every tenth of a
     // second, until the sheet has landed. And anything that needs the numbers
@@ -1144,9 +1299,8 @@ export default function FullPostPage({ entry, references = [], authed = false, l
         // finishes.
         ends: Math.max(1, one.getBoundingClientRect().bottom + gone - row.getBoundingClientRect().bottom),
         // And where the header changes over, which is earlier: the last of
-        // the record's own words going under it. Miyel, on where it should
-        // happen — "maybe when you hit the caret, or the submitted-by, or
-        // that blank space." Past that line the album screen is a caret and
+        // the record's own words going under it. Past that line the album
+        // screen is a caret and
         // air, so there is nothing left up there for the header to be about.
         turns: Math.max(1, (last || one).getBoundingClientRect().bottom + gone - row.getBoundingClientRect().bottom - LEAD),
       };
@@ -1155,13 +1309,11 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     const draw = () => {
       if (!base) { measure(); return; }
       if (!parts()) return;
-      // ── The handover is under your thumb, 2026-09-20 ──────────────────
-      // It was a clip that played when the scroll crossed a line, and Miyel's
-      // read of it was that a played animation is the wrong idea however it
-      // is timed: "it should move with your thumb — if you're slow enough you
-      // could hold it in the middle and see half of the logo and half of the
-      // mini card. That's how closely I'm looking at it. It doesn't need to
-      // be slower or faster, because it actually moves with the swipe."
+      // ── The handover is under your thumb ──────────────────────────────
+      // Not a clip that plays when the scroll crosses a line: a played
+      // animation is the wrong idea however it is timed. It moves with your
+      // thumb — slow enough, you can hold it in the middle and see half of
+      // the logo and half of the mini card.
       //
       // So it is a slot with two things in it, and the scroll is what moves
       // them. Both travel *up*, because that is the direction the record is
@@ -1192,7 +1344,7 @@ export default function FullPostPage({ entry, references = [], authed = false, l
       setLedeDrawn(true);
     };
 
-    // ── Reading on lands where you were, 2026-09-20 ───────────────────────
+    // ── Reading on lands where you were ───────────────────────────────────
     // A thumb sideways is turning a page, not opening a book. If the record
     // you left had already gone up into the header, this one starts there:
     // at its own notes, its own cover already collapsed. Not the same scroll
@@ -1205,10 +1357,10 @@ export default function FullPostPage({ entry, references = [], authed = false, l
       want = Math.max(0, one.getBoundingClientRect().bottom - row.getBoundingClientRect().bottom);
       settle();
       // And it arrives *as* the header, so the turn has nothing to stand the
-      // header down for. Without this the collapse waited the turn out the
+      // header down for. Without this the collapse waits the turn out the
       // way it does when the record is still the record — and while it
-      // waited, the journal's mark had never been told to give the row up:
-      // Miyel, "the mini LN loads over the mini card on swipe."
+      // waits, the journal's mark has never been told to give the row up, so
+      // it loads over the mini card.
       done = true;
     }
 
@@ -1218,23 +1370,21 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     // prefetch the animation is over before there is a page to move, and the
     // writing appears where it should have arrived.
     //
-    // Sliding it a second time here was worse: what you saw was the page
-    // land and then leave and come back (Miyel: "it loads once without the
-    // barcode glyph, then slides back in with it"). One arrival that misses
+    // Sliding it a second time here is worse: the page lands, then leaves
+    // and comes back. One arrival that misses
     // its turn beats two arrivals. The fetch is the thing to fix, and it is
     // a prefetch already — this is a dev-server reading, and worth judging
     // again on a build.
 
-    // ── The gap carries you across itself, 2026-09-20 ────────────────────
+    // ── The gap carries you across itself ────────────────────────────────
     // Between the last of a record's own words and the first of the writing
     // there is a stretch of nothing: the album screen is a screenful and its
-    // facts do not fill one. Miyel: "I wish it kind of skipped you ahead to
-    // where you're already trying to get to — it's almost like it auto
-    // scrolls the gap for you, so you can't just stop in the middle."
+    // facts do not fill one. Nobody means to stop in it, so it skips you
+    // ahead to where you are already trying to get to.
     //
     // Which is not a snap. A snap owns the whole page and pulls back on
-    // every throw, and this site took its vertical snapping off this morning
-    // for exactly that (DECISIONS). This owns one stretch and nothing else:
+    // every throw, and this site keeps vertical snapping off for exactly
+    // that (DECISIONS). This owns one stretch and nothing else:
     // let go inside the gap and it finishes the gap for you, in whichever
     // direction you were already going. Let go anywhere else and nothing
     // happens at all, which is most of the record.
@@ -1249,17 +1399,16 @@ export default function FullPostPage({ entry, references = [], authed = false, l
     let wentDown = true;
     let wasAt = 0;
     const onHold = () => { held = true; clearTimeout(idle); clearTimeout(lift); };
-    // ── It catches a record still moving, 2026-09-20 ─────────────────────
-    // Waiting for the scrolling to stop meant a light throw carried on for
-    // most of a second and settled wherever it ran out — Miyel: "even if the
-    // album is lightly scrolling it should still catch it and push it the
-    // rest of the way, not wait for a full stop."
+    // ── It catches a record still moving ─────────────────────────────────
+    // Waiting for the scrolling to stop lets a light throw carry on for most
+    // of a second and settle wherever it runs out. Even a light scroll is
+    // caught and pushed the rest of the way.
     //
     // So a finger leaving the glass is the signal, not the scrolling
     // stopping. On a timer of its own, which the scroll events cannot
-    // postpone the way they postpone the idle one below — that is the whole
-    // of what was holding it back, since momentum is a stream of scroll
-    // events and every one of them was pushing the answer further away.
+    // postpone the way they postpone the idle one below: momentum is a
+    // stream of scroll events, and every one of them pushes that answer
+    // further away.
     const onLetGo = () => {
       held = false;
       clearTimeout(lift);
@@ -1269,18 +1418,15 @@ export default function FullPostPage({ entry, references = [], authed = false, l
       if (!base) measure();
       if (!base || held || ours) return;
       const at = screens.scrollTop;
-      // ── The album screen is one stop, 2026-09-20 ───────────────────────
-      // The stretch was drawn round the dead air first, then round the
-      // handover, and Miyel could still find somewhere to stop above both:
-      // "it should happen on any slight movement down, I feel."
-      //
-      // Which is the simpler rule and the one she has been describing all
-      // along. The record is one thing to look at and the writing is the
+      // ── The album screen is one stop ───────────────────────────────────
+      // Not a stretch drawn round the dead air, or round the handover: there
+      // is always somewhere to stop above either. Any slight movement down
+      // is enough. The record is one thing to look at and the writing is the
       // next; there is nowhere in between that anybody means to be. So any
       // downward movement and a hand off the glass finishes the journey, and
       // any upward one puts the record back whole.
       //
-      // Holding it half way still works and always did: this only ever acts
+      // Holding it half way still works: this only ever acts
       // once a finger is off the glass, so a thumb resting mid-change holds
       // the change for as long as it is there.
       const from = 0;
@@ -1293,7 +1439,7 @@ export default function FullPostPage({ entry, references = [], authed = false, l
       // Whichever way you were already going, not whichever edge is nearer.
       // The gap is crossed on the way to something; being put back where you
       // came from because you stopped an inch early is the opposite of
-      // "skips you ahead to where you're already trying to get to".
+      // skipping you ahead.
       const home = wentDown ? to : from;
       screens.scrollTo({ top: home, behavior: 'smooth' });
       setTimeout(() => { ours = false; }, 500);
@@ -1395,11 +1541,11 @@ export default function FullPostPage({ entry, references = [], authed = false, l
         <MarqueeTitle text={entry.album} textClassName="ln-crown-album" />
         {entry.artist && <span className="ln-crown-artist">{entry.artist}</span>}
       </span>
-      {/* The score and the marks come with it — Miyel, on losing them with
-          the mini card: "maybe those can travel too." No glow and no burst:
-          both belong to the score arriving on the album screen, and a
-          firework going off beside somebody's reading on every scroll is the
-          same argument that took them off the mini card. */}
+      {/* The score and the marks come with it rather than being lost with
+          the mini card. No glow and no burst: both belong to the score
+          arriving on the album screen, and a firework going off beside
+          somebody's reading on every scroll is why the mini card has none
+          either. */}
       <span className="ln-crown-marks" aria-hidden="true">
         {displayRating > 0 && <StarRating rating={displayRating} size={11} glow={false} animate={false} />}
         <span className="ln-crown-flags">
@@ -1431,6 +1577,135 @@ export default function FullPostPage({ entry, references = [], authed = false, l
       )}
     </>
   );
+
+  // ── The card, alone, on the wall ──────────────────────────────────────────
+  // A post open where it is on the wall (AlbumTile) is this card and nothing
+  // round it: no row, no screens, no foot — its cover is the wall's own,
+  // grown open above it.
+  const card = carded && (
+        <article className="ln-card">
+          <div className="ln-card-album">
+            {entry.album_art && canTurnCover ? (
+              <CodeSlot
+                key={entry.slug}
+                className="ln-card-cover ln-cover"
+                picture={<img src={entry.album_art} alt={entry.album} decoding="sync" />}
+                {...coverSlot}
+              />
+            ) : entry.album_art && (
+              <div className="ln-card-cover"><img src={entry.album_art} alt={entry.album} decoding="sync" /></div>
+            )}
+            <div className="ln-card-facts">
+              {/* The ···, on the card rather than a row of its own over it.
+                  Over the journal only: a page opened
+                  cold keeps its own row, and the tools in it. */}
+              {(headerSlot || inline) && keeperTools && <div className="ln-card-tools">{keeperTools}</div>}
+              {/* The way to the whole post for a tool that needs it (goFull):
+                  a link the router makes, so it opens over the wall. */}
+              {inline && <Link ref={fullPost} href={`/entries/${entry.slug}`} hidden tabIndex={-1} aria-hidden="true" />}
+              <h1 className="ln-card-title">{entry.album}</h1>
+              <div className="ln-card-byline">{entry.artist}{entry.year ? ' · ' + entry.year : ''}</div>
+              {displayRating > 0 && (
+                <div className="ln-card-rate">
+                  <StarRating rating={displayRating} size={17} glow={isMasterpiece} animate={!alreadyShown} burst={isMasterpiece && !alreadyShown} />
+                  <span className="ln-card-marks">
+                    {(entry.favorite === true || entry.favorite === 'true') && <Heart size={17} weight="fill" color="var(--fav)" aria-label="Favorite" />}
+                    {isMasterpiece && <SketchLogo size={17} weight="fill" color="var(--mp)" aria-label="Masterpiece" />}
+                    {isFormative && <Fingerprint size={17} weight="bold" color="var(--formative)" aria-label="Formative" />}
+                  </span>
+                </div>
+              )}
+              {/* The date and the way out to Apple Music, up with the album's
+                  own facts, so the box of words below has the room. */}
+              <div className="ln-card-meta">
+                {postedOn && <span>Posted {postedOn}</span>}
+                {snippet.recordLink && (
+                  <a href={snippet.recordLink} target="_blank" rel="noopener noreferrer">
+                    Apple Music <ArrowSquareOut size={11} weight="bold" aria-hidden="true" />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+          {sentLine}
+
+
+          {choosing && (
+            <div className="ln-card-box">
+              <LineChooser slug={entry.slug} notes={pinnable} onPinned={() => router.back()} />
+            </div>
+          )}
+          {albumNotes && !choosing && (
+            <div className="ln-card-box">
+              <div className="ln-card-note" data-pin-from={pinFrom}>{linkedAlbumNotes}</div>
+              {editedOn && <p className="ln-edited">Edited {editedOn}</p>}
+            </div>
+          )}
+
+          {/* The songs, under the album note: a press opens one in place
+              and plays it (A shelf, above). */}
+          {parsedTracks.length > 0 && (
+            <ol className="ln-card-list">
+              {parsedTracks.map((t, i) => {
+                const open = i === songAt;
+                const words = (t.note || '').trim();
+                return (
+                  <li key={i} className={'ln-card-shelf' + (open ? ' ln-card-shelf--open' : '')}>
+                    <button type="button" className={'ln-card-row' + (words ? ' ln-card-row--words' : '')} onClick={e => openSong(i, e.currentTarget)} aria-expanded={open}>
+                      <span className="ln-card-row-num">{open ? null : (t.num || i + 1)}</span>
+                      <span className="ln-card-row-name">{t.name}</span>
+                      <span className="ln-card-row-rate">
+                        {t.favorite && <Heart size={open ? 15 : 11} weight="fill" color="var(--fav)" aria-label="Favorite" />}
+                        {t.stars > 0 && <StarRating rating={t.stars} size={open ? 15 : 11} />}
+                      </span>
+                      <i className="ln-card-row-dot" aria-hidden="true" />
+                    </button>
+                    {/* Open, its number becomes its play button: press to hear
+                        it, and the live light while it plays. */}
+                    {open && (() => {
+                      const play = snippet.playFor(t.num, t.name);
+                      return play && (
+                        <button
+                          type="button"
+                          className={'ln-card-row-play' + (songOn ? ' ln-card-row-play--live' : '')}
+                          onClick={() => toggleSnippet(`${entry.slug}:${i}`, play)}
+                          aria-label={songOn ? `Pause ${t.name}` : `Play a preview of ${t.name}`}
+                        >
+                          {songOn ? <i className="ln-card-row-live" aria-hidden="true" /> : <Play size={12} weight="fill" aria-hidden="true" />}
+                        </button>
+                      );
+                    })()}
+                    <div className="ln-card-shelf-body" inert={!open}>
+                      <div>
+                        {words && <div className="ln-card-words">{linkedTrackNotes[i]}</div>}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+
+          {wayIn && <div className="ln-message-foot">{wayIn}</div>}
+        </article>
+      );
+  // Only the ··· and its tools, for a post told as a story on the wall
+  // (AlbumTile, OpenPost), which draws everything else itself.
+  if (inline && toolsOnly) {
+    if (row) return keeperTools ? (
+      <>
+        {keeperTools}
+        <Link ref={fullPost} href={`/entries/${entry.slug}`} hidden tabIndex={-1} aria-hidden="true" />
+      </>
+    ) : null;
+    return keeperTools ? (
+      <span className="ln-entry ln-entry--tools">
+        <span className="ln-card-tools">{keeperTools}</span>
+        <Link ref={fullPost} href={`/entries/${entry.slug}`} hidden tabIndex={-1} aria-hidden="true" />
+      </span>
+    ) : null;
+  }
+  if (inline) return <div className="ln-entry ln-entry--inline">{card}</div>;
 
   return (
     <div
@@ -1473,7 +1748,7 @@ export default function FullPostPage({ entry, references = [], authed = false, l
           desktop it has no height or overflow of its own, so everything below
           just falls back into normal document flow. */}
       <div
-        className={'ln-screens' + (edit.editing ? ' ln-editing' : '') + (printing ? ' ln-printing' : '') + (sendering || sending || dialTrack !== null ? ' ln-busy' : '') + (sendering ? ' ln-crediting' : '') + (trailOpen ? ' ln-sent-open' : '')}
+        className={'ln-screens' + (edit.editing ? ' ln-editing' : '') + (printing ? ' ln-printing' : '') + (sendering || sending || dialTrack !== null ? ' ln-busy' : '') + (sendering ? ' ln-crediting' : '') + (trailOpen ? ' ln-sent-open' : '') + (carded ? ' ln-carded' : '')}
         data-size={printing ? size : undefined}
       >
       {/* ── SCREEN ONE (phones) ── a full screen of album: art up top, then the
@@ -1482,6 +1757,7 @@ export default function FullPostPage({ entry, references = [], authed = false, l
           Printing, it is the paper: the shape of the size picked, the ground
           inside it, and the card scaled to fit (.ln-print-stack and
           .ln-print-card are display: contents until then). */}
+      {card}
       <section className="ln-screen-one" style={printing ? { '--print-ratio': FRAMES[size].w / FRAMES[size].h } : undefined}>
         {printing && (
           <canvas
@@ -1551,10 +1827,18 @@ export default function FullPostPage({ entry, references = [], authed = false, l
         {!edit.editing && displayRating > 0 && (
           /* display: flex, so the box is the stars' 24px and not a 38px text
              line with the stars sitting on it — the stand-in draws the
-             stars bare, and the 14px of slack was the chips and the date
-             dropping when the entry landed over the journal (2026-09-15). */
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+             stars bare, and 14px of slack drops the chips and the date
+             when the entry lands over the journal. */
+          <div className="ln-rate-row" style={{ display: 'flex', justifyContent: 'center' }}>
             <StarRating rating={displayRating} size={24} glow={isMasterpiece} animate={!alreadyShown} burst={isMasterpiece && !alreadyShown} />
+            {/* The marks as their emblems at the row's end, not dots; the
+                chips below stay for the printer and stand down on the page
+                (entry.css, Panels). */}
+            <span className="ln-mark-dots">
+              {(entry.favorite === true || entry.favorite === 'true') && <Heart size={22} weight="fill" color="var(--fav)" aria-label="Favorite" />}
+              {isMasterpiece && <SketchLogo size={22} weight="fill" color="var(--mp)" aria-label="Masterpiece" />}
+              {isFormative && <Fingerprint size={22} weight="bold" color="var(--formative)" aria-label="Formative" />}
+            </span>
           </div>
         )}
         {edit.editing && flagFields}
@@ -1721,15 +2005,13 @@ export default function FullPostPage({ entry, references = [], authed = false, l
         {/* The album note, and under it the one way in to the entry for
             somebody who wants to write to its keeper (MessageForm.js).
             Drawn where there is a note — and always while a correction is
-            open, from 2026-09-18 — "we need a
-            place to add album notes if someone decides in edit when saved
-            without any as well." A listen can be saved with nothing written
-            since this morning, so the one section that only existed once there
-            was writing had become the one you could never start. Same shape as
-            the ghost tracks below it: reading shows what was said, correcting
+            open, because a listen can be saved with nothing written, and
+            otherwise the one section that only exists once there is writing
+            is the one you can never start. Same shape as the ghost tracks
+            below it: reading shows what was said, correcting
             shows where it goes. */}
         {(albumNotes || edit.editing) && (
-          <section style={{ marginBottom: '48px' }}>
+          <section className="ln-panel" style={{ marginBottom: '48px' }}>
             <MetadataLabel sticky>Album note</MetadataLabel>
             {/* 6px, the same gap a track note leaves under itself before its
                 own bubble. */}
@@ -1743,7 +2025,7 @@ export default function FullPostPage({ entry, references = [], authed = false, l
                 aria-label="Album note"
               />
             ) : (
-              <div style={{ lineHeight: 1.95, fontSize: '15px', whiteSpace: 'pre-wrap', color: 'var(--ink)', marginBottom: '6px' }}>{linkedAlbumNotes}</div>
+              <div data-pin-from={pinFrom} style={{ lineHeight: 1.95, fontSize: '15px', whiteSpace: 'pre-wrap', color: 'var(--ink)', marginBottom: '6px' }}>{linkedAlbumNotes}</div>
             )}
             {editedOn && !edit.editing && <p className="ln-edited">Edited {editedOn}</p>}
             {wayIn}
@@ -1752,12 +2034,12 @@ export default function FullPostPage({ entry, references = [], authed = false, l
 
         {/* Horizon lives under the Tracks heading rather than on its own:
             it is a map of the tracks, and clicking a bar jumps to one, so it
-            belongs to the same stretch of page they do. The heading said
-            Track Notes until 2026-09-24: a track note is its own kind of
-            entry now, and this is the record's tracks. While a correction is
+            belongs to the same stretch of page they do. The heading is
+            Tracks, not Track Notes: a track note is its own kind of entry,
+            and this is the record's tracks. While a correction is
             open the count stands down — it would change under every key. */}
         {(saidTracks > 0 || horizonBars.length > 0 || (edit.editing && parsedTracks.length > 0)) && (
-          <section style={{ marginBottom: '48px' }}>
+          <section className="ln-panel" style={{ marginBottom: '48px' }}>
             <MetadataLabel sticky aside={edit.editing ? null : tracksHold}>Tracks</MetadataLabel>
 
             {/* The hint sits with the bars rather than in the heading: the
@@ -1799,10 +2081,8 @@ export default function FullPostPage({ entry, references = [], authed = false, l
                 );
               })}
             </div>
-            {/* The way out to the record (the previews brief), a door on the
-                middle of the page as the song page's is (2026-10-29). The
-                caption that stood beside it, Previews · 30s, came off the
-                same day it went on (Miyel, 2026-10-13). Not while
+            {/* The way out to the record, a door on the middle of the page
+                as the song page's is, with no caption beside it. Not while
                 correcting. */}
             {!edit.editing && snippet.recordLink && (
               <div className="ln-doors">
@@ -1827,33 +2107,25 @@ export default function FullPostPage({ entry, references = [], authed = false, l
             sit here without crowding anything because it only exists at the
             very bottom of the reading, which is the one place nothing else
             wants. */}
-        {/* The foot of an entry is bare while it is being corrected too, from
-            2026-09-18. It had a rule across it, a caret back to the journal
-            and an arrow to the top — kept for editing on 2026-09-17 when they
-            came off the reading view, on the reasoning that a correction
-            needs a way to end it.
+        {/* The foot of an entry is bare while it is being corrected too: no
+            rule across it, no caret back to the journal, no arrow to the top.
+            A correction needs no way to end it down here: the editing bar is
+            fixed at the foot of the screen with Save and Cancel on it, and it
+            follows you down the page, so those would be a second way out
+            placed where you would only find it by scrolling past everything. */}
 
-            It does not: the editing bar is fixed at the foot of the screen
-            with Save and Cancel on it, and it follows you down the page, so
-            those two were a second way out placed where you would only find
-            it by scrolling past everything. Miyel, from her phone: "in edit
-            mode there are some stale carats, glyphs, and extra lines at the
-            bottom of the entry." Stale is the word — they were left behind by
-            a decision that had already been made. */}
-
-        {/* No lineage picker here, and since 2026-09-15 no lineage rules
+        {/* No lineage picker here, and no lineage rules
             behind it either: the column is parked, because an entry id
             means nothing in another copy's database. Who sent a record is
             the credit at the head of this page, and the trail a reader
             walks is SentBy.js. See database_actions.js, above the slugs. */}
-        {/* The delete warning stood here until 2026-09-18 and nothing raises
-            it any more: Delete asks on the ··· itself now, in two presses,
-            rather than opening a correction with this waiting at the foot of
-            it (see onDelete above, and the note on the tool in
-            KeeperTools.js). What went with it is the sentence — that the only
+        {/* No delete warning here: Delete asks on the ··· itself, in two
+            presses, rather than opening a correction with a warning waiting
+            at the foot of it (see onDelete above, and the note on the tool in
+            KeeperTools.js). What that loses is the sentence — that the only
             way back is a restored backup. That is a real loss and it is
             recorded here rather than pretended away; what the two presses
-            keep is the part that was doing the work, which is that the act
+            keep is the part that does the work, which is that the act
             cannot be reached by reflex. */}
 
       </div>
@@ -1890,6 +2162,7 @@ export default function FullPostPage({ entry, references = [], authed = false, l
         prompt={prompt}
         onSent={tellPrompt}
       />
+      {pinFrom && !choosing && <PinThisLine />}
     </div>
   );
 }

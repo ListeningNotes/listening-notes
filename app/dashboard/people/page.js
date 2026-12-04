@@ -8,13 +8,11 @@
 // the shape of a feed reader's list, not of a follow. See
 // migrations/007_people.sql.
 //
-// ── Friends, wherever it is opened, 2026-10-27 ────────────────────────────
-// This was the address book, Friends.js's grid of faces with doors under
-// them. A phone has had Friends as a pane since 2026-10-23 (PeopleScreen.js),
-// and when the inbox retired with Miyel's Friends brief, what waits from a
-// person — on their face — had to be reachable where there is no pane: a
-// desk, and anybody who opens this address. So the address draws the same
-// screen the pane does: Headlines, the faces and what waits on them, and
+// ── Friends, wherever it is opened ────────────────────────────────────────
+// A phone has Friends as a pane (PeopleScreen.js), and what waits from a
+// person — on their face, with no inbox — has to be reachable where there
+// is no pane: a desk, and anybody who opens this address. So the address
+// draws the same screen the pane does: Headlines, the faces and what waits on them, and
 // their wall. The person's own doors (Compare, Keep private, Remove) are on
 // their page.
 //

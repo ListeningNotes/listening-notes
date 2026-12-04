@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // library/hosting_directory.js
 // The hosting directory: which hosted journal lives at which address, and
-// the locked way into its database (Miyel's name, 2026-10-20 — a directory of
-// its own, kept apart from the Board's, which anyone can read).
+// the locked way into its database (a directory of its own, kept apart from
+// the Board's, which anyone can read).
 //
 // ── What it is for ────────────────────────────────────────────────────────
-// One deployment serving many journals, a database each (the hosted
-// journals brief, step 3). Every request is for one address, and this says
-// whose database answers it. That is all it holds: an address, the way in,
-// and when the journal arrived. No journal's writing ever lives here.
+// One deployment serving many journals, a database each. Every request is for
+// one address, and this says whose database answers it. That is all it holds:
+// an address, the way in, and when the journal arrived. No journal's writing
+// ever lives here.
 //
 // ── A copy that hosts nobody ──────────────────────────────────────────────
 // Without HOSTING_DIRECTORY_URL none of this runs, and the one journal is
@@ -19,9 +19,9 @@
 // ── Locked ────────────────────────────────────────────────────────────────
 // A journal's connection string opens everything it holds, so the directory
 // keeps each one sealed (AES-256-GCM) with HOSTING_DIRECTORY_KEY, which lives
-// only in the deployment's settings (her pick). A copy of the directory on
-// its own opens nothing. Each seal is bound to its address, so a way in
-// copied onto another address's row will not open there.
+// only in the deployment's settings. A copy of the directory on its own opens
+// nothing. Each seal is bound to its address, so a way in copied onto another
+// address's row will not open there.
 //
 // ── An address it does not know ───────────────────────────────────────────
 // Is no journal at all: never the nearest, never a default. A request for one
@@ -63,19 +63,17 @@ export async function hostHere() {
 }
 
 // ── The address a journal moved from ──────────────────────────────────────
-// FORWARDING_ADDRESS (Miyel's name, 2026-10-20): where the journal that used
-// to live at the front door's address lives now — hers, which was
-// www.listeningnotes.blog until the front door took the domain (hosted
-// journals, step 5). Every copy that knew the old address goes on asking
-// there: address books, sends, waves, messages, the Board, problem reports,
-// a link to an entry. So it stays that journal's, for good — all but the
-// front door's home and /get, which go to the bare domain, because the
-// domain is the publication's and the front door's rather than one
-// journal's (Miyel, 2026-10-20). Its pages are sent on to the new address at
-// the edge (next.config.mjs), and what is asked of /api there is answered
+// FORWARDING_ADDRESS: where the journal that lived at the front door's
+// address, before the front door took the domain, lives now. Every copy that
+// knew the old address goes on asking there: address books, sends, waves,
+// messages, the Board, problem reports, a link to an entry. So it stays that
+// journal's, for good — all but the front door's home and /get, which go to
+// the bare domain, because the domain is the publication's and the front
+// door's rather than one journal's. Its pages are sent on to the new address
+// at the edge (next.config.mjs), and what is asked of /api there is answered
 // here, by the journal itself, as if it had been asked at the new one: a
-// problem report from a browser is checked with the server before it is
-// sent, and that check cannot follow a forward.
+// problem report from a browser is checked with the server before it is sent,
+// and that check cannot follow a forward.
 //
 // The front door keeps the bare domain; the old address is its www.
 export function forwarding() {
@@ -85,11 +83,9 @@ export function forwarding() {
   return { from: `www.${domain}`, to };
 }
 
-// ── The studio, 2026-10-22 ────────────────────────────────────────────────
+// ── The studio ────────────────────────────────────────────────────────────
 // STUDIO_ADDRESS: where Listening Notes is made — a journal of its own, kept
-// by the canonical keeper and her team, at an address nobody is shown
-// (Miyel's word, "studio": "my instagram tools could potentially move here
-// too and updates, where i send ln admin notes, everything"; the magazine
+// by the people who make it, at an address nobody is shown (the magazine
 // has no sign-in on it). To begin with it keeps what keepers send for the
 // month's prompt. The magazine is the bare domain, and those records are
 // posted there (PUBLICATION_URL), so that one door at the bare domain is
@@ -115,10 +111,10 @@ export function journalAddress(host) {
 
 // Whether `address` is the journal this request reached, by either name it
 // answers to: the address asked at, or the new address of the one asked at
-// its old. A journal never says it moved to itself (This journal moved,
-// 2026-10-21) — a visitor sent there would be sent on again, round in a
-// circle — and a copy made after its keeper filled that in brings the value
-// along to the new address, where it names the journal it is in.
+// its old. A journal never says it moved to itself (This journal moved)
+// — a visitor sent there would be sent on again, round in a circle — and a
+// copy made after its keeper filled that in brings the value along to the new
+// address, where it names the journal it is in.
 export async function isHere(address) {
   const at = tidyHost(address);
   return !!at && journalAddress(at) === journalAddress(await hostHere());
@@ -132,12 +128,12 @@ export class NoJournalHere extends Error {
   }
 }
 
-// ── What a door says at an address with no journal, 2026-10-21 ───────────
+// ── What a door says at an address with no journal ───────────────────────
 // A 404 in the page's own words, so a journal asking after one that is not
 // there — a mistyped address, one taken down — is told it is not there,
 // rather than that it is failing (a 500, which it would ask again) or that it
 // is there and empty (a 200 with nothing in it, which is what the beacon and
-// the counts said). The routes a stranger or another journal can reach ask
+// the counts would say). The routes a stranger or another journal can reach ask
 // this first in their failure; null for any other failure. `headers` for a
 // door read across addresses, which says so on its 404 as well.
 export function answerNoJournal(error, headers = {}) {
@@ -159,10 +155,10 @@ function directory() {
 // The tables, made the first time they are needed. Additive only, like a
 // journal's own schema: a column added later is added with IF NOT EXISTS.
 //
-// `neon_project`, 2026-10-20: the Neon project the front door made for a
-// journal at signup (library/front_door.js), so one that was never set up can
-// be cleared after an hour. Empty for a journal placed by hand — one that
-// moved in keeps its own database, and nothing here ever deletes it.
+// `neon_project`: the Neon project the front door made for a journal at signup
+// (library/front_door.js), so one that was never set up can be cleared after
+// an hour. Empty for a journal placed by hand — one that moved in keeps its
+// own database, and nothing here ever deletes it.
 const SHELF = [
   `CREATE TABLE IF NOT EXISTS journals (
     host       text PRIMARY KEY,
@@ -170,7 +166,7 @@ const SHELF = [
     placed_at  timestamptz NOT NULL DEFAULT now()
   )`,
   'ALTER TABLE journals ADD COLUMN IF NOT EXISTS neon_project text',
-  // `tickets`, 2026-10-22: invitations to start a journal (below).
+  // `tickets`: invitations to start a journal (below).
   `CREATE TABLE IF NOT EXISTS tickets (
     hash        text PRIMARY KEY,
     inviter     text NOT NULL,
@@ -299,15 +295,13 @@ export async function unplace_journal(host) {
   known.delete(tidyHost(host));
 }
 
-// ── Tickets, 2026-10-22 ───────────────────────────────────────────────────
-// While it is her and her friends, a journal starts only with an invitation
-// (Miyel: "they're scarce until I have everything figured out"; OPEN_DOOR
-// lets anybody in, library/front_door.js). A keeper's Invite asks for a
-// ticket (app/api/tickets): one journal, once, within two weeks. The row
-// keeps who invited — the address the keeper's own signed-in press came
-// from — so a link with an address written into it by hand names nobody
-// (her ask: "guard it as well against address overwriting"); and it keeps
-// only the code's hash, so the table read alone lets nobody in.
+// ── Tickets ───────────────────────────────────────────────────────────────
+// Until OPEN_DOOR is set, a journal starts only with an invitation
+// (library/front_door.js). A keeper's Invite asks for a ticket
+// (app/api/tickets): one journal, once, within two weeks. The row keeps who
+// invited — the address the keeper's own signed-in press came from — so a link
+// with an address written into it by hand names nobody; and it keeps only the
+// code's hash, so the table read alone lets nobody in.
 //
 // A journal asks for at most TICKETS_A_DAY in a day, and keeps at most
 // TICKETS_WAITING unused: past that the oldest unused one runs out, so an
@@ -381,8 +375,9 @@ export async function give_back_tickets_of(host) {
 }
 
 // ── Placing a journal ─────────────────────────────────────────────────────
-// Writes an address and the way into its database, sealed. Signup will call
-// this (step 4); until then it is called by hand.
+// Writes an address and the way into its database, sealed. Signup calls this
+// (library/front_door.js), and so does the hand tool
+// (scripts/hosting_directory.mjs).
 // `fresh`: only if nobody is at the address yet — two people choosing the
 // same free name in the same second, one of them gets it (library/front_door.js).
 export async function place_journal(host, way, { project = null, fresh = false } = {}) {

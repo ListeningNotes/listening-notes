@@ -11,8 +11,8 @@
 import database from './database_connection.js';
 import { tidyJournal, journalUrl } from './return_address.js';
 
-// By name. Pinned people came first until Pin went, 2026-10-26 (Miyel:
-// "Drop Pin entirely. Not needed."); `pinned_at` stays, and nothing reads it.
+// By name, with no pinned people first: there is no Pin on the page.
+// `pinned_at` stays, and nothing reads it.
 export async function pull_people() {
   return await database`
     SELECT id, address, name, added_at, pinned_at, private, moved_to
@@ -21,9 +21,9 @@ export async function pull_people() {
   `;
 }
 
-// How many can be up there at once (Miyel, 2026-09-20). Six is two rows of
-// three at the size they are drawn, and past that the shelf is pins and the
-// book is a line under them — which is the pane inside out.
+// How many can be up there at once. Six is two rows of three at the size they
+// are drawn, and past that the shelf is pins and the book is a line under them
+// — which is the pane inside out.
 //
 // **This is the rule.** Friends.js keeps its own copy of the number so it can
 // grey the door out before you press it, and cannot import this one: this
@@ -70,7 +70,7 @@ export async function save_person({ address, name }) {
   return row;
 }
 
-// ── Private, 2026-10-08 to 2026-11-11 ─────────────────────────────────────
+// ── Private ───────────────────────────────────────────────────────────────
 // `people.private` kept somebody out of the book this journal published for
 // the Board's friends of friends. Nothing publishes the book now, so nothing
 // reads or writes the column; it stays where it is (AGENTS, Never: the schema
@@ -90,7 +90,7 @@ export async function remove_person(id) {
   return row || null;
 }
 
-// ── A friend who moved, 2026-10-21 ────────────────────────────────────────
+// ── A friend who moved ────────────────────────────────────────────────────
 // A friend's journal that says, in its beacon, that it lives somewhere new
 // (app/api/public/beacon, `moved_to`) is written down here by the friends
 // round (app/api/friends/beacons), for the Inbox to show "[Name] moved" with
@@ -119,18 +119,17 @@ export async function note_moves(people, heard) {
 // address — the friend was added again at the new one — the old row is the
 // one that goes, and the one already there is handed back.
 //
-// And the rest of this journal follows the book, 2026-10-21 (Miyel: "do the
-// fix"): everything here that names the friend's old address names the new
-// one — what was sent them and is still out (`sent`), what of theirs came
-// back (`came_back`), their wave, their messages and what they are about,
-// and what they sent here (`submissions`), and what was written back to
-// them (`said_back`, 2026-10-27) — so the Outbox clears when a
-// record comes back from the new address, the feed does not bring back as
+// And the rest of this journal follows the book: everything here that names
+// the friend's old address names the new one — what was sent them and is still
+// out (`sent`), what of theirs came back (`came_back`), their wave, their
+// messages and what they are about, and what they sent here (`submissions`),
+// and what was written back to them (`said_back`) — so the Outbox clears when
+// a record comes back from the new address, the feed does not bring back as
 // new what already came back, and a reply goes where they live now. Where a
-// row for the new address is already here, the old one is the one that
-// goes. Never an entry: a credit on this journal's own pages is its
-// keeper's writing, and goes on naming the address it was sent from. All of
-// it at once with the book's row, or none of it.
+// row for the new address is already here, the old one is the one that goes.
+// Never an entry: a credit on this journal's own pages is its keeper's
+// writing, and goes on naming the address it was sent from. All of it at once
+// with the book's row, or none of it.
 export async function take_move(id) {
   const [person] = await database`SELECT id, address, moved_to FROM people WHERE id = ${id} LIMIT 1`;
   const from = person?.address;
@@ -186,7 +185,7 @@ export async function any_moves() {
 //
 // `wait` is how long to give it. Six seconds for filing, where nobody is
 // watching; /get asks with less, because a stranger is looking at a page
-// that is waiting on the answer (2026-09-22).
+// that is waiting on the answer.
 export async function ask_journal_name(address, wait = 6000) {
   const url = journalUrl(address);
   if (!url) return null;
@@ -204,7 +203,7 @@ export async function ask_journal_name(address, wait = 6000) {
   }
 }
 
-// ── What has been seen on the Friends wall, 2026-10-27 ────────────────────
+// ── What has been seen on the Friends wall ────────────────────────────────
 // A friend's record says New for this long after it was logged, until it
 // scrolls past (migrations/044_seen_records.sql). Older than this it is not
 // new whether or not it was seen, so a row past it is no use and goes.
@@ -239,16 +238,14 @@ export async function see_records(list) {
   return rows.length;
 }
 
-// ── Strangers, 2026-10-27 ─────────────────────────────────────────────────
-// Her Friends brief, step five, and her answers of 2026-10-26. Somebody not
-// in the book gets one thing at a time in the row, and once a thing of
-// theirs is let go, nothing more until they are added (closed_doors,
-// migrations/046), kept here, in the database, by the sender's address,
-// never in a server's memory or the sender's browser. A wave was one per
-// address already (migrations/024). A friend sends as many as they like
-// (Miyel, 2026-12-02: "only one send … that's important" to undo); the
-// doorman's count of sends a journal may make in ten minutes is what keeps
-// it from being farmed. SEND_WAITS stays exported for nothing to break.
+// ── Strangers ─────────────────────────────────────────────────────────────
+// Somebody not in the book gets one thing at a time in the row, and once a
+// thing of theirs is let go, nothing more until they are added (closed_doors,
+// migrations/046), kept here, in the database, by the sender's address, never
+// in a server's memory or the sender's browser. A wave is one per address
+// already (migrations/024). A friend sends as many as they like; the doorman's
+// count of sends a journal may make in ten minutes is what keeps it from being
+// farmed. SEND_WAITS stays exported for nothing to break.
 //
 // Written loosely by a visitor's form, an address is read the way
 // tidyJournal reads it, in Postgres, as carryAlong reads it above.

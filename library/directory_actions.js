@@ -11,8 +11,7 @@
 // (app/api/directory/listings/route.js); and the scheduled job, which is the
 // only thing that asks the journals what they are logging
 // (app/api/directory/gather/route.js) — never a reader's visit, or one
-// unlucky visitor would set off a fetch to every listed journal (Miyel's
-// directory instructions, 2026-10-07).
+// unlucky visitor would set off a fetch to every listed journal.
 
 import { createHash } from 'node:crypto';
 import database from './database_connection.js';
@@ -108,7 +107,7 @@ export async function pull_directory_page(cursor = '') {
   };
 }
 
-// ── The Board's first screen, 2026-10-08 ──────────────────────────────────
+// ── The Board's first screen ──────────────────────────────────────────────
 // Everybody logging right now, community-wide — the band — and a dozen of
 // everybody else, shuffled: "further out". One request draws the Board's
 // first screen. Neither half is ordered by how much anybody logs (AGENTS,
@@ -162,7 +161,7 @@ export async function find_by_name(q) {
   return { journals: rows.map(shown), records: await find_records(term) };
 }
 
-// ── Which of these are on the Board, 2026-10-08 ───────────────────────────
+// ── Which of these are on the Board ───────────────────────────────────────
 // A journal asking which journals are on the Board (app/api/board) asks with
 // hashes, not addresses — and so did copies from before 2026-11-11, to
 // publish their book for friends of friends, which the registry still answers. So a
@@ -174,9 +173,9 @@ export function boardHash(address) {
 }
 
 const HASHES_KEPT_MS = 60 * 1000;
-// Per journal, 2026-10-20, like everything a deployment that hosts many
-// remembers (library/hosting_directory.js): only the registry's journal has
-// a directory to read, and no other journal is answered from it.
+// Per journal, like everything a deployment that hosts many remembers
+// (library/hosting_directory.js): only the registry's journal has a directory
+// to read, and no other journal is answered from it.
 const hashedFor = new Map();
 
 async function listedByHash() {
@@ -214,8 +213,8 @@ export async function save_listing(address, code) {
   `;
 }
 
-// Delisting removes the only thing that was there — the row, and since
-// 2026-10-08 the records the job read from the journal.
+// Delisting removes the only thing that was there — the row, and the
+// records the job read from the journal.
 export async function remove_listing(address) {
   await database`DELETE FROM directory_records WHERE address = ${address}`;
   await database`DELETE FROM directory WHERE address = ${address}`;
@@ -278,9 +277,9 @@ export async function record_missed(address) {
 
 // ── One round of the refresh ──────────────────────────────────────────────
 // Every journal whose turn has come, the most overdue first, asked at once.
-// Run after a Board is read (app/api/directory/route.js, since 2026-10-17)
-// and by the optional scheduled route; either way only the journals that
-// are due are asked, so a journal is never asked more often than its turn.
+// Run after a Board is read (app/api/directory/route.js) and by the optional
+// scheduled route; either way only the journals that are due are asked, so a
+// journal is never asked more often than its turn.
 //
 // Claimed, not just read: the rows whose turn has come are marked as asked
 // in the same statement that picks them, and rows another round already has
@@ -325,7 +324,7 @@ export async function gather() {
   return due.length;
 }
 
-// ── The records, 2026-10-08 ───────────────────────────────────────────────
+// ── The records ───────────────────────────────────────────────────────────
 // Each listed journal's records as its public feed shows them
 // (migrations/033_directory_records.sql): the record, the stars, the marks,
 // when — never the writing. Read on the slow round and when the beacon says
@@ -465,7 +464,7 @@ export async function pull_today() {
   return keepersOf(rows).slice(0, TODAY_MOST);
 }
 
-// ── The front door's covers, 2026-10-22 ───────────────────────────────────
+// ── The front door's covers ───────────────────────────────────────────────
 // The records keepers on the Board have logged lately, as covers and nothing
 // else — no title, no keeper, no address — for the record wall on the front
 // door (components/main_components/FrontDoor.js). The newest first, never the

@@ -1,8 +1,7 @@
 // Copyright (C) 2026 Miyel Brown
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // hooks/useSnippet.js
-// Thirty seconds of a song, played in place (Miyel's previews brief,
-// 2026-09-24). Somebody reads a note about track four and wants to hear what
+// Thirty seconds of a song, played in place. Somebody reads a note about track four and wants to hear what
 // is meant; this is what they press.
 //
 // ── Two halves: what to play, and the player ────────────────────────────────
@@ -10,20 +9,20 @@
 // handed a play — `{ source, duration, kind }`, kind `'preview'` or `'full'`
 // — and plays it, ending at `duration`, or at the media's own end when there
 // is none. Knowing where the audio comes from is `resolve`, below, and
-// nothing else (Miyel's source brief, 2026-10-13). Today it answers with
+// nothing else. Today it answers with
 // Apple's preview; a full song, later and only inside a listen, is a change
 // to what `resolve` returns rather than to the player. Previews stay where
 // they are and never ask anybody to sign in.
 //
 // ── Where the clip comes from ───────────────────────────────────────────────
 // Apple's catalogue lookup — the same one the tracklist was matched from
-// (library/music_data_api.js) — returns a `previewUrl` per song. The brief
-// had them stored on every track and the old entries backfilled; that pass
-// would have edited every entry in the journal, and nothing in a journal
-// changes unless its keeper changes it. So nothing is stored: the reader's
+// (library/music_data_api.js) — returns a `previewUrl` per song. Never
+// stored on the tracks: backfilling them would edit every entry in the
+// journal, and nothing in a journal changes unless its keeper changes it.
+// So nothing is stored: the reader's
 // own browser asks Apple when the page opens (Apple answers any page,
 // `access-control-allow-origin: *`), the audio comes straight from Apple, and
-// the server is never in the path (Miyel, 2026-10-13). A link Apple retires
+// the server is never in the path. A link Apple retires
 // is simply not offered next time, rather than kept in a row and dead.
 //
 // A record Apple cannot find draws no control, nor does a song Apple has no
@@ -64,8 +63,8 @@ function fold(text) {
     .trim();
 }
 // The whole title, nothing taken off: Apple's "Iz - Us" is a title with a dash
-// in it, not a song with an edition named after the dash (Come to Daddy,
-// 2026-11-07).
+// in it, not a song with an edition named after the dash (on Come to Daddy,
+// for one).
 const whole = text => plain(text).replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim();
 
 // Apple's bleeped title, "F****D", as a pattern a keeper's whole word fits.
@@ -88,7 +87,7 @@ function apart(a, b) {
   return row[b.length];
 }
 
-// ── A slip in the spelling, 2026-11-07 ──────────────────────────────────────
+// ── A slip in the spelling ──────────────────────────────────────────────────
 // Titles that are the same song spelled two ways, Apple's way and the
 // keeper's: "Scoudrels" (Apple's typo), "Brian Gateway", "The Alphabet" for
 // "Alphabet", a censored "F****D". Taken only at the track's own number, where
@@ -152,11 +151,10 @@ function resolve(song) {
 // ── The link out ───────────────────────────────────────────────────────────
 // Open in Apple Music, on the record and on a track note's song: Apple's own
 // address for it, off the same answer the clips came from, never stored.
-// The brief preferred song.link, which lets the reader pick a service; its
-// lookup started wanting a key in 2026, and its plain links would put a
-// third party's page between every reader and the record, on every copy, for
-// as long as song.link keeps them working. The clips are Apple's already, so
-// the door is too (Miyel, 2026-10-13).
+// Not song.link, which lets the reader pick a service: its lookup wants a
+// key, and its plain links would put a third party's page between every
+// reader and the record, on every copy, for as long as song.link keeps them
+// working. The clips are Apple's already, so the door is too.
 // `logged`, how many tracks the entry logged, picks between editions of one
 // name (music_data_api.js, fromTheArtist).
 export function useSnippet(album, artist, year = null, logged = 0) {
@@ -183,16 +181,15 @@ export function useSnippet(album, artist, year = null, logged = 0) {
 // `key` names whose play is loaded; `at` is where it is and `duration` how
 // long it is, in seconds; `kind` is the play's.
 //
-// Kept on the window rather than in this module, 2026-10-13: two copies of
-// this file loaded at once — a page and the layer over it, or the old and
-// new code after the dev server reloads one — would otherwise each have an
-// <audio> of their own and play over each other. On the window there is one,
-// however many copies ask (Miyel: "there should be no way to play two
-// previews over one another").
+// Kept on the window rather than in this module: two copies of this file
+// loaded at once — a page and the layer over it, or the old and new code
+// after the dev server reloads one — would otherwise each have an <audio> of
+// their own and play over each other. On the window there is one, however
+// many copies ask, so two previews can never play over one another.
 //
 // A clip plays on when its page is left — down the wall, into another entry —
-// and stops only when it ends, is paused, or another one starts (her call,
-// the same day; the brief had it stop with the entry).
+// and stops only when it ends, is paused, or another one starts. Not stopped
+// with the entry.
 const idle = { key: null, playing: false, waiting: false, at: 0, duration: 0, kind: null };
 
 function deck() {
@@ -269,7 +266,42 @@ export function toggleSnippet(key, play) {
   start(a, key);
 }
 
+// Stops whatever is playing if it belongs to one page (its keys share a
+// prefix): a post put away, or a post with no song open, is silent.
+export function stopSnippet(prefix) {
+  if (deck().state.key?.startsWith(prefix)) { player().pause(); reset(); }
+}
+
+// ── Quiet ───────────────────────────────────────────────────────────────
+// A post plays a song as it opens; this is the switch that says not to — a
+// silent mode, as a game has — beside the moon in the top row. Kept in this
+// browser, like the moon.
+// Quiet stops what is playing; a play button pressed still plays.
+const QUIET_KEY = 'ln-quiet';
+const quietListeners = new Set();
+function subscribeQuiet(fn) {
+  quietListeners.add(fn);
+  window.addEventListener('storage', fn);
+  return () => { quietListeners.delete(fn); window.removeEventListener('storage', fn); };
+}
+const readQuiet = () => { try { return localStorage.getItem(QUIET_KEY) === '1'; } catch { return false; } };
+export function useQuiet() {
+  return useSyncExternalStore(subscribeQuiet, readQuiet, () => false);
+}
+export function toggleQuiet() {
+  const quiet = !readQuiet();
+  try { localStorage.setItem(QUIET_KEY, quiet ? '1' : '0'); } catch { /* a private window keeps it for the page */ }
+  if (quiet && deck().state.key) { player().pause(); reset(); }
+  quietListeners.forEach(fn => fn());
+}
+
 function subscribe(fn) { const d = deck(); d.listeners.add(fn); return () => d.listeners.delete(fn); }
+
+// The player as a whole page sees it: whatever is playing, or idle — for a
+// post that needs to know which of its songs is sounding (AlbumTile).
+export function useSnippetNow() {
+  return useSyncExternalStore(subscribe, () => deck().state, () => idle);
+}
 
 // The player as one button sees it: itself, or nothing.
 export function useSnippetState(key) {

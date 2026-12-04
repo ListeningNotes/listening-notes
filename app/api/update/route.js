@@ -28,12 +28,12 @@ const LATEST = 'https://api.github.com/repos/ListeningNotes/listening-notes/rele
 // nothing wrong. Its workflow checks on the hour, Vercel takes a couple of
 // minutes to build, and this route's own answer can be an hour old — so two
 // hours behind is honest. Past three, the copy is not updating itself, and
-// that is worth saying out loud (2026-09-21: four copies sat five days
-// behind because their workflow arrived switched off and nothing said so).
+// that is worth saying out loud: a copy whose workflow arrived switched off
+// can otherwise sit days behind with nothing saying so.
 const GRACE = 3 * 60 * 60 * 1000;
-// An hour, not a day (2026-09-15): a keeper told by a friend that there is
-// an update opened the desk and saw nothing, because the day-old answer
-// still said otherwise. One request an hour per copy is nothing to GitHub.
+// An hour, not a day: with a day, a keeper told by a friend that there is an
+// update opens the desk and sees nothing, because the day-old answer still
+// says otherwise. One request an hour per copy is nothing to GitHub.
 const A_WHILE = 60 * 60;
 
 // Semantic versions: major.minor.patch. Compared number by number, so
@@ -75,7 +75,7 @@ export async function GET(request) {
   // the keeper's default branch — the only one a schedule runs on.
   const install = await updaterLink(owner, slug, process.env.VERCEL_GIT_COMMIT_REF || 'main');
   // Where the button to take an update is: the workflow on their own
-  // repository. Built here and not inside the try (2026-09-30), so a
+  // repository. Built here and not inside the try, so a
   // rate-limited GitHub does not answer without it.
   const page = owner && slug
     ? `https://github.com/${owner}/${slug}/actions/workflows/update.yml`

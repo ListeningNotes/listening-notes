@@ -27,8 +27,8 @@
 // pathname into a header. The decision, and the one cached read behind it,
 // belong to the layout.
 //
-// ── Which scripts may run, 2026-10-20 ─────────────────────────────────────
-// Every page goes out with a content security policy (Miyel's pick, for the
+// ── Which scripts may run ─────────────────────────────────────────────────
+// Every page goes out with a content security policy (a layer against the
 // tricks nobody has thought of yet): a browser runs only the scripts this
 // page was sent with, each stamped with a number made fresh for this one
 // request, and the scripts those load. A script slipped onto a page some
@@ -49,10 +49,10 @@
 import { NextResponse } from 'next/server';
 
 export const PATH_HEADER = 'x-ln-path';
-// And the query, the same way, 2026-09-28. One reader: app/get/layout.js,
-// which leaves the nav row out of /get when the link carries no gift, so the
-// page can draw the mark in the middle with its two lines. Still no decision
-// made here — the string is copied, the layout reads it.
+// And the query, the same way. One reader: app/get/layout.js, which leaves the
+// nav row out of /get when the link carries no gift, so the page can draw the
+// mark in the middle with its two lines. Still no decision made here — the
+// string is copied, the layout reads it.
 export const SEARCH_HEADER = 'x-ln-search';
 
 export const NONCE_HEADER = 'x-nonce';
@@ -97,11 +97,10 @@ export const config = {
   // /public, and /api. Matching any of them would cost a function invocation
   // for a header nothing reads.
   //
-  // /api came off the list on 2026-09-16, with the beacon's cost. A route
-  // handler never draws the layout, so the one reader of this header is not
-  // even called — holdTheDoor() in app/layout.js says as much itself, in the
-  // line that returns early for /api/. The beacon is asked every fifteen
-  // seconds by every open tab, so it was the busiest path on the site running
-  // a function to hand an address to nobody.
+  // /api especially. A route handler never draws the layout, so the one
+  // reader of this header is not even called — holdTheDoor() in app/layout.js
+  // says as much itself, in the line that returns early for /api/. Matching
+  // it would put a function on the busiest paths on the site, to hand an
+  // address to nobody.
   matcher: ['/((?!api/|_next/static|_next/image|favicon.ico|icon-|apple-icon|.*\\.png$).*)'],
 };

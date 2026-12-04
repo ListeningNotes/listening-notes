@@ -8,31 +8,28 @@
 // on it is decided by app/@layer/(.)entries/[slug]/page.js.
 //
 // ── There is no close button ──────────────────────────────────────────────
-// There was a cross in the top right corner, then an EdgeCaret in the row the
-// cross uses along the bottom. Both are gone. The corner one took the lights'
-// place and no other screen here asks for that corner; the bottom one sat on
-// top of the entry's own scroll cue, and two controls arguing over the same
-// forty pixels is worse than no control at all. The swipe is the gesture
-// people reach for anyway. Escape and the browser's back button do the same
-// thing for anyone not using a thumb.
+// No cross in the top right corner and no EdgeCaret along the bottom. The
+// corner is the lights' place and no other screen here asks for it; a caret
+// along the bottom would sit on top of the entry's own scroll cue, and two
+// controls arguing over the same forty pixels is worse than no control at all.
+// The swipe is the gesture people reach for anyway. Escape and the browser's
+// back button do the same thing for anyone not using a thumb.
 //
-// ── How it arrives, 2026-09-02 ────────────────────────────────────────────
+// ── How it arrives ────────────────────────────────────────────────────────
 // It grows out of the square that was pressed. The sheet starts as the exact
 // box of the tile on the wall — same place, same size — and scales up to fill
-// the screen, the way an app opens from its icon; the wall never moved, so
-// the return explains itself. It used to slide in from the right, and for an
-// evening it faded. Where the tile cannot be found — a form arriving here, a
-// tile scrolled off the wall — it fades, which is the plainer version of the
-// same thing rather than a different thing. Reduced motion fades too.
+// the screen, the way an app opens from its icon; the wall never moved, so the
+// return explains itself. Where the tile cannot be found — a form arriving
+// here, a tile scrolled off the wall — it fades, which is the plainer version
+// of the same thing rather than a different thing. Reduced motion fades too.
 //
-// ── Sideways means the neighbours, 2026-09-03 ─────────────────────────────
+// ── Sideways means the neighbours ─────────────────────────────────────────
 // Left and right on an entry go to the previous and next record on the wall,
 // in the wall's order as it stands — after search, filters and sort, which
 // the wall hands over (library/handoff.js). It stops at the ends and never
 // wraps. Closing is a pull down from the top of the first screen, Escape or
-// back. The edge pull that used to close it is gone: with sideways meaning
-// next, a sideways pull that also meant leave would be two answers to one
-// gesture.
+// back — never an edge pull: with sideways meaning next, a sideways pull
+// that also meant leave would be two answers to one gesture.
 //
 // Moving to a neighbour is router.replace, so the address is always the
 // record on screen and back still goes to the wall rather than through every
@@ -50,18 +47,21 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { CaretLeft, CaretRight } from '@phosphor-icons/react';
-import { tileBoxOf, neighboursOf, handOffNeighbour, arrivingBySwipe, tookASwipe, growBoxOf, arrivingBack, cameBack, cameAlone, arrivingAlone, carryReading, endReading } from '../../library/handoff';
+import { CaretDown, CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { RecordScreen } from './LayerWaiting';
+import { tileOf, bringTileIntoView, tileBoxOf, neighboursOf, handOffNeighbour, arrivingBySwipe, tookASwipe, growBoxOf, arrivingBack, cameBack, cameAlone, arrivingAlone, carryReading, endReading, cameReadingOn } from '../../library/handoff';
 
 // How long the sheet takes to grow to the screen. Unhurried, slowing as it
 // lands — the same curve the slide used.
 const GROW_MS = 420;
 // How long the exit of a page turn takes; the stylesheet's settling
 // transition on .lay-content is the same number.
-// Slower from 2026-09-20, on Miyel's read of it in use: "it can be slowed
-// down a little so it reads smoother, like you're really flipping through
-// pages of a book." 240 was quick enough to read as a cut.
+// Slow enough to read as flipping through the pages of a book; 240 is
+// quick enough to read as a cut.
 const TURN_MS = 360;
+// The record a turn went to, for the layer it arrives on to draw from its
+// first frame (the underlay, below).
+let turnedTo = null;
 const GROW_EASE = 'cubic-bezier(0.22, 0.61, 0.36, 1)';
 
 // How far right the pull has to travel before letting go leaves rather than
@@ -72,8 +72,7 @@ const FAR_ENOUGH = 0.2;
 // quick swipe is the common case, not the exception.
 const FAST_ENOUGH = 0.3;
 
-// `label` is what the sheet announces itself as, because "Entry" was written
-// in here while an entry was the only thing that could arrive on it — and this
+// `label` is what the sheet announces itself as, rather than "Entry": this
 // file is supposed to know nothing about entries.
 //
 // `scrolls` restores the sheet's own scrolling on a phone. It is off by
@@ -86,9 +85,9 @@ const FAST_ENOUGH = 0.3;
 // of it cannot be reached.
 // ── A place for the header that does not turn with the page ──────────────
 // The entry's header — the mark, the pencil and the printer, the lights —
-// used to be inside the content, so it slid off the edge with the record and
-// slid back in with the next one, and read as the whole page reloading. It
-// lives in this slot now: a node the layer makes once, outside the moving
+// inside the content would slide off the edge with the record and back in
+// with the next one, and read as the whole page reloading. It lives in this
+// slot instead: a node the layer makes once, outside the moving
 // content, handed down through context. A page that wants its header held
 // still renders it into the slot through a portal (see FullPostPage). The
 // node exists before the page renders, so the portal has somewhere to go on
@@ -103,17 +102,12 @@ export function useLayerHeaderSlot() {
 // the whole of it — there is nothing to put away. A listen is not like that.
 // Closing one has to write the draft to the server first, and if that write
 // fails the sheet must stay exactly where it is with the afternoon still on
-// it, which is what the × used to guarantee and what the pull had no way of
-// knowing (2026-09-18, when the × came off: "swiping down from this screen
-// ends sessions").
+// it — which a pull, on its own, has no way of knowing.
 //
 // So the page registers what has to happen first. Return false — or resolve
 // false — and the sheet does not go. Anything else and it does. Nothing that
 // does not call this is affected: the pull closes as directly as it ever did.
 export const LayerLeaving = createContext(null);
-// (`LayerExit` and `useLayerExit` let a page ask its sheet to go, for a
-// listen's Save draft and Discard, 2026-09-29 to 2026-10-22. They go back to
-// the picker in the sheet now, and nothing else asked.)
 export function useBeforeLeaving(fn) {
   const holdRef = useContext(LayerLeaving);
   const latestRef = useRef(fn);
@@ -135,18 +129,17 @@ export function useBeforeLeaving(fn) {
   return !!holdRef;
 }
 
-// ── A folder, 2026-09-25 ──────────────────────────────────────────────────
+// ── A folder ──────────────────────────────────────────────────────────────
 // A record with more than one entry is a folder on the wall, and a folder
 // opens to an entry, never to a list: you flip sideways for the rest, with a
-// tab for each entry at the foot of the screen saying where you are (Miyel's
-// brief, "three shapes, and how a folder opens", and FolderFooter.js). The
-// entry knows its folder — the server hands every entry page the record's
-// entries, oldest first — and this is how it says so.
+// tab for each entry at the foot of the screen saying where you are
+// (FolderFooter.js). The entry knows its folder — the server hands every entry
+// page the record's entries, oldest first — and this is how it says so.
 //
 // On a sheet it tells the sheet, which is what turns the page: from the wall
 // the wall's own run of pages already holds the folder (every record's
-// entries in a row, then the next record's — Miyel: the wall is one long run
-// of pages), and from anywhere else — the beacon's recents, the card, a link
+// entries in a row, then the next record's: the wall is one long run of
+// pages), and from anywhere else — the beacon's recents, the card, a link
 // — the folder is all there is either side. Opened as its own page, with no
 // sheet around it, it does the swiping itself: a friend reading your journal
 // from their feed can flip your folder too. It hands back the way to turn to
@@ -210,26 +203,26 @@ export function useFolder(folder, slug) {
 // none — the entry) or 'bottom' (rise from the foot of the screen and sink
 // back on a pull — the send page, a form). Both close on the pull down.
 //
-// `over` is which page of the open book the layer opens on, on a desk
-// (2026-09-13, rewritten 2026-09-15). 'journal' is the right page — an entry,
-// and a listen: the rule of the layout is that the right page is what you are
-// reading or writing, and the spine stays exactly where it is while you do.
-// 'spine' is the left one — the inbox, the address book, a person, a report,
-// Settings — a shallow stack over the spine's own width, in from the left and
-// out the same way, so looking something up never disturbs a session on the
-// right. Left out, the layer is the whole screen; nothing uses that on a desk
-// any more, and /get and the printer are the pages that still could.
+// `over` is which page of the open book the layer opens on, on a desk.
+// 'journal' is the right page — an entry, and a listen: the rule of the layout
+// is that the right page is what you are reading or writing, and the spine
+// stays exactly where it is while you do. 'spine' is the left one — the inbox,
+// the address book, a person, a report, Settings — a shallow stack over the
+// spine's own width, in from the left and out the same way, so looking
+// something up never disturbs a session on the right. Left out, the layer is
+// the whole screen; nothing uses that on a desk, and /get and the printer are
+// the pages that could.
 // On a phone `over` changes nothing: the stylesheet reads it above 769px only
 // (.lay--over-* in entry.css); this file does the leaving and measures the
 // growth from the sheet's own corner.
-// ── Coming back to a sheet, 2026-11-07 ──────────────────────────────────
-// A record open as a sheet over the wall has a whole-page twin at the same address, which
-// is what a link opens. A reload lands on the twin: nothing behind it, no pull to close, no
-// neighbours to swipe to. And a reload is what a phone does on coming back from another app
-// or running short of memory, both of them likely after making a print and posting it
-// (Miyel: "a weird isolated page from the rest of the site"). So a sheet remembers it is
-// open, for this tab only, and if its twin ever loads in its place the wall comes back
-// and reopens it.
+// ── Coming back to a sheet ──────────────────────────────────────────────
+// A record open as a sheet over the wall has a whole-page twin at the same
+// address, which is what a link opens. A reload lands on the twin: nothing
+// behind it, no pull to close, no neighbours to swipe to — a page cut off from
+// the rest of the site. And a reload is what a phone does on coming back from
+// another app or running short of memory, both of them likely after making a
+// print and posting it. So a sheet remembers it is open, for this tab only,
+// and if its twin ever loads in its place the wall comes back and reopens it.
 const SHEET_OPEN = 'ln-sheet-open', REOPEN = 'ln-sheet-reopen';
 const stored = {
   get: key => { try { return sessionStorage.getItem(key); } catch { return null; } },
@@ -302,23 +295,63 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     // A swipe is read before anything else about how this sheet normally
     // arrives, because it is not an arrival — the sheet is already here and
-    // the record inside it is being turned. It moved above the rise on
-    // 2026-09-20, when the entry started rising: without it, thumbing to the
-    // next album sent the whole sheet back to the floor and brought it up
-    // again, which is a page reload with a curve on it.
+    // the record inside it is being turned. Ahead of the rise: otherwise
+    // thumbing to the next album sends the whole sheet back to the floor and
+    // brings it up again, which is a page reload with a curve on it.
     const swiped = tookASwipe();
     if (swiped) return { swiped, growFrom: null, alone };
+    // ── A listen grows out of the square on a phone ────────────────────────
+    // The wall's first square, the album not logged yet, opens
+    // into the listen, and the listen goes back into it (goAway). Anywhere
+    // the square is not on screen — the Listen bar on a desk — it rises.
+    if (arrives === 'bottom' && pathname === '/session' && !reduced
+      && window.matchMedia('(max-width: 768px)').matches) {
+      const square = growBoxOf(pathname);
+      // ── Unless it is a new listen: Echo ──────────────────────────────
+      // The plain + Listen square (not a listen in hand, which grows back
+      // into its own screen) opens at rest, and the wall under it lets go
+      // into a dot of covers instead (session_components/Echo.js). The
+      // sheet is there at once, so its first frame is the wall's covers
+      // where they were, drawn by Echo.
+      const fresh = document.querySelector('a.lt[data-grows="/session"]');
+      if (fresh && square && square.y < window.innerHeight && square.y > -square.h) return { swiped: 0, growFrom: null, alone, square: true, still: true };
+      if (square && square.y < window.innerHeight && square.y > -square.h) return { swiped: 0, growFrom: square, alone, square: true };
+    }
     if (arrives === 'bottom') return { swiped: 0, growFrom: null, alone };
+    // A post grows from its tile, not up from the foot: things that already
+    // exist open where they are. What it grows as is the card's own shape
+    // (LayerWaiting), not a big cover, then the old page, then the card.
     if (reduced) return { swiped: 0, growFrom: null, alone };
     // An entry grows out of its tile; anything else grows out of whatever
     // declared this address in data-grows (a row, a face) — see handoff.js.
-    // An entry that something declared first grows out of that, 2026-09-24:
+    // An entry that something declared first grows out of that:
     // a row on a record's page is the thing pressed, and the wall's tile for
     // the same record is underneath the page, out of sight.
     return { swiped: 0, growFrom: slug ? (growBoxOf(pathname) || tileBoxOf(slug)) : growBoxOf(pathname), alone };
   });
   const rises = arrives === 'bottom';
   const growFrom = arrival.growFrom;
+
+  // ── Its tile empty while it is open ───────────────────────────────────
+  // The record is out of its square and on the card, so the square on the
+  // wall is empty until it comes back. A class rather
+  // than a style, so only a phone hides it (entry.css): a desk shows the
+  // wall beside the post and keeps it whole. A turn to a neighbour is a new
+  // layer, which empties that record's tile and gives this one back.
+  useLayoutEffect(() => {
+    if (!arrival.square) return;
+    const square = document.querySelector('[data-grows="/session"]');
+    if (!square) return;
+    square.classList.add('lay-away');
+    return () => square.classList.remove('lay-away');
+  }, [arrival.square]);
+  useLayoutEffect(() => {
+    if (!slug || rises) return;
+    const tile = tileOf(slug);
+    if (!tile) return;
+    tile.classList.add('lay-away');
+    return () => tile.classList.remove('lay-away');
+  }, [slug, rises]);
 
   useLayoutEffect(() => {
     const sheet = sheetRef.current;
@@ -347,6 +380,25 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
   // The sideways position of the content while a finger has it.
   const [shift, setShift] = useState(0);
   const [settling, setSettling] = useState(false);
+  // ── The neighbours, drawn beside ──────────────────────────────────────
+  // Not a page sliding away over white and the next sliding in once it has
+  // been read: the records either side are drawn beside this one from what the
+  // wall already knew (RecordScreen), so the finger pulls the next record into
+  // view and lets it go where the record, read, will land — nothing slides in
+  // after. `turning` is a page picked off the folder's tabs, which is not
+  // necessarily a neighbour; `reading` is whether you were down in the
+  // writing, where the next record opens too, so its first screen is not the
+  // thing to show.
+  // ── And under the record that arrives ─────────────────────────────────
+  // A turn makes a new layer, and for its first moment there is nothing in it:
+  // the wait is still being sent — a blink of the bare page. So the layer
+  // draws the record it was turned to underneath, from what the turn knew,
+  // until the record itself covers it.
+  const [under] = useState(() => (arrival.swiped && turnedTo ? { known: turnedTo, reading: cameReadingOn() } : null));
+  const [turning, setTurning] = useState(null);
+  const [reading, setReading] = useState(false);
+  const readingNow = () => typeof document !== 'undefined'
+    && Number(getComputedStyle(document.documentElement).getPropertyValue('--ln-turn')) > 0.5;
   // No neighbours when this was opened from somewhere that does not browse —
   // the ID pane's pinned record, a cover in one of its count windows. The
   // wall's order is still there for the wall; this arrival simply does not
@@ -362,8 +414,7 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
   // From anywhere else, or where the wall does not hold this entry, the
   // folder alone — its ends are the ends.
   // A friend's post read inside this journal browses too, through the wall
-  // it was opened from, by its address (2026-10-28, Miyel: "make the
-  // friends wall scrollable left to right … just like my personal one").
+  // it was opened from, by its address, as the keeper's own wall does.
   const friendsPost = /^\/dashboard\/people\/[^/]+\/[^/]+$/.test(pathname) && !pathname.endsWith('/words');
   const here = slug || (friendsPost ? pathname : '');
   const walled = here && !arrival.alone ? neighboursOf(here) : { prev: null, next: null };
@@ -379,24 +430,21 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
   const goBack = useCallback(() => router.back(), [router]);
 
   // ── The cover goes back into the tile ─────────────────────────────────────
-  // Opening grows the whole sheet out of the tile; closing does not shrink
-  // the whole sheet back. It did for an hour, and a page of writing and
-  // scores scaling down to a thumbnail is a page, not a record being put
-  // back. So on the way out the cover lifts off the page — a copy of it,
-  // fixed over everything — and flies into the tile's square, while the
-  // sheet fades away underneath it. The tile has to be on screen for this
-  // to mean anything; otherwise the sheet fades alone. The browser's own
-  // back button cannot be intercepted and simply removes the sheet, which
-  // is the platform's habit and fine.
+  // Opening grows the whole sheet out of the tile; closing does not shrink the
+  // whole sheet back: a page of writing and scores scaling down to a thumbnail
+  // is a page, not a record being put back. So on the way out the cover lifts
+  // off the page — a copy of it, fixed over everything — and flies into the
+  // tile's square, while the sheet fades away underneath it. The tile has to
+  // be on screen for this to mean anything; otherwise the sheet fades alone.
+  // The browser's own back button cannot be intercepted and simply removes the
+  // sheet, which is the platform's habit and fine.
   // ── The keyboard, and the sheet that has to fit round it ──────────────────
   // A sheet is `position: fixed; inset: 0`, which on iOS means the *layout*
   // viewport — the whole screen, including the half a keyboard is standing
   // on. So with a field focused, the bottom of the sheet is behind the
   // keyboard, and iOS answers that by scrolling the layout viewport to bring
   // the field into view: the sheet goes up, and its sticky header with it,
-  // off the top of the screen. Miyel, 2026-09-18: "the moment that you click
-  // on the text, everything moves out of view… you lose the beautiful track
-  // list, you lose the beacon."
+  // off the top of the screen, and the track list and the beacon with it.
   //
   // visualViewport says exactly where the part you can see is. The sheet is
   // inset to match it, so it *is* the visible window: the header sticks to
@@ -413,21 +461,18 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
     // screen — so applying them always is the same as applying them never,
     // right up until it matters.
     //
-    // It was behind a threshold on window.innerHeight for an hour, and that
-    // is what failed on Miyel's phone: Safari holds innerHeight still through
-    // a keyboard, a home-screen install does not always, and where it shrinks
-    // with the keyboard the difference is zero and nothing fires. The layout
-    // should not depend on guessing.
+    // Not behind a threshold on window.innerHeight, which fails on a phone:
+    // Safari holds innerHeight still through a keyboard, a home-screen install
+    // does not always, and where it shrinks with the keyboard the difference
+    // is zero and nothing fires. The layout should not depend on guessing.
     const sync = () => {
       const room = document.documentElement.clientHeight || window.innerHeight;
       sheet.style.setProperty('--lay-lift', `${Math.round(vv.offsetTop)}px`);
       sheet.style.setProperty('--lay-bottom', `${Math.max(0, Math.round(room - vv.offsetTop - vv.height))}px`);
     };
 
-    // (`data-typing` was set here on every focus until 2026-09-21 and nothing
-    // ever read it — a hook for furniture standing down that no furniture took
-    // up. The trap it had been written around is recorded where the same test
-    // is now actually used, HomeNav's typing effect: `focusin` fires while the
+    // (No `data-typing` here. The trap around a focus test is recorded where
+    // the test is used, HomeNav's typing effect: `focusin` fires while the
     // focus is still moving, so read activeElement a tick later.)
     sync();
     vv.addEventListener('resize', sync);
@@ -467,7 +512,25 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
     window.setTimeout(() => { if (alive.current) router.replace('/'); }, GROW_MS + 500);
     const sheet = sheetRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Back into its tile — or, for a friend's entry read here (2026-10-28),
+    const phone = window.matchMedia('(max-width: 768px)').matches;
+    if (phone && slug && !rises && !reduced) bringTileIntoView(slug);
+    // The whole sheet into a box on the wall, the way it came out of it.
+    function shrinkInto(into) {
+      let went = false;
+      const back = () => { if (went) return; went = true; goBack(); };
+      window.setTimeout(back, GROW_MS + 60);
+      const at = sheet.getBoundingClientRect();
+      const W = sheet.offsetWidth || window.innerWidth;
+      const H = sheet.offsetHeight || window.innerHeight;
+      const top = at.top - fromX;
+      const shrink = sheet.animate([
+        { transformOrigin: '0 0', transform: `translateY(${fromX}px)`, borderRadius: '0px' },
+        { transformOrigin: '0 0', transform: `translate(${into.x - at.left}px, ${into.y - top}px) scale(${into.w / W}, ${into.h / H})`, borderRadius: '14px' },
+      ], { duration: GROW_MS, easing: GROW_EASE, fill: 'forwards' });
+      shrink.onfinish = back;
+      shrink.oncancel = back;
+    }
+    // Back into its tile — or, for a friend's entry read here,
     // into whatever declared its address, the record pressed on Friends or
     // on their page.
     const box = reduced ? null : slug ? tileBoxOf(slug) : growBoxOf(pathname);
@@ -488,6 +551,14 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
       slide.oncancel = back;
       return;
     }
+    // A listen that grew out of the square goes back into it, from wherever a
+    // pull left it — on a save too, when the wall has gone back to its top
+    // under the sheet and the album files in beside the square (HomeNav).
+    const square = rises && pathname === '/session' && phone && !reduced ? growBoxOf(pathname) : null;
+    if (square && square.y < window.innerHeight && square.y > -square.h) {
+      shrinkInto(square);
+      return;
+    }
     if (rises) {
       // Back the way it came: down and out, from wherever the pull left it.
       let went = false;
@@ -502,9 +573,20 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
       sink.oncancel = back;
       return;
     }
+    // ── On a phone the whole post goes back into its tile ────────────────
+    // The way it came out, run backwards, from wherever a pull left it, with
+    // no fade. A sheet shrinking to a thumbnail is ruled out above for a long
+    // page of writing; on a phone the post is one card, so closing shrinks it
+    // back into the same tile. The tile stays empty until it lands (the
+    // effect below that hides it), so there is one record on screen. A desk
+    // keeps the flying cover.
+    if (phone && onScreen) {
+      shrinkInto(box);
+      return;
+    }
     // The cover as the entry draws it: the first screen's on a phone, the
     // hero band's on a wide window — whichever is laid out.
-    const cover = [...sheet.querySelectorAll('.ln-screen-one-art img, .ln-hero-row .ln-cover img')]
+    const cover = [...sheet.querySelectorAll('.ln-card-cover img, .tn-cover img, .ln-screen-one-art img, .ln-hero-row .ln-cover img')]
       .find(el => el.getBoundingClientRect().width > 0);
     // Whatever the animations do, the route goes back. A hidden tab freezes
     // every animation on the page and their finish never comes; a close that
@@ -594,12 +676,15 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
     // A page of this same folder travels with the folder, so the tabs hold
     // still at the foot while it loads.
     handOffNeighbour(folder?.some(e => e.slug === target.slug) ? { ...target, folder } : target);
+    turnedTo = target;
     arrivingBySwipe(dir);
     // A folder flipped from somewhere that does not browse stays that
     // folder: the next page arrives alone as this one did.
     if (arrival.alone) arrivingAlone();
     // And where in the record you were, so the next one opens the same way.
     carryReading();
+    setReading(readingNow());
+    if (pick) setTurning({ dir, known: pick });
     setSettling(true);
     setShift(-dir * (sheetRef.current?.offsetWidth || window.innerWidth));
     pendingTurn.current = window.setTimeout(() => {
@@ -685,30 +770,27 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
     const begin = event => {
       // Printing is a different mode: its sideways swipe turns the ground
       // under the card, and the pull down would take the flyer away.
-      // Correcting is another, 2026-09-14: the row of faces under Sent by
+      // Correcting is another: the row of faces under Sent by
       // scrolls sideways, and a thumb going through it must not land on the
       // next record with the draft gone. Nothing sideways or downward is
       // the sheet's while a correction is open; Save and Cancel are.
       //
-      // `.ln-busy` is the same rule for a panel that is not a correction,
-      // added 2026-09-17 when Credit became its own tool and took the row of
-      // faces out of the correction with it — which quietly took it out from
-      // behind this guard as well, so scrolling through your friends browsed
-      // to the next record instead (Miyel, on the first real try). It covers
-      // the send sheet too. The lesson is the general one: this list is not
-      // about *editing*, it is about anything of this entry's own being open
-      // over it, and a new one has to say so here.
+      // `.ln-busy` is the same rule for a panel that is not a correction —
+      // Credit, its own tool, holds the row of faces, and without it
+      // scrolling through your friends browses to the next record. It covers
+      // the send sheet too. This list is not about *editing*, it is about
+      // anything of this entry's own being open over it, and a new one has
+      // to say so here.
       //
-      // And not while something is being written into, 2026-09-18. A swipe
-      // down is how everybody puts a keyboard away, and here it was taking
-      // the whole session with it — so the only way out of a field was the
-      // tick on the keyboard's own bar, which is nobody's first instinct.
+      // And not while something is being written into. A swipe down is how
+      // everybody puts a keyboard away, and here it would take the whole
+      // session with it — leaving the tick on the keyboard's own bar as the
+      // only way out of a field, which is nobody's first instinct.
       //
-      // Asked of the focus rather than of the viewport. It was `typing`, the
-      // flag the keyboard measurement sets, and that flag turned out to
-      // depend on a number iOS does not report the same way everywhere — so
-      // on the one device it mattered on, the guard was never armed. What has
-      // focus is not a measurement. If a field has it, down belongs to the
+      // Asked of the focus rather than of the viewport: a keyboard
+      // measurement depends on a number iOS does not report the same way
+      // everywhere, so on some devices the guard would never be armed. What
+      // has focus is not a measurement. If a field has it, down belongs to the
       // keyboard, and that is true whatever the viewport says.
       // And not off the stars, for the reason the track screen gives: a drag
       // that begins on a rating belongs to the rating. A diagonal one would
@@ -716,16 +798,16 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
       // claim made by something that cannot call itself a slider — the track
       // strip, which is slid along to move through a record.
       if (event.target?.closest?.('[role="slider"], [data-slide]')) { pull = null; return; }
-      // ── A sheet's tab, 2026-10-22 ─────────────────────────────────────
+      // ── A sheet's tab ─────────────────────────────────────────────────
       // A drag that starts on the grip is a pull wherever the page has been
-      // scrolled to and whatever has the focus: the band is there to be
-      // pulled, and nothing on it is anything else (Miyel: "a tab you can
-      // always pull down"). Everywhere else the rules below stand.
+      // scrolled to and whatever has the focus: the band is a tab that can
+      // always be pulled down, and nothing on it is anything else. Everywhere
+      // else the rules below stand.
       const onTab = !!event.target?.closest?.('.lay-grip');
-      // And the field has to be this sheet's, 2026-11-08: a note left mid-word
-      // in a listen pulled down to the Listen bar keeps the focus, out of
-      // sight, and every post opened over it then refused to be pulled away
-      // — out only by swiping back (Miyel: "I can't get out of the post").
+      // And the field has to be this sheet's: a note left mid-word in a
+      // listen pulled down to the Listen bar keeps the focus, out of sight,
+      // and every post opened over it would refuse to be pulled away — out
+      // only by swiping back.
       const writing = document.activeElement;
       const intoText = writing && sheet.contains(writing) && (
         writing.tagName === 'TEXTAREA'
@@ -749,6 +831,7 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
         else if (pull.top && dy > 0) pull.axis = 'y';
         if (!pull.axis) { pull = null; return; }
         setSettling(false);
+        if (pull.axis === 'x') setReading(readingNow());
       }
       pull.lastX = touch.clientX;
       pull.lastY = touch.clientY;
@@ -801,27 +884,26 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
     <div
       /* A swipe is read before the rise, and for the same reason it is read
          first when the arrival is decided: the sheet is already here. With
-         the rise ahead of it, every thumb to the next album sent the whole
-         sheet to the floor and brought it back up — Miyel, "they're coming
-         off from all over the place." */
+         the rise ahead of it, every thumb to the next album sends the whole
+         sheet to the floor and brings it back up. */
       /* Which way the leaf turned, said on the sheet as well as on the
          content. The content's own class is what slides it; this is for
          everything that is not in the content and still belongs to the turn
          — the record in the header, and the page arriving late enough that
          the content's animation has already been and gone. */
-      className={'lay' + (arrival.still ? ' lay--still' : arrival.swiped ? ' lay--swiped' : rises ? ' lay--rises' : growFrom ? ' lay--grows' : ' lay--fades') + (scrolls ? ' lay--scrolls' : '')
+      className={'lay' + (arrival.still ? ' lay--still' : arrival.swiped ? ' lay--swiped' : rises && !growFrom ? ' lay--rises' : growFrom ? ' lay--grows' : ' lay--fades') + (scrolls ? ' lay--scrolls' : '')
         + (arrival.swiped === 1 ? ' lay--from-right' : arrival.swiped === -1 ? ' lay--from-left' : '')
         + (over ? ` lay--over-${over}` : '') + (settling ? ' lay--settling' : '') + (pulled ? ' lay--dragging' : '')
-        /* The listen's shape since 2026-10-21: a sheet raised from the Listen
+        /* The listen's shape: a sheet raised from the Listen
            bar, short of the top so home shows over it, with a grip. */
         + (sheet ? ' lay--sheet' : '')}
       ref={sheetRef}
       /* --lay-shift is how far the leaf has been dragged sideways, said here
          so that things outside the content can travel with it. The record in
          the header is the one that wants it: in the reading state it is part
-         of the page, and it stood still while the writing left — Miyel,
-         "think of it as one unit, one page; one page leaves while the other
-         comes in, but the card remains locked in."
+         of the page, and the page leaves as one unit with the card locked
+         into it, rather than the card standing still while the writing
+         leaves.
 
          Undefined when there is nothing to say, rather than an empty object:
          this attribute is shared with two properties the keyboard writes
@@ -837,7 +919,7 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
       {/* The way back, for a pointer. A phone closes a layer with the pull
           down and the browser's own back; a desk with the journal in its
           dock has neither, and Escape alone is a way out nobody is told
-          about (Miyel, 2026-09-13). First in the sheet, in a slot that
+          about. First in the sheet, in a slot that
           sticks to the sheet's top as it scrolls, so it sits at the sheet's
           own corner whatever the sheet is — the whole screen, the journal's
           column, the desk's panel — and moves with it while it grows or is
@@ -846,12 +928,18 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
       {/* The grip, on a sheet: what the bar's own grip said, kept on the
           thing that rose out of it, in a band at the sheet's top that a
           thumb can pull down from however far the page has been scrolled
-          (the pull, above). And pressed, it puts the sheet down, 2026-10-22:
-          the way a mouse lowers a sheet, now that the sheet's top is a row
+          (the pull, above). And pressed, it puts the sheet down:
+          the way a mouse lowers a sheet, since the sheet's top is a row
           of the listen's own words (session.css), so the corner's caret
           stands down on a sheet (entry.css). A press that was a pull never
           arrives as a click. */}
-      {sheet && <button type="button" className="lay-grip" onClick={() => leave()} aria-label="Put this down" />}
+      {/* A caret pointing down, not a bar: the way
+          the sheet goes is what it shows. */}
+      {sheet && (
+        <button type="button" className="lay-grip" onClick={() => leave()} aria-label="Put this down">
+          <CaretDown size={20} weight="bold" aria-hidden="true" />
+        </button>
+      )}
       <div className="lay-back-slot">
         <button type="button" className="lay-back" onClick={() => leave()} aria-label="Close" title="Close">
           <CaretLeft size={18} weight="bold" aria-hidden="true" />
@@ -864,7 +952,7 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
       <LayerLeaving.Provider value={held}>
       <LayerHeaderSlot.Provider value={headerSlot}>
       <LayerFolder.Provider value={folderLayer}>
-      {/* ── A link that means back, 2026-09-22 ──────────────────────────
+      {/* ── A link that means back ──────────────────────────────────────
           A page marks its way back with data-layer-back — the story's caret.
           Opened cold it is an ordinary link. On the sheet it has to close the
           sheet instead: a link to the page underneath changes the address
@@ -882,7 +970,25 @@ export default function LayerEntry({ children, label = 'Entry', scrolls = false,
           leave();
         }}
       >
+        {under && (
+          <div className="lay-under" aria-hidden="true">
+            <div className="ln-entry">
+              {under.reading || under.known.song ? <div className="ln-screens" /> : <RecordScreen known={under.known} />}
+            </div>
+          </div>
+        )}
         {children}
+        {browses && [-1, 1].map(side => {
+          const known = turning?.dir === side ? turning.known : side < 0 ? neighbours.prev : neighbours.next;
+          if (!known) return null;
+          return (
+            <div key={side} className={'lay-peek lay-peek--' + (side < 0 ? 'prev' : 'next')} aria-hidden="true" inert>
+              <div className="ln-entry">
+                {reading || known.song ? <div className="ln-screens" /> : <RecordScreen known={known} />}
+              </div>
+            </div>
+          );
+        })}
       </div>
       </LayerFolder.Provider>
       </LayerHeaderSlot.Provider>

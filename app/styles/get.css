@@ -27,7 +27,7 @@
 }
 
 /* The way back to the steps, above the heading on the story: a caret and
-   nothing else, 2026-09-22. A link and not the browser's back button,
+   nothing else. A link and not the browser's back button,
    because the link the reader arrived by may have been a text message. The
    mark is the control — its touch target is padding, paid back with a
    negative margin, so the glyph lines up with the heading's edge. */
@@ -58,12 +58,12 @@
    in the nav row. No heading and no pitch — anybody here has decided. */
 .get-top { text-align: center; }
 
-/* ── Handed out, 2026-09-28 ── the page with no gift in its link: two lines
+/* ── Handed out ── the page with no gift in its link: two lines
    under the mark, centred, and nothing else. The first in the display face
    at the lede's measure, the second in the lede's own voice and ending on
    the Instagram, a handle in the sentence with its glyph, in ink so it reads
    as the one thing on the page you can press. No box round any of it. */
-/* Centred on the page as well as across it (Miyel, 2026-09-28): the page is
+/* Centred on the page as well as across it: the page is
    the screen's height and the block — the mark, then the two lines — sits
    in the middle of it. The nav row is not drawn on this page (the layout),
    so nothing has to be cleared and the air is the same above and below. */
@@ -98,10 +98,10 @@
 .get-handed-ig:hover { border-bottom-color: var(--ink); }
 .get-handed-ig:focus-visible { outline: 2px solid var(--ink-faint); outline-offset: 3px; border-radius: 4px; }
 
-/* ── A gift, 2026-09-22 ── the giver's card, when the link came from Give:
+/* ── A gift ── the giver's card, when the link came from Give:
    a tile as wide as what is on it, centred over the caption — a face, "A
-   gift from" and the name, and the gift at the far end. A door since
-   2026-09-23 — it opens the giver's journal in a new tab — so it lifts on
+   gift from" and the name, and the gift at the far end. A door — it opens
+   the giver's journal in a new tab — so it lifts on
    hover as .ln-tile does; still no shadow, since it sits on the page's own
    paper among the steps. */
 .ln-tile.get-gift {
@@ -143,7 +143,7 @@
   text-wrap: balance;
 }
 
-/* ── The nine steps, 2026-09-22 ── About's tile laid on its side: the panel,
+/* ── The nine steps ── About's tile laid on its side: the panel,
    the hairline and the radius from .ln-tile, flat because nothing here opens,
    the number in the caption face and the words beside it. */
 .get-steps {
@@ -176,7 +176,7 @@
   font-size: 15px; line-height: 1.35; color: var(--ink);
 }
 .get-text { margin: 5px 0 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
-/* Step one's two doors, 2026-09-23 — the accounts, each opening a tab of its
+/* Step one's two doors — the accounts, each opening a tab of its
    own so this page stays where it is. The pill every small door here is. */
 /* Centred on the tile rather than on the words, so it reaches back over
    the number's column: its width and the tile's 14px gap. */
@@ -192,7 +192,7 @@
   overflow: hidden; background: var(--panel);
 }
 .get-shot img { display: block; width: 100%; height: auto; }
-/* Where to press, 2026-09-23 — a ring over the picture, placed by the step's
+/* Where to press — a ring over the picture, placed by the step's
    numbers. Drawn on the page rather than into the picture, so it stays sharp
    at any size and can move without retaking anything. The site's red, fixed
    rather than themed: a picture keeps the theme it was taken in, light or
@@ -206,7 +206,7 @@
 /* ── The button, after step nine ── square corners and filled: the one thing
    on this page a person came to press, which is also why it is the one
    filled thing on it. Set like the steps' titles, in the page's own face
-   rather than mono caps, and with no arrow (Miyel, 2026-09-22). */
+   rather than mono caps, and with no arrow. */
 .get-act { margin: 26px 0 0; text-align: center; }
 .get-cta {
   display: flex; align-items: center; justify-content: center;
@@ -225,7 +225,7 @@
   font-family: var(--font-label); font-size: 9px; letter-spacing: 0.2em;
   text-transform: uppercase; color: var(--ink-faint);
 }
-/* The way back in, for whoever a sign-up carried off, 2026-09-23. A
+/* The way back in, for whoever a sign-up carried off. A
    sentence, so it is set in the page's face and not the caption's. */
 .get-lost {
   margin: 10px auto 0; max-width: 32ch;
@@ -247,7 +247,7 @@
    the room reserved for it goes. */
 .get-layered .get-wrap { --get-nav-bottom: 0px; }
 
-/* ══ The directory, 2026-10-07 ═══════════════════════════════════════════
+/* ══ The directory ═══════════════════════════════════════════════════════
    app/directory/Directory.js; the reasoning is there. A title, one line
    about what this is, and the list: each journal its keeper's face in a
    circle — lit as the book lights it when they are logging — their name,
@@ -269,8 +269,8 @@
   margin: 12px auto 0; max-width: 30em; text-align: center;
   font-size: 15px; line-height: 1.55; color: var(--ink-soft);
 }
-/* ── The Board, 2026-10-08 ─────────────────────────────────────────────
-   Miyel's Board brief: the one note, the search, the band (the Friends
+/* ── The Board ─────────────────────────────────────────────────────────
+   The one note, the search, the band (the Friends
    room's own, forms.css .fr-now), and the sections by distance, each a
    label in the label face with a line under it. Nothing here is a pill:
    Shuffle is a word with a glyph, Add is a door under a row. */
@@ -348,7 +348,7 @@
 .dir-shuffle-go:disabled { opacity: 0.5; cursor: default; }
 @media (hover: hover) { .dir-shuffle-go:hover:not(:disabled) { color: var(--ink); } }
 
-/* ── Records on the Board, piece three, 2026-10-08 ─────────────────────
+/* ── Records on the Board ──────────────────────────────────────────────
    "Also on your records": a card per record — the cover, the title, when
    the keeper logged it — and under it the strangers who logged it too, each
    a name, a line of what they wrote, their stars and their marks. "Being
@@ -583,7 +583,7 @@
   .dir-row { transition: none; }
 }
 
-/* ── The front door, 2026-10-20 ─────────────────────────────────────────────
+/* ── The front door ─────────────────────────────────────────────────────────
    components/main_components/FrontDoor.js: the mark, a line, two doors, the
    places left; and Choose your address. Centred like the holding page, the
    doors in the Friends pane's own shape (a glyph over its words). */
@@ -597,7 +597,7 @@
 .fd-logo { width: 92px; height: auto; display: block; }
 .fd-logo path, .fd-logo circle { fill: var(--ink); }
 .fd-h { margin: 0; font-family: var(--font-display); font-weight: var(--font-display-weight, 700); font-size: 22px; color: var(--ink); }
-/* Who invited them, over Choose your address (Invite, 2026-10-21): a face
+/* Who invited them, over Choose your address (Invite): a face
    in a circle and "[Name] invited you". The plain face sits under the
    picture and shows when it does not load. */
 .fd-invite {
@@ -631,16 +631,15 @@
 .fd-field input::placeholder { color: var(--ink-faint); }
 .fd-domain { flex: 0 0 auto; color: var(--ink-faint); }
 .fd-state { margin: 0; min-height: 1.6em; font-family: var(--font-sans); font-size: 13px; color: var(--ink-soft); }
-/* Available and Not available, each with its mark (Miyel, 2026-10-20:
-   green with a check in a circle, and a matching emblem in red). */
+/* Available and Not available, each with its mark: green with a check in
+   a circle, and a matching emblem in red. */
 .fd-yes, .fd-no { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .fd-yes { color: var(--live-deep); }
 .fd-no { color: var(--fav); }
 /* Create my journal: setup's own button (.su-go, forms.css), held to the
    field's width rather than the page's. */
 .fd-go { max-width: 340px; margin-top: 4px; }
-/* The steps a journal is made in, each ticked as it really finishes
-   (Miyel's pick, 2026-10-20). */
+/* The steps a journal is made in, each ticked as it really finishes. */
 .fd-steps {
   list-style: none; margin: 6px 0 0; padding: 0; width: 100%; max-width: 260px;
   display: flex; flex-direction: column; gap: 12px; text-align: left;
@@ -661,9 +660,8 @@
 }
 .fd-trouble { margin: 0; font-family: var(--font-sans); font-size: 13px; color: var(--ink-soft); max-width: 34ch; }
 .fd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-/* The open book with a plus on its corner (Miyel: "the book and a plus
-   sign"): Visit's book, so starting a journal and visiting one wear the same
-   mark. */
+/* The open book with a plus on its corner: Visit's book, so starting a
+   journal and visiting one wear the same mark. */
 .fd-bookplus { position: relative; display: inline-flex; }
 .fd-plus {
   position: absolute; right: -6px; bottom: -4px;
@@ -672,14 +670,13 @@
   background: var(--ink); color: var(--bg); box-shadow: 0 0 0 2px var(--bg);
 }
 
-/* ── The masthead and the record wall, 2026-10-22 ─────────────────────────────
-   Miyel's pick of three looks (FrontDoor.js): the mark and the doors at the
-   top, and the record wall under them, edge to edge and off the bottom of
-   the screen, fading in a little below the journals left (her ask: "a little
-   more space" there). Each column drifts up at its own pace and every other
-   one sits half a cover higher. The page is exactly the screen's height, so
-   the wall gives way as a door unfolds. With no covers the mark and the
-   doors stand alone in the middle. */
+/* ── The masthead and the record wall ─────────────────────────────────────────
+   FrontDoor.js: the mark and the doors at the top, and the record wall under
+   them, edge to edge and off the bottom of the screen, fading in a little
+   below the journals left so that line has room. Each column drifts up at its
+   own pace and every other one sits half a cover higher. The page is exactly
+   the screen's height, so the wall gives way as a door unfolds. With no covers
+   the mark and the doors stand alone in the middle. */
 .fd-mast { height: 100dvh; min-height: 0; overflow: hidden; justify-content: flex-start; gap: 0; padding: 0; }
 .fd-mast--bare { justify-content: center; }
 .fd-mast-head {
@@ -784,9 +781,8 @@
 }
 .fd-fold-body .fd-invite { margin-bottom: 14px; }
 .fd-fold-body .fd-state { margin: 8px 0 6px; text-align: center; }
-/* One word on it now (Create, Open), so no wider than it needs to be
-   (Miyel, 2026-10-22); both the same width, so it holds still as the doors
-   switch. */
+/* One word on it (Create, Open), so no wider than it needs to be; both
+   the same width, so it holds still as the doors switch. */
 .fd-fold-body .fd-go { margin-top: 0; width: 160px; }
 .fd-fold-body .fd-steps { margin-top: 12px; }
 .fd-fold-body .fd-trouble { margin-top: 10px; }

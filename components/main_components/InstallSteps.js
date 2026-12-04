@@ -5,13 +5,13 @@
 //
 // Each is the tile the About pane uses, laid on its side: the number in the
 // caption face, the action in bold, one line of detail, a step's own doors
-// where it has any (the accounts, 2026-09-23), and a picture where one has
-// been taken, with a ring over what to press. Flat, like About's — nothing here opens anything.
+// where it has any (the accounts), and a picture where one has been taken,
+// with a ring over what to press. Flat, like About's — nothing here opens
+// anything.
 //
-// Not a client component any more, 2026-09-22. It was one for the
-// phone/laptop switch, which is gone, so the steps are plain HTML in the
-// page's first response: readable before any JavaScript arrives, which is
-// what somebody mid-install on a phone signal needs.
+// Not a client component: there is no phone/laptop switch, so the steps are
+// plain HTML in the page's first response: readable before any JavaScript
+// arrives, which is what somebody mid-install on a phone signal needs.
 //
 // The page says which pictures exist, because that is a filesystem question.
 // The steps themselves live in library/install_guide.js.

@@ -2,14 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // components/main_components/looks/day.js
 // Day and Night, the default: the card as it reads on the entry page, exported,
-// in day mode or night mode (Miyel, 2026-11-04). The page's own colour, the cover,
-// the title with the artist under it, and one line of the stars and the marks given
-// (2026-11-07), under the keeper's face and
-// the mark at the head, with the horizon faintly behind it all. It is the plain one on purpose.
+// in day mode or night mode. The page's own colour, the cover, the title with the
+// artist under it, and one line of the stars and the marks given, under the keeper's
+// face and the mark at the head, with the horizon faintly behind it all. It is the plain one on purpose.
 // Animated, the album and the words are there from the first frame and the stars and marks
 // come up slowly and glow gently, breathing, like lights: the stars from the left, each
-// one starting as the last is warming, then the marks (Miyel, 2026-11-06). Still is the last
-// moment as a picture. Not the posted date: a line nobody needed on a print (2026-09-12).
+// one starting as the last is warming, then the marks. Still is the last moment as a
+// picture. Not the posted date: a line nobody needs on a print.
 //
 // The numbers are the post's own pixels, on a 340-wide column.
 'use client';
@@ -24,8 +23,8 @@ const COL = 340, ART = 290, ART_RADIUS = 16;
 const HEAD_H = 34, STORY_TOP = 0.09, STORY_FOOT = 0.11;
 const TITLE = 26, TITLE_LEAD = 26 * 1.22;
 const ARTIST = 11, ARTIST_LEAD = 11 * 1.4;
-// Each mark carries its name small underneath, for whoever does not know Listening Notes
-// (Miyel, 2026-11-07), so the marks stand a word's width apart.
+// Each mark carries its name small underneath, for whoever does not know Listening Notes,
+// so the marks stand a word's width apart.
 const STAR = 44, STAR_GAP = 6, MARK = 38, MARK_SLOT = 66, MARKS_APART = 6, MARK_WORD = 7.5;
 const GAP = 12;
 const PAD = 0.07;
@@ -77,7 +76,7 @@ export function paperScene(night, ground = null) {
     const px = n => n * U;
 
     // The cover, flat: no shadow or hairline round it. Instagram's compression turns the
-    // faint steps of a soft shadow on a dark page into visible rings (Miyel, 2026-11-07).
+    // faint steps of a soft shadow on a dark page into visible rings.
     const size = px(ART), radius = px(ART_RADIUS);
     const card = sheet(size, size, c => {
       if (!art?.cover?.naturalWidth) return;
@@ -107,7 +106,7 @@ export function paperScene(night, ground = null) {
     const signature = signatureOf({ art, record, mono, height: px(HEAD_H), colour: ink.soft, faceOnly: true });
 
     // The horizon, faintly, rising from the foot of the page, its tallest bar and its hearts
-    // stopping under the stars and marks (Miyel, 2026-11-07).
+    // stopping under the stars and marks.
     function paintHorizon(c, t) {
       if (!bars.length) return;
       const rise = smooth(clamp01((t - HORIZON_AT) / HORIZON_IN));
@@ -137,7 +136,7 @@ export function paperScene(night, ground = null) {
       if (!behind || behind.horizon) paintHorizon(c, t);
       const cx = W / 2;
 
-      // The keeper's face and the mark side by side, centred over the cover (Miyel, 2026-11-07).
+      // The keeper's face and the mark side by side, centred over the cover.
       const mw = art?.mark ? px(HEAD_H * 0.8) * MARK_ASPECT : 0;
       const faceW = signature ? signature.width + (mw ? px(9) : 0) : 0;
       const headX = cx - (faceW + mw) / 2;

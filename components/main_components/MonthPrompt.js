@@ -2,32 +2,33 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 'use client';
 // components/main_components/MonthPrompt.js
-// The month's prompt, as the keeper sees it (2026-10-22, the blog's first
-// piece; library/month_prompt.js has the rest). Three things:
+// The month's prompt, as the keeper sees it (library/month_prompt.js has
+// the rest). Three things:
 //
-//   MonthPrompt (default)  pinned over the keeper's wall while the prompt is
-//                          open: what it asks, how long is left, and — once
-//                          a record was sent — which. Never in a listen, and
-//                          never on a page a visitor reads (the brief: the
-//                          prompt is pinned to the journal, never to the
-//                          session).
+//   MonthPrompt (default)  over the beacon while the prompt is open, said
+//                          by the LN. mark as a chat bubble: what it asks,
+//                          how long is left, and — once a record was
+//                          sent — which. Never in a listen, and never on a
+//                          page a visitor reads: the prompt is pinned to
+//                          the journal, never to the session.
 //   PromptSheet            opened from an entry's ··· (KeeperTools, Submit):
 //                          the record, the entry's own writing as it stands
 //                          and the keeper's name — what will be published —
 //                          with nothing to type into, and Send to Listening
-//                          Notes (Miyel's words). An entry with no writing
-//                          sends the record alone.
+//                          Notes. An entry with no writing sends the record
+//                          alone.
 //   useMonthPrompt         one copy of the prompt for the page, asked of the
 //                          journal once the keeper is known, so the wall and
 //                          an entry agree the moment a record is sent.
 //
 // What is sent is a record the keeper has already written about, from their
-// own wall (Miyel: "the answer is a record not a real answer"), so the
-// words say record and prompt, never answer and question.
+// own wall — a record, not an answer — so the words say record and prompt,
+// never answer and question.
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check } from '@phosphor-icons/react';
+import { LnMark } from './SiteNav';
 
 // ── One copy of the prompt for the page ──────────────────────────────────
 // undefined until asked, null when there is none open.
@@ -69,22 +70,41 @@ function timeLeft(endsAt, now = Date.now()) {
 // The record as the prompt's note names it: the song for a track note.
 const titleOf = sent => sent?.song || sent?.album || '';
 
+// What this journal sent for the prompt, oldest first: up to three
+// (`sents`), or the one a prompt kept by an older version holds (`sent`).
+export const sentRecords = prompt => (Array.isArray(prompt?.sents) ? prompt.sents : prompt?.sent ? [prompt.sent] : []);
+// Whether this entry may still be sent: the prompt is open, fewer than three
+// have gone, and not this one.
+export function maySend(prompt, slug) {
+  if (!prompt) return false;
+  const sent = sentRecords(prompt);
+  return sent.length < (prompt.most || 1) && !sent.some(r => r.slug === slug);
+}
+
 // ── Over the wall ─────────────────────────────────────────────────────────
 export default function MonthPrompt({ authed }) {
   const [prompt] = useMonthPrompt(authed);
   if (!prompt) return null;
   return (
-    <section className="mp-note" aria-label="This month’s prompt">
-      <p className="mp-when">This month’s prompt · {timeLeft(prompt.ends_at)}</p>
-      <h2 className="mp-said">{prompt.said}</h2>
-      {prompt.sent ? (
-        <p className="mp-how">
-          You sent{' '}
-          <Link href={`/entries/${encodeURIComponent(prompt.sent.slug)}`} className="mp-sent">{titleOf(prompt.sent)}</Link>
-        </p>
-      ) : (
-        <p className="mp-how">Send a record from your wall</p>
-      )}
+    <section className="mp-bubble" aria-label="This month’s prompt">
+      <span className="mp-face" aria-hidden="true"><LnMark /></span>
+      <div className="mp-speech">
+        <p className="mp-when">This month · {timeLeft(prompt.ends_at)}</p>
+        <h2 className="mp-said">{prompt.said}</h2>
+        {sentRecords(prompt).length ? (
+          <p className="mp-how">
+            You sent{' '}
+            {sentRecords(prompt).map((r, i, all) => (
+              <span key={r.slug}>
+                <Link href={`/entries/${encodeURIComponent(r.slug)}`} className="mp-sent">{titleOf(r)}</Link>
+                {i < all.length - 2 ? ', ' : i === all.length - 2 ? ' and ' : ''}
+              </span>
+            ))}
+          </p>
+        ) : (
+          <p className="mp-how">Send an album from your wall</p>
+        )}
+      </div>
     </section>
   );
 }

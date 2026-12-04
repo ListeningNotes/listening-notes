@@ -9,10 +9,6 @@
 // the fetching: the four requests the cross makes live with the state they
 // feed, and there is nothing left for a route file to do but name the thing it
 // renders.
-//
-// It briefly read the long note off the settings row and handed it down, back
-// when the essay printed on the about pane. The essay is at /get now, which
-// reads it on its own.
 
 import HomeNav from '../components/main_components/HomeNav';
 

@@ -5,13 +5,11 @@
 // canvas tools a plate draws with — a tracked line, an ellipsis, a word
 // wrap, a rounded box, an SVG path, the mark, a picture.
 //
-// This file was the press itself for a day — a sheet over the page with a
-// scaled-down preview and rows of buttons under it, built 2026-08-25 for
-// the card and brought back 2026-09-12 for the record. It was the wrong
-// shape for the front door of the site, and on 2026-09-13 the entry page's
-// own first screen became the flyer (FullPostPage's printing mode) with
-// hooks/usePress.js making the picture. The sheet is in git before that
-// date; what every plate still needs is here.
+// The press itself is the entry page's own first screen (FullPostPage's
+// printing mode), with hooks/usePress.js making the picture — not a sheet
+// over the page with a scaled-down preview and rows of buttons under it,
+// which is the wrong shape for the front door of the site. What every plate
+// needs is here.
 
 // ── Paper ──────────────────────────────────────────────────────────────────
 // Four shapes, because four different places want a picture and they disagree
@@ -35,15 +33,13 @@ export const PAPER = { day: '#eef0ec', night: '#0e0e0e' };
 //
 // ── On the wallpaper, which is not here yet ───────────────────────────────
 //
-// The first pass put the dashboard screensavers behind the print, and picked
-// them by what canvas could photograph rather than by what anybody likes. That
-// got the set exactly wrong: it led with Vinyl, which was not even wired into
-// the dashboard any more and has since been deleted, and it left OUT the ones
-// somebody would actually reach for — the albums floating up (Fizzy), the rain
-// of covers (Rain), the bouncing sleeve (DVD), the two scrolling rows
-// (SplitScreen). Those four are built out of DOM elements rather than a
-// canvas, which is why a canvas could not photograph them, which is a fact
-// about this implementation and not a reason to offer somebody Pong.
+// The screensavers somebody would actually reach for as a backdrop — the
+// albums floating up (Fizzy), the rain of covers (Rain), the bouncing sleeve
+// (DVD), the two scrolling rows (SplitScreen) — are built out of DOM elements
+// rather than a canvas, so a canvas cannot photograph them. Picking the set
+// by what a canvas can photograph rather than by what anybody likes gets it
+// exactly wrong; that is a fact about this implementation, not a reason to
+// offer somebody Pong.
 //
 // So the wallpaper is parked and the card gets to be a card first. The machine
 // still takes a backdrop — the stage below still mounts one and the export
@@ -52,8 +48,7 @@ export const PAPER = { day: '#eef0ec', night: '#0e0e0e' };
 //
 // Day and Night are not backdrops at all: they are the absence of one, the
 // page's two colours, and what the thing looks like on the site in each.
-// They were Paper and Ink until 2026-09-12; Miyel renamed them for what
-// they are, and the file name carries the new word.
+// They are named for that, not Paper and Ink.
 export const VARIANTS = [
   { key: 'day',   label: 'Day',   Background: null, dark: false },
   { key: 'night', label: 'Night', Background: null, dark: true  },

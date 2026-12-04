@@ -4,16 +4,12 @@
 // The things only this journal's keeper can do to the thing they are looking
 // at, behind one mark.
 //
-// ── Why a menu now, when two glyphs were the argument against one ──────────
-// This file used to say: two glyphs read at a glance and a menu does not, and
-// a DotsThree would be one press to find out what is behind it, every time,
-// for a set of two. The note ended "if a third tool ever appears, the pencil
-// becomes the menu and nothing else moves." A third has — Delete, which was
-// reachable only from inside a correction — and the rule it was waiting for
-// is now the general one: no icons in headers, and an owner's tools live in a
-// row on the desk or behind a ··· on the thing itself (Miyel's brief,
-// 2026-09-15). Two glyphs in the corner were what made an entry read as a
-// toolbar rather than as a page.
+// ── Why a menu, when glyphs read at a glance and a menu does not ───────────
+// A DotsThree is one press to find out what is behind it, every time, which
+// two glyphs would not cost. But there are more than two tools, and the rule
+// is the general one: no icons in headers, and an owner's tools live in a
+// row on the desk or behind a ··· on the thing itself. Glyphs in the corner
+// make an entry read as a toolbar rather than as a page.
 //
 // ── It opens in the row ───────────────────────────────────────────────────
 // Not as a panel over the page. An entry arrives on a sheet that claims
@@ -25,11 +21,10 @@
 // they go back in.
 //
 // ── The door does not move ────────────────────────────────────────────────
-// The first version swapped the ··· for an × at the other end of the group,
-// so the thing you had just pressed jumped across the row before you could
-// let go. The mark is the door: it stays in its corner, it turns into the ×,
-// and the tools file out of it one at a time and file back in the same way
-// (Miyel, 2026-09-15).
+// Not a ··· swapped for an × at the other end of the group: the thing you had
+// just pressed would jump across the row before you could let go. The mark is
+// the door: it stays in its corner, it turns into the ×, and the tools file
+// out of it one at a time and file back in the same way.
 //
 // The corner is the top right on every surface that has one — the entry's
 // header and the card's — so the tools always come out leftwards, and this
@@ -48,12 +43,11 @@
 //
 // ── What is in it ─────────────────────────────────────────────────────────
 // On an entry: the pencil corrects the writing, the printer makes something
-// out of it, and Delete ends it — opening the correction's own confirmation
-// rather than doing anything itself, because the warning and the second press
-// already exist there and a destructive action should not get a shorter path
-// just because it moved to a shorter menu. On the card: the pencil, and nothing
-// that ends anything; the journal prints from the wall's line since 2026-11-03. You cannot delete the card; it is
-// the journal.
+// out of it, and Delete ends it — on a second press, never the first (Delete,
+// twice, below), because a destructive action should not get a shorter path
+// just because it moved to a shorter menu. On the card: the pencil and
+// Settings, and nothing that ends anything; the journal prints from the
+// wall's line, not here. You cannot delete the card; it is the journal.
 //
 // A visitor sees none of this. Sharing stays one path — press the album art,
 // get the code and the address copied — and a second door to it here would
@@ -96,8 +90,8 @@ const WORDS = {
     print:    ['Share',     'Make a picture of this entry to share'],
     sender:   ['Credit',    'Say who put you on to this record'],
     send:     ['Send',      'Send this record to somebody in your address book'],
-    // The month's prompt, 2026-10-22: shown only while one is open and
-    // nothing has been sent for it (Miyel: "submit to this month's prompt").
+    // The month's prompt: shown only while one is open and nothing has been
+    // sent for it.
     submit:   ['Submit',    'Send this record to Listening Notes for this month’s prompt'],
     relisten: ['Relisten',  'Log another listen of this album'],
     remove:   ['Delete',    'Delete this entry'],
@@ -107,10 +101,9 @@ const WORDS = {
     edit:     ['Edit',  'Edit this card'],
     print:    ['Share', 'Make a picture of this card to share'],
     // Only here. Settings is about the journal — the address, the beacon, the
-    // key, the password — and the card is the page about the journal. It sat
-    // at the foot of this pane as a door of its own from 2026-09-19 until
-    // Miyel moved it up here on 2026-09-20: everything else you can do to
-    // this page is behind the ···, and one of the keeper's doors standing
+    // key, the password — and the card is the page about the journal. Not a
+    // door of its own at the foot of this pane: everything else you can do
+    // to this page is behind the ···, and one of the keeper's doors standing
     // outside the drawer is a door you have to remember the position of.
     settings: ['Settings', 'The key, password, beacon, address'],
     sender:   null,
@@ -121,19 +114,19 @@ const WORDS = {
   },
 };
 
-// Submit stands down for now (Miyel, 2026-11-13: "I don't think most people
-// will find it in the toolbar section of entries"): a record goes to the
-// month's prompt from Community. True brings the door back.
+// Submit stands down: few people would find it among an entry's tools, so a
+// record goes to the month's prompt from Community's Add yours. True brings
+// the door back.
 const SUBMIT_HERE = false;
 
 export default function KeeperTools({
   what = 'entry',
   onEdit,
   slug = null,
-  // Whether there is a Share at all. A track note has none, 2026-09-24: the
-  // printer knows how to print a record and not a song, and a tool that
-  // opened on the wrong thing is worse than no tool (the track-notes brief —
-  // a track note does not grow everything an album entry has).
+  // Whether there is a Share at all. A track note has none: the printer
+  // knows how to print a record and not a song, and a tool that opened on
+  // the wrong thing is worse than no tool — a track note does not grow
+  // everything an album entry has.
   printable = true,
   onPrint = null,
   onSender = null,
@@ -182,8 +175,8 @@ export default function KeeperTools({
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
   // Tell the row it is in, so it can get its mark out of the way: the entry's
-  // nav and the home bar over the card (.hn-bar, since the card's three tools
-  // came to reach the mark, Miyel's phone, 2026-11-03).
+  // nav and the home bar over the card (.hn-bar, where the card's tools reach
+  // the mark on a phone).
   const mine = useRef(null);
   useEffect(() => {
     const row = mine.current && mine.current.closest('.sitenav-row, .hn-bar');
@@ -193,8 +186,8 @@ export default function KeeperTools({
   }, [phase]);
 
   // ── A press anywhere else takes the question back ────────────────────────
-  // Miyel, 2026-09-18: "a click away anywhere should unclick delete." The same
-  // answer the draft's delete and the picker's × give, and the same reasoning:
+  // A press anywhere else disarms Delete. The same answer the draft's delete
+  // and the picker's × give, and the same reasoning:
   // a question you can only answer by finding the one control that asked it
   // has taken the screen hostage.
   //
@@ -233,24 +226,18 @@ export default function KeeperTools({
   }, [open, count]);
 
   // Nearest the door first, which is also the order they file out in: Edit,
-  // Share, Credit, Send, Relisten, Delete. Edit is nearest the door because
-  // it is the shortest reach and the most-used (Miyel, 2026-09-20 — Share
-  // held that place from 2026-09-17); the row is reversed in CSS, so markup
-  // order is distance from the ··· and nothing here has to know which corner
-  // it is in.
+  // Share, Credit, Send, Relisten, Delete. Edit is nearest the door because it
+  // is the shortest reach and the most-used; the row is reversed in CSS, so
+  // markup order is distance from the ··· and nothing here has to know which
+  // corner it is in.
   //
-  // ── Every tool says what it is, 2026-09-20 ──────────────────────────────
-  // It used to depend on how many there were: a glyph on its own up to three
-  // of them, a glyph over a word past that, on the reasoning that two marks
-  // in a corner are learned in one press and five cannot be. Miyel: "the
-  // tools are missing their word as well — toolbar should be uniform across
-  // site, those glyphs should be labels."
-  //
-  // She is right and the count was the wrong thing to hang it on. A rule that
-  // changes what a control looks like depending on how many of its neighbours
-  // exist means the same tool wears two faces on two pages, and the card just
-  // gained a third tool and would have changed its clothes for it. It is the
-  // same glyph-over-a-word the band at the foot uses, everywhere.
+  // ── Every tool says what it is ──────────────────────────────────────────
+  // A glyph over its word, however many tools there are: the toolbar is
+  // uniform across the site. Not a glyph alone up to three and a word past
+  // that — a rule that changes what a control looks like depending on how
+  // many of its neighbours exist means the same tool wears two faces on two
+  // pages, and a page that gains a tool would change its clothes for it. It
+  // is the same glyph-over-a-word the band at the foot uses, everywhere.
   //
   // The word is drawn *and* the whole sentence stays on aria-label: "Share"
   // under a glyph is enough to choose by and not enough to hear read out.
@@ -271,8 +258,7 @@ export default function KeeperTools({
 
   // Edit first, which is nearest the ··· when the drawer is out: the row
   // opens back towards the mark that opened it, so the head of the list is
-  // the shortest reach (Miyel, 2026-09-20). It is also the one of these that
-  // gets pressed most.
+  // the shortest reach. It is also the one of these that gets pressed most.
   tools.push(
     <button key="edit" type="button" onClick={() => { shut(); onEdit(); }} {...box(...words.edit, <Pencil size={22} weight="regular" aria-hidden="true" />)} />
   );
@@ -297,11 +283,11 @@ export default function KeeperTools({
     );
   }
 
-  // Sent by left the correction on 2026-09-16 and is its own door now. It was
-  // a field among fifteen others, which meant saying who gave you a record —
-  // the one thing on an entry that is about somebody else — was filed under
-  // fixing your own typos. It asks for no date (DECISIONS, 2026-09-14) and it
-  // is the only tool here that is about a person.
+  // Sent by is its own door, not a field in the correction: among fifteen
+  // others, saying who gave you a record — the one thing on an entry that is
+  // about somebody else — would be filed under fixing your own typos. It asks
+  // for no date (DECISIONS) and it is the only tool here that is about a
+  // person.
   if (onSender && words.sender) {
     tools.push(
       <button key="sender" type="button" onClick={() => { shut(); onSender(); }} {...box(...words.sender, <UserCircle size={22} weight="regular" aria-hidden="true" />)} />
@@ -312,12 +298,12 @@ export default function KeeperTools({
   // record already in it. The two ways in differ only in which half is
   // answered before the sheet arrives.
   //
-  // **An envelope, not a paper plane** (Miyel, 2026-09-17). The plane is what
+  // **An envelope, not a paper plane.** The plane is what
   // every chat app uses for "transmit this", and sitting beside Share it made
   // both tools read as the same verb with no way to tell which object each
   // meant. An envelope is a letter to one person, which sharing is not — and
   // it is the mark this site already puts on a record that arrived this way
-  // (DECISIONS, 2026-09-13: a sent record wears an envelope). Pressing an
+  // (DECISIONS: a sent record wears an envelope). Pressing an
   // envelope here is what makes one appear on their journal, which is as close
   // to a tool explaining itself as this row gets.
   //
@@ -330,7 +316,7 @@ export default function KeeperTools({
     );
   }
 
-  // This record, for the month's prompt, 2026-10-22: Listening Notes asks one
+  // This record, for the month's prompt: Listening Notes asks one
   // thing a month and a keeper sends a record they have already written
   // about (library/month_prompt.js). Beside Send, the other door that sends
   // something away; a newspaper's clipping because it goes to the
@@ -345,17 +331,16 @@ export default function KeeperTools({
   // Another listen of the same record. An album has many listens and they are
   // numbered from the entries that exist (DECISIONS): this never edits what is
   // here, it starts a new one — which is why the glyph is a page with a plus
-  // on it (Miyel) rather than a repeat arrow. A repeat says the record is
-  // going round again; a new page says what is actually being made.
+  // on it rather than a repeat arrow. A repeat says the record is going round
+  // again; a new page says what is actually being made.
   //
-  // **Relisten**, settled on 2026-09-17 after *Log again*, *Revisit* and
-  // *Relog*. It is the word DECISIONS already uses for exactly this — "a
-  // relisten is a new entry; rewriting an old one falsifies the encounter" —
-  // so the button and the rule it obeys are finally the same word. Revisit
-  // lost for being a listen *type* on /key rather than a thing you do, and
-  // Relog for being a coinage where a plain word existed — which is the whole reason it is a tool beside
-  // Correct rather than something inside it. Editing is for typos; a relisten
-  // is a new entry, and rewriting an old one falsifies the encounter.
+  // **Relisten**, not *Log again*, *Revisit* or *Relog*. It is the word
+  // DECISIONS already uses for exactly this — "a relisten is a new entry;
+  // rewriting an old one falsifies the encounter" — so the button and the
+  // rule it obeys are the same word, and that rule is the whole reason it is
+  // a tool beside Edit rather than something inside it: editing is for typos.
+  // Revisit is a listen *type* on /key rather than a thing you do, and Relog
+  // a coinage where a plain word exists.
   if (onRelisten && words.relisten) {
     tools.push(
       <button key="relisten" type="button" onClick={() => { shut(); onRelisten(); }} {...box(...words.relisten, <FilePlus size={22} weight="regular" aria-hidden="true" />)} />
@@ -363,25 +348,21 @@ export default function KeeperTools({
   }
 
   // ── Delete, twice ────────────────────────────────────────────────────────
-  // The first press arms it and the word under the bin becomes "Sure?"; the
-  // second press deletes. Miyel, 2026-09-18: "delete button on an entry post
-  // just takes you to edit. this should turn into the ask, are you sure? then
-  // when clicked again it deletes."
+  // The first press arms it and the word under the bin becomes "Delete?";
+  // the second press deletes.
   //
-  // It used to open a correction with a warning already showing at the foot of
-  // it — which meant pressing Delete put you in edit mode, on a page-long form,
-  // with the thing you asked for somewhere below the fold. The intent was
-  // right and DECISIONS still holds: a destructive act does not get a shorter
-  // path for moving to a shorter menu, and the confirmation opens in place
-  // rather than as a dialog dismissed by reflex. Two presses on the button
-  // itself is that, and it is the same shape a draft is discarded with in the
-  // picker — × then "discard?" — so it is not a new thing to learn either.
+  // Not a correction opened with a warning at its foot: that puts you in edit
+  // mode, on a page-long form, with what you pressed for somewhere below the
+  // fold. DECISIONS holds: a destructive act does not get a shorter path
+  // for moving to a shorter menu, and the confirmation opens in place rather
+  // than as a dialog dismissed by reflex. Two presses on the button itself is
+  // that, and it is the same shape a draft is discarded with in the picker —
+  // × then "discard?" — so it is not a new thing to learn either.
   //
-  // What it costs is the sentence that used to stand in front of this: that
-  // the only way back is a backup. A word under a bin cannot say that. The
-  // whole sentence is on the title and read out by a screen reader, the bin
-  // fills and the box goes red, and the press is deliberate rather than
-  // reflexive — which was the thing the warning was really buying.
+  // What it costs is the sentence that the only way back is a backup: a word
+  // under a bin cannot say that. The whole sentence is on the title and read
+  // out by a screen reader, the bin fills and the box goes red, and the press
+  // is deliberate rather than reflexive — which is what a warning buys.
   if (onDelete && words.remove) {
     tools.push(
       <button
@@ -432,5 +413,69 @@ export default function KeeperTools({
       </button>
       {filing}
     </div>
+  );
+}
+
+// ── The tools in the top row, for a post open on the wall ─────────────────
+// While a post is open on the phone's wall, Home · Friends · Community step
+// aside and the top row carries what can be done to the post — Edit · Share ·
+// Send · More, each a glyph over its word, the visitor's doors' shape
+// (Header.js). More turns the row to the rest — Credit · Relisten · Delete —
+// and an ✕ turns it back; the swap is instant (no fades). Delete still takes
+// two presses, the first saying "Delete?", and a press anywhere else takes the
+// question back. Drawn by AlbumTile's OpenPost into the row's slot
+// (#hdr-post-tools).
+export function KeeperRow({ onEdit, onPrint = null, onSender = null, onSend = null, onRelisten = null, onDelete = null }) {
+  const words = WORDS.entry;
+  const [more, setMore] = useState(false);
+  const [sure, setSure] = useState(false);
+  // The second set is wider and would reach the LN. mark on a small phone,
+  // so while it is out the row is the menu and the mark steps out — what
+  // the ··· drawer does to its row (data-tooling, above).
+  const mine = useRef(null);
+  useEffect(() => {
+    const row = mine.current && mine.current.closest('.hdr');
+    if (!row) return undefined;
+    row.toggleAttribute('data-tooling', more);
+    return () => row.removeAttribute('data-tooling');
+  }, [more]);
+  useEffect(() => {
+    if (!sure) return undefined;
+    const away = event => {
+      if (event.target?.closest?.('.hdr-stop--end')) return;
+      setSure(false);
+    };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [sure]);
+  const door = (key, [word, whole], Glyph, onPress, extra = '', weight = 'regular') => (
+    <button key={key} type="button" className={'hdr-stop' + extra} onClick={onPress} aria-label={whole} title={whole}>
+      <span className="hdr-glyph"><Glyph size={19} weight={weight} aria-hidden="true" /></span>
+      <span className="hdr-word">{word}</span>
+    </button>
+  );
+  const first = [
+    onEdit && door('edit', words.edit, Pencil, onEdit),
+    onPrint && door('print', words.print, Export, onPrint),
+    onSend && door('send', words.send, EnvelopeSimple, onSend),
+    door('more', ['More', 'More you can do with this entry'], DotsThree, () => setMore(true), '', 'bold'),
+  ];
+  const rest = [
+    onSender && door('sender', words.sender, UserCircle, () => { setMore(false); onSender(); }),
+    onRelisten && door('relisten', words.relisten, FilePlus, onRelisten),
+    onDelete && door(
+      'remove',
+      sure ? ['Delete?', 'Press again to delete this entry for good'] : words.remove,
+      Trash,
+      () => { if (!sure) { setSure(true); return; } setSure(false); onDelete(); },
+      ' hdr-stop--end' + (sure ? ' hdr-stop--sure' : ''),
+      sure ? 'fill' : 'regular',
+    ),
+    door('less', ['Close', 'Back to Edit, Share and Send'], X, () => { setSure(false); setMore(false); }),
+  ];
+  return (
+    <nav ref={mine} className="hdr-stops hdr-stops--doors hdr-stops--post" aria-label="This post">
+      {(more ? rest : first).filter(Boolean)}
+    </nav>
   );
 }

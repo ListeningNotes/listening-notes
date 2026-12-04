@@ -45,10 +45,10 @@ export function useSessionDraft({ step, saved, hasWriting, values, setters }) {
   // along so a restored listen files every note under the song it was written
   // about — asking Apple again could hand the list back in a different order.
   //
-  // **Held back a third of a second, since 2026-09-16.** It ran on every
-  // keystroke, and what it does on each one is serialise the whole listen —
-  // every track, every note — and write it to disk, synchronously, on the
-  // thread that is drawing the letter you just typed. A third of a second is
+  // **Held back a third of a second.** On every keystroke, what it does is
+  // serialise the whole listen — every track, every note — and write it to
+  // disk, synchronously, on the thread that is drawing the letter you just
+  // typed. A third of a second is
   // far below the three the row takes and still lands long before a phone can
   // lock, so it loses nothing and stops sitting inside the typing.
   useEffect(() => {
@@ -153,11 +153,9 @@ export function useSessionDraft({ step, saved, hasWriting, values, setters }) {
   //
   // Answers true when the row is written and false when it is not, which is
   // how the ✕ knows whether it is allowed to leave (see endListen in
-  // app/session/page.js). It used to answer nothing at all, and got away with
-  // it only because the failure raised a window.alert — a blocking one, which
-  // held the leaving where it stood until the alert was closed. Take the
-  // blocking away and the listen would have shut over the top of its own bad
-  // news, 2026-09-18.
+  // app/session/page.js). Without the answer, the listen would shut over the
+  // top of its own bad news: nothing blocks the leaving while a failure is
+  // being said.
   async function save({ quiet = false } = {}) {
     const album = albumInput;
     // Nothing to write is not a failure: there is no reason to keep somebody
@@ -206,9 +204,9 @@ export function useSessionDraft({ step, saved, hasWriting, values, setters }) {
       // Only when it was asked for. The automatic save stays silent on
       // purpose — the next change tries again and the browser's copy is
       // still there — and pressing × to leave is not the automatic one, so
-      // this is what spoke on 2026-09-18 when a half star met an integer
-      // column. It said `invalid input syntax for type integer: "4.5"` in
-      // the browser's own black box, which is what this replaced.
+      // this is what speaks then: in the site's own words, never a raw
+      // database error like `invalid input syntax for type integer: "4.5"`
+      // in the browser's black box.
       if (!quiet) {
         setTrouble?.({
           says: 'That did not save to the server. Your writing is safe on this device.',
