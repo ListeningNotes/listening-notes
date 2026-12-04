@@ -116,6 +116,13 @@ settles the covers into the wall. Inside, a visitor has Compare and Add,
 nothing else. A big photo, stacked text and pins as a stack were all tried
 that day and rejected: the music moves, the words stay few.
 
+**The profile's wallpapers are a field, not a show, 2026-12-04.** One a
+day: Fizzy, Clouds, Columns, Pan, Pile. Each is many whole, square albums
+spread evenly over the screen, moving steadily one way, nothing happening.
+Ruled out after trying them: games (Pong, Snake, Breakout, a formation),
+bouncing, anything circling or coming out of the centre behind the card,
+bobbing or swelling scenes (waves, a lava lamp), round or cut-up covers.
+
 **The wall is alive: things open where they are, 2026-11-28.** On
 a phone a post opens in place on the wall, its cover grown to the width it
 needs and the post unfolded under it; + Listen opens its own square (Search ·

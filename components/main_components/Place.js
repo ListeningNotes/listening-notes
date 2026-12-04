@@ -5,9 +5,11 @@
 // nothing on it but the LN. mark. It is the profile, the first page on a
 // phone, and the row comes back to it after a while untouched (HomeNav).
 //
-// Rooms, one a day (todaysRoom): Fizzy, Pong, Solitaire, Snake and Gallery,
+// Rooms, one a day (todaysRoom): Fizzy, Clouds, Columns, Pan and Pile. Each
+// is a field, not a show: many whole, square albums spread evenly over the
+// screen, moving steadily one way, nothing happening (DECISIONS). Fizzy is
 // redrawn from the parked screensavers in session_components/backgrounds/
-// ("Echo's" below). The others that were tried are in git.
+// ("Echo's" below); the games and the rest that were tried are in git.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { readArtColor, sizedAlbumArt } from '../../library/music_data_api';
 
@@ -108,291 +110,204 @@ function wallCovers(W, H) {
 // covers as they stand: { key, img, x, y, s, round, glow }. `glow` is how far
 // a cover lifts off the ground.
 
-// Fizzy (Echo's): covers rising like bubbles, the far ones small and slow,
-// the near ones large and quick, each swaying as it goes up. Square, as an
-// album is.
+// Where the screen is open: under the top row, and above and below the
+// profile's card, so a room can keep what matters where it can be seen.
+// Measured off the page; a screen with no card gets thirds.
+function openings(W, H) {
+  const at = el => el?.getBoundingClientRect();
+  const art = at(document.querySelector('.saver--pane .pl-art')), card = at(document.querySelector('.saver--pane .ld'));
+  const bar = at(document.querySelector('.hdr'));
+  const y0 = art?.top || 0, x0 = art?.left || 0, has = card && card.width;
+  // The bio bubble stands over the card and comes and goes, so its room is
+  // kept whether it is up or not: measured unscaled, off the row it rises from.
+  const bubble = document.querySelector('.saver--pane .ld-bubble');
+  const row = bubble && at(bubble.parentElement);
+  const over = row ? row.top - 4 - bubble.offsetHeight : Infinity;
+  return {
+    top: bar && bar.height ? bar.bottom - y0 : H * 0.1,
+    cardTop: has ? Math.min(card.top, over) - y0 : H * 0.35, cardBottom: has ? card.bottom - y0 : H * 0.7,
+    cardLeft: has ? card.left - x0 : W * 0.06, cardRight: has ? card.right - x0 : W * 0.94,
+  };
+}
+
+// Covers at three depths: the far ones small, slow and hazed into the wash,
+// the near ones large, quick and sharp. Each depth's covers are spread
+// across the screen by the golden ratio, so no side is heavier than the
+// other.
+const DEPTHS = [
+  { n: 9, size: [0.06, 0.1], speed: [14, 20], haze: 0.55, glow: 4, sway: 8 },
+  { n: 7, size: [0.13, 0.19], speed: [26, 34], haze: 0.25, glow: 12, sway: 14 },
+  { n: 4, size: [0.26, 0.33], speed: [44, 56], haze: 0, glow: 28, sway: 20 },
+];
+// Fizzy (Echo's): covers rising like bubbles, each swaying as it goes up.
 function fizzy(covers, W, H, when) {
   const n = covers.length, out = [];
-  for (let i = 0; i < 14; i++) {
-    const depth = luckOf(`fizz${i}`), m = luckOf(`fizzy${i}`);
-    const s = Math.round(W * (0.08 + depth * 0.34)), rise = 18 + depth * 46, span = H + s * 2;
-    const run = when * rise + m * span, lap = Math.floor(run / span);
-    out.push({ key: `fizz${i}`, img: covers[(i * 7 + lap * 5) % n], x: m * (W - s) + Math.sin(when * (0.4 + depth * 0.5) + i) * 18, y: H + s - (run - lap * span) - s, s, round: Math.max(4, s * 0.06), glow: 8 + depth * 26 });
+  let k = 0;
+  DEPTHS.forEach((d, li) => {
+    for (let i = 0; i < d.n; i++, k++) {
+      const a = luckOf(`dz${li}.${i}`), b = luckOf(`db${li}.${i}`);
+      const s = Math.round(W * between(d.size[0], d.size[1], a));
+      const speed = between(d.speed[0], d.speed[1], b), span = H + s * 2;
+      const run = when * speed + ((i + a * 0.6) / d.n) * span, lap = Math.floor(run / span), into = run - lap * span;
+      const lane = (i * 0.618034 + li * 0.37) % 1;
+      out.push({
+        key: `dz${li}.${i}`, img: covers[(k * 7 + lap * 5) % n],
+        x: lane * (W - s) + Math.sin(when * (0.3 + a * 0.4) + i) * d.sway, y: H - into,
+        s, round: Math.max(4, s * 0.06), glow: d.glow, haze: d.haze,
+      });
+    }
+  });
+  return out;
+}
+
+// Clouds: the three depths drifting sideways across the screen, the far ones
+// slow and high in the haze, like weather going over.
+function clouds(covers, W, H, when) {
+  const n = covers.length, out = [];
+  let k = 0;
+  DEPTHS.forEach((d, li) => {
+    for (let i = 0; i < d.n; i++, k++) {
+      const a = luckOf(`cl${li}.${i}`), b = luckOf(`cb${li}.${i}`);
+      const s = Math.round(W * between(d.size[0], d.size[1], a));
+      const speed = between(d.speed[0], d.speed[1], b) * 0.7, span = W + s * 2;
+      const run = when * speed + ((i + a * 0.6) / d.n) * span, lap = Math.floor(run / span), into = run - lap * span;
+      const lane = (i * 0.618034 + li * 0.29) % 1;
+      out.push({
+        key: `cl${li}.${i}`, img: covers[(k * 7 + lap * 5) % n],
+        x: into - s, y: lane * (H - s) + Math.sin(when * (0.25 + a * 0.3) + i) * d.sway,
+        s, round: Math.max(4, s * 0.06), glow: d.glow, haze: d.haze,
+      });
+    }
+  });
+  return out;
+}
+
+// Pan: a wall of albums wider than any screen, in single and double
+// squares, the view gliding slowly across it on a diagonal. The wall is one
+// six-by-six pattern laid over and over, each copy hung with other albums.
+const PAN_SIDE = 6;
+const PAN_BLOCKS = (() => {
+  const taken = Array.from({ length: PAN_SIDE }, () => Array(PAN_SIDE).fill(false)), out = [];
+  for (let r = 0; r < PAN_SIDE; r++) for (let c = 0; c < PAN_SIDE; c++) {
+    if (taken[r][c]) continue;
+    const k = r + 1 < PAN_SIDE && c + 1 < PAN_SIDE && !taken[r][c + 1] && luckOf(`pn${r}.${c}`) < 0.4 ? 2 : 1;
+    for (let i = 0; i < k; i++) for (let j = 0; j < k; j++) taken[r + j][c + i] = true;
+    out.push({ r, c, k });
   }
-  return out.sort((a, b) => a.s - b.s);
+  return out;
+})();
+function pan(covers, W, H, when) {
+  const n = covers.length, out = [], cell = W / 3.6, gap = 8, span = PAN_SIDE * cell;
+  const ox = when * 11, oy = when * 7;
+  for (let py = Math.floor(oy / span) - 1; py * span - oy < H; py++) {
+    for (let px = Math.floor(ox / span) - 1; px * span - ox < W; px++) {
+      PAN_BLOCKS.forEach((b, bi) => {
+        const x = px * span + b.c * cell - ox, y = py * span + b.r * cell - oy, s = b.k * cell - gap;
+        if (x > W || y > H || x + s < 0 || y + s < 0) return;
+        const pick = Math.floor(luckOf(`pp${px}.${py}.${bi}`) * 997);
+        out.push({ key: `pn${px}.${py}.${bi}`, img: covers[pick % n], x: x + gap / 2, y: y + gap / 2, s, round: Math.max(5, s * 0.05), glow: 6 + b.k * 4 });
+      });
+    }
+  }
+  return out;
+}
+
+// Columns: the whole screen covered, edge to edge, in columns of albums set
+// at a slight slant; each column glides up or down at its own slow pace, the
+// next one the other way, so the wall is always moving and never empty.
+function columns(covers, W, H, when) {
+  const n = covers.length, out = [], tilt = -0.16, cos = Math.cos(tilt), sin = Math.sin(tilt);
+  const s = Math.round(W * 0.3), step = s + 8, reach = Math.hypot(W, H);
+  const across = Math.ceil(reach / step) + 1, down = Math.ceil(reach / step) + 2;
+  for (let c = 0; c < across; c++) {
+    const dir = c % 2 ? 1 : -1, speed = 9 + 9 * luckOf(`co${c}`);
+    const run = when * speed * dir + c * 53, shift = ((run % step) + step) % step, lap = Math.floor(run / step);
+    const x0 = (c - (across - 1) / 2) * step;
+    for (let r = 0; r < down; r++) {
+      const y0 = (r - down / 2) * step + shift;
+      const X = W / 2 + x0 * cos - y0 * sin, Y = H / 2 + x0 * sin + y0 * cos;
+      if (X < -s || X > W + s || Y < -s || Y > H + s) continue;
+      out.push({
+        key: `co${c}.${r}`, img: covers[(((c * 13 + r - lap) % n) + n) % n],
+        x: X - s / 2, y: Y - s / 2, s, round: Math.max(5, s * 0.05), glow: 8, rot: tilt,
+      });
+    }
+  }
+  return out;
 }
 
 // The rooms with a game in them keep their own state from frame to frame:
 // `init` makes it, `step` moves it on by `dt` seconds, `sprites` gives its
 // covers as the others do, and `under` and `over` draw what is not a cover
-// (trails, paddles) while it is at rest.
-const FRAME = 1 / 60;
-const inkOf = night => (night ? 'rgba(244,241,234,' : 'rgba(26,25,22,');
-// The albums a game plays with: the top of the wall, so the one in play
-// when tapped flies home to a place on its first screen.
-const atTop = n => Math.max(1, Math.min(n, 12));
+// while it is at rest.
 
-// Pong (Echo's): two paddles rallying an album between them, the
-// album turning into the next one at every hit.
-const pong = {
+// Pile: a mosaic building up from the floor. Albums drift straight down,
+// each the size of one to five squares of a five-wide grid, and land flat
+// on what is under them, so the wall fills with no holes; once the screen is
+// full it holds a moment, then the floor opens and it all goes, to start
+// again.
+const PILE_COLS = 5;
+const PILE_SIZES = [[1, 30], [2, 34], [3, 22], [4, 9], [5, 5]];
+const pile = {
   init(W, H) {
-    const ball = Math.round(W * 0.22), ph = Math.round(H * 0.12), speed = 3.4;
-    const paddle = (x, reaction, friction, most) => ({ x, y: H / 2 - ph / 2, vy: 0, reaction, friction, most, aim: 0, idle: H / 2 - ph / 2, wait: 0 });
-    const s = { ball, pw: 10, ph, speed, idx: 0, run: 0 };
-    s.serve = () => {
-      const angle = Math.random() * 1.1 - 0.55, dir = Math.random() < 0.5 ? 1 : -1;
-      s.b = { x: W / 2 - ball / 2, y: H / 2 - ball / 2, vx: speed * dir * Math.cos(angle), vy: speed * Math.sin(angle) };
-    };
-    s.left = paddle(14, 0.18, 0.78, 4.5);
-    s.right = paddle(W - 14 - s.pw, 0.1, 0.85, 3.4);
-    s.serve();
-    return s;
+    const cell = W / PILE_COLS;
+    return { cell, rows: Math.ceil(H / cell), heights: Array(PILE_COLS).fill(0), pieces: [], gone: [], idx: 0, wait: 0.2, full: 0 };
   },
-  step(s, dt, W, H) {
-    s.run += dt;
-    while (s.run >= FRAME) {
-      s.run -= FRAME;
-      const { b, ball, pw, ph } = s;
-      b.x += b.vx; b.y += b.vy;
-      if (b.y <= 0) { b.y = 0; b.vy = Math.abs(b.vy); }
-      if (b.y >= H - ball) { b.y = H - ball; b.vy = -Math.abs(b.vy); }
-      const hit = (p, fromLeft) => {
-        b.x = fromLeft ? p.x + pw : p.x - ball;
-        b.vx = (fromLeft ? 1 : -1) * Math.abs(b.vx);
-        b.vy = ((b.y + ball / 2 - p.y) / ph - 0.5) * 8 + p.vy * 0.65;
-        s.idx += 1;
-        s.left.aim = (Math.random() - 0.5) * 80; s.right.aim = (Math.random() - 0.5) * 90;
-      };
-      const L = s.left, R = s.right;
-      if (b.vx < 0 && b.x <= L.x + pw && b.x + ball >= L.x && b.y + ball >= L.y && b.y <= L.y + ph) hit(L, true);
-      if (b.vx > 0 && b.x + ball >= R.x && b.x <= R.x + pw && b.y + ball >= R.y && b.y <= R.y + ph) hit(R, false);
-      const sp = Math.hypot(b.vx, b.vy), most = s.speed * 1.9;
-      if (sp > most) { b.vx = b.vx / sp * most; b.vy = b.vy / sp * most; }
-      if (b.x < -ball * 2 || b.x > W + ball * 2) s.serve();
-      for (const [p, fromLeft] of [[L, true], [R, false]]) {
-        let target;
-        if (fromLeft ? b.vx < 0 : b.vx > 0) {
-          const away = Math.abs((fromLeft ? b.x - (p.x + pw) : p.x - (b.x + ball)) / b.vx);
-          target = Math.max(0, Math.min(H - ph, b.y + b.vy * away + ball / 2 - ph / 2)) + p.aim;
-        } else {
-          if (--p.wait <= 0) { p.idle = Math.random() * (H - ph); p.wait = 60 + Math.random() * 80; }
-          target = p.idle;
-        }
-        p.vy = Math.max(-p.most, Math.min(p.most, (p.vy + (target - p.y) * p.reaction) * p.friction));
-        p.y = Math.max(0, Math.min(H - ph, p.y + p.vy));
+  // The next piece: on the lowest stretch of the pile, as wide as that
+  // stretch allows, so it lands flat.
+  next(st) {
+    const low = Math.min(...st.heights);
+    const runs = [];
+    for (let c = 0; c < PILE_COLS;) {
+      if (st.heights[c] !== low) { c++; continue; }
+      let e = c; while (e < PILE_COLS && st.heights[e] === low) e++;
+      runs.push([c, e - c]); c = e;
+    }
+    const [start, len] = runs[Math.floor(Math.random() * runs.length)];
+    const most = Math.min(len, st.rows - low);
+    const sizes = PILE_SIZES.filter(([k]) => k <= most);
+    let roll = Math.random() * sizes.reduce((t, [, w]) => t + w, 0), k = 1;
+    for (const [size, w] of sizes) { roll -= w; if (roll <= 0) { k = size; break; } }
+    const col = start + Math.floor(Math.random() * (len - k + 1));
+    for (let c = col; c < col + k; c++) st.heights[c] = low + k;
+    return { col, k, row: low, y: -k * st.cell - Math.random() * 30, vy: 0, bounced: false, idx: st.idx++ };
+  },
+  step(st, dt, W, H) {
+    // Gentle: a soft pull, a slow top speed, and a settle rather than a bounce.
+    const g = 420, most = 240, { cell } = st;
+    const full = st.heights.every(h => h >= st.rows);
+    if (!full) {
+      st.wait -= dt;
+      if (st.wait <= 0) { st.pieces.push(pile.next(st)); st.wait = 1.1 + Math.random() * 0.8; }
+    } else if (st.pieces.every(p => p.landed)) {
+      st.full += dt;
+      if (st.full > 2.5) {
+        st.gone = st.pieces; st.pieces = []; st.full = 0;
+        st.heights = Array(PILE_COLS).fill(0); st.wait = 1.2;
       }
     }
-  },
-  sprites(s, covers) {
-    return [{ key: 'pong', img: covers[s.idx % atTop(covers.length)], x: s.b.x, y: s.b.y, s: s.ball, round: 14, glow: 30 }];
-  },
-  over(pen, s, W, H, night) {
-    pen.fillStyle = inkOf(night) + '0.75)';
-    for (const p of [s.left, s.right]) { pen.beginPath(); pen.roundRect(p.x, p.y, s.pw, s.ph, 5); pen.fill(); }
-  },
-};
-
-// Solitaire (Echo's): an album now and then thrown off the deck,
-// bouncing to the floor and leaving the trail of itself the game's win
-// screen leaves. Nothing fades: once the trails cover the screen, the
-// oldest album's trail goes, one at a time.
-const GRID = 16;
-const solitaire = {
-  init(W, H) {
-    const card = Math.round(W * 0.4), k = card / 250;
-    const trail = document.createElement('canvas'), d = window.devicePixelRatio || 1;
-    trail.width = W * d; trail.height = H * d;
-    const ink = trail.getContext('2d'); ink.setTransform(d, 0, 0, d, 0, 0);
-    const cols = Math.ceil(W / GRID), rows = Math.ceil(H / GRID);
-    return { card, k, trail, ink, cards: [], trails: [], cover: new Uint16Array(cols * rows), cols, rows, covered: 0, wait: 8, run: 0, made: 0 };
-  },
-  // How many stamps lie over each small square of the screen, to tell when it is full.
-  mark(s, x, y, by) {
-    const x0 = Math.max(0, Math.floor(x / GRID)), x1 = Math.min(s.cols - 1, Math.floor((x + s.card) / GRID));
-    const y0 = Math.max(0, Math.floor(y / GRID)), y1 = Math.min(s.rows - 1, Math.floor((y + s.card) / GRID));
-    for (let r = y0; r <= y1; r++) for (let c = x0; c <= x1; c++) {
-      const i = r * s.cols + c, was = s.cover[i];
-      s.cover[i] = was + by;
-      if (!was && by > 0) s.covered += 1;
-      if (was && !s.cover[i]) s.covered -= 1;
+    for (const p of st.pieces) {
+      if (p.landed) continue;
+      const rest = H - (p.row + p.k) * cell;
+      p.vy = Math.min(most, p.vy + g * dt); p.y += p.vy * dt;
+      if (p.y < rest) continue;
+      p.y = rest;
+      if (!p.bounced && p.vy > 150) { p.vy = -p.vy * 0.12; p.bounced = true; continue; }
+      p.vy = 0; p.landed = true;
     }
+    for (const q of st.gone) { q.vy = Math.min(most * 1.6, Math.max(q.vy, 0) + g * dt); q.y += q.vy * dt; }
+    st.gone = st.gone.filter(q => q.y < H + cell);
   },
-  stamp(s, img, x, y) {
-    s.ink.save(); s.ink.beginPath(); s.ink.roundRect(x, y, s.card, s.card, 8); s.ink.clip();
-    if (img?.complete && img.naturalWidth) s.ink.drawImage(img, x, y, s.card, s.card);
-    s.ink.restore();
-  },
-  step(s, dt, W, H, covers) {
-    s.run += dt;
-    while (s.run >= FRAME) {
-      s.run -= FRAME;
-      if (--s.wait <= 0) {
-        const dir = Math.random() < 0.5 ? -1 : 1, id = s.made++;
-        const c = {
-          id, idx: Math.floor(Math.random() * atTop(covers.length)),
-          x: W > s.card * 3 ? s.card + Math.random() * (W - s.card * 2) : Math.random() * (W - s.card),
-          y: Math.random() * (H / 8), vx: dir * (3 + Math.random() * 8) * s.k, vy: (-2 - Math.random() * 4) * s.k, t: 0,
-        };
-        s.cards.push(c); s.trails.push({ id, idx: c.idx, stamps: [] });
-        s.wait = 45 + Math.floor(Math.random() * 75);
-      }
-      for (const c of s.cards) {
-        c.vy += 0.38 * s.k; c.x += c.vx; c.y += c.vy; c.t += 1;
-        if (c.t % 2 === 0) {
-          solitaire.stamp(s, covers[c.idx], c.x, c.y);
-          s.trails.find(t => t.id === c.id)?.stamps.push(c.x, c.y);
-          solitaire.mark(s, c.x, c.y, 1);
-        }
-        if (c.y + s.card >= H) { c.y = H - s.card; c.vy = -Math.abs(c.vy) * 0.7; if (Math.abs(c.vy) < 1.5 * s.k) c.dead = true; }
-        if (c.x < -s.card * 2 || c.x > W + s.card * 2) c.dead = true;
-      }
-      s.cards = s.cards.filter(c => !c.dead);
-      // Full: the oldest finished trail goes, and the rest are laid down again.
-      if (s.covered > s.cols * s.rows * 0.9) {
-        const live = new Set(s.cards.map(c => c.id));
-        const old = s.trails.findIndex(t => !live.has(t.id));
-        if (old >= 0) {
-          const [gone] = s.trails.splice(old, 1);
-          for (let i = 0; i < gone.stamps.length; i += 2) solitaire.mark(s, gone.stamps[i], gone.stamps[i + 1], -1);
-          s.ink.clearRect(0, 0, W, H);
-          for (const t of s.trails) for (let i = 0; i < t.stamps.length; i += 2) solitaire.stamp(s, covers[t.idx], t.stamps[i], t.stamps[i + 1]);
-        }
-      }
-    }
-  },
-  sprites(s, covers) {
-    return s.cards.map(c => ({ key: `card${c.id}`, img: covers[c.idx], x: c.x, y: c.y, s: s.card, round: 8, glow: 14 }));
-  },
-  under(pen, s, W, H) { pen.drawImage(s.trail, 0, 0, W, H); },
-};
-
-// Gallery (Echo's): the albums in a row like a record shop's rack, the one
-// in front large, the others smaller to either side, the row moving along
-// one album every few seconds.
-function gallery(covers, W, H, when) {
-  const m = atTop(covers.length), beat = 4.5, glide = 0.9;
-  const t = when / beat, whole = Math.floor(t), into = (t - whole) * beat;
-  const at = whole + smooth(clamp01((into - (beat - glide)) / glide));
-  const card = Math.round(Math.min(W * 0.66, H * 0.5)), apart = card * 0.62, out = [];
-  for (let d = -3; d <= 4; d++) {
-    const slot = Math.floor(at) + d, pos = slot - at, near = Math.abs(pos);
-    const s = card * Math.max(0.42, 1 - near * 0.24);
-    out.push({
-      key: `gal${slot}`, img: covers[((slot % m) + m) % m],
-      x: W / 2 + pos * apart * (1 + near * 0.12) - s / 2, y: H / 2 - s / 2 - (1 - Math.min(1, near)) * 12,
-      s, round: 12, glow: 12 + (1 - Math.min(1, near)) * 26,
+  sprites(st, covers) {
+    const n = covers.length, pad = 2;
+    return [...st.gone, ...st.pieces].map(p => {
+      const s = p.k * st.cell - pad * 2;
+      return { key: `pile${p.idx}`, img: covers[p.idx % n], x: p.col * st.cell + pad, y: p.y + pad, s, round: Math.max(5, s * 0.04), glow: 6 + p.k * 4 };
     });
-  }
-  return out.sort((a, b) => a.s - b.s);
-}
-
-// Snake (Echo's): a snake steering itself round the screen after an album,
-// each one it eats joining its body; grown long, it starts again.
-const SNAKE_TICK = 0.5;
-const snake = {
-  init(W, H) {
-    const cell = Math.floor(W / 6), cols = Math.floor(W / cell), rows = Math.floor(H / cell);
-    const s = { cell, cols, rows, left: (W - cols * cell) / 2, top: (H - rows * cell) / 2, run: 0 };
-    s.reset = () => {
-      s.body = [{ x: Math.floor(cols / 2), y: Math.floor(rows / 2) }]; s.was = s.body.map(p => ({ ...p }));
-      s.arts = []; s.dir = { x: 1, y: 0 }; s.foodIdx = 0; s.place();
-    };
-    s.place = () => {
-      const taken = new Set(s.body.map(p => `${p.x},${p.y}`)), head = s.body[0];
-      let best = null, far = -1;
-      for (let a = 0; a < 40; a++) {
-        const f = { x: Math.floor(Math.random() * cols), y: Math.floor(Math.random() * rows) };
-        if (taken.has(`${f.x},${f.y}`)) continue;
-        const d = Math.abs(f.x - head.x) + Math.abs(f.y - head.y) + Math.random() * 3;
-        if (d > far) { far = d; best = f; }
-      }
-      s.food = best || { x: 0, y: 0 };
-    };
-    s.reset();
-    return s;
-  },
-  step(s, dt, W, H, covers) {
-    s.run += dt;
-    while (s.run >= SNAKE_TICK) {
-      s.run -= SNAKE_TICK;
-      const { cols, rows } = s, head = s.body[0], tail = s.body[s.body.length - 1];
-      const body = new Set(s.body.slice(1).map(p => `${p.x},${p.y}`));
-      const room = (sx, sy) => {
-        const seen = new Set([`${sx},${sy}`]), q = [[sx, sy]];
-        while (q.length) {
-          const [x, y] = q.shift();
-          for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-            const nx = x + ax, ny = y + ay, k = `${nx},${ny}`;
-            if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || body.has(k) || seen.has(k)) continue;
-            seen.add(k); q.push([nx, ny]);
-          }
-        }
-        return seen.size;
-      };
-      const ways = [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }].filter(d => {
-        if (d.x === -s.dir.x && d.y === -s.dir.y) return false;
-        const nx = head.x + d.x, ny = head.y + d.y;
-        return nx >= 0 && ny >= 0 && nx < cols && ny < rows && !body.has(`${nx},${ny}`);
-      });
-      if (!ways.length) { s.reset(); continue; }
-      const enough = Math.max(Math.floor(cols * rows * 0.35), s.body.length * 2);
-      const scored = ways.map(d => {
-        const nx = head.x + d.x, ny = head.y + d.y;
-        return { d, space: room(nx, ny), food: Math.abs(nx - s.food.x) + Math.abs(ny - s.food.y),
-          tail: Math.abs(nx - tail.x) + Math.abs(ny - tail.y), straight: d.x === s.dir.x && d.y === s.dir.y ? 3 : 0 };
-      });
-      const roomy = scored.filter(o => o.space >= enough);
-      if (roomy.length) {
-        roomy.sort((a, b) => (b.straight - b.food * 3) - (a.straight - a.food * 3));
-        s.dir = Math.random() < 0.9 ? roomy[0].d : roomy[Math.min(1, roomy.length - 1)].d;
-      } else {
-        scored.sort((a, b) => a.tail - b.tail || b.space - a.space);
-        s.dir = scored[0].d;
-      }
-      const nx = head.x + s.dir.x, ny = head.y + s.dir.y;
-      s.was = s.body.map(p => ({ ...p }));
-      if (nx === s.food.x && ny === s.food.y) {
-        s.arts.unshift(s.foodIdx);
-        s.body.push({ ...tail }); s.was.push({ ...tail });
-        s.foodIdx += 1;
-        s.place();
-      }
-      for (let i = s.body.length - 1; i > 0; i--) s.body[i] = { ...s.body[i - 1] };
-      s.body[0] = { x: nx, y: ny };
-      if (s.body.length > Math.min(18, cols * rows / 3)) s.reset();
-    }
-  },
-  // Each square slides from where it was to where it is between steps.
-  at(s, i) {
-    const k = smooth(clamp01(s.run / SNAKE_TICK)), a = s.was[i] || s.body[i], b = s.body[i];
-    return { x: s.left + between(a.x, b.x, k) * s.cell, y: s.top + between(a.y, b.y, k) * s.cell };
-  },
-  sprites(s, covers) {
-    const m = atTop(covers.length), pad = 3, size = s.cell - pad * 2, out = [];
-    out.push({ key: 'food', img: covers[s.foodIdx % m], x: s.left + s.food.x * s.cell + pad, y: s.top + s.food.y * s.cell + pad, s: size, round: 10, glow: 20 });
-    for (let i = s.body.length - 1; i > 0; i--) {
-      const { x, y } = snake.at(s, i);
-      out.push({ key: `seg${i}`, img: covers[s.arts[i - 1] % m], x: x + pad, y: y + pad, s: size, round: 10, glow: 10 });
-    }
-    return out;
-  },
-  over(pen, s, W, H, night) {
-    const pad = 3, size = s.cell - pad * 2, { x, y } = snake.at(s, 0);
-    pen.fillStyle = inkOf(night) + '0.92)';
-    pen.beginPath(); pen.roundRect(x + pad, y + pad, size, size, 10); pen.fill();
-    pen.fillStyle = night ? '#0e0e0e' : '#f4f4f2';
-    const eyes = s.dir.x ? [[0.66, 0.3], [0.66, 0.7]] : [[0.3, 0.66], [0.7, 0.66]];
-    for (const [ex, ey] of eyes) {
-      const fx = s.dir.x < 0 ? 1 - ex : ex, fy = s.dir.y < 0 ? 1 - ey : ey;
-      pen.beginPath(); pen.arc(x + s.cell * fx, y + s.cell * fy, 4, 0, Math.PI * 2); pen.fill();
-    }
-    // The album it is after, ringed.
-    pen.strokeStyle = inkOf(night) + '0.85)'; pen.lineWidth = 2.5;
-    pen.beginPath(); pen.roundRect(s.left + s.food.x * s.cell + pad, s.top + s.food.y * s.cell + pad, size, size, 10); pen.stroke();
   },
 };
 
-const ROOMS = { fizzy, pong, solitaire, snake, gallery };
+const ROOMS = { fizzy, clouds, columns, pan, pile };
 const TURN = Object.keys(ROOMS);
 // One wallpaper a day, the same all day, the next one tomorrow, the way a
 // gallery wall is rehung. Counted in this phone's own days, so it turns at
@@ -414,7 +329,7 @@ const groundNow = () => getComputedStyle(document.documentElement).getPropertyVa
 // leaves the ground plain.
 function washOver(pen, W, H, t, hue, night) {
   if (hue == null) return;
-  const [light, strength] = night ? [30, 0.42] : [78, 0.5];
+  const [light, strength] = night ? [32, 0.5] : [74, 0.62];
   [hue, (hue + 40) % 360].forEach((h, k) => {
     const x = W * (k ? 0.8 : 0.2) + Math.sin(t * 0.07 + k * 2) * 40;
     const y = H * (k ? 0.75 : 0.3) + Math.cos(t * 0.05 + k) * 50;
@@ -519,7 +434,16 @@ function Living({ entries, still, scatter = false, arrive = false }) {
     };
     if (!kind || landed) {
       def.under?.(pen, box.state, W, H, night);
-      for (const c of live) paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
+      // A far cover is hazed toward the wash's colour, so depth reads as
+      // colour too; with no wash, toward the ground.
+      const haze = washHue.current != null ? `hsl(${washHue.current}, 45%, ${night ? 16 : 86}%)` : groundNow();
+      for (const c of live) {
+        const turned = c.rot ? 1 : 0;
+        if (turned) { pen.save(); pen.translate(c.x + c.s / 2, c.y + c.s / 2); pen.rotate(c.rot); pen.translate(-(c.x + c.s / 2), -(c.y + c.s / 2)); }
+        paint(c.x, c.y, c.s, c.round, c.img, c.glow, 1);
+        if (c.haze) { pen.save(); pen.globalAlpha = c.haze; pen.fillStyle = haze; pen.beginPath(); pen.roundRect(c.x, c.y, c.s, c.s, c.round); pen.fill(); pen.restore(); }
+        if (turned) pen.restore();
+      }
       def.over?.(pen, box.state, W, H, night);
       return;
     }
