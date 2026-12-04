@@ -116,8 +116,9 @@ settles the covers into the wall. Inside, a visitor has Compare and Add,
 nothing else. A big photo, stacked text and pins as a stack were all tried
 that day and rejected: the music moves, the words stay few.
 
-**The profile's wallpapers are a field, not a show, 2026-12-04.** One a
-day: Fizzy, Clouds, Columns, Pan, Pile. Each is many whole, square albums
+**The profile's wallpapers are a field, not a show, 2026-12-04.** A new
+one each time the app opens from cold, never the last one, kept until it
+closes: Fizzy, Clouds, Columns, Pan, Pile. Each is many whole, square albums
 spread evenly over the screen, moving steadily one way, nothing happening.
 Ruled out after trying them: games (Pong, Snake, Breakout, a formation),
 bouncing, anything circling or coming out of the centre behind the card,

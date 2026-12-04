@@ -5,11 +5,12 @@
 // nothing on it but the LN. mark. It is the profile, the first page on a
 // phone, and the row comes back to it after a while untouched (HomeNav).
 //
-// Rooms, one a day (todaysRoom): Fizzy, Clouds, Columns, Pan and Pile. Each
-// is a field, not a show: many whole, square albums spread evenly over the
-// screen, moving steadily one way, nothing happening (DECISIONS). Fizzy is
-// redrawn from the parked screensavers in session_components/backgrounds/
-// ("Echo's" below); the games and the rest that were tried are in git.
+// Rooms, a new one each time the app opens (roomNow): Fizzy, Clouds,
+// Columns, Pan and Pile. Each is a field, not a show: many whole, square
+// albums spread evenly over the screen, moving steadily one way, nothing
+// happening (DECISIONS). Fizzy is redrawn from the parked screensavers in
+// session_components/backgrounds/ ("Echo's" below); the games and the rest
+// that were tried are in git.
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { readArtColor, sizedAlbumArt } from '../../library/music_data_api';
 
@@ -309,13 +310,20 @@ const pile = {
 
 const ROOMS = { fizzy, clouds, columns, pan, pile };
 const TURN = Object.keys(ROOMS);
-// One wallpaper a day, the same all day, the next one tomorrow, the way a
-// gallery wall is rehung. Counted in this phone's own days, so it turns at
-// midnight.
-function todaysRoom() {
-  const now = new Date();
-  const day = Math.floor((now.getTime() - now.getTimezoneOffset() * 60000) / 86400000);
-  return TURN[day % TURN.length];
+// A new wallpaper each time the app opens from cold, never the one it had
+// last time, and the same one until it is closed: chosen once per load of
+// the page, so moving between pages keeps it. The last one is remembered in
+// this browser only; with nothing remembered any of them will do.
+const LAST_ROOM = 'ln_saver_room';
+let openedOn = null;
+function roomNow() {
+  if (openedOn) return openedOn;
+  let last = null;
+  try { last = localStorage.getItem(LAST_ROOM); } catch { /* private window: any room will do */ }
+  const choices = TURN.filter(name => name !== last);
+  openedOn = choices[Math.floor(Math.random() * choices.length)];
+  try { localStorage.setItem(LAST_ROOM, openedOn); } catch { /* not remembered, no harm */ }
+  return openedOn;
 }
 
 // The page's own ground, Day or Night.
@@ -367,7 +375,7 @@ function Living({ entries, still, scatter = false, arrive = false }) {
   };
   const draw = (pen, W, H, t) => {
     const n = covers.length;
-    const name = todaysRoom();
+    const name = roomNow();
     // Held where it was the moment it was tapped.
     const { def, box, lay } = roomOf(name, W, H, t, !scatter && n > 0);
     const moving = scatter ? 'settle' : arrive ? 'arrive' : null;
